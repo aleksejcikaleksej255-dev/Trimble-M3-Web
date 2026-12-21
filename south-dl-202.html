@@ -197,7 +197,7 @@ function turned(m,profile,x=0,z=0,N=160,lobes=0){
   }
  }
  const geo=new T.BufferGeometry();geo.setIndex(indices);geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals()
- let normals=geo.attributes.normal
+ geo.userData.stride=N+1;let normals=geo.attributes.normal
  for(let j=0;j<profile.length;j++){
   let h=j*(N+1),n=new T.Vector3().fromBufferAttribute(normals,h).add(new T.Vector3().fromBufferAttribute(normals,h+N)).normalize()
   normals.setXYZ(h,n.x,n.y,n.z);normals.setXYZ(h+N,n.x,n.y,n.z)
@@ -310,7 +310,7 @@ function housingSkin(upper,dense=false){
    if(j)indices.push(last+j-1,last+j,lip+j,lip+j,lip+j-1,last+j-1)
  }
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex(indices);g.computeVertexNormals()
- g.setAttribute("color",new T.Float32BufferAttribute(colors,3));let skin=mesh(g,upper?gold.clone():black,0,0,0);if(upper){skin.material.vertexColors=true;skin.userData.seams=[seamLeft,seamRight];skin.userData.grid={rows:steps+1,cols:cols+1}}return skin
+ g.setAttribute("color",new T.Float32BufferAttribute(colors,3));g.userData.grid=[cols+1,steps+1];let skin=mesh(g,upper?gold.clone():black,0,0,0);if(upper){skin.material.vertexColors=true;skin.userData.seams=[seamLeft,seamRight];skin.userData.grid={rows:steps+1,cols:cols+1}}return skin
 }
 const bodyStart=S.children.length
 const cover=housingSkin(true),lowerHousing=housingSkin(false);cover.material.userData.batteryShell=true
@@ -465,7 +465,7 @@ connect(rimH.map(([x,y,z])=>[.96*x,Math.min(y-.55,171),Math.max(-69,z+2)]))
 connect(rimH.map(([x,y,z])=>[.93*x,168.3,Math.max(-68,z+4)]))
 let center=verts.length/3;verts.push(0,168.3,-62)
 outer.forEach((v,i)=>faces.push(v,outer[(i+1)%outer.length],center))
-let geometryH=new T.BufferGeometry();geometryH.setAttribute('position',new T.Float32BufferAttribute(verts,3));geometryH.setIndex(faces);geometryH.computeVertexNormals()
+let geometryH=new T.BufferGeometry();geometryH.setAttribute('position',new T.Float32BufferAttribute(verts,3));geometryH.userData.handleGrid=[N,M+1];geometryH.setIndex(faces);geometryH.computeVertexNormals()
 geometryH.addGroup(0,shellIndices,0);geometryH.addGroup(shellIndices,faces.length-shellIndices,1)
 mesh(geometryH,[gripPolymer,dark],0,0,0)
 for(const [x,z] of [[-5.7,-60],[5.7,-60],[0,-64]]){cyl(rub,x,168.4,z,1.88,.27);cyl(mat(0x020204),x,168.56,z,1.26,.14)}
@@ -931,9 +931,9 @@ function prepareMotionPass(w,h){const size=R.getDrawingBufferSize(new T.Vector2(
  const k=Math.min(1,Math.sqrt(295000/(size.x*size.y)));
  dragTarget.setSize(Math.max(1,Math.round(size.x*k)),Math.max(1,Math.round(size.y*k)));
  motionQuad.material.uniforms.bodyColor.value=bodyMotion.texture;
- motionQuad.material.uniforms.bodyDepth.value=bodyMotion.depthTexture;R.setRenderTarget(bodyMotion);R.clear();R.setRenderTarget(null);if(depthBacked){R.compile(motionScene,motionCamera);R.compile(movingPackScene,C)}motionCacheValid=false}
+ motionQuad.material.uniforms.bodyDepth.value=bodyMotion.depthTexture;if(depthBacked){R.setRenderTarget(dragTarget);R.clear();R.setRenderTarget(bodyMotion);R.clear();R.setRenderTarget(null)}if(depthBacked){R.compile(motionScene,motionCamera);R.compile(movingPackScene,C)}motionCacheValid=false}
 function keyForMotion(){return [a,b,zoom,aim.x,aim.y,aim.z,headYaw,...tiltMount.rotation.toArray(),tiltMount.position.y,...footState.map(q=>q.turn),...sideState.map(q=>q.turn),...rings.map(q=>q.turn),hd,hd&&interacting&&!batteryMoving,pressGroup.position.x,bodyMotion.width,bodyMotion.height].join(",")}
-function renderMotion(packOnly=false){
+let lastTriangles=0;function renderMotion(packOnly=false){
  if(!depthBacked){R.render(S,C);return}
  if(!packOnly){
  const target=interacting&&!batteryMoving&&fullTarget.width>dragTarget.width?dragTarget:fullTarget;
@@ -943,7 +943,7 @@ function renderMotion(packOnly=false){
  motionQuad.material.uniforms.bodyDepth.value=target.depthTexture;
  }}
  if(!packOnly&&keyForMotion()!==motionCacheKey)motionCacheValid=false;
- if(!motionCacheValid){finishHigh.value=hd&&(!interacting||batteryMoving)?1:0;const visible=batteryAssembly.visible,lv=lcd.visible,gv=screenGlass.visible;batteryAssembly.visible=lcd.visible=screenGlass.visible=false;R.setRenderTarget(bodyMotion);R.render(S,C);batteryAssembly.visible=visible;lcd.visible=lv;screenGlass.visible=gv;R.setRenderTarget(null);motionCacheValid=true;motionCacheKey=keyForMotion();bodyRenderCount++}
+ if(!motionCacheValid){finishHigh.value=hd&&(!interacting||batteryMoving)?1:0;const visible=batteryAssembly.visible,lv=lcd.visible,gv=screenGlass.visible;batteryAssembly.visible=lcd.visible=screenGlass.visible=false;R.setRenderTarget(bodyMotion);R.render(S,C);lastTriangles=R.info.render.triangles+movingParts.reduce((n,q)=>n+q.node.geometry.index.count/3,0)+6;batteryAssembly.visible=visible;lcd.visible=lv;screenGlass.visible=gv;R.setRenderTarget(null);motionCacheValid=true;motionCacheKey=keyForMotion();bodyRenderCount++}
  if(packOnly)batteryAssembly.updateMatrixWorld(true);else instrument.updateMatrixWorld(true);for(const q of movingParts){q.node.matrix.copy(q.root.matrixWorld);q.node.matrixWorldNeedsUpdate=true}
  for(const q of batteryLabels){q.node.matrix.copy(q.source.matrixWorld);q.node.matrixWorldNeedsUpdate=true}
  motionQuad.material.uniforms.high.value=hd&&!interacting&&!batteryMoving?1:0;motionQuad.material.uniforms.px.value.set(1/bodyMotion.width,1/bodyMotion.height);motionQuad.material.uniforms.units.value=2/(C.projectionMatrix.elements[5]*bodyMotion.height);
@@ -964,8 +964,53 @@ let shadow=footprint(350,400,.30,-35,-42,[[0,1],[.18,.93],[.44,.52],[.73,.14],[1
 shadow.rotation.order='YXZ';shadow.rotation.y=.54
 let a=.75,b=.22,zoom=1,aim=new T.Vector3(0,103,0)
 function cameraPose(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return false;C.aspect=w/h;C.updateProjectionMatrix();const d=480*Math.max(1,1/C.aspect)/zoom;C.position.set(aim.x+d*Math.sin(a)*Math.cos(b),aim.y+d*Math.sin(b),aim.z+d*Math.cos(a)*Math.cos(b));C.lookAt(aim);C.updateMatrixWorld(true);contact.visible=shadow.visible=b>0;return true}
-function activePartLevel(){return activeFoot?.kind==="foot"||zoom>2.6}
-function draw(){if(!cameraPose())return;if(!batteryMoving&&(!interacting||activePartLevel()))reflectLevel();renderMotion()}
+let activeFoot=null;function activePartLevel(){return activeFoot?.kind==="foot"||zoom>2.6}
+// Reuse attributes and transforms. Only swap the triangle lists during navigation.
+const motionMeshes=[];
+function buildMotionMesh(node){
+ if(!node.isMesh)return;
+ const src=node.geometry,p=src.parameters||{},idx=src.index;
+ if(!idx||idx.count<600)return;
+ let cols=src.userData.stride,rows=Infinity,dx=2,dy=1;
+ if(src.userData.grid){[cols,rows]=src.userData.grid;dy=3}
+ else if(src.userData.handleGrid){[cols,rows]=src.userData.handleGrid;dy=2}
+ else if(src.type==='LatheGeometry'){cols=p.points.length;dx=1;dy=p.segments>=120?3:2}
+ else if(src.type==='SphereGeometry'){cols=p.widthSegments+1;dy=2}
+ else if(src.type==='TubeGeometry'){cols=p.radialSegments+1;dx=1;dy=p.tubularSegments>400?3:2}
+ else if(src.type==='TorusGeometry'){cols=p.tubularSegments+1;dy=2}
+ else if(!cols)return;
+ const count=src.attributes.position.count;
+ rows=Math.min(rows,Math.floor(count/cols));
+ const remap=new Uint32Array(count);
+ for(let i=0;i<count;i++){
+ const x=i%cols,y=Math.floor(i/cols);
+ remap[i]=y>=rows?i:i-(x===cols-1?0:x%dx)-(y===rows-1?0:y%dy)*cols
+ }
+ const list=[],ids=idx.array,fast=new T.BufferGeometry();
+ const groups=src.groups.length?src.groups:[{start:0,count:ids.length,materialIndex:0}];
+ for(const group of groups){const start=list.length;
+ for(let i=group.start;i<group.start+group.count;i+=3){
+ const a=remap[ids[i]],b=remap[ids[i+1]],c=remap[ids[i+2]];
+ if(a!==b&&b!==c&&c!==a)list.push(a,b,c)
+ }
+ if(src.groups.length)fast.addGroup(start,list.length-start,group.materialIndex);
+ }
+ for(const [name,attr] of Object.entries(src.attributes))fast.setAttribute(name,attr);
+ fast.setIndex(list);fast.computeBoundingBox();fast.computeBoundingSphere();
+ motionMeshes.push({node,fast,original:src})
+}
+instrument.traverse(buildMotionMesh);
+function motionGeometry(on){
+ motionLight.value=on?1:0;
+ for(const item of motionMeshes){
+ if(on){item.original=item.node.geometry;item.node.geometry=item.fast}
+ else item.node.geometry=item.original
+ }
+}
+function draw(){if(!cameraPose())return;const fast=interacting&&!batteryMoving;
+ if(fast)motionGeometry(true);
+ try{if(!batteryMoving&&(!fast||activePartLevel()))reflectLevel();renderMotion()}
+ finally{if(fast)motionGeometry(false)}}
 
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const ratio=Math.max(.45,Math.min(hd?2:1,Math.max(hd?1.35:1,devicePixelRatio||1),Math.sqrt((hd?2000000:400000)/(w*h))));R.setDrawingBufferSize(w,h,ratio);prepareMotionPass(w,h);draw()}
 let lastSize='',resizeFrame=0;
@@ -976,9 +1021,11 @@ function fitStage(){
 new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(fitStage)}).observe(stage);
 fitStage()
 R.shadowMap.autoUpdate=false;
-el.addEventListener('webglcontextrestored',()=>location.reload());let activeFoot=null
+// Submit both motion buffers before accepting a first drag.
+interacting=true;draw();interacting=false;draw();
+el.addEventListener('webglcontextrestored',()=>location.reload());
 instrument.traverse(o=>{if(o.isMesh&&!o.geometry.boundingBox)o.geometry.computeBoundingBox()})
-function componentAt(e){const r=el.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);const hits=ray.intersectObjects(instrument.children,true).filter(h=>(()=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true})()),hit=hits[0];if(!hit)return null;let i=footKnobs.indexOf(hit.object);if(i>=0)return{kind:'foot',index:i};const nearSide=hits.find(h=>sideKnobs.includes(h.object)&&h.distance-hit.distance<9);if(nearSide)return{kind:'side',index:sideKnobs.indexOf(nearSide.object)};let o=hit.object;while(o){if(o===pressGroup)return{kind:'power'};const r=rings.findIndex(f=>f.node===o);if(r>=0)return{kind:'ring',index:r};if(o===batteryAssembly)return{kind:'battery'};o=o.parent}if(hit.object===lcd||hit.object===screenGlass)return{kind:'lcd'};if(!batteryOut&&hit.object===cover){const p=cover.worldToLocal(hit.point.clone()).applyMatrix4(restCoverMatrix);if(Math.abs(p.x-holeCx)<holeW&&Math.abs(p.z-holeCz)<holeL)return{kind:'battery'}}return null}
+function componentAt(e){const r=el.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);let raw;motionGeometry(true);try{raw=ray.intersectObjects(instrument.children,true)}finally{motionGeometry(false)}const hits=raw.filter(h=>(()=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true})()),hit=hits[0];if(!hit)return null;let i=footKnobs.indexOf(hit.object);if(i>=0)return{kind:'foot',index:i};const nearSide=hits.find(h=>sideKnobs.includes(h.object)&&h.distance-hit.distance<9);if(nearSide)return{kind:'side',index:sideKnobs.indexOf(nearSide.object)};let o=hit.object;while(o){if(o===pressGroup)return{kind:'power'};const r=rings.findIndex(f=>f.node===o);if(r>=0)return{kind:'ring',index:r};if(o===batteryAssembly)return{kind:'battery'};o=o.parent}if(hit.object===lcd||hit.object===screenGlass)return{kind:'lcd'};if(!batteryOut&&hit.object===cover){const p=cover.worldToLocal(hit.point.clone()).applyMatrix4(restCoverMatrix);if(Math.abs(p.x-holeCx)<holeW&&Math.abs(p.z-holeCz)<holeL)return{kind:'battery'}}return null}
 
 function cancelPart(){
  if(activeFoot?.kind==='power')pressGroup.position.x=0;
@@ -1027,7 +1074,7 @@ function switchShellLOD(){
  cover.geometry=(hd?shellHD:shellSD)[0];lowerHousing.geometry=(hd?shellHD:shellSD)[1];setBatteryHole(true);R.shadowMap.needsUpdate=true
 }
 document.getElementById('quality').addEventListener('click',e=>{if(batteryMoving)return;hd=!hd;switchShellLOD();if(hd&&!grainHD)grainHD=createGrain(1024);grainUniform.value=hd?grainHD:grainSD;finishHigh.value=hd?1:0;e.currentTarget.textContent=hd?'HD':'SD';e.currentTarget.title=hd?'Вернуться в SD':'Включить HD';e.currentTarget.setAttribute('aria-pressed',String(hd));updateEnvironment();fitStage()})
-window.southDebug={size:()=>new T.Box3().setFromObject(instrument,true).getSize(new T.Vector3()).toArray(),state:()=>({hd,zoom,a,b,lit,finish:finishHigh.value,textureSize:grainUniform.value.image.width,triangles:R.info.render.triangles}),levelDimensions:()=>new T.Box3().setFromObject(levelTarget,true).getSize(new T.Vector3()).toArray(),bubble:()=>levelBubble.position.toArray(),footTurns:()=>footState.map(f=>f.turn),at:(x,y)=>componentAt({clientX:x,clientY:y}),sideTurns:()=>sideState.map(f=>f.turn),ringTurns:()=>rings.map(f=>f.turn),roundDims:()=>[...footKnobs,...sideKnobs,largeEye,smallEye].map(o=>new T.Box3().setFromObject(o,true).getSize(new T.Vector3()).toArray()),screenDims:()=>new T.Box3().setFromObject(lcd,true).getSize(new T.Vector3()).toArray(),baySealCheck:()=>{const r=new T.Raycaster(),dirs=[[0,-1,0],[.7,-1,0],[-.7,-1,0],[0,-1,.7],[0,-1,-.7],[.7,-1,.7],[-.7,-1,-.7]],miss=[];let total=0;instrument.updateMatrixWorld(true);for(const dx of [-.8,-.4,0,.4,.8])for(const dz of [-.8,-.4,0,.4,.8])for(const d of dirs){const x=holeCx+dx*holeW,z=holeCz+dz*holeL,y=capSurface(x,z)+.5;const origin=yawMount.localToWorld(new T.Vector3(x,y,z)),dir=new T.Vector3(...d).transformDirection(yawMount.matrixWorld);r.set(origin,dir);total++;if(!r.intersectObject(cavity,true).length)miss.push([dx,dz,d])}return{total,miss:miss.length}},bayInfo:()=>({cut:batteryCut.value,vertices:bayGeo.attributes.position.count,faces:bayGeo.index.count/3,anim:batteryAnimStats,warm:motionCacheValid,movingDrawCalls:movingParts.length+batteryLabels.length+1,bodyRenders:bodyRenderCount}),mechanicalPose:()=>({tilt:tiltMount.rotation.toArray(),lift:tiltMount.position.y,yaw:headYaw}),ringPoints:()=>rings.map((f,i)=>{let point;if(i===2){const c=dialScale.worldToLocal(C.position.clone());c.y=0;c.setLength(67.28);point=dialScale.localToWorld(c)}else{const bb=new T.Box3().setFromObject(f.node,true);point=bb.getCenter(new T.Vector3());if(i===0){const local=f.node.worldToLocal(point.clone());local.x+=bb.getSize(new T.Vector3()).x*.36;point=f.node.localToWorld(local)}}const c=point.project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),powerState:()=>({powered,depth:pressGroup.position.x}),batteryState:()=>({out:batteryOut,moving:batteryMoving,lift:batteryAssembly.position.y,visible:capMesh.visible,geometry:capMesh.geometry.uuid,packGeometry:movingParts[0].node.geometry.uuid}),capCheck:()=>{const g=capMesh.geometry,edges=new Map();for(let i=0;i<g.index.count;i+=3){const t=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3],k=Math.min(a,b)+":"+Math.max(a,b);edges.set(k,(edges.get(k)||0)+1)}}return{faces:g.index.count/3,openEdges:[...edges.values()].filter(n=>n!==2).length}},batteryPoint:()=>{const c=new T.Box3().setFromObject(capMesh,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}},sidePoints:()=>sideKnobs.map(o=>{const c=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),powerPoint:()=>{const c=power.getWorldPosition(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}},footPoints:()=>footKnobs.map(o=>{const c=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),mirrorRay:()=>{let v=levelTarget.getWorldPosition(new T.Vector3()),n=normal,m=mirrorPane.getWorldPosition(new T.Vector3()),o=mirrorCamera.position,d=v.clone().sub(o),t=n.dot(m.clone().sub(o))/n.dot(d),hit=mirrorPane.worldToLocal(o.clone().addScaledVector(d,t));return {point:hit.toArray(),inside:Math.abs(hit.x)<=mirrorW/2&&Math.abs(hit.y)<=mirrorH/2}},lcdPoint:()=>{let p=lcd.getWorldPosition(new T.Vector3()).project(C),r=el.getBoundingClientRect();return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2}}}
+window.southDebug={size:()=>new T.Box3().setFromObject(instrument,true).getSize(new T.Vector3()).toArray(),state:()=>({hd,zoom,a,b,lit,finish:finishHigh.value,textureSize:grainUniform.value.image.width,triangles:lastTriangles}),levelDimensions:()=>new T.Box3().setFromObject(levelTarget,true).getSize(new T.Vector3()).toArray(),bubble:()=>levelBubble.position.toArray(),footTurns:()=>footState.map(f=>f.turn),at:(x,y)=>componentAt({clientX:x,clientY:y}),sideTurns:()=>sideState.map(f=>f.turn),ringTurns:()=>rings.map(f=>f.turn),roundDims:()=>[...footKnobs,...sideKnobs,largeEye,smallEye].map(o=>new T.Box3().setFromObject(o,true).getSize(new T.Vector3()).toArray()),screenDims:()=>new T.Box3().setFromObject(lcd,true).getSize(new T.Vector3()).toArray(),baySealCheck:()=>{const r=new T.Raycaster(),dirs=[[0,-1,0],[.7,-1,0],[-.7,-1,0],[0,-1,.7],[0,-1,-.7],[.7,-1,.7],[-.7,-1,-.7]],miss=[];let total=0;instrument.updateMatrixWorld(true);for(const dx of [-.8,-.4,0,.4,.8])for(const dz of [-.8,-.4,0,.4,.8])for(const d of dirs){const x=holeCx+dx*holeW,z=holeCz+dz*holeL,y=capSurface(x,z)+.5;const origin=yawMount.localToWorld(new T.Vector3(x,y,z)),dir=new T.Vector3(...d).transformDirection(yawMount.matrixWorld);r.set(origin,dir);total++;if(!r.intersectObject(cavity,true).length)miss.push([dx,dz,d])}return{total,miss:miss.length}},bayInfo:()=>({cut:batteryCut.value,vertices:bayGeo.attributes.position.count,faces:bayGeo.index.count/3,anim:batteryAnimStats,warm:motionCacheValid,movingDrawCalls:movingParts.length+batteryLabels.length+1,bodyRenders:bodyRenderCount}),mechanicalPose:()=>({tilt:tiltMount.rotation.toArray(),lift:tiltMount.position.y,yaw:headYaw}),ringPoints:()=>rings.map((f,i)=>{let point;if(i===2){const c=dialScale.worldToLocal(C.position.clone());c.y=0;c.setLength(67.28);point=dialScale.localToWorld(c)}else{const bb=new T.Box3().setFromObject(f.node,true);point=bb.getCenter(new T.Vector3());if(i===0){const local=f.node.worldToLocal(point.clone());local.x+=bb.getSize(new T.Vector3()).x*.36;point=f.node.localToWorld(local)}}const c=point.project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),powerState:()=>({powered,depth:pressGroup.position.x}),batteryState:()=>({out:batteryOut,moving:batteryMoving,lift:batteryAssembly.position.y,visible:capMesh.visible,geometry:capMesh.geometry.uuid,packGeometry:movingParts[0].node.geometry.uuid}),capCheck:()=>{const g=capMesh.geometry,edges=new Map();for(let i=0;i<g.index.count;i+=3){const t=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3],k=Math.min(a,b)+":"+Math.max(a,b);edges.set(k,(edges.get(k)||0)+1)}}return{faces:g.index.count/3,openEdges:[...edges.values()].filter(n=>n!==2).length}},batteryPoint:()=>{const c=new T.Box3().setFromObject(capMesh,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}},sidePoints:()=>sideKnobs.map(o=>{const c=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),powerPoint:()=>{const c=power.getWorldPosition(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}},footPoints:()=>footKnobs.map(o=>{const c=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),mirrorRay:()=>{let v=levelTarget.getWorldPosition(new T.Vector3()),n=normal,m=mirrorPane.getWorldPosition(new T.Vector3()),o=mirrorCamera.position,d=v.clone().sub(o),t=n.dot(m.clone().sub(o))/n.dot(d),hit=mirrorPane.worldToLocal(o.clone().addScaledVector(d,t));return {point:hit.toArray(),inside:Math.abs(hit.x)<=mirrorW/2&&Math.abs(hit.y)<=mirrorH/2}},lcdPoint:()=>{let p=lcd.getWorldPosition(new T.Vector3()).project(C),r=el.getBoundingClientRect();return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2}}}
 capMesh.visible=pack.visible=cavity.visible=true;R.compile(S,C);document.getElementById('loading').hidden=true;bootButtons.forEach(b=>b.disabled=false);document.documentElement.dataset.southReady='true'
 }catch(e){console.error(e);document.getElementById('loading').hidden=true;document.getElementById('stage').classList.add('no3d');document.documentElement.dataset.southReady='error'}}
 </script>
