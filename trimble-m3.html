@@ -19,12 +19,12 @@ html.boot44 body>*:not(#startup44){visibility:hidden!important}
 #startup44 strong{font:750 clamp(21px,4vmin,30px) system-ui;letter-spacing:-.7px}
 #startup44 video{display:block;width:min(90vw,60dvh,410px);height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
 #startup44 small{position:static;display:block;font:14px system-ui;color:#375962}
-#startup44 i{display:block;height:5px;width:min(60vw,270px);background:#bdcfd5;overflow:hidden;border-radius:4px}
-#startup44 i:before{content:"";display:block;width:35%;height:100%;background:#007468;animation:prepBuild 1s ease-in-out infinite alternate}
+#startup44 i{display:block;height:5px;width:min(80vw,410px);transform:none;transition:none;background:#bdcfd5;overflow:hidden;border-radius:4px}
+#startup44 i:before{content:"";display:block;width:100%;height:100%;background:#007468;transform-origin:left;transform:scaleX(var(--loaded,.05));transition:transform .16s ease-out}
 @keyframes prepBuild{to{transform:translateX(186%)}}
 #startup44:not(.playing) video{position:absolute;opacity:0}
 #startup44.playing i{display:none}
-@media(prefers-reduced-motion:reduce){#startup44 i:before{animation:none;width:100%}}
+@media(prefers-reduced-motion:reduce){#startup44 i:before{transition:none;width:100%}}
 </style>
 <div id="startup44" role="status" aria-label="Загрузка Trimble M3">
 <strong>Trimble M3</strong><i></i>
@@ -64,12 +64,12 @@ html.boot44 body>*:not(#startup44){visibility:hidden!important}
   cover.querySelector('i').style.display='none';cover.classList.add('playing')
  }
 
- window.stage44=()=>{}
+ window.stage44=value=>cover.style.setProperty('--loaded',String(value))
  function readyResolve99(){
   if(done)return
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||clip.error)return close()
   limit=setTimeout(close,11500)
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!done)clip.play().catch(close)}))
+  setTimeout(()=>{if(!done)clip.play().catch(close)},210)
  }
  window.launch44=(menu,show)=>{readyResolve99()
   stage44(1)
