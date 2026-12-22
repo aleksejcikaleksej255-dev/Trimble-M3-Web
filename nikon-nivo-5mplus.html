@@ -1350,9 +1350,10 @@ cyl(lower,rim,0,0,6,9,14);const azWheel=wheel(lower,0,0,16,14.3,8.5,48)
 azWheel.traverse(o=>{if(o.isMesh)o.userData.part='azKnob'})
 
 // Optical plummet with continuous fluted flange & ocular barrel + internal crosshair reticle shader!
-const pl=group(head,53.5,103.5,-49.2)
+const pl=group(head,53.5,104.7,-51.35)
 pl.rotation.order='YXZ';pl.rotation.y=2.40;pl.rotation.x=.16
-cyl(pl,grey,0,0,1.5,11.8,14.5,'z',10.6)
+cyl(pl,grey,0,0,-1.25,11.8,20,'z',10.6)
+cyl(pl,rim,0,0,8.85,10.05,.48)
 cyl(pl,black,0,0,12.5,9.4,10.5)
 const plFlange=wheel(pl,0,0,19.2,12.8,3.4,56)
 tor(pl,rim,0,0,17.4,10.0,.35)
@@ -1538,7 +1539,15 @@ for(const side of [-1,1]){
 }
 
 // 4-Layer Face 2 Circular Plate Spirit Bubble Vial — full 360° unobstructed clearance inside enlarged dish!
+// Horizontal cast seat tying the level cup into the sloped back panel.
 const level=group(head,46.8,86.2,-66.8)
+const saddle=new T.Shape()
+saddle.moveTo(-9.45,8);saddle.lineTo(-9.45,0);saddle.absarc(0,0,9.45,P,2*P,false)
+saddle.lineTo(9.45,8);saddle.closePath()
+const shelf=new T.ExtrudeGeometry(saddle,{depth:3.75,bevelSegments:4,bevelSize:.52,bevelThickness:.52,curveSegments:36})
+add(level,shelf,grey,0,-6.84,0).rotation.x=P/2
+cyl(level,grey,0,-11.9,0,7.65,3,'y',8.65)
+
 cyl(level,grey,0,-3.2,0,9.1,7.0,'y');cyl(level,rim,0,.5,0,8.7,.75,'y')
 // Layer 1: Fluorescent yellow-green spirit fluid
 cyl(level,m(0xb9da6c,.24,.04),0,1.02,0,8.0,.45,'y')
