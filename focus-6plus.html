@@ -834,8 +834,8 @@ for(const sign of [-1,1]){
 }
 const lower=group(head,68,78,38);lower.rotation.y=P/2
 cyl(lower,rim,0,0,6,9,14);const azWheel=wheel(lower,0,0,16,14.3,8.5)
-const pl=group(head,56,102,-46);pl.rotation.y=2.464
-cyl(pl,white,0,0,3,13.2,20);cyl(pl,black,0,0,16,10.6,13);wheel(pl,0,0,25,11.2,7.5);tor(pl,rim,0,0,20,10.65,.44);cyl(pl,black,0,0,31,9.3,6);cyl(pl,gap,0,0,35,8.7,7);cyl(pl,m(0x12162b,.11,.44),0,0,38.58,5.7,.25)
+const pl=group(head,56,104,-48.5);pl.rotation.y=2.464
+cyl(pl,white,0,0,1.5,13.2,23);cyl(pl,rim,0,0,13.16,11.38,.36);cyl(pl,black,0,0,16,10.6,13);wheel(pl,0,0,25,11.2,7.5);tor(pl,rim,0,0,20,10.65,.44);cyl(pl,black,0,0,31,9.3,6);cyl(pl,gap,0,0,35,8.7,7);cyl(pl,m(0x12162b,.11,.44),0,0,38.58,5.7,.25)
 tor(pl,rim,0,0,38.61,6.1,.42)
 tor(pl,black,0,0,38.8,4.8,.46)
 cyl(pl,m(0x243546,.12,.58),0,0,38.92,4.32,.42)
@@ -950,7 +950,12 @@ const curve=line.getSpacedPoints(90).map(v=>{
  return pt?head.worldToLocal(pt):new T.Vector3(-49+v.x,152+v.y,40)
 })
 add(head,new T.TubeGeometry(new T.CatmullRomCurve3(curve.slice(0,-1),true),100,.21,6,true),rim,0,0,0)
-const level=group(head,47,83,-53.8)
+const level=group(head,47,85,-66.8)
+const shelfProfile=new T.Shape()
+shelfProfile.moveTo(-10.7,12);shelfProfile.lineTo(-10.7,0);shelfProfile.absarc(0,0,10.7,P,2*P,false)
+shelfProfile.lineTo(10.7,12);shelfProfile.closePath()
+const cradle=new T.ExtrudeGeometry(shelfProfile,{depth:4.2,bevelSegments:5,bevelSize:.55,bevelThickness:.55,curveSegments:40})
+add(level,cradle,white,0,-7.2,0).rotation.x=P/2
 cyl(level,white,0,-3,0,10.6,8,'y');cyl(level,rim,0,1,0,10,.8,'y')
 cyl(level,m(0xb9cdbf,.14),0,1.52,0,9.1,.4,'y')
 tor(level,black,0,1.82,0,4,.22).rotation.x=P/2
