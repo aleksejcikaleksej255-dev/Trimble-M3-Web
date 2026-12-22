@@ -689,7 +689,7 @@ R.toneMapping=T.NeutralToneMapping||T.ACESFilmicToneMapping;R.toneMappingExposur
 S.environment=studioEnv.texture
 S.add(new T.HemisphereLight(0xfffaff,0xa0adbc,.23))
 function light(x,y,z,p,c){let l=new T.DirectionalLight(c,p);l.position.set(x,y,z);l.target.position.y=150;S.add(l,l.target);return l}
-let key=light(-260,550,340,1.47,0xfff6e8);key.castShadow=true;key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-240,right:240,top:240,bottom:-240,near:10,far:950});key.shadow.normalBias=.25;key.shadow.bias=-.0002
+let key=light(-260,550,340,1.47,0xfff6e8);key.castShadow=true;key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-240,right:240,top:240,bottom:-240,near:10,far:950});key.shadow.normalBias=.48;key.shadow.bias=-.00038
 light(190,420,-310,1.35,0xe3edff);light(280,160,240,.42,0xffffff)
 const shade=document.createElement('canvas');shade.width=shade.height=768
 const ctx=shade.getContext('2d')
@@ -713,7 +713,8 @@ const aoMat=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:{col
 varying vec2 st;
 void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
 varying vec2 st;
-uniform sampler2D colorBuf,zBuf;
+uniform sampler2D colorBuf;
+uniform highp sampler2D zBuf;
 uniform mat4 invProj;
 uniform vec2 pixel;
 uniform float focusPx;
@@ -748,8 +749,10 @@ void main(){
  gl_FragColor.rgb*=gl_FragColor.a;
 }`})
 quadScene.add(new T.Mesh(new T.PlaneGeometry(2,2),aoMat))
+// Avoid mobile depth-texture quantization and multisample depth resolve artifacts.
+const directStudio=matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 function drawStudio(){
- if(!R.capabilities.isWebGL2){R.render(S,C);return}
+ if(directStudio||!R.capabilities.isWebGL2){R.render(S,C);return}
  R.getDrawingBufferSize(sizePix)
  target.setSize(sizePix.x,sizePix.y)
  aoMat.uniforms.pixel.value.set(1/sizePix.x,1/sizePix.y)
@@ -758,7 +761,7 @@ function drawStudio(){
 }
 
 let a=.66,b=.115,y=153,z=1,pending=false
-function render(){pending=false;let r=stage.clientWidth/stage.clientHeight;C.aspect=r;C.updateProjectionMatrix();let d=Math.max(724,482/r)/z;C.position.set(Math.sin(a)*Math.cos(b)*d,y+Math.sin(b)*d,Math.cos(a)*Math.cos(b)*d);C.lookAt(0,y,0);patch.visible=b>0;drawStudio()}
+function render(){pending=false;let r=stage.clientWidth/stage.clientHeight;C.aspect=r;let d=Math.max(724,482/r)/z;C.near=Math.max(7,d-460);C.far=d+480;C.updateProjectionMatrix();C.position.set(Math.sin(a)*Math.cos(b)*d,y+Math.sin(b)*d,Math.cos(a)*Math.cos(b)*d);C.lookAt(0,y,0);patch.visible=b>0;drawStudio()}
 function redraw(){if(!pending){pending=true;requestAnimationFrame(render)}}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setDrawingBufferSize(w,h,Math.min(2,Math.max(1.65,devicePixelRatio),Math.sqrt(2350000/(w*h))));redraw()}
 new ResizeObserver(resize).observe(stage)
