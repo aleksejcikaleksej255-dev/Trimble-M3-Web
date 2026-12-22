@@ -10,6 +10,8 @@
 </style>
 <style>.tools{flex-wrap:wrap}button{touch-action:manipulation}
 @media(max-width:680px),(max-height:520px){.tools button{padding:7px 8px;font-size:12px}.tools{gap:4px}nav button{min-height:34px}}
+#baseTools button{min-width:0;padding:7px 5px;font-size:12px;flex:1;max-width:160px}
+#baseTools{flex-wrap:nowrap}
 </style><header><a href="index.html">‹ Приборы</a><b>FOCUS 6+ 5″</b><span>Spectra Precision</span></header>
 <main id="stage"><svg id="vial" hidden viewBox="-35 -35 70 70" role="img" aria-label="Круглый уровень"><circle r="33" fill="#20424e"/><circle r="29" fill="#d2e8cd" stroke="#fff"/><circle r="15" fill="none" stroke="#233f38" stroke-width="1.5"/><g id="air"><circle r="10" fill="#ffffff85" stroke="#4b7972" stroke-width="1.4"/><circle cx="-3" cy="-4" r="3" fill="white"/></g></svg></main>
 <small id="hint" role="status"></small>
@@ -1062,7 +1064,7 @@ function refresh(){
  handleLiftKey.hidden=!(b0&&b1);handleLiftKey.textContent=handleOff?'Поставить ручку':'Снять ручку'
 
  release.textContent=unlocked?'Закрыть зажим':'Открыть зажим'
- release.disabled=lift>0;document.getElementById('seatView').hidden=!lift;liftKey.hidden=!unlocked;liftKey.textContent=lift?'Установить':'Поднять прибор'
+ release.disabled=lift>0;document.getElementById('seatView').hidden=!unlocked;document.getElementById('seatView').disabled=!lift;liftKey.hidden=!unlocked;liftKey.textContent=lift?'Установить':'Поднять прибор'
  const e=bays[active]
  bayKey.textContent=e.open?'Закрыть отсек':'Открыть отсек'
  cellKey.hidden=!e.open;cellKey.textContent=e.out?'Вставить батарею':'Вынуть батарею'
@@ -1070,18 +1072,13 @@ function refresh(){
 function toggleLock(){
  if(busy||lift)return
  unlocked=!unlocked
- tween(410,t=>{const q=unlocked?t:1-t;baseRig.lever.rotation.z=q*1.42},()=>tip(unlocked?'Потяните прибор вверх или трегер вниз':'Прибор закреплён'))
+ tween(410,t=>{const q=unlocked?t:1-t;baseRig.lever.rotation.z=q*1.42},()=>tip(unlocked?'Ведите корпус вверх':'Прибор закреплён'))
 }
-function moveHead(){
- if(busy||!unlocked)return
- const from=lift,to=1-lift,Y=y,Z=z,B=b
- tween(920,t=>{
-  lift=from+(to-from)*t
-  y=Y+( (to?72:43)-Y)*t
-  z=Z+((to?1.52:1.54)-Z)*t
-  b=B+(to?.64-B:.08-B)*t
- },()=>tip(to?'Нажмите «Сменить ракурс», чтобы увидеть штифты':'Закройте зажим трегера'))
+function settleLift(to){
+ const start=lift
+ tween(100+320*Math.abs(to-start),t=>{lift=start+(to-start)*t},()=>{lift=to;tip(to?'Потяните прибор вниз':'Прибор на трегере')})
 }
+function moveHead(){if(!busy&&unlocked)settleLift(lift?0:1)}
 function openBay(e){
  if(busy)return
  if(e===bays[1]&&usbOpen)return tip('Сначала закройте USB')
@@ -1103,10 +1100,15 @@ function takeCell(e){
   e.pack.position.copy(e.seat).y+=86*(out?t:1-t)
  },()=>{e.out=+out;tip(out?'Коснитесь аккумулятора для установки':'Аккумулятор установлен')})
 }
+function settleFlap(to){
+ const start=usbFlap.rotation.x
+ tween(100+150*Math.abs(to*1.68-start),t=>{usbFlap.rotation.x=start+(to*1.68-start)*t},()=>{
+  usbOpen=to;tip(to?'Нажмите на порт для подключения флешки':'Заглушка USB закрыта')
+ })
+}
 function toggleUsb(){
  if(busy||!usbFlap)return;if(bays[1].open)return tip('Сначала закройте отсек аккумулятора');if(usbDriveIn)return tip('Сначала извлеките флешку')
- const opening=!usbOpen
- tween(380,t=>{usbFlap.rotation.x=(opening?t:1-t)*1.68},()=>{usbOpen=+opening;tip(opening?'Порт USB Type-A открыт · 4 контакта видны':'Заглушка USB закрыта')})
+ settleFlap(1-usbOpen)
 }
 function toggleUsbDrive(){
  if(busy||!usbOpen||!usbDrive)return;if(bays[1].out)return tip('Сначала вставьте аккумулятор')
@@ -1127,19 +1129,19 @@ const views=[[.66,.115,153,1],[0,-.32,88,2],[P,.025,192,1.42],[1.37,.32,132,1.10
 function view(i){
  if(busy)return
  ;[a,b,y,z]=views[i];if(i===0&&lift){y+=43.5;z=.79}else if(i!==4)y+=87*lift
- if(i===4&&lift){b=.64;y=72;z=1.52}if(i!==4)a+=head.rotation.y;handleTools.hidden=i!==6;usbKey.hidden=i!==3;if(i===6&&handleOff){y+=30;z=1.38}
+ if(i!==4)a+=head.rotation.y;handleTools.hidden=i!==6;usbKey.hidden=i!==3;if(i===6&&handleOff){y+=30;z=1.38}
  active=i===5?0:1
  document.querySelectorAll('[data-v]').forEach(k=>k.setAttribute('aria-pressed',+k.dataset.v===i))
  document.getElementById('vial').toggleAttribute('hidden',i!==4)
  document.querySelector('#baseTools').hidden=i!==4
  document.querySelector('#batTools').hidden=i!==3&&i!==5
- tip(i===6?'Ослабьте оба винта, чтобы снять ручку':i===4?'Ведите по колесу винта или нажмите на рычаг с треугольником':i===3?'Коснитесь заглушки USB или защёлки аккумулятора':i===5?'Коснитесь чёрной защёлки или крышки':i===7?'Пузырёк показывает наклон прибора':'Фон — обзор · Труба — наклон · Два пальца — масштаб')
+ tip(i===6?'Ослабьте оба винта, чтобы снять ручку':i===4?'Ведите по колесу винта или нажмите на рычаг с треугольником':i===3?'Потяните крышку USB вниз или нажмите на неё':i===5?'Коснитесь чёрной защёлки или крышки':i===7?'Пузырёк показывает наклон прибора':'Фон — обзор · Труба — наклон · Два пальца — масштаб')
  refresh();redraw()
 }
 for(const btn of document.querySelectorAll('[data-v]'))btn.onclick=()=>view(+btn.dataset.v)
 document.getElementById('seatView').onclick=()=>{
  if(!lift||busy)return
- const under=b>=0; b=under?-.66:.64;y=under?122:72;z=1.62
+ const under=b>.35; b=under?-.66:.64;y=under?122:72;z=1.62
  tip(under?'Основание прибора и три установочных штифта':'Трегер и три посадочных гнезда');redraw()
 }
 release.onclick=toggleLock;liftKey.onclick=moveHead;bayKey.onclick=()=>openBay(bays[active]);cellKey.onclick=()=>takeCell(bays[active])
@@ -1159,6 +1161,7 @@ function scale(v){z=T.MathUtils.clamp(z*v,.64,4.6);redraw()}
 function distance(){let [u,v]=pts.values();return v?Math.hypot(u.x-v.x,u.y-v.y):0}
 el.onpointerdown=e=>{
  if(busy)return
+ if(pts.size)endDrag(true)
  el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);moving=gesture=null;if(pts.size>1)return
  const q=el.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.x-q.left)/q.width*2-1,1-2*(e.y-q.top)/q.height),C)
  root.updateMatrixWorld(true)
@@ -1166,7 +1169,12 @@ el.onpointerdown=e=>{
  for(;o;o=o.parent){
   if(o.userData.usb||o.userData.socket||o.userData.boltIndex!==undefined||o===tube||feet.includes(o)||o.userData.knob||o.userData.cell||o.userData.bay||o===baseRig.lever||o===head||o===stand||o===upperBase||o===carrier){moving=o;break}
  }
- gesture={x:e.x,y:e.y,drag:false}
+ gesture={x:e.x,y:e.y,drag:false,start:lift,flap:usbOpen}
+ if(unlocked&&moving&&[head,stand,upperBase,carrier].includes(moving)){
+  const center=carrier.getWorldPosition(new T.Vector3())
+  const hi=center.clone();hi.y+=87
+  gesture.range=Math.max(60,Math.abs(hi.project(C).y-center.project(C).y)*q.height/2)
+ }
 }
 el.onpointermove=e=>{
  const u=pts.get(e.pointerId);if(!u)return
@@ -1175,7 +1183,20 @@ el.onpointermove=e=>{
  if(!gesture)return
  const dx=e.x-u.x,dy=e.y-u.y,sy=e.y-gesture.y,sx=e.x-gesture.x
  if(!gesture.drag&&Math.hypot(sx,sy)<4)return
+ if(!gesture.drag){
+  if(moving?.userData.usb&&moving!==usbDrive){
+   gesture.mode='flap'
+   if(usbDriveIn||bays[1].open){gesture=null;tip(usbDriveIn?'Сначала извлеките флешку':'Сначала закройте отсек');return}
+  }else if(gesture.range&&Math.abs(sy)>Math.abs(sx))gesture.mode='lift'
+ }
  gesture.drag=true
+ if(gesture.mode==='flap'){
+  usbFlap.rotation.x=1.68*climb(gesture.flap+sy/52);applyRig();return
+ }
+ if(gesture.mode==='lift'){
+  const dir=moving===stand||moving===upperBase?1:-1
+  lift=climb(gesture.start+dir*sy/gesture.range);applyRig();return
+ }
  const step=Math.abs(dx)>=Math.abs(dy)?dx:-dy
  if(feet.includes(moving)){
   const i=feet.indexOf(moving);turns[i]=T.MathUtils.clamp(turns[i]+step/132,-4,4)
@@ -1188,16 +1209,24 @@ el.onpointermove=e=>{
   if(moving===altWheel)tube.rotation.x-=step*.002
  }else if(moving===baseRig.lever){
   if(Math.abs(step)>0&&Math.hypot(sx,sy)>16){gesture=null;toggleLock()}
- }else if(unlocked&&moving&&[head,stand,upperBase,carrier].includes(moving)&&Math.abs(sy)>Math.abs(sx)){
-  const dir=(moving===stand||moving===upperBase)?1:-1
-  if(sy*dir*(lift?-1:1)>18){gesture=null;moveHead()}
  }else if(moving?.userData.cell&&Math.abs(sy)>18){gesture=null;takeCell(moving.userData.cell)}
  else if(moving?.userData.bay&&Math.abs(sx)>18&&Math.abs(sx)>Math.abs(sy)){gesture=null;openBay(moving.userData.bay)}
  else if(moving===head&&Math.abs(sx)>Math.abs(sy)){head.rotation.y+=dx*.009}
  else{a-=dx*.009;b=T.MathUtils.clamp(b+dy*.009,-1.55,1.55);redraw();return}
  applyRig()
 }
+function endDrag(cancel){
+ if(gesture?.mode==='lift'){
+  const start=gesture.start
+  settleLift(cancel||Math.abs(lift-start)<.15?start:1-start)
+ }else if(gesture?.mode==='flap'){
+  const start=gesture.flap
+  settleFlap(cancel||Math.abs(usbFlap.rotation.x/1.68-start)<.32?start:1-start)
+ }
+}
 function finish(e){
+ if(!pts.has(e.pointerId))return
+ endDrag(e.type!=='pointerup')
  const tap=gesture&&!gesture.drag&&e.type==='pointerup'&&pts.size===1&&!busy
  pts.delete(e.pointerId);gesture=null
  if(tap){
@@ -1207,7 +1236,7 @@ function finish(e){
   else if(moving===baseRig.lever)toggleLock()
   else if(moving?.userData.cell)takeCell(moving.userData.cell)
   else if(moving?.userData.bay)openBay(moving.userData.bay)
-  else if(unlocked&&[head,carrier,stand,upperBase].includes(moving))moveHead()
+  else if(unlocked&&[head,carrier,stand,upperBase].includes(moving))tip(lift?'Ведите корпус вниз':'Ведите корпус вверх')
   else if(feet.includes(moving))tip('Ведите по винту вправо или влево')
  }
  moving=null
