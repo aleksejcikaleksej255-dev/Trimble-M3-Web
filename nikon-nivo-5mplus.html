@@ -15,7 +15,7 @@ button,header a{touch-action:manipulation}
 </style><header><a href="index.html">‹ Приборы</a><b>Nivo 5.M+</b><span>Nikon · HD Studio</span></header>
 <main id="stage"><svg id="vial" hidden viewBox="-35 -35 70 70" role="img" aria-label="Круглый уровень"><circle r="33" fill="#20424e"/><circle r="29" fill="#d2e8cd" stroke="#fff"/><circle r="15" fill="none" stroke="#233f38" stroke-width="1.5"/><g id="air"><circle r="10" fill="#ffffff85" stroke="#4b7972" stroke-width="1.4"/><circle cx="-3" cy="-4" r="3" fill="white"/></g></svg></main>
 <small id="hint" role="status"></small>
-<div class="tools" id="baseTools" hidden><button id="release">Открыть зажим</button><button id="lift" hidden>Поднять прибор</button></div>
+<div class="tools" id="baseTools" hidden><button id="release">Открыть зажим</button><button id="lift" hidden>Поднять прибор</button><button id="seatView" hidden>Сменить ракурс</button></div>
 <div class="tools" id="batTools" hidden><button id="bayKey">Открыть отсек</button><button id="cellKey" hidden>Вынуть батарею</button><button id="usbKey" hidden>Открыть USB</button><button id="usbDriveKey" hidden>Вставить флешку</button></div>
 <div class="tools" id="pwrTools" hidden><button id="pwrKey">Включить экран</button><button id="lightKey" hidden>Подсветка</button><button id="dspKey" hidden>DSP (экран)</button><button id="modeKey" hidden>Режим NP/PR</button></div>
 <div class="tools" id="handleTools" hidden><button id="boltLKey">Ослабить винт 1</button><button id="boltRKey">Ослабить винт 2</button><button id="handleLiftKey" hidden>Снять ручку</button></div>
@@ -583,14 +583,13 @@ function buildBase(parent){
  plate(pathRounded(70.4,58,18,12,10.5),casting,0,9.3,1.15);
  plate(pathRounded(70.4,58,18,12,10.5),satin,9.3,1.3,.32);
  lathe(fixed,zinc,[[10.1,10.4],[35.3,10.4],[35.8,10.85],[35.8,15.2],[35.25,15.65],[10.1,15.65],[10.1,10.4]]);
- drum(fixed,black,16.25,35.18,1.35);
- lathe(fixed,steel,[[0,16.88],[35.6,16.88],[35.8,21.98],[35.25,22.43],[0,22.43]]);
+ lathe(fixed,satin,[[10,15.65],[35,15.65],[35,16.92],[10,16.92],[10,15.65]])
+ lathe(fixed,steel,[[10,16.92],[35.6,16.92],[35.8,21.98],[35.25,22.43],[10,22.43],[10,16.92]])
  lathe(fixed,gilt,[[10.7,.1],[8,.1],[7.54,.8],[7.54,10.9],[10.72,10.9],[10.7,.1]]);
- drum(fixed,black,10.9,8,.35);
+
  // 11 true helical internal 5/8"-11 tripod mounting threads inside central bore (Trimble M3 HD line 7380!)
  const boreThread=helicalRingGeo(7.5,.28,1.15,44)
  for(let i=0;i<11;i++){let a=add(fixed,boreThread,steel,0,0.9+i*0.92);a.rotation.x=P/2}
- lathe(fixed,satin,[[0,22.35],[30.1,22.35],[30.7,22.8],[31.3,23.3],[31.3,27.7],[0,27.7]]);
  const upper=group(fixed,"Наклон трегера");baseRig.upper=upper
  const top=new T.Shape()
  for(let i=0;i<3;i++){
@@ -601,8 +600,31 @@ function buildBase(parent){
   top.bezierCurveTo(...to(15,59),...to(13,50),...to(20,46))
   top.bezierCurveTo(...to(33,36),...to(47,17),...to(49.837,-5.68))
  }
- top.closePath();upper.add(plate(top,casting,26.8,15.2,1.05))
- // 4-Layer Tribrach Circular Spirit Bubble Vial with 3D Meniscus & Clear Convex Glass Dome!
+ // M3-style receiver. Extrusion uses shape XY as local XZ.
+ top.closePath()
+ const bore=(shape,x,z,r)=>{const h=new T.Path();h.absarc(x,z,r,0,2*P,true);shape.holes.push(h)}
+ const inner=new T.Path(),delta=Math.asin(9/41.35),keyAngle=-P/6
+ inner.absarc(0,0,41.35,keyAngle+delta,keyAngle-delta,false)
+ const corner=(x,z)=>inner.lineTo(x*Math.cos(keyAngle)-z*Math.sin(keyAngle),x*Math.sin(keyAngle)+z*Math.cos(keyAngle))
+ corner(45.65,-9);corner(45.65,9);inner.closePath();top.holes.push(inner)
+ upper.add(plate(top,casting,26.8,16.25,.48))
+ const bed=new T.Shape()
+ bed.absarc(0,0,41.35,0,P*2,false)
+ bore(bed,0,0,17.2)
+ const seats=[]
+ for(let j=0;j<3;j++){
+  const t=(j*120+30)*P/180,x=29.295*Math.sin(t),z=-29.295*Math.cos(t)
+  seats.push([x,z]);bore(bed,x,z,5.63)
+ }
+ upper.add(plate(bed,satin,26.8,8.48,.14))
+ const keyFloor=group(upper,'Дно паза');keyFloor.rotation.y=P/6
+ add(keyFloor,new T.BoxGeometry(5.3,8.48,17.9),satin,42.68,31.04)
+ function collar(p,material,hi,r,ri,h){
+  const lo=hi-h,d=Math.min(.16,h*.24,(r-ri)*.25)
+  return lathe(p,material,[[ri,lo],[r-d,lo],[r,lo+d],[r,hi-d],[r-d,hi],[ri+d,hi],[ri,hi-d],[ri,lo]])
+ }
+ collar(upper,steel,35.35,18.3,17.15,.42)
+ collar(upper,black,35.38,40.5,38.85,.32)
  const ring=group(upper,'Круглый уровень трегера')
  ring.position.set(24,0,-55)
  drum(ring,casting,31.2,11.2,8.4)
@@ -628,28 +650,28 @@ function buildBase(parent){
  brace.position.set(20,0,-44);drum(brace,casting,31.2,9.5,8.4)
  const lug=group(upper,'Боковой фиксатор');lug.rotation.y=Math.PI+.105
  forward(lug,casting,34.2,49,8,9);forward(lug,satin,34.2,54,7,3)
- upper.add(lathe(fixed,black,[[0,41.9],[45,41.9],[46,42.4],[46,43.35],[0,43.35]]));
  const shoe=group(upper,"Основание прибора");baseRig.shoe=shoe
- lathe(shoe,casting,[[0,43.2],[51,43.2],[52,43.8],[53.4,57.4],[53,58],[0,58]],128);
- // Machined Alidade Underside Interface (visible when lifted off tribrach! Trimble M3 HD lines 10655-10678)
- function makeCollar(parent,r,inside,h,m,y){
-  const sh=new T.Shape(),ho=new T.Path()
-  sh.absarc(0,0,r,0,P*2,false);ho.absarc(0,0,inside,0,P*2,true);sh.holes.push(ho)
-  const o=add(parent,new T.ExtrudeGeometry(sh,{depth:h,curveSegments:40,bevelEnabled:false}),m,0,y,0)
-  o.rotation.x=P/2;return o
+ lathe(shoe,casting,[[0,43.32],[51,43.32],[52,43.92],[53.4,57.4],[53,58],[0,58]],128)
+ collar(shoe,black,43.35,40.5,15,1.05)
+ collar(shoe,satin,42.3,36.64,15,5.56)
+ collar(shoe,casting,36.74,35.84,16.75,.81)
+ collar(shoe,steel,35.93,20.7,17.4,.51)
+ collar(shoe,black,42.32,16.62,13.61,6.98)
+ collar(shoe,zinc,43.34,13.7,7.56,1.15)
+ drum(shoe,black,43.15,7.6,.38)
+ const key=group(shoe,'Установочный выступ');key.rotation.y=P/6
+ add(key,new T.BoxGeometry(10.1,7.12,16.42),casting,39.6,39.76)
+ for(const [x,z] of seats){
+  const socket=group(upper,'Втулка гнезда');socket.position.set(x,0,z)
+  collar(socket,steel,35.37,5.55,4.81,7.64)
+  const stud=group(shoe,'Установочный штифт');stud.position.set(x,0,z)
+  drum(stud,zinc,35.65,5.85,.56)
+  drum(stud,steel,34.13,4.21,2.48)
+  drum(stud,satin,31.365,2.97,3.05)
+  drum(stud,zinc,28.675,4.16,2.33)
+  drum(stud,steel,26.915,3.08,1.19,4.15)
  }
- makeCollar(shoe,39.5,14.5,3.2,mat(0x26282a,.46,.22),43.4)
- makeCollar(shoe,34.0,14.5,4.8,mat(0x1f2124,.52,.18),40.2)
- makeCollar(shoe,21.5,16.0,1.2,steel,36.2)
- makeCollar(shoe,16.2,11.5,7.2,mat(0x181a1c,.48,.24),42.8)
- const alignKey=group(shoe,'Установочный выступ');alignKey.rotation.y=P/6
- add(alignKey,new T.BoxGeometry(9.0,8.2,14.0),casting,36.5,39.5,0)
- add(alignKey,new T.BoxGeometry(3.2,6.0,6.5),steel,40.5,38.2,0)
-
- // Continuous fluted rubber foot-screw sleeve + 8 true helical thread turns on every leveling post!
- const footFlute=flutedSleeveGeo(17.15,8.0,60,.52)
- const stemThread=helicalRingGeo(9.35,.21,.79,48)
- baseRig.stemGroups=[]
+ const footFlute=flutedSleeveGeo(17.15,8.0,60,.52),stemThread=helicalRingGeo(9.35,.21,.79,48);baseRig.stemGroups=[]
  for(let i=0;i<3;i++){
   const a=2*P*i/3,x=Math.sin(a)*55.5,z=Math.cos(a)*55.5;
   const foot=group(fixed,'Опора '+(i+1));foot.position.set(x,0,z);foot.rotation.y=a;
@@ -672,31 +694,23 @@ function buildBase(parent){
   const cap=group(upper,'Верх опоры');cap.position.copy(foot.position);cap.rotation.y=a
   drum(cap,satin,27.3,9.6,1.03);
   forward(w,steel,0,17.4,.74,.36)
-  drum(cap,black,42.07,7.65,.25);drum(cap,zinc,42.55,7.28,.8,6.65);drum(cap,steel,42.99,6.62,.12);
+  drum(cap,black,43.08,7.65,.12);drum(cap,zinc,43.18,7.28,.08,6.65);drum(cap,steel,43.24,6.62,.04);
   forward(cap,satin,34.4,15.26,1.95,.36);forward(cap,steel,34.4,15.47,.84,.14);
   const pin=group(fixed,'Направляющая');pin.rotation.y=a+.66;forward(pin,black,14,33,1,.46);let stem=drum(pin,steel,23,1.35,8.35);stem.position.z=33.2;
  }
  const axis=group(upper,'Фиксатор трегера');axis.rotation.y=-P/3
- const pivot=group(axis,'Поворот зажима');pivot.position.set(0,26.8,34);baseRig.lever=pivot
- const arm=group(pivot,'Рычаг');arm.position.set(0,-26.8,-34)
- add(arm,new T.BoxGeometry(11.5,5.0,26),satin,0,27.0,32);
- const grip=drum(arm,satin,27.0,7.2,7.0,7.2,32);grip.position.z=46;grip.scale.x=1.42;
- forward(arm,satin,27.0,53.2,3.4,3.4).scale.x=2.75;
- forward(arm,ink,27.0,55.05,3.15,.22);
- for(let i of [-1,1]){forward(arm,steel,27.0,54.95,1.15,.20,7*i);forward(arm,black,27.0,55.10,.58,.14,7*i)}
- const t=new T.Shape();t.moveTo(-1.45,1.08);t.lineTo(1.45,1.08);t.lineTo(0,-1.52);t.closePath();add(arm,new T.ShapeGeometry(t),new T.MeshBasicMaterial({color:0x202123,side:T.DoubleSide}),0,27.0,55.22);
- for(let i=0;i<3;i++){
-  const phi=i*2*P/3,px=32*Math.sin(phi),pz=32*Math.cos(phi)
-  const socket=group(upper,'Гнездо');socket.position.set(px,0,pz)
-  drum(socket,black,43.4,6.6,.4)
-  makeCollar(socket,6.8,5.2,3.2,mat(0x1b1d20,.5),43.2)
-  add(socket,new T.TorusGeometry(6.6,.43,8,40),steel,0,43.65).rotation.x=P/2
-  const post=group(shoe,'Установочная опора');post.position.set(px,0,pz)
-  drum(post,steel,41.8,5.2,3.2);drum(post,mat(0x9a9c99,.25,.85),39.2,4.3,2.2)
-  drum(post,satin,37.8,4.9,1.4) // V-grooved locking stud head
+ const pivot=group(axis,'Поворот зажима');pivot.position.set(0,33,52.73);baseRig.lever=pivot
+ forward(axis,black,33,48,5,7)
+ forward(pivot,satin,0,0,4.45,4)
+ add(pivot,new T.BoxGeometry(19,5.8,3.6),satin,0,0,2.8)
+ for(const i of [-1,1]){
+  forward(pivot,satin,0,2.8,2.89,3.6,9.5*i)
+  forward(pivot,steel,0,4.68,1.08,.24,8*i)
+  forward(pivot,black,0,4.85,.48,.12,8*i)
  }
- drum(upper,satin,43.4,22,.55);drum(upper,black,43.77,14,.32)
- drum(shoe,satin,42.85,20,1.4);drum(shoe,black,41.95,13,.44)
+ forward(pivot,ink,0,4.7,2.7,.3)
+ const t=new T.Shape();t.moveTo(-1.6,1.18);t.lineTo(1.6,1.18);t.lineTo(0,-1.55);t.closePath()
+ add(pivot,new T.ShapeGeometry(t),new T.MeshBasicMaterial({color:0x202123,side:T.DoubleSide}),0,0,4.91)
  return wheels
 }
 
@@ -1701,8 +1715,8 @@ function applyRig(){
  const sx=slope('x'),sz=slope('z')
  lcdState.tiltX=sx;lcdState.tiltZ=sz
  rig.rotation.set(-Math.atan(sz),0,Math.atan(sx));rig.position.set(32*sx,mean,32*sz)
- carrier.rotation.set(0,0,0);carrier.quaternion.slerp(rig.quaternion.clone().invert(),lift)
- carrier.position.set(-lift*(87+32)*sx,lift*(87-mean),-lift*(87+32)*sz)
+ carrier.rotation.set(0,0,0);const clear=climb((lift-.25)/.75);carrier.quaternion.slerp(rig.quaternion.clone().invert(),clear)
+ carrier.position.set(-clear*(87+32)*sx,87*lift-clear*mean,-clear*(87+32)*sz)
  feet.forEach((f,i)=>{
   f.rotation.y=turns[i]*2*P
   const sg=baseRig.stemGroups[i],dh=h[i]/stand.scale.y
@@ -1735,7 +1749,7 @@ function tween(duration,step,end){
 }
 function refresh(){
  release.textContent=unlocked?'Закрыть зажим':'Открыть зажим'
- release.disabled=lift>0;liftKey.hidden=!unlocked;liftKey.textContent=lift?'Установить':'Поднять прибор'
+ release.disabled=lift>0;document.getElementById('seatView').hidden=!lift;liftKey.hidden=!unlocked;liftKey.textContent=lift?'Установить':'Поднять прибор'
  const e=bays[active]
  bayKey.textContent=e.open?'Закрыть отсек':'Открыть отсек'
  cellKey.hidden=!e.open;cellKey.textContent=e.out?'Вставить батарею':'Вынуть батарею'
@@ -1757,12 +1771,17 @@ function refresh(){
 }
 function toggleLock(){
  if(busy||lift)return;unlocked=!unlocked
- tween(410,t=>{const q=unlocked?t:1-t;baseRig.lever.position.z=34+7*q;baseRig.lever.rotation.z=q*1.42},()=>tip(unlocked?'Потяните прибор вверх или нажмите «Поднять прибор»':'Прибор закреплён'))
+ tween(410,t=>{const q=unlocked?t:1-t;baseRig.lever.rotation.z=q*1.42},()=>tip(unlocked?'Потяните прибор вверх или нажмите «Поднять прибор»':'Прибор закреплён'))
 }
 function moveHead(){
  if(busy||!unlocked)return
- const from=lift,to=1-lift,Y=y,Z=z
- tween(750,t=>{lift=from+(to-from)*t;y=Y+(to*43.5+153-Y)*t;z=Z+((to?.79:1)-Z)*t},()=>tip(to?'Видна ответная часть трегера и центрирующий выступ':'Закройте зажим трегера'))
+ const from=lift,to=1-lift,Y=y,Z=z,B=b
+ tween(920,t=>{
+  lift=from+(to-from)*t
+  y=Y+( (to?72:43)-Y)*t
+  z=Z+((to?1.52:1.54)-Z)*t
+  b=B+(to?.64-B:.08-B)*t
+ },()=>tip(to?'Нажмите «Сменить ракурс», чтобы увидеть штифты':'Закройте зажим трегера'))
 }
 function openBay(e){
  if(busy)return;if(e.out)return tip('Сначала вставьте аккумулятор')
@@ -1824,7 +1843,7 @@ function view(i){
  if(busy)return
  panX=panY=panZ=0;macroMode=false
  ;[a,b,y,z]=views[i];if(i===0&&lift){y+=43.5;z=.79}else if(i!==4)y+=87*lift
- if(i!==4)a+=head.rotation.y; if(i===6&&handleOff){y+=30;z=1.38}
+ if(i===4&&lift){b=.64;y=72;z=1.52}if(i!==4)a+=head.rotation.y; if(i===6&&handleOff){y+=30;z=1.38}
  active=i===5?0:1
  document.querySelectorAll('[data-v]').forEach(k=>k.setAttribute('aria-pressed',+k.dataset.v===i))
  document.getElementById('vial').toggleAttribute('hidden',i!==4)
@@ -1838,6 +1857,11 @@ function view(i){
  refresh();redraw()
 }
 for(const btn of document.querySelectorAll('[data-v]'))btn.onclick=()=>view(+btn.dataset.v)
+document.getElementById('seatView').onclick=()=>{
+ if(!lift||busy)return
+ const under=b>=0; b=under?-.66:.64;y=under?122:72;z=1.62
+ tip(under?'Основание прибора и три установочных штифта':'Трегер и три посадочных гнезда');redraw()
+}
 release.onclick=toggleLock;liftKey.onclick=moveHead;bayKey.onclick=()=>openBay(bays[active]);cellKey.onclick=()=>takeCell(bays[active]);usbKey.onclick=toggleUsb;usbDriveKey.onclick=toggleUsbDrive
 pwrKey.onclick=()=>pressKeyAction('PWR');lightKey.onclick=()=>pressKeyAction('LIGHT');dspKey.onclick=()=>pressKeyAction('DSP');modeKey.onclick=()=>pressKeyAction('MODE')
 boltLKey.onclick=()=>toggleBolt(0);boltRKey.onclick=()=>toggleBolt(1);handleLiftKey.onclick=toggleHandleLift
@@ -1849,7 +1873,7 @@ macroBtn.onclick=()=>{
 }
 document.querySelector('#reset').onclick=()=>{
  if(busy)return
- unlocked=false;lift=0;baseRig.lever.position.z=34;turns.fill(0);head.rotation.y=tube.rotation.x=baseRig.lever.rotation.z=0
+ unlocked=false;lift=0;turns.fill(0);head.rotation.y=tube.rotation.x=baseRig.lever.rotation.z=0
  bays.forEach(e=>{e.open=e.out=e.latch.rotation.z=e.hinge.rotation.x=0;e.pack.position.copy(e.seat)})
  usbOpen=0;if(usbFlap)usbFlap.rotation.x=0;usbDriveIn=0;if(usbDrive){usbDrive.visible=false;usbDrive.position.z=13.5}
  handleOff=0;carry.position.y=0;handleBolts.forEach(b=>{b.userData.loose=false;b.position.y=b.userData.baseY;b.rotation.y=0})
@@ -1948,7 +1972,7 @@ window.__nivo={
   if('pwr' in opts){lcdState.on=!!opts.pwr;lcdState.redraw?.();refresh()}
   if('page' in opts){lcdState.page=opts.page;lcdState.redraw?.()}
   if('light' in opts){lcdState.light=!!opts.light;lcdState.redraw?.()}
-  if('lift' in opts){unlocked=true;lift=+opts.lift;baseRig.lever.position.z=34+7;baseRig.lever.rotation.z=1.42}
+  if('lift' in opts){unlocked=true;lift=+opts.lift;baseRig.lever.rotation.z=1.42}
   if('bolt' in opts){handleBolts.forEach(b=>{b.userData.loose=!!opts.bolt;b.position.y=b.userData.baseY+(opts.bolt?6.5:0);b.rotation.y=opts.bolt?P*5:0})}
   if('handleOff' in opts){handleOff=+opts.handleOff;carry.position.y=handleOff*62}
   if('port' in opts){portOpen=+opts.port;port.userData.pose(portOpen)}
