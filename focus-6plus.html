@@ -18,7 +18,7 @@
 <div class="tools" id="baseTools" hidden><button id="release">Открыть зажим</button><button id="lift" hidden>Поднять прибор</button><button id="seatView" hidden>Сменить ракурс</button></div>
 <div class="tools" id="batTools" hidden><button id="bayKey">Открыть отсек</button><button id="cellKey" hidden>Вынуть батарею</button><button id="usbKey">Открыть USB</button><button id="usbDriveKey" hidden>Вставить флешку</button></div>
 <div class="tools" id="handleTools" hidden><button id="boltLKey"></button><button id="boltRKey"></button><button id="handleLiftKey" hidden></button></div>
-<nav aria-label="Ракурсы и масштаб"><button data-v="0">Общий вид</button><button data-v="4">Трегер</button><button data-v="7">Уровень</button><button data-v="3">Отсек 1</button><button data-v="5">Отсек 2</button><button data-v="1">Панель</button><button data-v="2">Объектив</button><button data-v="6">Ручка</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button><button id="reset">Сброс</button></nav>
+<nav aria-label="Ракурсы и масштаб"><button data-v="0">Общий вид</button><button data-v="4">Трегер</button><button data-v="7">Уровень</button><button data-v="3">Отсек 1</button><button data-v="5">Отсек 2</button><button data-v="10">USB</button><button data-v="1">Панель</button><button data-v="2">Объектив</button><button data-v="6">Ручка</button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button><button id="reset">Сброс</button></nav>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -666,16 +666,61 @@ const face=group(flank,-sign*3,0,70.5)
   }
   block(face,gap,0,161.5,.75,10.5,3.2,.5,.3)
 
-  // Insertable compact 3D USB flash drive (hidden until toggled inside open USB port!)
-  usbDrive=group(portWell,7.2,-.2,13.5);usbDrive.visible=false;usbDrive.userData.usb=true;portWell.userData.socket=true
-  block(usbDrive,steel,0,0,-8.5,11.6,4.6,9.5,.25)
-  block(usbDrive,rub,0,0,-2.0,13.5,6.8,6.5,1.2)
-  block(usbDrive,m(0x222629,.42,.08),0,0,7.5,14.2,7.4,15.5,1.9)
-  block(usbDrive,blue,0,0,12.2,10.4,7.6,2.2,.6)
-  const led=add(usbDrive,new T.BoxGeometry(2.6,.6,1.4),new T.MeshBasicMaterial({color:0x49ff9f}),0,3.95,10.2)
-  led.castShadow=false
-  usbDrive.traverse(o=>{if(o.isMesh)o.userData.part='usb'})
-
+  // Kingston swivel drive. The plug shoulder is local z=0. The socket lip is z=1.25.
+  const socketMouth=1.25
+  usbDrive=group(portWell,7.2,-.2,socketMouth)
+  usbDrive.visible=false;usbDrive.userData.usb=true;portWell.userData.socket=true
+  const shell=m(0x191c21,.42,.09),trim=m(0x454950,.36,.15),plastic=m(0x30353b,.47,.10)
+  block(usbDrive,shell,0,0,22.4,18.3,6.6,44.8,1.14)
+  block(usbDrive,plastic,0,0,22.4,18.46,4.75,44.88,.8)
+  for(const side of [-1,1]){
+   block(usbDrive,trim,0,3.28*side,22.3,16.9,.18,43.2,.09)
+   block(usbDrive,shell,0,3.38*side,22.3,16.3,.09,42.6,.04)
+  }
+  label(usbDrive,'64GB',0,3.455,39.7,9,2.7,'#be9b96').rotation.x=-P/2
+  const terminal=group(usbDrive)
+  const sheet=new T.Shape()
+  sheet.moveTo(-6,-12);sheet.lineTo(6,-12);sheet.lineTo(6,0);sheet.lineTo(-6,0);sheet.closePath()
+  for(const x of [-3,3]){
+   const h=new T.Path();h.moveTo(x-1.25,-8.8);h.lineTo(x-1.25,-6.75);h.lineTo(x+1.25,-6.75);h.lineTo(x+1.25,-8.8);h.closePath();sheet.holes.push(h)
+   block(terminal,gap,x,1.7,-7.8,2.8,.22,2.4,.09)
+  }
+  const skin=new T.ExtrudeGeometry(sheet,{depth:.19,bevelEnabled:false})
+  for(const side of [-1,1]){
+   add(terminal,skin,steel,0,side>0?2.23:-2.04,0).rotation.x=P/2
+   block(terminal,steel,side*5.9,0,-6,.2,4.3,12,.06)
+  }
+  block(terminal,black,0,-1.21,-6,11.55,1.55,11.9,.16)
+  for(const x of [-3.6,-1.2,1.2,3.6])block(terminal,m(0xc69b54,.3,.8),x,-.4,-7,.88,.12,8,.04)
+  const swivel=group(usbDrive,0,0,17)
+  const leaf=(side,r,len,y,thick,material)=>{
+   const shape=new T.Shape()
+   shape.moveTo(-r,0);shape.absarc(0,0,r,P,2*P,false)
+   shape.lineTo(r,len-1);shape.quadraticCurveTo(r,len,r-1,len)
+   shape.lineTo(1-r,len);shape.quadraticCurveTo(-r,len, -r,len-1);shape.closePath()
+   const geo=new T.ExtrudeGeometry(shape,{depth:thick,bevelEnabled:true,bevelSize:.28,bevelThickness:.19,bevelSegments:3,curveSegments:32})
+   add(swivel,geo,material,0,side>0?y+thick:-y,0).rotation.x=P/2
+  }
+  for(const side of [-1,1]){
+   cyl(swivel,black,0,side*3.58,0,5.1,.5,'y')
+   leaf(side,9.12,31.6,3.76,1.02,shell)
+   leaf(side,7.95,30.6,4.81,.18,trim)
+   leaf(side,7.57,30.22,5.02,.16,plastic)
+  }
+  block(swivel,shell,0,0,31.07,18.7,9.9,1.72,.8)
+  const print=group(swivel,0,5.41,12.4);print.rotation.x=-P/2
+  label(print,'Kingston®',0,0,0,21,4.5,'#0b0d11').rotation.z=P/2
+  usbDrive.userData.pose=q=>{
+   const smooth=(a,b)=>T.MathUtils.smoothstep(q,a,b)
+   const unfold=smooth(.08,.47),turn=smooth(.48,.71),insert=smooth(.71,.985)
+   swivel.rotation.y=-P*(1-unfold)
+   usbDrive.rotation.set(-.53*(1-turn),1.20*(1-turn),0,'YXZ')
+   const depth=socketMouth+41*(1-insert)
+   const center=new T.Vector3(0,0,17).applyQuaternion(usbDrive.quaternion)
+   usbDrive.position.set(7.2-center.x,-.2+20*(1-turn)-center.y,depth+17-center.z)
+   // The solid socket face occludes the full-length plug as it enters.
+  }
+  usbDrive.userData.pose(0)
   const usbHinge=group(face,0,161.5,2.1);usbFlap=usbHinge;usbFlap.userData.usb=true
   block(usbHinge,rub,0,1.2,.2,6.2,3.4,1.2,.35).userData.usb=true
   const flapBody=group(usbHinge,0,10.2,0)
@@ -1009,7 +1054,12 @@ function drawStudio(){
 }
 
 let a=.66,b=.115,y=153,z=1,pending=false
-function render(){pending=false;let r=stage.clientWidth/stage.clientHeight;C.aspect=r;let d=Math.max(724,482/r)/z;C.near=Math.max(7,d-460);C.far=d+480;C.updateProjectionMatrix();C.position.set(Math.sin(a)*Math.cos(b)*d,y+Math.sin(b)*d,Math.cos(a)*Math.cos(b)*d);C.lookAt(0,y,0);patch.visible=b>0;drawStudio()}
+let usbCloseup=false
+function render(){pending=false;let r=stage.clientWidth/stage.clientHeight;C.aspect=r;let d=Math.max(724,482/r)/z;C.near=Math.max(7,d-460);C.far=d+480;C.updateProjectionMatrix();C.position.set(Math.sin(a)*Math.cos(b)*d,y+Math.sin(b)*d,Math.cos(a)*Math.cos(b)*d);C.lookAt(0,y,0);if(usbCloseup){
+   const target=usbDrive.parent.localToWorld(new T.Vector3(5,5,44))
+   const delta=target.sub(new T.Vector3(0,y,0));C.position.add(delta)
+  }
+  patch.visible=b>0;drawStudio()}
 function redraw(){if(!pending){pending=true;requestAnimationFrame(render)}}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setDrawingBufferSize(w,h,Math.min(2,Math.max(1.65,devicePixelRatio),Math.sqrt(2350000/(w*h))));redraw()}
 new ResizeObserver(resize).observe(stage)
@@ -1112,8 +1162,13 @@ function toggleUsb(){
 }
 function toggleUsbDrive(){
  if(busy||!usbOpen||!usbDrive)return;if(bays[1].out)return tip('Сначала вставьте аккумулятор')
- const inserting=!usbDriveIn;usbDrive.visible=true
- tween(450,t=>{const q=inserting?1-t:t;usbDrive.position.z=13.5+28*q},()=>{usbDriveIn=+inserting;usbDrive.visible=!!inserting;tip(inserting?'USB-флешка подключена':'Флешка извлечена')})
+ const inserting=!usbDriveIn
+ usbDrive.userData.pose(inserting?0:1);usbDrive.visible=true
+ tip(inserting?'Kingston 64 ГБ · раскрытие и установка':'Извлечение и складывание флешки')
+ tween(2700,t=>usbDrive.userData.pose(inserting?t:1-t),()=>{
+  usbDriveIn=+inserting;usbDrive.visible=inserting
+  tip(inserting?'Kingston 64 ГБ подключена':'Флешка извлечена')
+ })
 }
 function toggleBolt(idx){
  if(busy||handleOff)return
@@ -1128,10 +1183,13 @@ function toggleHandleLift(){
 const views=[[.66,.115,153,1],[0,-.32,88,2],[P,.025,192,1.42],[1.37,.32,132,1.10],[-1.18,.08,43,1.54],[-1.37,.32,132,1.10],[2.89,.59,254,1.58],[2.58,.44,68,1.95]]
 function view(i){
  if(busy)return
+ usbCloseup=i===10
+ if(usbCloseup)i=3
  ;[a,b,y,z]=views[i];if(i===0&&lift){y+=43.5;z=.79}else if(i!==4)y+=87*lift
  if(i!==4)a+=head.rotation.y;handleTools.hidden=i!==6;usbKey.hidden=i!==3;if(i===6&&handleOff){y+=30;z=1.38}
  active=i===5?0:1
- document.querySelectorAll('[data-v]').forEach(k=>k.setAttribute('aria-pressed',+k.dataset.v===i))
+ if(usbCloseup){a=.60+head.rotation.y;b=.48;z=2.10}
+ document.querySelectorAll('[data-v]').forEach(k=>k.setAttribute('aria-pressed',+k.dataset.v===(usbCloseup?10:i)))
  document.getElementById('vial').toggleAttribute('hidden',i!==4)
  document.querySelector('#baseTools').hidden=i!==4
  document.querySelector('#batTools').hidden=i!==3&&i!==5
@@ -1149,7 +1207,7 @@ usbKey.onclick=toggleUsb;usbDriveKey.onclick=toggleUsbDrive
 boltLKey.onclick=()=>toggleBolt(0);boltRKey.onclick=()=>toggleBolt(1);handleLiftKey.onclick=toggleHandleLift
 document.querySelector('#reset').onclick=()=>{
  if(busy)return
- usbOpen=0;if(usbFlap)usbFlap.rotation.x=0;usbDriveIn=0;if(usbDrive){usbDrive.visible=false;usbDrive.position.z=13.5}
+ usbOpen=0;if(usbFlap)usbFlap.rotation.x=0;usbDriveIn=0;if(usbDrive){usbDrive.visible=false;usbDrive.userData.pose(0)}
  handleOff=0;carry.position.y=0;handleBolts.forEach(b=>{b.userData.loose=false;b.position.y=b.userData.baseY;b.rotation.y=0})
  unlocked=false;lift=0;turns.fill(0);head.rotation.y=tube.rotation.x=baseRig.lever.rotation.z=0
  bays.forEach(e=>{e.open=e.out=e.latch.rotation.z=e.hinge.rotation.x=0;e.pack.position.copy(e.seat)})
