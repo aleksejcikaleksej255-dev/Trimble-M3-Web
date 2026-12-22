@@ -12,7 +12,7 @@
 button,header a{touch-action:manipulation}
 @media(max-width:519px){nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}nav button{min-height:34px;padding:4px 1px}nav #reset{grid-column:span 2}}
 @media(max-width:680px),(max-height:520px){.tools button{padding:7px 8px;font-size:12px;min-height:34px}.tools{gap:4px}header a{padding:4px 0}}
-</style><header><a href="index.html">‹ Приборы</a><b>Nivo 5.M+</b><span>Nikon · HD Studio</span></header>
+</style><style>#baseTools{flex-wrap:nowrap}#baseTools button{min-width:0;padding:7px 5px;font-size:12px;flex:1;max-width:160px}</style><header><a href="index.html">‹ Приборы</a><b>Nivo 5.M+</b><span>Nikon · HD Studio</span></header>
 <main id="stage"><svg id="vial" hidden viewBox="-35 -35 70 70" role="img" aria-label="Круглый уровень"><circle r="33" fill="#20424e"/><circle r="29" fill="#d2e8cd" stroke="#fff"/><circle r="15" fill="none" stroke="#233f38" stroke-width="1.5"/><g id="air"><circle r="10" fill="#ffffff85" stroke="#4b7972" stroke-width="1.4"/><circle cx="-3" cy="-4" r="3" fill="white"/></g></svg></main>
 <small id="hint" role="status"></small>
 <div class="tools" id="baseTools" hidden><button id="release">Открыть зажим</button><button id="lift" hidden>Поднять прибор</button><button id="seatView" hidden>Сменить ракурс</button></div>
@@ -192,7 +192,58 @@ function attachLcdShader(mat){
  mat.needsUpdate=true
  return mat
 }
+const journal={screen:'',cursor:0,points:[],number:'',next:1,sample:null}
+const choices=['Измерения','Журнал точек','Уровень','Режим NP / PR']
+function showJournal(ctx,tex,st,h){
+ const j=journal
+ if(!st.on||!j.screen)return false
+ drawLcdBg(ctx,512,h,true,st.light)
+ const record=j.points[j.cursor]
+ let lines=[]
+ if(j.screen==='menu')lines=['МЕНЮ · ТРЕНАЖЁР',...choices.map((s,i)=>(j.cursor===i?'▶ ':'  ')+(i+1)+' '+s)]
+ if(j.screen==='save')lines=['ЗАПИСЬ ТОЧКИ','№ '+(j.number||j.next)+'_', 'SD '+j.sample.sd.toFixed(3)+' м','ENT  Сохранить','ESC  Отмена']
+ if(j.screen==='log')lines=record?['ЖУРНАЛ  '+(j.cursor+1)+'/'+j.points.length,'№ '+record.id,'SD '+record.sd.toFixed(3)+' м','HA '+fmtDms(record.ha),'VA '+fmtDms(record.va)]:['ЖУРНАЛ','Нет записей','ESC  Назад']
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#132313';ctx.font='bold 34px monospace'
+ lines.forEach((v,i)=>ctx.fillText(v,15,(i+.5)*h/5,480));tex.needsUpdate=true;return true
+}
+function journalAction(k){
+ const j=journal,ent=k==='ENT'||k==='REC/ENT',digit=/^[0-9]$/.test(k)
+ const up=k==='UP'||k==='OSET',down=k==='DOWN'||k==='MSR'
+ if(k==='ESC'||(k==='DSP_ESC'&&j.screen)){
+  j.screen=j.screen==='log'?'menu':'';j.cursor=0;j.number='';tip(j.screen?'Выберите пункт':'Экран измерений')
+ }else if(k==='MENU'){j.screen=j.screen==='menu'?'':'menu';j.cursor=0;tip(j.screen?'Стрелки и ENT или цифры 1–4':'Экран измерений')}
+ else if(j.screen==='menu'){
+  if(up||down||k==='LEFT'||k==='RIGHT')j.cursor=(j.cursor+(up||k==='LEFT'?3:1))%4
+  else if(ent||/^[1-4]$/.test(k)){
+   const item=ent?j.cursor:+k-1;j.screen='';j.cursor=0
+   if(item===1){j.screen='log';j.cursor=Math.max(0,j.points.length-1);tip('Стрелки — записи · ESC — назад')}
+   else if(item===3){pressKeyAction('MODE');return true}
+   else{lcdState.page=item===2?3:0;tip(item===2?'Электронный уровень':'Экран измерений')}
+  }else tip('Выберите пункт 1–4')
+ }else if(j.screen==='log'){
+  if(ent){j.screen='';tip('Экран измерений')}
+  else if(j.points.length)j.cursor=(j.cursor+(up||k==='LEFT'?-1:1)+j.points.length)%j.points.length
+ }else if(j.screen==='save'){
+  if(ent){
+   const id=Number(j.number||j.next)
+   if(!id||j.points.some(r=>r.id===id)){tip('Введите свободный номер больше нуля');return true}
+   j.points.push({...j.sample,id});j.next=Math.max(j.next,id+1);j.screen='';j.sample=null;j.number='';tip('Точка '+id+' записана в журнал сеанса')
+  }else if(k==='LEFT')j.number=j.number.slice(0,-1)
+  else if(digit&&j.number.length<8)j.number+=k
+  else if(up||down)j.number=String(Math.max(1,Number(j.number||j.next)+(up?1:-1)))
+  else tip('Введите целый номер точки')
+ }else if(ent||digit){
+  if(!j.sample||lcdState.measuring){tip('Сначала измерьте расстояние кнопкой MSR');return true}
+  j.screen='save';j.number=digit?k:'';tip('ENT — записать · BS — удалить цифру')
+ }else if(up||down||k==='LEFT'||k==='RIGHT'){
+  lcdState.page=(lcdState.page+(up||k==='LEFT'?3:1))%4;tip('Экран BMS '+(lcdState.page+1)+'/4')
+ }else if(k==='.'){tip('Номер точки вводится целыми цифрами')}
+ else return false
+ lcdState.redraw();redraw();return true
+}
+
 function paintFace1Lcd(ctx,tex,st){
+ if(showJournal(ctx,tex,st,272))return
  const W=512,H=272
  drawLcdBg(ctx,W,H,st.on,st.light)
  if(st.on){
@@ -211,7 +262,7 @@ function paintFace1Lcd(ctx,tex,st){
   }
   ctx.fillRect(10,46,W-20,2.5)
   const ha=(st.ha-st.haOffset),va=st.va,sd=st.sd
-  const hd=sd*Math.sin(va*Math.PI/180),vd=sd*Math.cos(va*Math.PI/180)
+  const hd=Math.abs(sd*Math.sin(va*Math.PI/180)),vd=Math.round(sd*Math.cos(va*Math.PI/180)*1000)/1000
   if(st.page===0){
    ctx.textAlign='left';ctx.font='bold 34px monospace';ctx.fillText('SD',18,98)
    ctx.font='bold 42px monospace';ctx.textAlign='right';ctx.fillText(st.measuring?'--.--':sd.toFixed(3),412,98)
@@ -230,7 +281,7 @@ function paintFace1Lcd(ctx,tex,st){
    ctx.textAlign='left';ctx.font='bold 34px monospace';ctx.fillText('HA',18,218)
    ctx.font='bold 42px monospace';ctx.textAlign='right';ctx.fillText(fmtDms(ha),442,218)
   }else if(st.page===2){
-   const n=hd*Math.cos(ha*Math.PI/180),e=hd*Math.sin(ha*Math.PI/180),z=100+vd
+   const bearing=ha-(st.reverse?180:0),n=hd*Math.cos(bearing*Math.PI/180),e=hd*Math.sin(bearing*Math.PI/180),z=100+vd
    ctx.textAlign='left';ctx.font='bold 34px monospace';ctx.fillText('N',18,98);ctx.fillText('E',18,158);ctx.fillText('Z',18,218)
    ctx.font='bold 42px monospace';ctx.textAlign='right'
    ctx.fillText(n.toFixed(3),412,98);ctx.fillText(e.toFixed(3),412,158);ctx.fillText(z.toFixed(3),412,218)
@@ -257,6 +308,10 @@ function paintFace1Lcd(ctx,tex,st){
  tex.needsUpdate=true
 }
 function paintFace2Lcd(ctx,tex,st){
+ if(showJournal(ctx,tex,st,356))return
+ if(st.on&&st.page!==0){
+  ctx.save();ctx.scale(1,356/272);paintFace1Lcd(ctx,tex,{...st,va:360-st.va,ha:st.ha+180,reverse:true});ctx.restore();return
+ }
  const W=512,H=356
  drawLcdBg(ctx,W,H,st.on,st.light)
  if(st.on){
@@ -1808,7 +1863,7 @@ function tween(duration,step,end){
 }
 function refresh(){
  release.textContent=unlocked?'Закрыть зажим':'Открыть зажим'
- release.disabled=lift>0;document.getElementById('seatView').hidden=!lift;liftKey.hidden=!unlocked;liftKey.textContent=lift?'Установить':'Поднять прибор'
+ release.disabled=lift>0;document.getElementById('seatView').hidden=!unlocked;document.getElementById('seatView').disabled=!lift;liftKey.hidden=!unlocked;liftKey.textContent=lift?'Установить':'Поднять прибор'
  const e=bays[active]
  bayKey.textContent=e.open?'Закрыть отсек':'Открыть отсек'
  cellKey.hidden=!e.open;cellKey.textContent=e.out?'Вставить батарею':'Вынуть батарею'
@@ -1830,18 +1885,13 @@ function refresh(){
 }
 function toggleLock(){
  if(busy||lift)return;unlocked=!unlocked
- tween(410,t=>{const q=unlocked?t:1-t;baseRig.lever.rotation.z=q*1.42},()=>tip(unlocked?'Потяните прибор вверх или нажмите «Поднять прибор»':'Прибор закреплён'))
+ tween(410,t=>{const q=unlocked?t:1-t;baseRig.lever.rotation.z=q*1.42},()=>tip(unlocked?'Ведите корпус вверх':'Прибор закреплён'))
 }
-function moveHead(){
- if(busy||!unlocked)return
- const from=lift,to=1-lift,Y=y,Z=z,B=b
- tween(920,t=>{
-  lift=from+(to-from)*t
-  y=Y+( (to?72:43)-Y)*t
-  z=Z+((to?1.52:1.54)-Z)*t
-  b=B+(to?.64-B:.08-B)*t
- },()=>tip(to?'Нажмите «Сменить ракурс», чтобы увидеть штифты':'Закройте зажим трегера'))
+function settleLift(to){
+ const start=lift
+ tween(100+320*Math.abs(to-start),t=>{lift=start+(to-start)*t},()=>{lift=to;tip(to?'Потяните прибор вниз':'Прибор на трегере')})
 }
+function moveHead(){if(!busy&&unlocked)settleLift(lift?0:1)}
 function openBay(e){
  if(busy)return;if(e===bays[1]&&usbOpen)return tip('Сначала закройте USB');if(e.out)return tip('Сначала вставьте аккумулятор')
  active=bays.indexOf(e);const opening=!e.open
@@ -1887,15 +1937,16 @@ function toggleCable(){
 let measurementTimer
 function cancelMeasurement(){clearTimeout(measurementTimer);lcdState.measuring=false}
 function pressKeyAction(k){
- if(k==='PWR'){cancelMeasurement();lcdState.on=!lcdState.on;tip(lcdState.on?'Дисплеи Nikon Nivo 5.M+ включены (BMS)':'Дисплеи выключены')}
+ if(k==='PWR'){journal.screen='';journal.sample=null;cancelMeasurement();lcdState.on=!lcdState.on;tip(lcdState.on?'Дисплеи Nikon Nivo 5.M+ включены (BMS)':'Дисплеи выключены')}
  else if(!lcdState.on){tip('Включите экран кнопкой PWR');return}
+ else if(k!=='LIGHT'&&k!=='MODE'&&journalAction(k))return
  else if(k==='LIGHT'){lcdState.light=!lcdState.light;tip(lcdState.light?'Подсветка дисплея включена':'Подсветка выключена')}
  else if(k==='DSP'||k==='DSP_ESC'){lcdState.page=(lcdState.page+1)%4;tip('Экран BMS '+(lcdState.page+1)+'/4')}
  else if(k==='MODE'){lcdState.mode=lcdState.mode==='NP'?'PR':'NP';tip('Режим дальномера: '+lcdState.mode)}
  else if(k==='ANG'||k==='OSET'){lcdState.haOffset=lcdState.ha+(k==='OSET'?180:0);tip('Горизонтальный круг обнулён (0°00′00″)')}
  else if(k==='MSR1'||k==='MSR2'||k==='MSR'){
   if(lcdState.measuring)return; lcdState.measuring=true;lcdState.redraw?.();redraw()
-  measurementTimer=setTimeout(()=>{lcdState.measuring=false;lcdState.sd=124.4+Math.random()*0.4;lcdState.redraw?.();redraw();tip('Измерение выполнено: SD '+lcdState.sd.toFixed(3).replace('.',',')+' м')},340)
+  measurementTimer=setTimeout(()=>{lcdState.measuring=false;lcdState.sd=124.4+Math.random()*0.4;journal.sample={sd:lcdState.sd,ha:lcdState.ha-lcdState.haOffset+(k==='MSR'?180:0),va:k==='MSR'?360-lcdState.va:lcdState.va};lcdState.redraw?.();redraw();tip('Измерение выполнено: SD '+lcdState.sd.toFixed(3).replace('.',',')+' м')},340)
   return
  }
  else {tip('Эта клавиша пока не моделируется');return}
@@ -1909,7 +1960,7 @@ function view(i){
  if(usbCloseup)i=3
  panX=panY=panZ=0;macroMode=false
  ;[a,b,y,z]=views[i];if(i===0&&lift){y+=43.5;z=.79}else if(i!==4)y+=87*lift
- if(i===4&&lift){b=.64;y=72;z=1.52}if(i!==4)a+=head.rotation.y; if(i===6&&handleOff){y+=30;z=1.38}
+ if(i!==4)a+=head.rotation.y; if(i===6&&handleOff){y+=30;z=1.38}
  active=i===5?0:1
  if(usbCloseup){a=.60+head.rotation.y;b=.48;z=2.10}
  document.querySelectorAll('[data-v]').forEach(k=>k.setAttribute('aria-pressed',+k.dataset.v===(usbCloseup?10:i)))
@@ -1926,7 +1977,7 @@ function view(i){
 for(const btn of document.querySelectorAll('[data-v]'))btn.onclick=()=>view(+btn.dataset.v)
 document.getElementById('seatView').onclick=()=>{
  if(!lift||busy)return
- const under=b>=0; b=under?-.66:.64;y=under?122:72;z=1.62
+ const under=b>.35; b=under?-.66:.64;y=under?122:72;z=1.62
  tip(under?'Основание прибора и три установочных штифта':'Трегер и три посадочных гнезда');redraw()
 }
 release.onclick=toggleLock;liftKey.onclick=moveHead;bayKey.onclick=()=>openBay(bays[active]);cellKey.onclick=()=>takeCell(bays[active]);usbKey.onclick=toggleUsb;usbDriveKey.onclick=toggleUsbDrive
@@ -1945,7 +1996,7 @@ document.querySelector('#reset').onclick=()=>{
  usbOpen=0;if(usbFlap)usbFlap.rotation.x=0;usbDriveIn=0;if(usbDrive){usbDrive.visible=false;usbDrive.userData.pose(0)}
  handleOff=0;carry.position.y=0;handleBolts.forEach(b=>{b.userData.loose=false;b.position.y=b.userData.baseY;b.rotation.y=0})
  portOpen=0;cableIn=0;port.userData.pose(0);plugHirose.visible=false
- cancelMeasurement();lcdState.sd=124.582;lcdState.mode='NP';lcdState.on=false;lcdState.light=false;lcdState.page=0;lcdState.haOffset=0;lcdState.redraw?.()
+ journal.screen='';journal.sample=null;cancelMeasurement();lcdState.sd=124.582;lcdState.mode='NP';lcdState.on=false;lcdState.light=false;lcdState.page=0;lcdState.haOffset=0;lcdState.redraw?.()
  root.traverse(o=>{if(o.userData.knob)o.rotation.z=0})
  applyRig();view(0)
 }
@@ -1954,6 +2005,7 @@ function scale(v){z=T.MathUtils.clamp(z*v,.64,5.4);redraw()}
 function distance(){let [u,v]=pts.values();return v?Math.hypot(u.x-v.x,u.y-v.y):0}
 el.onpointerdown=e=>{
  if(busy)return
+ if(pts.size)endDrag(true)
  el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);moving=gesture=null;if(pts.size>1)return
  const q=el.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.x-q.left)/q.width*2-1,1-2*(e.y-q.top)/q.height),C)
  root.updateMatrixWorld(true)
@@ -1970,11 +2022,25 @@ el.onpointerdown=e=>{
   redraw();return
  }
  let o=hits[0]?.object
+ if(!o?.userData.key&&!document.getElementById('pwrTools').hidden&&o?.userData.part?.startsWith('panel')){
+  const side=document.querySelector('[data-v="8"]').getAttribute('aria-pressed')==='true'?panel2:panel1
+  let near=13
+  for(const key of side.g.children)if(key.userData.key){
+   const p=key.getWorldPosition(new T.Vector3()).project(C)
+   const d=Math.hypot(q.left+(1+p.x)*q.width/2-e.x,q.top+(1-p.y)*q.height/2-e.y)
+   if(d<near){near=d;o=key}
+  }
+ }
  if(o?.userData.key){heldKey=o;o.position.z=o.userData.restZ-.52;redraw()}
  for(;o;o=o.parent){
   if(o.userData.key||o.userData.boltIndex!==undefined||o===tube||feet.includes(o)||o.userData.knob||o.userData.cell||o.userData.bay||o.userData.usb||o.userData.socket||o.userData.port||o===baseRig.lever||o===head||o===stand||o===upperBase||o===carrier){moving=o;break}
  }
- gesture={x:e.x,y:e.y,drag:false}
+ gesture={x:e.x,y:e.y,drag:false,start:lift,flap:usbOpen}
+ if(unlocked&&moving&&[head,stand,upperBase,carrier].includes(moving)){
+  const center=carrier.getWorldPosition(new T.Vector3())
+  const hi=center.clone();hi.y+=87
+  gesture.range=Math.max(60,Math.abs(hi.project(C).y-center.project(C).y)*q.height/2)
+ }
 }
 el.onpointermove=e=>{
  const u=pts.get(e.pointerId);if(!u)return
@@ -1982,8 +2048,14 @@ el.onpointermove=e=>{
  if(d>0)return scale(distance()/d)
  if(!gesture)return
  const dx=e.x-u.x,dy=e.y-u.y,sy=e.y-gesture.y,sx=e.x-gesture.x
- if(!gesture.drag&&Math.hypot(sx,sy)<4)return
+ if(!gesture.drag&&Math.hypot(sx,sy)<(heldKey?10:4))return
+ if(!gesture.drag&&gesture.range&&Math.abs(sy)>Math.abs(sx))gesture.mode='lift'
  gesture.drag=true
+ if(gesture.mode==='lift'){
+  const dir=moving===stand||moving===upperBase?1:-1
+  lift=climb(gesture.start+dir*sy/gesture.range);applyRig();return
+ }
+
  const step=Math.abs(dx)>=Math.abs(dy)?dx:-dy
  if(feet.includes(moving)){
   const i=feet.indexOf(moving);turns[i]=T.MathUtils.clamp(turns[i]+step/132,-4,4)
@@ -1997,9 +2069,6 @@ el.onpointermove=e=>{
   liveTelemetry()
  }else if(moving===baseRig.lever){
   if(Math.abs(step)>0&&Math.hypot(sx,sy)>16){gesture=null;toggleLock()}
- }else if(unlocked&&moving&&[head,stand,upperBase,carrier].includes(moving)&&Math.abs(sy)>Math.abs(sx)){
-  const dir=(moving===stand||moving===upperBase)?1:-1
-  if(sy*dir*(lift?-1:1)>18){gesture=null;moveHead()}
  }else if(moving?.userData.cell&&Math.abs(sy)>18){gesture=null;takeCell(moving.userData.cell)}
  else if(moving?.userData.bay&&Math.abs(sx)>18&&Math.abs(sx)>Math.abs(sy)){gesture=null;openBay(moving.userData.bay)}
  else if(moving?.userData.usb&&Math.abs(sy)>16){gesture=null;toggleUsb()}
@@ -2007,7 +2076,14 @@ el.onpointermove=e=>{
  else{a-=dx*.009;b=T.MathUtils.clamp(b+dy*.009,-1.55,1.55);redraw();return}
  applyRig()
 }
+function endDrag(cancel){
+ if(gesture?.mode==='lift'){
+  const start=gesture.start
+  settleLift(cancel||Math.abs(lift-start)<.15?start:1-start)
+ }
+}
 function finish(e){
+ if(pts.has(e.pointerId))endDrag(e.type!=='pointerup')
  if(!pts.has(e.pointerId))return; if(heldKey){heldKey.position.z=heldKey.userData.restZ;heldKey=null;redraw()}
  const tap=gesture&&!gesture.drag&&e.type==='pointerup'&&pts.size===1&&!busy
  pts.delete(e.pointerId);gesture=null
@@ -2019,7 +2095,7 @@ function finish(e){
   else if(moving===usbDrive||moving?.userData.socket&&usbOpen)toggleUsbDrive();else if(moving?.userData.usb)toggleUsb()
   else if(moving?.userData.cell)takeCell(moving.userData.cell)
   else if(moving?.userData.bay)openBay(moving.userData.bay)
-  else if(unlocked&&[head,carrier,stand,upperBase].includes(moving))moveHead()
+  else if(unlocked&&[head,carrier,stand,upperBase].includes(moving))tip(lift?'Ведите корпус вниз':'Ведите корпус вверх')
   else if(feet.includes(moving))tip('Ведите по винту вправо или влево')
  }
  moving=null
