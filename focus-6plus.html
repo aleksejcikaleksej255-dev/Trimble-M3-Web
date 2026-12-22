@@ -750,7 +750,12 @@ void main(){
 }`})
 quadScene.add(new T.Mesh(new T.PlaneGeometry(2,2),aoMat))
 // Avoid mobile depth-texture quantization and multisample depth resolve artifacts.
-const directStudio=matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+const directStudio=navigator.maxTouchPoints>0 || matchMedia('(any-pointer:coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+// Keep the floor contact shadow and studio environment without sampling depth maps on touch GPUs.
+if(directStudio){
+ key.castShadow=false
+ R.shadowMap.enabled=false
+}
 function drawStudio(){
  if(directStudio||!R.capabilities.isWebGL2){R.render(S,C);return}
  R.getDrawingBufferSize(sizePix)
