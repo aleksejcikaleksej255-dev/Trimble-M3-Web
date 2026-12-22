@@ -5,21 +5,21 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf4f4;color:#102f40;font:16px/1.4 system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}
-main{width:min(940px,92%);padding:32px 0}
+main{width:min(1150px,92%);padding:32px 0}
 header{display:flex;align-items:center;gap:10px;font-weight:650;color:#07695e}
 h1{font-size:clamp(30px,5vw,52px);line-height:1.1;letter-spacing:-.04em;margin:14px 0 30px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 a{display:flex;flex-direction:column;background:white;border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 6px 26px #183a4a0a;border:1px solid #d5e4e6}
 a:is(:hover,:focus-visible){outline:3px solid #008477;outline-offset:2px}
 figure{margin:0;display:grid;place-items:center;height:clamp(210px,40vh,375px);background:radial-gradient(ellipse,#f4fbfc,#d1e4eb)}
-a+a figure{background:radial-gradient(ellipse,#fffcf4,#eee6d4)}
+a:nth-child(2) figure{background:radial-gradient(ellipse,#fffcf4,#eee6d4)}
 img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 10px 6px #19313e33);padding:16px}
-section{padding:24px 28px}
+section{padding:22px clamp(14px,2vw,26px)}a:nth-child(3) figure{background:radial-gradient(ellipse,#f6f9fc,#d5e0ed)}
 small{font-size:15px;color:#49616d}
-h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.035em;margin:3px 0 20px}
+h2{font-size:clamp(21px,2.4vw,30px);letter-spacing:-.035em;margin:3px 0 20px}
 span{display:flex;align-items:center;justify-content:space-between;color:#00665d;font-weight:650}
 span:after{content:"→";font-size:23px}
-@media(max-width:680px){
+@media(max-width:780px){
 nav{grid-template-columns:1fr;gap:16px}
 a{display:grid;grid-template-columns:38% 1fr}
 figure{height:100%;min-height:168px;position:relative}
@@ -27,7 +27,7 @@ img{position:absolute;padding:5px}
 section{padding:20px 12px;align-self:center}
 small,span{font-size:14px}h2{font-size:clamp(18px,5vw,26px)}
 }
-@media(max-height:500px) and (min-width:681px){main{padding:10px 0}h1{font-size:26px;margin:6px 0 12px}figure{height:42vh}section{padding:8px 18px}h2{margin:0}}
+@media(max-height:500px) and (min-width:781px){main{padding:10px 0}h1{font-size:26px;margin:6px 0 12px}figure{height:42vh}section{padding:8px 18px}h2{margin:0}}
 </style>
 <main>
 <header><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M13 0v8m0 10v8M0 13h8m10 0h8"/><circle cx="13" cy="13" r="1"/></svg>Геодезический тренажёр</header>
@@ -35,4 +35,5 @@ small,span{font-size:14px}h2{font-size:clamp(18px,5vw,26px)}
 <nav aria-label="Приборы">
 <a href="trimble-m3.html"><figure><img src="m3.webp" alt=""></figure><section><small>Электронный тахеометр</small><h2>Trimble M3</h2><span>Открыть тренажёр</span></section></a>
 <a href="south-dl-202.html"><figure><img src="dl202.webp" alt=""></figure><section><small>Цифровой нивелир</small><h2>SOUTH DL-202</h2><span>Осмотреть 3D-модель</span></section></a>
+<a href="focus-6plus.html"><figure><img src="focus-6plus.webp" alt=""></figure><section><small>Электронный тахеометр</small><h2>FOCUS 6+ 5″</h2><span>Осмотреть 3D-модель</span></section></a>
 </nav></main></html>
