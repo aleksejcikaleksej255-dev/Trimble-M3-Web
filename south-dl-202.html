@@ -23,6 +23,56 @@ header{min-height:40px;height:40px;padding:4px 12px}
 #stage canvas{width:100%;height:100%}
 </style>
 <style>
+#dlPanel{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background:radial-gradient(ellipse at 38% 30%,#fff,#e0ecef);color:#163843;font:15px system-ui;overflow:auto;overscroll-behavior:contain}
+#dlPanel::backdrop{background:#e2ecef}
+#dlPanel .dlTop{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #c7d7da;padding:7px max(14px,4vw);gap:10px}
+#dlPanel .dlTop b{color:#ae251e}
+#dlPanel button{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+#dlPanel button:focus-visible{outline:3px solid #ee9f16;outline-offset:2px}
+#dlWork{display:flex;justify-content:center;align-items:center;min-height:calc(100dvh - 56px);gap:clamp(16px,5vw,76px);padding:16px}
+#dlFace{position:relative;flex:none;width:min(51vw,76dvh,580px);aspect-ratio:400/424;container-type:inline-size;border-radius:20% 20% 47% 47% / 10% 10% 40% 40%;background:linear-gradient(125deg,#494c50,#282a2d 51%,#16191d);box-shadow:inset 0 3px 4px #ffffff65,inset 0 -7px 10px #000b,0 12px 20px #05233338,0 0 0 2px #15181b;isolation:isolate}
+#dlFace:before{content:'';position:absolute;inset:36% 2% 2%;border-radius:8% 8% 50% 50%/12% 12% 65% 65%;background:radial-gradient(ellipse 52% 81% at 50% 16%,#202657,#343f7c 71%,#181920 72%,#797c81 73%,#51555b 100%);box-shadow:inset 0 0 2px #000}
+#dlDisplay{position:absolute;left:13%;top:6%;width:74%;height:21%;border-radius:1.6cqw;box-shadow:0 0 0 1cqw #11161a,0 0 0 1.6cqw #44474b,0 2cqw 2cqw #0009;image-rendering:pixelated}
+#dlLens{position:absolute;left:28%;top:32%;width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 44% 42%,#415681 0,#130f24 9%,#020208 16%,#303033 17%,#07070a 19%,#242528 23%,#101013 30%,#030304 39%,#595858 40%,#18191a 41%,#0a0a0b 54%,#363639 55%,#111214 58%,#18191b 68%,#000 69%);box-shadow:0 1.5cqw 2cqw #000a,inset .4cqw .5cqw 1cqw #fff4}
+#dlFace button{position:absolute;transform:translate(-50%,-50%);width:15%;height:12%;min-height:0;border:0;padding:0;display:grid;place-content:center;justify-items:center;gap:.45cqw;color:#fff;background:none;font:650 3.35cqw/1 system-ui;text-shadow:0 1px 2px #000;border-radius:20%}
+#dlFace button:after{content:'';width:5.1cqw;height:5.1cqw;border-radius:50%;background:linear-gradient(135deg,#56575a,#17181b 75%);box-shadow:inset .2cqw .3cqw .25cqw #fff5,0 .5cqw .5cqw #000,0 0 0 .45cqw #131419}
+#dlFace button:active:after,#dlFace button.hit:after{transform:translateY(.6cqw);box-shadow:0 0 0 .5cqw #f9c640}
+#dlFace i{position:absolute;top:30%;left:6%;width:4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#121315,#090a0d 60%,#555);color:#747578;text-align:center;font:3.3cqw/1.2 monospace}
+#dlFace i+i{left:90%}
+#dlSide{width:min(35vw,340px)}
+#dlSide h2{font-size:clamp(19px,2.4vw,25px);margin:0}
+#dlHelp{line-height:1.45;min-height:3em;margin:8px 0 16px}
+#dlFire{background:linear-gradient(#cd4432,#a22214);border:1px solid #8e2016;width:100%;font:bold 17px system-ui;min-height:49px;letter-spacing:.04em;box-shadow:0 3px #751a13}
+#dlFire:active{transform:translateY(2px);box-shadow:none}
+#dlSide small{display:block;color:#385866;margin:9px 0 14px;line-height:1.45}
+#dlSide details{border-top:1px solid #aec5ce;padding:12px 0}
+#dlSide summary{font-weight:650;cursor:pointer}
+#dlFields{display:flex;gap:12px;margin:12px 0 0}
+#dlFields label{flex:1;min-width:0;font-size:13px}
+#dlFields input{display:block;width:100%;margin-top:5px;border:1px solid #9db5be;border-radius:6px;padding:8px;font:16px system-ui;background:white;color:#153845}
+@media(max-width:700px) and (orientation:portrait){
+#dlWork{flex-direction:column;justify-content:flex-start;gap:18px;padding:14px 10px}
+#dlFace{width:min(92vw,53dvh,490px)}
+#dlSide{width:min(92vw,490px);display:flex;flex-direction:column}
+#dlSide h2{font-size:18px}#dlHelp{margin:4px 0 10px;min-height:0;font-size:14px}
+#dlFire{order:-2}#dlSide small{order:-1;margin:7px 0 10px}
+}
+@media(orientation:landscape) and (max-height:520px){
+#dlPanel .dlTop{padding:3px 12px}#dlWork{padding:6px;min-height:calc(100dvh - 48px);gap:6vw}
+#dlFace{width:min(48vw,calc((100dvh - 63px)*.94))}#dlSide{width:39vw;font-size:13px}#dlSide small{margin:6px 0}#dlHelp{margin:4px 0 6px;min-height:0}#dlSide details{padding:6px 0}
+}
+@media(prefers-reduced-motion:no-preference){#dlPanel[open] #dlFace{animation:dlEnter .25s ease-out}@keyframes dlEnter{from{transform:scale(.88);opacity:.3}}}
+</style>
+<dialog id="dlPanel" aria-label="Панель SOUTH DL-202">
+<div class="dlTop"><button id="dlReturn">← К прибору</button><strong><b>SOUTH</b> DL-202</strong></div>
+<div id="dlWork"><div id="dlFace"><i>+</i><i>+</i><canvas id="dlDisplay" width="512" height="176" role="img"></canvas><div id="dlLens"></div></div>
+<section id="dlSide"><h2 id="dlTitle"></h2><p id="dlHelp" aria-live="polite"></p>
+<button id="dlFire">POW / MEAS</button><small id="dlStatus"></small>
+<details id="dlStaff"><summary>Учебная рейка</summary><div id="dlFields"><label>Отсчёт, м<input id="dlRod" type="number" step=".0005" min="0" max="5" value="0.8050"></label><label>Расстояние, м<input id="dlRange" type="number" step=".001" min="1.5" max="100" value="8.550"></label></div><small>Меняйте положение рейки перед измерением. Значения заданы в метрах.</small></details>
+<details><summary>Управление</summary><p>3 и 8 — вверх и вниз, 7 и 9 — влево и вправо. ENT подтверждает, ESC возвращает назад или стирает цифру. MENU открывает главное меню.</p><p>DIST измеряет расстояние без записи. При вводе числа эта клавиша ставит точку. Удерживайте POW / MEAS две секунды для выключения.</p><p>На компьютере используйте стрелки, Enter, Esc и пробел. Данные хранятся в этом браузере.</p></details>
+</section></div></dialog>
+
+<style>
 #buildIntro{position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:12px;background:#e2ecef;color:#102f3c;text-align:center;font:14px system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
 #buildIntro strong{font:750 clamp(21px,4vmin,30px) system-ui;letter-spacing:-.7px}
 #buildIntro video{display:block;width:min(90vw,60dvh,410px);height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
@@ -77,7 +127,7 @@ header{min-height:40px;height:40px;padding:4px 12px}
 </script>
 
 <header><a href="index.html">← Приборы</a><div class="identity"><h1><b>SOUTH</b> DL-202</h1><small>Цифровой нивелир · 3D</small></div></header>
-<main id="stage" aria-label="Интерактивная модель нивелира"><div id="fallback"><img src="dl202.webp" alt="SOUTH DL-202"><p>3D-режим недоступен: браузер не смог запустить WebGL. Откройте страницу в браузере с аппаратным ускорением.</p></div><div id="hint">Потяните винт для вращения. Нажмите на отсек, чтобы снять аккумулятор. Для выключения удерживайте кнопку 2 с.</div></main>
+<main id="stage" aria-label="Интерактивная модель нивелира"><div id="fallback"><img src="dl202.webp" alt="SOUTH DL-202"><p>3D-режим недоступен: браузер не смог запустить WebGL. Откройте страницу в браузере с аппаратным ускорением.</p></div><div id="hint">Нажмите на дисплей или «Панель» для работы с меню нивелира.</div></main>
 <nav id="tools" aria-label="Управление видом"><button data-view="body" aria-pressed="true">Корпус</button><button data-view="panel" aria-pressed="false">Панель</button><button data-view="objective" aria-pressed="false">Объектив</button><button data-view="level" aria-pressed="false">Уровень</button><button data-view="battery" aria-pressed="false">Батарея</button><span class="split"></span><button class="icon" id="zoomOut" aria-label="Уменьшить">−</button><button class="icon" id="zoomIn" aria-label="Увеличить">+</button><button id="resetView">Сброс</button><button id="quality" aria-pressed="false" title="Включить HD">SD</button></nav>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -422,21 +472,314 @@ let screenGlass=mesh(new T.PlaneGeometry(47.4,16.3),displayCoat,0,151.2,102.68)
 screenGlass.castShadow=false
 let lit=true,powered=true,measurePrompt=false,power,mirrorBacking,mirrorHood,levelTarget,levelShelf,levelBubble,levelCircular=[],sideKnobs=[],sideRound=[],powerPieces=[],batteryHardware=[];let batteryOut=false,batteryMoving=false
 
-function paint(){
- const q=ctxLCD;q.setTransform(2,0,0,2,0,0)
- const grad=q.createRadialGradient(126,32,12,126,37,158)
- grad.addColorStop(0,lit&&powered?'#eafbff':'#75847a');grad.addColorStop(.71,lit&&powered?'#c3edf3':'#69766c');grad.addColorStop(1,lit&&powered?'#a1cfdf':'#526158')
- q.fillStyle=grad;q.fillRect(0,0,256,88)
- if(powered){
- q.fillStyle=lit?'#193b51':'#24302a'
- const chars={'М':[17,27,21,21,17,17,17],'е':[0,0,14,17,31,16,15],'н':[0,0,17,17,31,17,17],'ю':[0,0,18,21,29,21,18],'▶':[0,16,28,31,28,16,0],'1':[4,12,4,4,4,4,14],'.':[0,0,0,0,0,0,4],'И':[17,17,19,21,25,17,17],'з':[0,0,30,1,14,1,30],'м':[0,0,17,27,21,17,17],'р':[0,0,30,17,30,16,16],'и':[0,0,17,19,21,25,17],'я':[0,0,15,17,15,9,17],'↓':[4,4,4,4,21,14,4]}
- function row(t,x,y){for(let c of t){(chars[c]||[]).forEach((bits,j)=>{for(let i=0;i<5;i++)if(bits&(16>>i))q.fillRect(x+2.6*i,y+3.1*j,2.25,2.8)});x+=15}}
- if(measurePrompt){q.font='bold 15px monospace';q.fillText('Измерение',7,26);q.fillText('Нет цели',7,60)}else{row('Меню',9,14);row('▶',14,47);row('1.Измерения',39,47);row('↓',230,46)}
- q.fillRect(235,7,6,3);q.strokeStyle=q.fillStyle;q.lineWidth=1.6;q.strokeRect(231,11,14,24);q.fillRect(234,15,8,17)
- if(lit){q.fillStyle='#4384c1';q.fillRect(0,85,256,3)}}
- mapLCD.needsUpdate=true
-}
-paint()
+const dl=(()=>{
+ const $=id=>document.getElementById('dl'+id),panel=$('Panel'),face=$('Face'),display=$('Display')
+ let db={rows:[],n:1,step:.0005,unit:'m',save:0,inv:false,off:true,contrast:6,light:true,correction:0}
+ try{Object.assign(db,JSON.parse(localStorage.getItem('southDL.state.v1')||'{}'))}catch{}
+ let warning='',view,active=false,timer,auto,flip=false,repeat=false,job='',seq=1,write=false,blink=true
+ lit=db.light
+ function persist(){try{localStorage.setItem('southDL.state.v1',JSON.stringify(db))}catch{warning='Память браузера недоступна. Данные останутся до закрытия страницы.'}}
+ const layout=[['LIGHT','☀',18,43],['ESC','ESC',8,54],['-','−',18,62],['MENU','MENU',82,43],['ENT','ENT',92,54],['DIST','· DIST',82,62],['1','1',23,72],['2','2',36,78],['3','↑ 3',50,80],['4','4',64,78],['5','5',77,72],['6','6',16,81],['7','7 ←',32,88],['8','↓ 8',50,92],['9','9 →',68,88],['0','0',84,81]]
+ const buttons={}
+ for(const [k,text,x,y] of layout){
+  const btn=document.createElement('button');btn.textContent=text;btn.style.left=x+'%';btn.style.top=y+'%';btn.dataset.dlkey=k
+  btn.setAttribute('aria-label',k==='LIGHT'?'Подсветка':text);btn.onclick=()=>key(k);face.append(btn);buttons[k]=btn
+ }
+ const arrows={3:-1,8:1,7:-1,9:1,Up:-1,Down:1,Left:-1,Right:1}
+ const font={" ": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "!": [24, 24, 24, 24, 24, 24, 24, 0, 24, 24, 0, 0, 0, 0], "\"": [44, 44, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "#": [0, 52, 36, 255, 36, 44, 254, 108, 108, 108, 0, 0, 0, 0], "$": [8, 60, 120, 88, 120, 60, 30, 22, 22, 124, 48, 48, 0, 0], "%": [114, 246, 212, 124, 24, 16, 62, 107, 75, 206, 0, 0, 0, 0], "&": [56, 108, 108, 120, 48, 122, 222, 206, 206, 127, 0, 0, 0, 0], "'": [24, 24, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "(": [4, 8, 24, 48, 48, 48, 48, 48, 48, 48, 24, 8, 12, 0], ")": [32, 48, 24, 8, 12, 12, 12, 12, 12, 8, 24, 48, 32, 0], "*": [24, 118, 60, 60, 118, 24, 0, 0, 0, 0, 0, 0, 0, 0], "+": [0, 0, 0, 24, 24, 24, 254, 24, 24, 24, 0, 0, 0, 0], ",": [0, 0, 0, 0, 0, 0, 0, 0, 24, 24, 24, 112, 0, 0], "-": [0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 0], ".": [0, 0, 0, 0, 0, 0, 0, 0, 24, 24, 0, 0, 0, 0], "/": [6, 4, 12, 8, 24, 16, 48, 48, 32, 96, 64, 0, 0, 0], "0": [0, 60, 102, 70, 206, 254, 226, 70, 102, 60, 0, 0, 0, 0], "1": [0, 24, 120, 88, 24, 24, 24, 24, 24, 126, 0, 0, 0, 0], "2": [0, 60, 108, 6, 4, 12, 24, 48, 96, 126, 0, 0, 0, 0], "3": [0, 124, 12, 4, 12, 60, 6, 6, 6, 124, 0, 0, 0, 0], "4": [0, 12, 28, 60, 44, 108, 204, 255, 12, 12, 0, 0, 0, 0], "5": [0, 124, 96, 96, 96, 124, 6, 6, 12, 120, 0, 0, 0, 0], "6": [0, 30, 48, 96, 124, 102, 70, 70, 102, 60, 0, 0, 0, 0], "7": [0, 126, 6, 4, 12, 8, 24, 16, 48, 48, 0, 0, 0, 0], "8": [0, 60, 102, 102, 108, 60, 110, 70, 102, 124, 0, 0, 0, 0], "9": [0, 60, 102, 70, 70, 102, 126, 6, 12, 120, 0, 0, 0, 0], ":": [0, 0, 0, 24, 24, 0, 0, 0, 24, 24, 0, 0, 0, 0], ";": [0, 0, 0, 24, 24, 0, 0, 0, 24, 24, 24, 112, 0, 0], "<": [0, 0, 4, 12, 56, 96, 96, 56, 12, 4, 0, 0, 0, 0], "=": [0, 0, 0, 0, 0, 126, 0, 126, 0, 0, 0, 0, 0, 0], ">": [0, 0, 32, 48, 24, 12, 12, 24, 48, 32, 0, 0, 0, 0], "?": [56, 28, 4, 4, 12, 28, 16, 0, 48, 48, 0, 0, 0, 0], "@": [28, 54, 98, 67, 223, 191, 175, 175, 174, 190, 192, 100, 124, 0], "A": [0, 24, 56, 44, 44, 100, 102, 126, 194, 195, 0, 0, 0, 0], "B": [0, 124, 102, 102, 100, 124, 102, 102, 102, 124, 0, 0, 0, 0], "C": [0, 60, 114, 96, 64, 192, 192, 96, 114, 60, 0, 0, 0, 0], "D": [0, 124, 78, 70, 66, 66, 66, 70, 78, 120, 0, 0, 0, 0], "E": [0, 126, 96, 96, 96, 126, 96, 96, 96, 126, 0, 0, 0, 0], "F": [0, 126, 96, 96, 96, 124, 96, 96, 96, 96, 0, 0, 0, 0], "G": [0, 62, 114, 64, 192, 206, 198, 70, 102, 62, 0, 0, 0, 0], "H": [0, 66, 66, 66, 66, 126, 66, 66, 66, 66, 0, 0, 0, 0], "I": [0, 126, 24, 24, 24, 24, 24, 24, 24, 126, 0, 0, 0, 0], "J": [0, 124, 4, 4, 4, 4, 4, 4, 76, 56, 0, 0, 0, 0], "K": [0, 102, 108, 104, 120, 112, 120, 120, 108, 102, 0, 0, 0, 0], "L": [0, 96, 96, 96, 96, 96, 96, 96, 96, 126, 0, 0, 0, 0], "M": [0, 102, 230, 238, 250, 218, 218, 194, 195, 195, 0, 0, 0, 0], "N": [0, 98, 98, 114, 82, 90, 74, 78, 78, 70, 0, 0, 0, 0], "O": [0, 60, 102, 194, 194, 195, 194, 198, 102, 60, 0, 0, 0, 0], "P": [0, 124, 102, 102, 102, 102, 124, 96, 96, 96, 0, 0, 0, 0], "Q": [0, 60, 102, 194, 194, 195, 194, 198, 102, 60, 24, 15, 0, 0], "R": [0, 124, 102, 102, 108, 124, 108, 108, 102, 102, 0, 0, 0, 0], "S": [0, 60, 96, 64, 112, 60, 14, 6, 6, 124, 0, 0, 0, 0], "T": [0, 254, 24, 24, 24, 24, 24, 24, 24, 24, 0, 0, 0, 0], "U": [0, 66, 66, 66, 66, 66, 66, 70, 102, 60, 0, 0, 0, 0], "V": [0, 195, 194, 70, 102, 100, 44, 60, 56, 24, 0, 0, 0, 0], "W": [0, 195, 195, 194, 218, 218, 250, 110, 102, 102, 0, 0, 0, 0], "X": [0, 198, 102, 60, 56, 24, 60, 44, 102, 198, 0, 0, 0, 0], "Y": [0, 195, 70, 102, 44, 60, 24, 24, 24, 24, 0, 0, 0, 0], "Z": [0, 126, 4, 12, 8, 24, 48, 32, 96, 126, 0, 0, 0, 0], "[": [60, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 60, 0], "\\": [96, 32, 48, 48, 16, 24, 8, 12, 12, 6, 6, 0, 0, 0], "]": [60, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 60, 0], "^": [0, 24, 60, 36, 70, 0, 0, 0, 0, 0, 0, 0, 0, 0], "_": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0], "`": [112, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "a": [0, 0, 0, 60, 102, 6, 62, 102, 110, 126, 0, 0, 0, 0], "b": [96, 96, 96, 124, 118, 102, 102, 102, 102, 124, 0, 0, 0, 0], "c": [0, 0, 0, 62, 112, 96, 96, 96, 96, 62, 0, 0, 0, 0], "d": [6, 6, 6, 62, 102, 70, 70, 70, 110, 62, 0, 0, 0, 0], "e": [0, 0, 0, 60, 102, 70, 126, 64, 96, 62, 0, 0, 0, 0], "f": [14, 24, 16, 16, 254, 16, 16, 16, 16, 16, 0, 0, 0, 0], "g": [0, 0, 0, 62, 100, 102, 100, 124, 96, 126, 70, 198, 124, 0], "h": [96, 96, 96, 124, 102, 102, 102, 102, 102, 102, 0, 0, 0, 0], "i": [24, 24, 0, 120, 24, 24, 24, 24, 24, 126, 0, 0, 0, 0], "j": [12, 12, 0, 124, 12, 12, 12, 12, 12, 12, 12, 12, 120, 0], "k": [96, 96, 96, 102, 108, 120, 112, 120, 108, 102, 0, 0, 0, 0], "l": [120, 24, 24, 24, 24, 24, 24, 24, 24, 126, 0, 0, 0, 0], "m": [0, 0, 0, 254, 250, 218, 218, 218, 218, 218, 0, 0, 0, 0], "n": [0, 0, 0, 124, 102, 102, 102, 102, 102, 102, 0, 0, 0, 0], "o": [0, 0, 0, 60, 102, 70, 194, 70, 102, 60, 0, 0, 0, 0], "p": [0, 0, 0, 124, 118, 102, 102, 102, 102, 124, 96, 96, 96, 0], "q": [0, 0, 0, 62, 102, 70, 70, 70, 110, 62, 6, 6, 6, 0], "r": [0, 0, 0, 124, 118, 98, 96, 96, 96, 96, 0, 0, 0, 0], "s": [0, 0, 0, 60, 96, 96, 60, 14, 6, 124, 0, 0, 0, 0], "t": [0, 48, 48, 254, 48, 48, 48, 48, 48, 30, 0, 0, 0, 0], "u": [0, 0, 0, 102, 102, 102, 102, 102, 110, 62, 0, 0, 0, 0], "v": [0, 0, 0, 194, 102, 100, 36, 44, 56, 24, 0, 0, 0, 0], "w": [0, 0, 0, 195, 194, 218, 90, 122, 110, 102, 0, 0, 0, 0], "x": [0, 0, 0, 102, 100, 60, 24, 60, 100, 102, 0, 0, 0, 0], "y": [0, 0, 0, 198, 102, 100, 44, 60, 56, 24, 16, 48, 224, 0], "z": [0, 0, 0, 126, 12, 8, 24, 48, 32, 126, 0, 0, 0, 0], "{": [12, 24, 16, 16, 16, 48, 112, 48, 16, 16, 16, 24, 12, 0], "|": [24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 0], "}": [112, 24, 24, 24, 24, 8, 14, 8, 24, 24, 24, 24, 112, 0], "~": [0, 0, 0, 0, 0, 114, 218, 206, 0, 0, 0, 0, 0, 0], "\u2191": [16, 56, 60, 92, 24, 24, 24, 24, 24, 24, 0, 0, 0, 0], "\u2193": [24, 24, 24, 24, 24, 24, 92, 60, 56, 16, 0, 0, 0, 0], "\u25ba": [0, 0, 64, 96, 112, 120, 124, 120, 112, 96, 64, 0, 0, 0], "\u25c4": [0, 0, 3, 15, 63, 127, 63, 15, 3, 0, 0, 0, 0, 0], "\u0394": [0, 24, 56, 60, 44, 100, 102, 70, 194, 255, 0, 0, 0, 0], "\u03a3": [0, 126, 96, 48, 24, 24, 24, 48, 96, 126, 0, 0, 0, 0], "\u2033": [54, 102, 108, 76, 72, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+ function paint(){
+  const q=ctxLCD;q.setTransform(1,0,0,1,0,0)
+  const grad=q.createLinearGradient(0,0,0,176)
+  grad.addColorStop(0,powered&&lit?'#99c6d3':'#88988c');grad.addColorStop(.55,powered&&lit?'#ceeaf0':'#a3b09e');grad.addColorStop(1,powered&&lit?'#acd6e0':'#879584')
+  q.fillStyle=grad;q.fillRect(0,0,512,176)
+  const lines=powered?view.lines:['','']
+  if(powered){
+   q.fillStyle=lit?'#102b42':'#18251d';q.globalAlpha=.41+.064*(view.preview||db.contrast)
+   lines.forEach((s,r)=>[...s].slice(0,16).forEach((ch,i)=>{
+    const rows=font[ch]||font['?']
+    rows.forEach((bits,y)=>{for(let x=0;x<8;x++)if(bits&(128>>x))q.fillRect(12+i*30+x*3.65,14+r*76+y*4.65,3.3,4.35)})
+   }))
+   if(lines[0].length<16){q.fillRect(475,24,10,5);q.fillRect(469,29,22,40);q.fillStyle=lit?'#b8dce6':'#9bad9e';q.fillRect(472,32,16,34);q.fillStyle='#193243';q.fillRect(475,36,10,27)}
+   if(flip&&blink)q.fillRect(500,95,5,45)
+   q.globalAlpha=1
+  }
+  display.getContext('2d').drawImage(screen,0,0);display.setAttribute('aria-label',lines.join(' '));mapLCD.needsUpdate=true
+  $('Title').textContent=powered?view.title:'Прибор выключен'
+  $('Help').textContent=powered?view.help:batteryOut?'Установите аккумулятор на 3D-модели.':'Нажмите POW / MEAS для включения.'
+  $('Status').textContent=warning||(powered?(flip?'Перевёрнутая рейка · ':'')+'Учебные измерения · '+['Без записи','Автозапись','Ручная запись'][db.save]:'Питание выключено')
+  if(active&&!panel.open)redraw()
+ }
+ function show(lines,title,help,act,opts={}){view={lines,title,help,act,...opts};paint()}
+ function restore(v){view=v;paint()}
+ function notice(a,b,back,help='Нажмите ENT для продолжения.'){show([a,b],'Сообщение',help,k=>{if(k==='ENT'||k==='ESC')back()})}
+ function ask(label,yes,no,help=label){show([label,'Y:ENT    N:ESC'],'Подтверждение',help+' ENT — да, ESC — нет.',k=>{if(k==='ENT')yes();if(k==='ESC')no()})}
+ function menu(title,items,back,index=0,root=false){
+  function draw(){
+   const first=root?(index===0?-1:index===3?3:1):index-index%2
+   const line=i=>i<0?'Menu':!items[i]?'':(i===index?'►':' ')+items[i][0]
+   let lines=[line(first),line(first+1)]
+   if(first+2<items.length)lines[1]=lines[1].padEnd(15,' ')+'↓'
+   show(lines,title,items[index][1]+' · 3 ↑ / 8 ↓ · ENT — выбрать.',k=>{
+    if(arrows[k]){index=(index+items.length+arrows[k])%items.length;draw()}
+    else if(k==='ESC')back()
+    else if(k==='ENT')items[index][2](draw)
+   })
+  }draw()
+ }
+ function pages(list,title,back,next=back,help='Стрелки переключают страницы. ENT — продолжить.'){
+  let i=0;function draw(){show(list[i],title,help,k=>{if(arrows[k]){i=(i+list.length+arrows[k])%list.length;draw()}else if(k==='ESC')back();else if(k==='ENT')next()})}draw()
+ }
+ function input(label,prefix,value,ok,back,unit=false,max=10,validate=()=>true){
+  let s=String(value),fresh=true
+  function draw(error=false){
+   show([label,(prefix+s+'_'+(unit?' '+db.unit:''))],label.replace('?',''),error?'Проверьте значение. ESC стирает цифру.':'Введите цифры и нажмите ENT. ESC стирает символ.'+(unit?' DIST — точка.':''),k=>{
+    if(k==='ESC'){if(!s)return back();s=s.slice(0,-1);fresh=false}
+    else if(k==='ENT'){
+     if(!s||!Number.isFinite(+s)||!validate(+s)||unit&&Math.abs(+s)>99999)return draw(true)
+     return ok(unit?+s/factor():s)
+    }else if(/^\d$/.test(k)||unit&&(k==='DIST'||k==='-')){
+     if(fresh)s='';fresh=false
+     if(k==='-')s=s.startsWith('-')?s.slice(1):'-'+s
+     else if(s.length<max){if(k==='DIST'){if(!s.includes('.'))s+=(s===''||s==='-'?'0':'')+'.'}else s+=k}
+    }else return
+    draw()
+   },{input:true})
+  }draw()
+ }
+ const factor=()=>db.unit==='ft'?1/.3048:1
+ const val=(x,d=4)=>(Math.abs(x*factor())<.5*10**-d?0:x*factor()).toFixed(d)+db.unit
+ const reading=(r,p='')=>[p+'Rod:'+val(r.rod,db.step===.001?3:4),p+'Dist:'+val(r.dist,3)]
+ const number=(l,ok,back)=>input(l,'=','',ok,back,true)
+ function powerOff(){clearTimeout(timer);clearTimeout(auto);powered=false;lit=false;flip=repeat=false;paint()}
+ function idle(){clearTimeout(auto);if(powered&&db.off)auto=setTimeout(powerOff,300000)}
+ function key(k){
+  if(batteryOut||batteryMoving)return
+  if(k==='OFF')return powerOff()
+  if(!powered){if(k==='MEAS'){powered=true;lit=db.light;main();idle()}return}
+  idle()
+  if(k==='MENU'){clearTimeout(timer);repeat=false;main();return}
+  if(k==='LIGHT'){lit=db.light=!lit;persist();paint();return}
+  if(view.input)return view.act(k)
+  if(k==='-'&&db.inv){flip=!flip;blink=true;paint();return}
+  if(k==='DIST'&&!view.busy){clearTimeout(timer);repeat=false;const old=view;sample(r=>notice('Distance',val(r.dist,3),()=>restore(old),'Измерено без записи. ENT — вернуться.'),true);return}
+  if(k==='MEAS'&&view.title==='Главное меню')return standard(main,true)
+  view.act(k)
+ }
+ function sample(done,once=false){
+  clearTimeout(timer)
+  const prev=view,d=Number($('Range').value),r=Number($('Rod').value)
+  if(!Number.isFinite(d)||d<1.5||d>100||!$('Rod').value||r<0||r>5)return notice('Out of range','ESC',()=>restore(prev),'Задайте отсчёт 0–5 м и расстояние 1,5–100 м.')
+  const n=once?1:db.n||1;let i=0,sum=0
+  function tick(){
+   i++;const live=$('Rod').valueAsNumber;sum+=(flip?-1:1)*(Number.isFinite(live)&&live>=0&&live<=5?live:r)+d*db.correction
+   show(['Measuring...',i+'/'+n],'Измерение','ESC — прервать измерение.',k=>{if(k==='ESC'){clearTimeout(timer);repeat=false;restore(prev)}},{busy:true})
+   timer=setTimeout(()=>i<n?tick():done({rod:Math.round(sum/n/db.step)*db.step,dist:d}),n>1?260:480)
+  }tick()
+ }
+ function sight(title,desc,done,back,pn=''){
+  show([title,pn?'PN: '+pn:'Press MEAS'],'Измерение',desc+' Задайте отсчёт и расстояние в «Учебной рейке», затем нажмите POW / MEAS.',k=>{if(k==='MEAS')sample(done);if(k==='ESC')back()})
+ }
+ function store(row){
+  if(new Blob([JSON.stringify(db.rows),JSON.stringify(row)]).size>16777216){warning='Память заполнена.';paint();return}
+  db.rows.push(row);persist()
+ }
+ function startJob(type,go,back){
+  seq=1;write=false;job=''
+  const name=()=>input('Job Name?','=>'+type,'',n=>{job=type+n;write=true;go()},back,false,7)
+  if(type==='L')name();else if(db.save)ask('Save Data?',name,go,'Сохранить данные в проект?');else go()
+ }
+ function record(row,next){
+  if(!write)return next()
+  const save=()=>{store({job,...row});next()}
+  if(db.save===2)ask('Save Data?',save,next,'Записать точку?');else save()
+ }
+ function standard(back,quick=false){
+  const ready=()=>sight('Standard Mode','Наведитесь на рейку.',result,back)
+  function result(r){
+   const pn='P'+String(seq++).padStart(2,'0')
+   record({type:'M',pn,...r},()=>{
+    let alt=false
+    const draw=()=>show(alt?['Pn Num:',pn]:reading(r),'Отсчёт и расстояние','3 / 8 — номер точки. MEAS — ещё раз. ENT — продолжить.',k=>{
+     if(k==='ESC'||k==='ENT'){clearTimeout(timer);repeat=false;return ready()}
+     if(arrows[k]){alt=!alt;draw()}
+     if(k==='MEAS'){clearTimeout(timer);sample(result)}
+    })
+    draw()
+    if(!db.n&&powered){repeat=true;timer=setTimeout(()=>sample(result),850)}
+   })
+  }
+  startJob('B',quick?()=>{ready();sample(result)}:ready,back)
+ }
+ function stake(back){
+  function run(mode,exit){
+   let base=0,target,bs
+   const again=()=>mode===2?sight('S.O Dist','Вынос расстояния.',r=>answer(['Dist:'+val(r.dist,3),'ΔRod:'+val(target-r.dist,3)],'Плюс — отодвиньте рейку, минус — приблизьте.'),exit):
+    sight('Meas SO Pt','Установите рейку в точке выноса.',r=>pages([reading(r,'S')],'Точка выноса',exit,()=>{
+     const gh=base+bs.rod-r.rod
+     answer(['GH:'+val(gh),'HD:'+val(gh-target)],'Минус — поднимите точку, плюс — опустите.')
+    }),exit)
+   function answer(lines,help){show(lines,'Вынос',help+' ENT — продолжить.',k=>{if(k==='ESC')exit();if(k==='ENT')show(['ENT: Continue','ESC: New Meas'],'Вынос','ENT — повторить. ESC — задать новые значения.',k=>{if(k==='ENT')again();if(k==='ESC')run(mode,exit)})})}
+   if(mode===2)return number('Input Dist?',x=>{target=x;again()},exit)
+   number('BS GH?',x=>{base=x;number(mode?'SO HD?':'SO GH?',y=>{target=mode?base+y:y;sight('Meas BS Pt','Задняя рейка.',r=>{bs=r;pages([reading(r,'B')],'Задняя точка',exit,again)},exit)},exit)},exit)
+  }
+  menu('Вынос',[['1.S.O GH','Отметка'],['2.S.O HD','Превышение'],['3.S.O Dist','Расстояние']].map(([l,h],i)=>[l,h,b=>run(i,b)]),back)
+ }
+ function leveling(back,ghOnly=false){
+  let base=0,bpn='P1',bs,last,total=0,report=[],id=2
+  function leave(){const prev=view;ask('Exit?',()=>report.length?pages(report,'Итоги хода',back,back):back(),()=>restore(prev),'Завершить измерения?')}
+  const rear=()=>sight(ghOnly?'Meas BS Pt':'Meas the BS Pt','Задняя рейка.',r=>{
+   bs=r;total+=r.dist
+   const row={type:ghOnly?'H':'L',pn:bpn,kind:'BS',gh:base,...r}
+   report.push(reading(r,'B'),['GH:'+val(base),'PN:'+bpn])
+   pages([reading(r,'B')],'Задняя рейка',leave,()=>record(row,()=>ghOnly?forward('FS','P'+id++):choose()))
+  },leave,ghOnly?'':bpn)
+  function choose(){
+   let inter=false
+   function draw(){show(['SelectPtType',(inter?' ':'►')+(last?'BS':'FS')+(inter?'   ►Int':'    Int')],'Тип точки','7 / 9 — выбрать тип. BS — задняя, FS — передняя, Int — промежуточная. ESC — итоги.',k=>{
+    if(arrows[k]){inter=!inter;draw()}
+    if(k==='ESC')leave()
+    if(k==='ENT'){
+     if(last&&!inter){base=last.gh;bpn=last.pn;last=null;rear();return}
+     const kind=inter?'Int':'FS',prefix=inter?'I':'P'
+     input(kind+' PN','=>'+prefix,id,n=>{id=+n+1;forward(kind,prefix+n)},draw,false,7)
+    }
+   })}draw()
+  }
+  function forward(kind,pn){
+   sight(ghOnly?'Meas FS Pt':'Meas the '+kind+' Pt',kind==='FS'?'Передняя рейка.':'Промежуточная рейка.',r=>{
+    const hd=bs.rod-r.rod,gh=base+hd,row={type:ghOnly?'H':'L',kind,pn,gh,hd,...r}
+    const line=reading(r,kind[0])
+    pages([line],'Результат',leave,()=>record(row,()=>{
+     if(kind==='FS'){last=row;total+=r.dist}
+     report.push(line,['GH:'+val(gh),'PN:'+pn],['HD:'+val(hd),'Σ:'+val(total,3)])
+     if(ghOnly)pages([['GH:'+val(gh),'HD:'+val(hd)]],'Отметка и превышение',leave,()=>forward('FS','P'+id++))
+     else choose()
+    }))
+   },leave,ghOnly?'':pn)
+  }
+  function enter(){number('BS GH?',x=>{base=x;rear()},back)}
+  function load(){
+   const rows=db.rows.filter(r=>r.type==='T')
+   if(!rows.length)return notice('No data','ENT',enter,'Точек нет. Нажмите ENT для ввода отметки.')
+   menu('Исходные точки',rows.map(r=>[r.pn,val(r.gh),draw=>ask('GH:'+val(r.gh),()=>{base=r.gh;rear()},draw,'Использовать отметку?')]),enter)
+  }
+  startJob(ghOnly?'H':'L',()=>ghOnly?ask('Input BS GH?',enter,rear,'Задать отметку задней точки?'):input('BS PN','=>P','1',n=>{bpn='P'+n;id=+n+1;ask('Load data?',load,enter,'Загрузить отметку из памяти?')},back,false,7),back)
+ }
+ function adjust(back){
+  let i=0;const readings=[],rods=[.801,1.023,.808,1.030]
+  function step(){
+   if(i===4){
+    const [a,b,c,d]=readings,err=a.rod-b.rod-c.rod+d.rod,span=a.dist-b.dist-c.dist+d.dist
+    if(Math.abs(span)<1)return notice('Check distance','ESC',back,'Проверьте плечи измерений, затем повторите юстировку.')
+    const corr=-err/span
+    let apply=false
+    function choice(){show([val(err)+' '+Math.round(corr*206265)+'″',apply?'►Apply  Cancel':' Apply ►Cancel'],'Юстировка','3 / 8 — выбрать, ENT — подтвердить. Поправка действует только в тренажёре.',k=>{if(arrows[k]){apply=!apply;choice()}if(k==='ESC')back();if(k==='ENT'){if(apply){db.correction+=corr;persist()}back()}})}
+    choice();return
+   }
+   $('Rod').value=rods[i];$('Range').value=[16,32,32,16][i]
+   const station=i<2?'A':'B',pt=i%2?'b':'a'
+   show(['Adjust',i%2?'a----'+station+'------>b':'a<---'+station+'-------b'],'Юстировка '+station+pt,'Учебный створ 48 м. Проверьте рейку '+pt+' и нажмите MEAS.',k=>{
+    if(k==='ESC')back()
+    if(k==='MEAS')sample(r=>pages([['Adjust '+station+pt,'Rod:'+val(r.rod)]],'Отсчёт',back,()=>{readings.push(r);i++;if(i===2)notice('Relocate','A----------->B',step,'Перенесите прибор на вторую станцию. ENT — продолжить.');else step()}))
+   })
+  }step()
+ }
+ function options(name,list,idx,save,back){menu(name,list.map((l,i)=>[(i+1)+'.'+l,i===idx?'Текущая настройка':'Установить '+l,()=>{save(i);persist();idle();back()}]),back,idx)}
+ function settings(back){
+  const choose=(title,labels,prop,values,action=()=>{})=>b=>options(title,labels,values.indexOf(db[prop]),i=>{db[prop]=values[i];action()},b)
+  const bool=[false,true]
+  menu('Настройки',[
+   ['Meas Para.','Параметры измерений',b=>menu('Измерения',[
+    ['1.Meas.Mode','Серия или непрерывный режим',exit=>menu('Режим измерений',[
+     ['1.N Times','Число измерений от 1 до 9',prev=>input('Meas Times?','N=',db.n||1,n=>{db.n=+n;persist();exit()},prev,false,1,n=>n>=1&&n<=9)],
+     ['2.Continuous','Измерять до нажатия ESC',()=>{db.n=0;persist();exit()}]
+    ],exit,db.n?0:1)],
+    ['2.Min.Reading','Цена деления',choose('Отсчёт',['1 mm','0.5 mm'],'step',[.001,.0005])],
+    ['3.Inverse Mode','Перевёрнутая рейка',choose('Инверсия',['Not Use','Use'],'inv',bool,()=>flip=false)],
+    ['4.Display Unit','Единицы',choose('Единицы',['m','ft'],'unit',['m','ft'])],
+    ['5.Save Mode','Запись измерений',choose('Запись',['Off','Auto save','Manual save'],'save',[0,1,2])]
+   ],b)],
+   ['Ins.Para.','Параметры прибора',b=>menu('Прибор',[
+    ['1.Auto OFF','Отключение через 5 минут',choose('Автовыключение',['Off','On'],'off',bool)],
+    ['2.Contrast','Контрастность LCD',exit=>{let n=db.contrast;function draw(){show(['Contrast','◄ '+n+' ►'],'Контраст','7 / 9 — изменить от 1 до 9. ENT — сохранить.',k=>{if(arrows[k]){n=Math.max(1,Math.min(9,n+arrows[k]));draw()}if(k==='ENT'){db.contrast=n;persist();exit()}if(k==='ESC')exit()},{preview:n})}draw()}],
+    ['3.Backlight','Подсветка',choose('Подсветка',['Off','On'],'light',bool,()=>lit=db.light)],
+    ['4.Ins.Info','Дата и номер учебного прибора',exit=>pages([['DL-202',new Date().toLocaleDateString('ru')],['SN: SIM-DL202','Training']],'Сведения',exit)],
+    ['5.Regis.Info','Учебная версия',exit=>notice('Regis.Info','Simulator',exit)]
+   ],b)]
+  ],back)
+ }
+ function data(back){
+  const types=['T','M','L','H']
+  function jobs(action,exit){
+   menu('Тип данных',['Input PN','StdMeasData','LvMeasData','GH/HD Data'].map((l,i)=>[(i+1)+'.'+l,['Исходные точки','Измерения','Нивелирование','Отметки и превышения'][i],prev=>{
+    const type=types[i],rows=db.rows.filter(r=>r.type===type)
+    if(!rows.length)return notice('No data','ENT',prev)
+    const names=[...new Set(rows.map(r=>r.job))]
+    menu('Проекты',names.map((job,j)=>[type==='T'?(j+1)+'.'+job:job.padEnd(9)+rows.find(r=>r.job===job).pn,'Выбрать '+job,again=>{
+     const items=rows.filter(r=>r.job===job)
+     if(action==='delete')return ask('Delete '+job+'?',()=>{db.rows=db.rows.filter(r=>!items.includes(r));persist();prev()},again,'Удалить этот проект из памяти тренажёра?')
+     if(action==='export'){
+      const a=document.createElement('a'),fields=['job','pn','kind','rod','dist','gh','hd']
+      a.href=URL.createObjectURL(new Blob([[fields.join('\t'),...items.map(r=>fields.map(k=>typeof r[k]==='number'?r[k].toFixed(6):r[k]??'').join('\t'))].join('\r\n')],{type:'text/plain'}))
+      a.download=job+'.'+type;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+      return notice('File Output',a.download,again,'Скачивание таблицы в метрах запрошено.')
+     }
+     menu('Записи',items.map(r=>[r.pn,r.kind||'Просмотр',done=>{
+      const list=[[job+' '+r.pn,r.kind||'Point']]
+      if(r.rod!=null)list.push(reading(r))
+      if(r.gh!=null)list.push(['GH:'+val(r.gh),r.hd!=null?'HD:'+val(r.hd):''])
+      pages(list,'Запись',done)
+     }]),again)
+    }]),prev)
+   }]),exit)
+  }
+  menu('Управление данными',[
+   ['1.Input PN','Ввод точки',b=>input('Input PN','=>T','',n=>number('GH?',gh=>{
+    const pn='T'+n,save=()=>{db.rows=db.rows.filter(r=>!(r.type==='T'&&r.pn===pn));store({type:'T',job:pn,pn,gh});notice('Saved',pn,b)}
+    if(db.rows.some(r=>r.pn===pn))ask('Replace?',save,b,'Заменить точку?');else save()
+   },b),b,false,8)],
+   ['2.Search','Поиск записей',b=>jobs('search',b)],
+   ['3.Delete Job','Удалить проект',b=>jobs('delete',b)],
+   ['4.Check Capa.','Свободная память',b=>notice('Check Capacity','  RAM :'+Math.round(100*(1-new Blob([JSON.stringify(db.rows)]).size/16777216))+'%',b,'Расчётная ёмкость тренажёра — 16 МБ. Доступный объём зависит от браузера.')],
+   ['5.File Output','Скачать таблицу проекта',b=>jobs('export',b)],
+   ['6.Format','Стереть учебные данные',b=>ask('Format?',()=>ask('Are you sure?',()=>{db.rows=[];persist();b()},b,'Подтвердите удаление всех записей нивелира.'),b,'Очистить память нивелира?')]
+  ],back)
+ }
+ function main(){
+  menu('Главное меню',[
+   ['1.Measure','Измерения',b=>menu('Измерения',[
+    ['1.Measure Mode','Отсчёт и расстояние',standard],['2.Stake out','Вынос',stake],['3.Leveling','Нивелирный ход',exit=>leveling(exit)],['4.GH&HD','Отметка и превышение',exit=>leveling(exit,true)]
+   ],b)],
+   ['2.Adjust','Юстировка по двум рейкам',adjust],['3.Set','Настройки',settings],['4.Data Manage','Управление данными',data]
+  ],close,0,true)
+ }
+ function open(){
+  if(panel.open)return
+  panel.showModal();panel.scrollTop=0;paint();$('Return').blur()
+  try{history.pushState({dlPanel:true},'')}catch{}
+ }
+ function close(){if(panel.open){panel.close();if(history.state?.dlPanel)history.back()}}
+ window.addEventListener('popstate',()=>{if(panel.open)panel.close()})
+ panel.onclose=()=>redraw()
+ panel.oncancel=e=>{e.preventDefault();key('ESC')}
+ $('Return').onclick=close
+ const fire=$('Fire');let held=false,hold
+ fire.onpointerdown=e=>{held=false;fire.setPointerCapture(e.pointerId);hold=setTimeout(()=>{held=true;key('OFF')},2000)}
+ fire.onpointerup=fire.onpointercancel=()=>clearTimeout(hold)
+ fire.oncontextmenu=e=>e.preventDefault()
+ fire.onclick=()=>{if(!held)key('MEAS');held=false}
+ document.addEventListener('keydown',e=>{
+  if(!panel.open||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.target.matches('summary,button:focus-visible')&&['Enter',' '].includes(e.key))return
+  const k=({Enter:'ENT',Escape:'ESC',Backspace:'ESC',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',' ':'MEAS','.':'DIST',',':'DIST',m:'MENU',M:'MENU'})[e.key]||e.key
+  if(!buttons[k]&&!arrows[k]&&k!=='MEAS')return
+  e.preventDefault();if(!e.repeat||arrows[k])key(k)
+ })
+ setInterval(()=>{if(powered&&flip&&!document.hidden){blink=!blink;paint()}},550)
+ main();idle()
+ return {open,key,paint,enable:()=>{active=true},off:powerOff}
+})()
+function paint(){dl.paint()}
 
 const buttonsStart=S.children.length
 for(let s of [-1,1]){
@@ -603,22 +946,22 @@ const fasciaMat=mat(0xffffff,.72,.01);fasciaMat.map=panelTex;const fasciaGeo=new
 for(let i=0;i<fpos.count;i++)uv.setXY(i,(fpos.getX(i)+52)/104,(fpos.getY(i)-68)/100);
 const keypadFascia=mesh(fasciaGeo,fasciaMat,0,0,101.68);keypadFascia.userData.fixedPanel=true;
 for(let d of [-1,1])well(d*36,91.85,101.98,2.94);
-function panelKey(x,y,r){
+function panelKey(x,y,r,code){
  // The photograph shows raised short rubber plungers with a narrow seat, not flat discs.
  cyl(seamRubber,x,y,102.04,r+.27,.37,'z');ring(wellWall,x,y,102.25,r+.13,.09)
  const profile=[[0,102.18],[r*.88,102.18],[r*.97,102.40],[r,103.02],[r*.99,103.62],[r*.91,103.86],[r*.71,103.97],[0,104.01],[0,102.18]];
- const o=mesh(new T.LatheGeometry(profile.map(([r,z])=>new T.Vector2(r,z)),64),rub,x,y,0);o.rotation.x=P/2
+ const o=mesh(new T.LatheGeometry(profile.map(([r,z])=>new T.Vector2(r,z)),64),rub,x,y,0);o.userData.dlkey=code;o.rotation.x=P/2
 }
 function printKey(str,x,y,angle=0,w=2.35,h=3.1){
  label(str,x,y,102.24,w*1.12,h*1.10,0,'#e1e4e6','','600')
  S.children.at(-1).rotation.z=angle
 }
 for(const [x,y,t,tx,ty,w] of [[-31,108,'☀',-31,112.6,4.4],[-39,101.6,'ESC',-33.8,102,5.1],[-29,96.5,'−',-29,93.2,3],[30.7,108,'MENU',30.7,112.4,7],[39,102,'ENT',33.8,102,5.1],[29,96.5,'DIST',28.2,93.9,6]]){
- panelKey(x,y,1.98);printKey(t,tx,ty,0,w,t==='☀'?4.7:2.6)
+ panelKey(x,y,1.98,t==="☀"?"LIGHT":t==="−"?"-":t);printKey(t,tx,ty,0,w,t==='☀'?4.7:2.6)
 }
 printKey('•',24.8,96.6)
 for(const [x,y,n,tx,ty,rot] of [[-20.4,89.3,1,-23.6,91.4,-.68],[-10.6,84.8,2,-14,86,-.38],[0,83.8,3,4,84,.14],[10.6,85.2,4,14,86.5,.4],[20.4,89.4,5,23.5,91.8,.7],[-25.9,83.9,6,-29.3,86.2,-.68],[-14,78.4,7,-17.4,80.1,-.38],[0,76.8,8,4.6,77.4,.12],[14,78.4,9,17.4,80.1,.38],[25.9,83.9,0,29.3,86.2,.68]]){
- panelKey(x,y-(n>=2&&n<=4?1:0),1.20);printKey(String(n),tx,ty-(n>=2&&n<=4?1:0),rot)
+ panelKey(x,y-(n>=2&&n<=4?1:0),1.20,String(n));printKey(String(n),tx,ty-(n>=2&&n<=4?1:0),rot)
 }
 printKey('↑',-3.1,83,.02,2.3,4);printKey('↓',-3.1,77.2,0,2.3,4)
 printKey('←',-14,75.9,0,4,2);printKey('→',14,75.9,0,4,2)
@@ -798,7 +1141,7 @@ function turnFoot(i,delta){
 }
 instrument.updateMatrixWorld(true)
 const sideState=sideKnobs.map(o=>({node:o,turn:0,rest:o.quaternion.clone()}));function turnSide(i,delta){const f=sideState[i];if(!f)return;f.turn+=delta;f.node.quaternion.copy(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),f.turn%(2*P))).multiply(f.rest);if(i>0){headYaw+=(i===1?-1:1)*delta*.085;updatePhysicalPose()}}
-const pressGroup=new T.Group();instrument.add(pressGroup);instrument.updateMatrixWorld(true);for(const o of powerPieces)pressGroup.attach(o);let pressStart=0;function pressIn(){pressStart=performance.now();pressGroup.position.x=-.76;redraw()}function pressOut(){const held=performance.now()-pressStart;pressGroup.position.x=0;if(!batteryOut&&!batteryMoving){if(!powered){powered=true;lit=true;measurePrompt=false}else if(held>=1900){powered=false;lit=false;measurePrompt=false}else{measurePrompt=true}paint()}redraw()}
+const pressGroup=new T.Group();instrument.add(pressGroup);instrument.updateMatrixWorld(true);for(const o of powerPieces)pressGroup.attach(o);let pressStart=0;function pressIn(){pressStart=performance.now();pressGroup.position.x=-.76;redraw()}function pressOut(){const ms=performance.now()-pressStart;pressGroup.position.x=0;dl.key(ms>=2000?'OFF':'MEAS');redraw()}
 // B-21 cassette and bay: removable housing follows the modeled original upper cover. Internal seat geometry is illustrative.
 const sightBase=new T.Group();instrument.add(sightBase);headPieces.push(sightBase);
 const pinHit=new T.Raycaster(new T.Vector3(0,240,92),new T.Vector3(0,-1,0)).intersectObjects(headPieces,true)[0];
@@ -964,7 +1307,7 @@ function setBatteryHole(open){batteryCut.value=1;cover.geometry=(hd&&shellHD?she
 
 let batteryAnimStats=null;const batteryLift=42,batterySlide=78;function batteryPose(v){const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)};batteryAssembly.position.set(batterySlide*smooth((v-.32)/.68),25*smooth(v/.42)+17*smooth((v-.43)/.57),0)}
 function toggleBattery(){if(batteryMoving||ptr.size)return;clearTimeout(settleTimer);
- batteryMoving=true;const extracting=!batteryOut;if(extracting&&powered){powered=false;lit=false;measurePrompt=false;paint()}interacting=true;let t0=null,frames=0;const clicked=performance.now();
+ batteryMoving=true;const extracting=!batteryOut;if(extracting&&powered){dl.off()}interacting=true;let t0=null,frames=0;const clicked=performance.now();
  function frame(t){frames++;if(t0===null)t0=t;const u=T.MathUtils.clamp((t-t0)/740,0,1),m=extracting?Math.max(0,(u-.12)/.88):Math.min(1,u/.88),ease=m*m*(3-2*m);
  const press=extracting?Math.sin(P*Math.min(1,u/.24)):Math.sin(P*Math.max(0,(u-.76)/.24));for(const l of latches)l.o.position.x=l.x-Math.sign(l.x)*1.0*press;
  batteryPose(extracting?ease:1-ease);draw();if(u<1)requestAnimationFrame(frame);else{
@@ -1284,7 +1627,7 @@ R.shadowMap.autoUpdate=false;
 const initialAzimuth=a;a=0;draw();a=initialAzimuth;draw();
 el.addEventListener('webglcontextrestored',()=>location.reload());
 instrument.traverse(o=>{if(o.isMesh&&!o.geometry.boundingBox)o.geometry.computeBoundingBox()})
-function componentAt(e){const r=el.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);let raw;motionGeometry(true);try{raw=ray.intersectObjects(instrument.children,true)}finally{motionGeometry(false)}const hits=raw.filter(h=>(()=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true})()),hit=hits[0];if(!hit)return null;let i=hit.object.userData.footIndex??footKnobs.indexOf(hit.object);if(i>=0)return{kind:'foot',index:i};const nearSide=hits.find(h=>sideKnobs.includes(h.object)&&h.distance-hit.distance<9);if(nearSide)return{kind:'side',index:sideKnobs.indexOf(nearSide.object)};let o=hit.object;while(o){if(o===pressGroup)return{kind:'power'};const r=rings.findIndex(f=>f.node===o);if(r>=0)return{kind:'ring',index:r};if(o===batteryAssembly)return{kind:'battery'};o=o.parent}if(hit.object===lcd||hit.object===screenGlass)return{kind:'lcd'};if(!batteryOut&&hit.object===cover){const p=cover.worldToLocal(hit.point.clone()).applyMatrix4(restCoverMatrix);if(Math.abs(p.x-holeCx)<holeW&&Math.abs(p.z-holeCz)<holeL)return{kind:'battery'}}return null}
+function componentAt(e){const r=el.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);let raw;motionGeometry(true);try{raw=ray.intersectObjects(instrument.children,true)}finally{motionGeometry(false)}const hits=raw.filter(h=>(()=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true})()),hit=hits[0];if(!hit)return null;let i=hit.object.userData.footIndex??footKnobs.indexOf(hit.object);if(i>=0)return{kind:'foot',index:i};const nearSide=hits.find(h=>sideKnobs.includes(h.object)&&h.distance-hit.distance<9);if(nearSide)return{kind:'side',index:sideKnobs.indexOf(nearSide.object)};let o=hit.object;while(o){if(o===pressGroup)return{kind:'power'};const r=rings.findIndex(f=>f.node===o);if(r>=0)return{kind:'ring',index:r};if(o===batteryAssembly)return{kind:'battery'};o=o.parent}if(hit.object.userData.dlkey)return{kind:'dlkey',code:hit.object.userData.dlkey};if(hit.object===lcd||hit.object===screenGlass)return{kind:'lcd'};if(!batteryOut&&hit.object===cover){const p=cover.worldToLocal(hit.point.clone()).applyMatrix4(restCoverMatrix);if(Math.abs(p.x-holeCx)<holeW&&Math.abs(p.z-holeCz)<holeL)return{kind:'battery'}}return null}
 
 function cancelPart(){
  if(activeFoot?.kind==='power')pressGroup.position.x=0;
@@ -1309,7 +1652,7 @@ function release(e){
  if(c.kind==='power')pressOut();
  else if(!c.moved&&Math.hypot(e.clientX-c.x,e.clientY-c.y)<6){
   if(c.kind==='battery'){toggleBattery();return}
-  if(c.kind==='lcd'&&powered){lit=!lit;paint()}
+  if(c.kind==='lcd')dl.open();if(c.kind==='dlkey')dl.key(c.code)
   const turn={foot:turnFoot,side:turnSide,ring:turnRing}[c.kind]
   if(turn)turn(c.index,e.shiftKey?-.32:.32)
  }}
@@ -1323,7 +1666,7 @@ el.onpointermove=e=>{if(batteryMoving)return;let u=ptr.get(e.pointerId);if(!u||p
 el.onwheel=e=>{e.preventDefault();if(batteryMoving||ptr.size)return;interacting=true;scale(Math.exp(-e.deltaY*.001));redraw();clearTimeout(settleTimer);settleTimer=setTimeout(()=>{interacting=false;redraw()},150)};el.ondblclick=e=>{if(!batteryMoving&&!componentAt(e))setView('body')}
 const viewButtons=[...document.querySelectorAll('[data-view]')]
 function setView(mode,skipDraw=false){if(mode==='panel'){a=0;b=0;zoom=stage.clientWidth/stage.clientHeight<.8?2.36:1.86;aim.set(0,119,63)}else if(mode==='objective'){a=Math.PI;b=.05;zoom=1.6;aim.set(0,117,-49)}else if(mode==='level'){a=-.085;b=.035;zoom=stage.clientWidth/stage.clientHeight<.8?3.5:3.15;aim.set(-62,102,30)}else{a=.75;b=.22;zoom=1;aim.set(0,103,0)}if(mode!=='body'){a+=headYaw;aim.applyQuaternion(yawMount.quaternion).add(yawMount.position)}viewButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view==='battery'?batteryOut:btn.dataset.view===mode)));if(!skipDraw)draw()}
-for(const btn of viewButtons)btn.addEventListener('click',()=>{if(batteryMoving)return;if(btn.dataset.view==='battery'){toggleBattery();return}setView(btn.dataset.view)})
+for(const btn of viewButtons)btn.addEventListener('click',()=>{if(batteryMoving)return;if(btn.dataset.view==='battery'){toggleBattery();return}if(btn.dataset.view==='panel'){dl.open();return}setView(btn.dataset.view)})
 document.getElementById('zoomOut').addEventListener('click',()=>{if(batteryMoving)return;scale(1/1.22);draw()})
 document.getElementById('zoomIn').addEventListener('click',()=>{if(batteryMoving)return;scale(1.22);draw()})
 document.getElementById('resetView').addEventListener('click',()=>{if(!batteryMoving)setView('body')})
@@ -1334,7 +1677,7 @@ function switchShellLOD(){
 }
 document.getElementById('quality').addEventListener('click',e=>{if(batteryMoving)return;hd=!hd;switchShellLOD();if(hd&&!grainHD)grainHD=createGrain(1024);grainUniform.value=hd?grainHD:grainSD;finishHigh.value=hd?1:0;e.currentTarget.textContent=hd?'HD':'SD';e.currentTarget.title=hd?'Вернуться в SD':'Включить HD';e.currentTarget.setAttribute('aria-pressed',String(hd));updateEnvironment();fitStage()})
 window.southDebug={size:()=>new T.Box3().setFromObject(instrument,true).getSize(new T.Vector3()).toArray(),state:()=>({hd,zoom,a,b,lit,finish:finishHigh.value,textureSize:grainUniform.value.image.width,triangles:lastTriangles}),levelDimensions:()=>new T.Box3().setFromObject(levelTarget,true).getSize(new T.Vector3()).toArray(),bubble:()=>levelBubble.position.toArray(),footRevs:()=>footState.map(f=>f.turn/(2*P)),footTurns:()=>footState.map(f=>f.turn),at:(x,y)=>componentAt({clientX:x,clientY:y}),sideTurns:()=>sideState.map(f=>f.turn),ringTurns:()=>rings.map(f=>f.turn),roundDims:()=>[...footKnobs,...sideKnobs,largeEye,smallEye].map(o=>new T.Box3().setFromObject(o,true).getSize(new T.Vector3()).toArray()),screenDims:()=>new T.Box3().setFromObject(lcd,true).getSize(new T.Vector3()).toArray(),baySealCheck:()=>{const r=new T.Raycaster(),dirs=[[0,-1,0],[.7,-1,0],[-.7,-1,0],[0,-1,.7],[0,-1,-.7],[.7,-1,.7],[-.7,-1,-.7]],miss=[];let total=0;instrument.updateMatrixWorld(true);for(const dx of [-.8,-.4,0,.4,.8])for(const dz of [-.8,-.4,0,.4,.8])for(const d of dirs){const x=holeCx+dx*holeW,z=holeCz+dz*holeL,y=capSurface(x,z)+.5;const origin=yawMount.localToWorld(new T.Vector3(x,y,z)),dir=new T.Vector3(...d).transformDirection(yawMount.matrixWorld);r.set(origin,dir);total++;if(!r.intersectObject(cavity,true).length)miss.push([dx,dz,d])}return{total,miss:miss.length}},bayInfo:()=>({cut:batteryCut.value,vertices:bayGeo.attributes.position.count,faces:bayGeo.index.count/3,anim:batteryAnimStats,warm:bodyRenderCount>0,movingDrawCalls:R.info.render.calls,bodyRenders:bodyRenderCount}),mechanicalPose:()=>({scaleYaw:dialGroup.rotation.y,tilt:tiltMount.rotation.toArray(),lift:tiltMount.position.y,yaw:headYaw}),ringPoints:()=>rings.map((f,i)=>{let point;{const bb=new T.Box3().setFromObject(f.node,true);point=bb.getCenter(new T.Vector3());if(i===0){const local=f.node.worldToLocal(point.clone());local.x+=bb.getSize(new T.Vector3()).x*.36;point=f.node.localToWorld(local)}}const c=point.project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),powerState:()=>({powered,depth:pressGroup.position.x}),batteryState:()=>({out:batteryOut,moving:batteryMoving,lift:batteryAssembly.position.y,visible:capMesh.visible,geometry:capMesh.geometry.uuid,packGeometry:pack.children[0]?.geometry?.uuid}),capCheck:()=>{const g=capMesh.geometry,edges=new Map();for(let i=0;i<g.index.count;i+=3){const t=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];for(let j=0;j<3;j++){const a=t[j],b=t[(j+1)%3],k=Math.min(a,b)+":"+Math.max(a,b);edges.set(k,(edges.get(k)||0)+1)}}return{faces:g.index.count/3,openEdges:[...edges.values()].filter(n=>n!==2).length}},batteryPoint:()=>{const c=new T.Box3().setFromObject(capMesh,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}},sidePoints:()=>sideKnobs.map(o=>{const c=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),powerPoint:()=>{const c=power.getWorldPosition(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}},footPoints:()=>footKnobs.map(o=>{const c=new T.Box3().setFromObject(o,true).getCenter(new T.Vector3()).project(C),r=el.getBoundingClientRect();return{x:r.left+(c.x+1)*r.width/2,y:r.top+(1-c.y)*r.height/2}}),mirrorRay:()=>{let v=levelTarget.getWorldPosition(new T.Vector3()),n=normal,m=mirrorPane.getWorldPosition(new T.Vector3()),o=mirrorCamera.position,d=v.clone().sub(o),t=n.dot(m.clone().sub(o))/n.dot(d),hit=mirrorPane.worldToLocal(o.clone().addScaledVector(d,t));return {point:hit.toArray(),inside:Math.abs(hit.x)<=mirrorW/2&&Math.abs(hit.y)<=mirrorH/2}},lcdPoint:()=>{let p=lcd.getWorldPosition(new T.Vector3()).project(C),r=el.getBoundingClientRect();return {x:r.left+(p.x+1)*r.width/2,y:r.top+(1-p.y)*r.height/2}}}
-capMesh.visible=pack.visible=cavity.visible=true;bootButtons.forEach(b=>b.disabled=false);document.documentElement.dataset.southReady='true'
+capMesh.visible=pack.visible=cavity.visible=true;bootButtons.forEach(b=>b.disabled=false);dl.enable();document.documentElement.dataset.southReady='true'
 }catch(e){console.error(e);document.getElementById('stage').classList.add('no3d');document.documentElement.dataset.southReady='error'}}
 </script>
 
