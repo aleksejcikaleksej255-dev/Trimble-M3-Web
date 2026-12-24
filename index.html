@@ -110,6 +110,49 @@ a:nth-child(4) figure{background:radial-gradient(ellipse,#f6fcfb,#cde6e1)}
   setStatus('Скачана копия ('+keys.length+' разд.).')
  }
  imp.onclick=()=>{fileInput.value='';fileInput.click()}
+ function validateEntry(k,v){
+  const isPlainObj=x=>x&&typeof x==='object'&&!Array.isArray(x)
+  const isNum=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9
+  if(k==='m3.studio61'){
+   if(typeof v!=='string'||!v.trim()||v.length>64)return 'недопустимое строковое значение'
+   return null
+  }
+  if(k==='m3.graphics'){
+   if(/^[012]$/.test(v.trim()))return null
+   try{const n=JSON.parse(v);if(Number.isInteger(n)&&n>=0&&n<=2)return null}catch{}
+   return 'ожидается 0, 1 или 2'
+  }
+  let d
+  try{d=JSON.parse(v)}catch{return 'некорректный JSON'}
+  if(k==='station.v1.focus'||k==='station.v1.nivo'){
+   if(!isPlainObj(d)||!Array.isArray(d.jobs)||!d.jobs.length||!Number.isInteger(d.current)||!d.jobs[d.current])return 'ожидается структура проекта станции'
+   for(const j of d.jobs){
+    if(!isPlainObj(j)||typeof j.name!=='string'||!j.name.trim())return 'некорректное имя проекта'
+    if(!isPlainObj(j.station)||![j.station.x,j.station.y,j.station.z,j.station.hi,j.station.zero].every(isNum))return 'повреждены координаты станции'
+    if(!Array.isArray(j.pts)||!Array.isArray(j.raw))return 'отсутствуют списки pts/raw'
+   }
+   return null
+  }
+  if(k==='station.v1.focus.lessons'||k==='station.v1.focus.checks'||k==='station.v1.nivo.lessons'||k==='station.v1.nivo.checks'||k==='m3.pass96'){
+   if(!Array.isArray(d)||!d.every(n=>Number.isInteger(n)&&n>=0&&n<100))return 'ожидается массив целых чисел'
+   return null
+  }
+  if(k==='trimbleMenuM3v1'){
+   if(!isPlainObj(d)||!Array.isArray(d.jobs)||!isPlainObj(d.prefs))return 'ожидается структура проектов Trimble M3'
+   for(const j of d.jobs)if(!isPlainObj(j)||typeof j.name!=='string'||!Array.isArray(j.pts))return 'повреждён список проектов Trimble M3'
+   return null
+  }
+  if(k==='RangeM321'){
+   if(!isPlainObj(d)||!Array.isArray(d.list)||!d.list.length||!Number.isInteger(d.current)||!isPlainObj(d.list[d.current]?.s))return 'ожидается структура полигона Trimble M3'
+   return null
+  }
+  if(k==='southDL.state.v1'||k==='southDL.park3D.v1'){
+   if(!isPlainObj(d)||!Array.isArray(d.rows))return 'ожидается журнал SOUTH DL-202'
+   return null
+  }
+  if(!isPlainObj(d))return 'ожидается объект JSON'
+  return null
+ }
  fileInput.onchange=async()=>{
   const file=fileInput.files[0];if(!file)return
   if(file.size>16*1024*1024)return setStatus('Файл больше 16 МБ — восстановление отменено.',true)
@@ -122,19 +165,25 @@ a:nth-child(4) figure{background:radial-gradient(ellipse,#f6fcfb,#cde6e1)}
   for(const [k,v] of Object.entries(data.entries)){
    if(!allowedSet.has(k))continue
    if(typeof v!=='string')return setStatus('Повреждено значение для ключа '+k+'.',true)
-   try{JSON.parse(v)}catch{return setStatus('Некорректный JSON внутри ключа '+k+'.',true)}
+   const err=validateEntry(k,v)
+   if(err)return setStatus('Ошибка в разделе '+k+': '+err+'.',true)
    toWrite.push([k,v])
   }
   if(!toWrite.length)return setStatus('В файле нет поддерживаемых разделов для восстановления.',true)
   if(!window.confirm('Восстановить '+toWrite.length+' разд. из файла? Существующие данные этих разделов будут заменены.')){
    return setStatus('Восстановление отменено.')
   }
+  const prev=toWrite.map(([k])=>{try{return [k,localStorage.getItem(k)]}catch{return [k,null]}})
   let written=0
   try{
    for(const [k,v] of toWrite){localStorage.setItem(k,v);written++}
   }catch{
+   for(let i=written-1;i>=0;i--){
+    const [k,oldVal]=prev[i]
+    try{if(oldVal===null)localStorage.removeItem(k);else localStorage.setItem(k,oldVal)}catch{}
+   }
    updateSummary()
-   return setStatus('Ошибка записи в хранилище браузера (записано '+written+' из '+toWrite.length+'). Возможно, недостаточно места.',true)
+   return setStatus('Ошибка записи в хранилище браузера. Изменения отменены, прежние данные восстановлены.',true)
   }
   updateSummary()
   setStatus('Восстановлено разделов: '+written+'.')

@@ -914,16 +914,53 @@ const dl=(()=>{
  const $=id=>document.getElementById('dl'+id),panel=$('Panel'),face=$('Face'),display=$('Display')
  const storeKey='southDL.state.v1'
  let db={rows:[],n:1,step:.0005,unit:'m',save:0,inv:false,off:true,contrast:6,light:true,correction:0}
- let snapshot=null,blocked=false
- try{snapshot=localStorage.getItem(storeKey);Object.assign(db,JSON.parse(snapshot||'{}'))}catch{}
- let warning='',session=1,view,active=false,timer,auto,flip=false,repeat=false,job='',seq=1,write=false,blink=true
+ let snapshot=null,blocked=false,corruptedRaw=null
+ let warning=''
+ try{
+  snapshot=localStorage.getItem(storeKey)
+  if(snapshot!==null){
+   const parsed=JSON.parse(snapshot)
+   if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))Object.assign(db,parsed)
+   else throw Error('Invalid storage schema')
+  }
+ }catch{
+  corruptedRaw=snapshot;blocked=true
+  warning='Повреждённые локальные данные. Автосохранение остановлено, исходный ключ сохранён.'
+ }
+ let session=1,view,active=false,timer,auto,flip=false,repeat=false,job='',seq=1,write=false,blink=true
  lit=db.light
+ function renderWarning(){
+  const box=$('Warning')
+  box.hidden=!warning
+  if(!warning){box.textContent='';return}
+  if(corruptedRaw===null){
+   if(box.textContent!==warning)box.textContent=warning
+   return
+  }
+  if(box.dataset.corrupt==='1')return
+  box.dataset.corrupt='1'
+  box.replaceChildren()
+  const msg=document.createElement('span');msg.textContent=warning+' '
+  const dlBtn=document.createElement('button');dlBtn.type='button';dlBtn.textContent='Скачать исходник'
+  dlBtn.onclick=()=>{
+   const u=URL.createObjectURL(new Blob([corruptedRaw],{type:'text/plain;charset=utf-8'}))
+   const a=document.createElement('a');a.href=u;a.download='south-corrupted-raw.txt';a.click()
+   setTimeout(()=>URL.revokeObjectURL(u),3000)
+  }
+  const rstBtn=document.createElement('button');rstBtn.type='button';rstBtn.textContent='Создать чистую БД'
+  rstBtn.onclick=()=>{
+   if(!window.confirm('Создать новую чистую БД? Сначала скачайте исходник — повреждённая запись будет заменена.'))return
+   corruptedRaw=null;blocked=false;snapshot=localStorage.getItem(storeKey);warning='';delete box.dataset.corrupt
+   persist();if(typeof paint==='function')paint()
+  }
+  box.append(msg,dlBtn,document.createTextNode(' '),rstBtn)
+ }
  function conflictMsg(){return 'Журнал изменён в другой вкладке. Автосохранение остановлено. Скачайте проект через Data Manage → File Output до перезагрузки.'}
  window.addEventListener('storage',e=>{
   if((e.key===storeKey&&e.newValue!==snapshot)||e.key===null){blocked=true;warning=conflictMsg();if(typeof paint==='function')paint()}
  })
  function persist(){
-  if(blocked){warning=conflictMsg();if(typeof paint==='function')paint();return false}
+  if(blocked){if(corruptedRaw===null)warning=conflictMsg();if(typeof paint==='function')paint();return false}
   try{
    if(localStorage.getItem(storeKey)!==snapshot){blocked=true;warning=conflictMsg();if(typeof paint==='function')paint();return false}
    const raw=JSON.stringify(db)
@@ -963,7 +1000,7 @@ const dl=(()=>{
   btn.onclick=()=>key(k);face.append(btn);buttons[k]=btn
  }
  const field=(()=>{
-  let legs=null,optical=null,enabled=false,world,cam,gl,targets=[],station,mode=0,az=0,zero=0,expected='',raf=0,shifted=false,transfer=null,mobilePoint
+  let legs=null,optical=null,enabled=false,world,cam,gl,targets=[],station,mode=0,az=0,zero=0,expected='',raf=0,shifted=false,transfer=null,mobilePoint,exerciseCorr=0
   const collimation=.00006 // Deliberate sight-axis error in the two-station exercise, radians.
   const PI=Math.PI,rad=PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
   function entry(meters){
@@ -2094,7 +2131,7 @@ function createSite(site){
    update()
   }
   function reset(random=false){
-   magnify(false);mode=+$('Task').value;$('Replay').hidden=!mode;resetCourse();clearTimeout(timer);repeat=false;flip=false;expected='';shifted=false;transfer=null;mobilePoint=null;
+   magnify(false);mode=+$('Task').value;$('Replay').hidden=!mode;resetCourse();clearTimeout(timer);repeat=false;flip=false;expected='';shifted=false;transfer=null;mobilePoint=null;exerciseCorr=0;
    station={x:0,z:0,h:101.51};az=zero=0;$('Focus').value=8
    for(const t of targets)t.group.visible=true
    place(targets[0],-5,-14,100);place(targets[1],7,-21,100.38);place(targets[2],16,-8,99.85)
@@ -2598,7 +2635,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   }
   function adjusted(corr,apply,err){
    if(!enabled||mode!==7||!shifted)return
-   const residual=Math.atan(Math.tan(collimation)+db.correction)*206265
+   const residual=Math.atan(Math.tan(collimation)+exerciseCorr)*206265
    finish('Расхождение превышений '+num(err*1000,1)+' мм. Поправка '+num(corr*206265,1)+'″ '+(apply?'применена.':'не применена.')+' Расчётный остаток модели '+num(residual,1)+'″. Повторите поверку с теми же рейками и сравните расхождение.')
   }
   $('Dismiss').onclick=()=>book.close()
@@ -2609,7 +2646,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   return {stopFly,get flying(){return !!flight},capture,recordScan,checkStake,checkLevel,adjusted,enter,startExercise,get opticalLocked(){return mode===11&&!optical},update,check,setTarget,get on(){return enabled},get mode(){return mode},get bs(){return mobilePoint||targets[0]},
    next(t){if(enabled&&mode===5){transfer=targets.find(a=>a.name===t);$('Shift').hidden=false}},
    relocate(){if(enabled&&mode===7){$('Shift').hidden=false;$('Goal').textContent='Нажмите «Сменить станцию», затем ENT.'}},
-   get shifted(){return shifted},get transfer(){return transfer}}
+   get shifted(){return shifted},get transfer(){return transfer},get correction(){return exerciseCorr},setCorrection(v){exerciseCorr=v}}
  })()
 
  const arrows={3:-1,8:1,7:-1,9:1,Up:-1,Down:1,Left:-1,Right:1}
@@ -2741,8 +2778,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   mirrorBigLcd()
   const summary=describe(lines)
   if(readingText.textContent!==summary)readingText.textContent=summary
-  $('Warning').hidden=!warning
-  if($('Warning').textContent!==warning)$('Warning').textContent=warning
+  renderWarning()
   $('Title').textContent=powered?view.title:'Прибор выключен'
   $('Help').textContent=powered?view.help:batteryOut?'Установите аккумулятор на 3D-модели.':'Нажмите POW / MEAS для включения.'
   $('Status').textContent=(powered?(flip?'Перевёрнутая рейка · ':'')+'Учебные измерения · '+['Без записи','Автозапись','Ручная запись'][db.save]:'Питание выключено')
@@ -2801,7 +2837,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
  const factor=()=>db.unit==='ft'?1/.3048:1
  const val=(x,d=4)=>(Math.abs(x*factor())<.5*10**-d?0:x*factor()).toFixed(d)+db.unit
  const reading=(r,p='')=>[p+'Rod: '+val(r.rod,db.step===.001?3:4),p+'Dist: '+val(r.dist,3)]
- const number=(l,ok,back)=>input(l,'=','',ok,back,true)
+ const number=(l,ok,back,validate)=>input(l,'=','',ok,back,true,10,validate)
  function powerOff(){clearTimeout(timer);clearTimeout(auto);powered=false;lit=false;flip=repeat=false;paint()}
  function idle(){clearTimeout(auto);if(powered&&db.off)auto=setTimeout(powerOff,300000)}
  function key(k){
@@ -2836,7 +2872,8 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     const next=real?get():first
     if(next.error)return fail(next.error)
     if(real&&(first.target!==next.target||Math.abs(first.r-next.r)>.00035||Math.abs(first.d-next.d)>.003))return fail('Рейка переместилась')
-    sum+=(flip?-1:1)*next.r+next.d*db.correction;total+=next.d
+    const activeCorr=field.on?(field.mode===7?(field.correction||0):0):db.correction
+    sum+=(flip?-1:1)*next.r+next.d*activeCorr;total+=next.d
     if(++i<n)return tick()
     const result={rod:Math.round(sum/n/db.step)*db.step,dist:Math.round(total/n*1000)/1000,...(real?{target:first.target}:{})}
     if(real)field.recordScan(result,once,prev,first.count)
@@ -2929,7 +2966,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
      field.checkStake(gh,gh-target,base);answer(['GH:'+val(gh),'HD:'+val(gh-target)],'Минус — поднимите точку, плюс — опустите.')
     }),exit)
    function answer(lines,help){show(lines,'Вынос',help+' ENT — продолжить.',k=>{if(k==='ESC')exit();if(k==='ENT')show(['ENT: Continue','ESC: New Meas'],'Вынос','ENT — повторить. ESC — задать новые значения.',k=>{if(k==='ENT')again();if(k==='ESC')run(mode,exit)})})}
-   if(mode===2)return number('Input Dist?',x=>{target=x;again()},exit)
+   if(mode===2)return number('Input Dist?',x=>{target=x;again()},exit,v=>v>0)
    number('BS GH?',x=>{base=x;number(mode?'SO HD?':'SO GH?',y=>{target=mode?base+y:y;sight('Meas BS Pt','Задняя рейка.',r=>{bs=r;pages([reading(r,'B')],'Задняя точка',exit,again)},exit)},exit)},exit)
   }
   menu('Вынос',[['1.S.O GH','Отметка'],['2.S.O HD','Превышение'],['3.S.O Dist','Расстояние']].map(([l,h],i)=>[l,h,b=>run(i,b)]),back)
@@ -2987,7 +3024,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     if(Math.abs(span)<1)return notice('Check distance','ESC',back,'Проверьте плечи измерений, затем повторите юстировку.')
     const corr=-err/span
     let apply=false
-    function choice(){show([val(err)+' '+Math.round(corr*206265)+'″',apply?'►Apply  Cancel':' Apply ►Cancel'],'Юстировка','3 / 8 — выбрать, ENT — подтвердить. Поправка действует только в тренажёре.',k=>{if(arrows[k]){apply=!apply;choice()}if(k==='ESC')back();if(k==='ENT'){if(apply){db.correction+=corr;persist()}field.adjusted(corr,apply,err);back()}})}
+    function choice(){show([val(err)+' '+Math.round(corr*206265)+'″',apply?'►Apply  Cancel':' Apply ►Cancel'],'Юстировка','3 / 8 — выбрать, ENT — подтвердить. Поправка действует только в тренажёре.',k=>{if(arrows[k]){apply=!apply;choice()}if(k==='ESC')back();if(k==='ENT'){if(apply){if(field.on)field.setCorrection?.((field.correction||0)+corr);else{db.correction+=corr;persist()}}field.adjusted(corr,apply,err);back()}})}
     choice();return
    }
    if(field.on)field.setTarget(i%2?'B':'A');else{$('Rod').value=rods[i];$('Range').value=[16,32,32,16][i]}

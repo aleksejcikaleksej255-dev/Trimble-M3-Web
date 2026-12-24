@@ -362,7 +362,7 @@ body>header:has(#nfHome){display:flex;padding:7px 3vw}
    </div><div id="nfHint" role="status"></div>
   </section>
  </div>
- <div id="nfConflict" role="alert" hidden><span></span><button>Скачать копию</button></div>
+ <div id="nfConflict" role="alert" hidden><span></span><button>Скачать копию</button><button id="nfResetDb" hidden>Создать чистую БД</button></div>
  <div class="nfFooter"><b id="nfJob"></b><button id="nfZoom" aria-pressed="false">Клавиши +</button><button id="nfHelp">Как работать</button></div>
  <input id="nfFile" type="file" accept=".txt,.csv,.tsv,.xyz,.json" hidden>
  <dialog id="nfGuide"><button id="nfDone">Закрыть</button><h2>Первые измерения</h2>
@@ -2380,10 +2380,25 @@ function startStation(nikon){
  const dist=x=>x==null?'----':cfg.unit==='ft-in'?formatFeetInches(x):fmt(x*unit(),cfg.precision)
  const fresh=(name)=>({name,created:new Date().toLocaleDateString('ru'),next:1,pts:[],raw:[],station:{id:'ST',x:0,y:0,z:100,hi:1.5,zero:0}})
  const defaults={atmos:false,atmosChoice:'Нет',sea:'Нет',refraction:'Нет',tempUnit:'°C',pressureUnit:'мм рт.',haMode:'Азимут',ht:1.5,code:'',temperature:20,pressure:760,comp:'XY',angular:'ГМС',unit:'м',precision:3,contrast:6,owner:'',auto:'Нет',sound:true,pointer:false,laser:false,dat:1,user:['Прим','Цель'],quick:['P1','311','784-2','358','OZERO','ROAD','TREE','WALL','ST','POLE'],pages:[['ГК','ВК','SD'],['ГК','VD','HD'],['AZ','Укл','HD'],['X','Y','Z']],profiles:[{target:'Призма',constant:0,avg:1,mode:'Точн.',record:'Изм'},{target:'Н-Призм',constant:0,avg:1,mode:'Точн.',record:'Изм'}],targets:[[18,1.52],[0,1],[-18,1],[0,0],[0,0]],axis:'Зенит',horizontal:'Прав',scale:1,offset:0,vCorr:0,haCorr:0,az:'Север',order:'XYZ',port:'RS-232C',serial:'9600',record:'RAW+XYZ',confirm:'Да',start:'ЭКР',time:0}
-let snapshot=null,blocked=false
+let snapshot=null,blocked=false,corruptedRaw=null
+function showCorrupted(){
+ if(corruptedRaw===null)return
+ const box=id('Conflict'),resetBtn=id('ResetDb')
+ box.hidden=false;box.querySelector('span').textContent='Повреждённые данные в хранилище. Исходная строка сохранена, автосохранение остановлено.'
+ box.querySelector('button').onclick=()=>download('station-corrupted-raw.txt',corruptedRaw)
+ if(resetBtn){
+  resetBtn.hidden=false
+  resetBtn.onclick=()=>{
+   if(!window.confirm('Создать новую чистую БД? Сначала скачайте исходник — повреждённая запись будет заменена.'))return
+   corruptedRaw=null;blocked=false;snapshot=localStorage.getItem(storeKey)
+   resetBtn.hidden=true;box.hidden=true;warning='';persist()
+  }
+ }
+}
 function conflict(msg){
  blocked=true;warning=msg
- const box=id('Conflict')
+ const box=id('Conflict'),resetBtn=id('ResetDb')
+ if(resetBtn)resetBtn.hidden=true
  box.hidden=false;box.querySelector('span').textContent=msg
  box.querySelector('button').onclick=()=>{
   const backup=course?.n>=0?underlying.db:db
@@ -2414,17 +2429,19 @@ function protectedPoint(p){
 function validProject(j){
  const key=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=64&&!/[\t\r\n]/.test(s)
  const num=n=>Number.isFinite(n)&&Math.abs(n)<=1e9
- const coord=p=>p&&key(p.id)&&[p.x,p.y,p.z].every(num)&&(p.code==null||typeof p.code==='string')
+ const coord=p=>p&&key(p.id)&&[p.x,p.y].every(num)&&(p.z===null||num(p.z))&&(p.code==null||typeof p.code==='string')
+ const stCoord=p=>coord(p)&&num(p.z)
  const validRaw=p=>{
   if(!p||!key(p.type)||typeof p.time!=='string'||!Number.isFinite(Date.parse(p.time)))return false
   if(p.type==='CO')return typeof p.note==='string'
-  if(p.type==='ST')return coord(p)&&[p.hi,p.zero,p.az].every(num)
+  if(p.type==='AR')return key(p.id)&&num(p.area)&&p.area>=0&&num(p.perimeter)&&p.perimeter>=0&&typeof p.note==='string'
+  if(p.type==='ST')return stCoord(p)&&[p.hi,p.zero,p.az].every(num)
   if(['UP','CC','MP'].includes(p.type))return coord(p)
   if(p.type==='RM')return [p.hd,p.vd,p.az,p.sd].every(num)
   return ['SS','CP','SO','F1','F2'].includes(p.type)&&key(p.id)&&[p.ha,p.va,p.ht,p.sd].every(num)&&p.sd>=0
  }
  const sets={unit:['м','ft','US-ft','ft-in'],angular:['ГМС','град','гон','MIL6400'],order:['XYZ','YXZ'],axis:['Зенит','Гориз.','Компас'],az:['Север','Юг'],atmosChoice:['Да','Нет'],sea:['Да','Нет'],refraction:['Нет','0.132','0.200'],pressureUnit:['мм рт.','гПа','inHg'],tempUnit:['°C','°F'],haMode:['Азимут','0 на ЗТ']}
- if(!j||!key(j.name)||!coord(j.station)||![j.station.hi,j.station.zero].every(num)||(j.station.haOrigin!=null&&!num(j.station.haOrigin))||(j.station.az!=null&&!num(j.station.az))||!key(j.created)||!['number','string'].includes(typeof j.next)||!key(String(j.next))||String(j.next)==='NaN')return false
+ if(!j||!key(j.name)||!stCoord(j.station)||![j.station.hi,j.station.zero].every(num)||(j.station.haOrigin!=null&&!num(j.station.haOrigin))||(j.station.az!=null&&!num(j.station.az))||!key(j.created)||!['number','string'].includes(typeof j.next)||!key(String(j.next))||String(j.next)==='NaN')return false
  if(!Array.isArray(j.pts)||!j.pts.every(coord)||new Set(j.pts.map(q=>q.id)).size!==j.pts.length||!Array.isArray(j.raw)||!j.raw.every(validRaw))return false
  for(const list of [j.codes,j.names,...Object.values(j.history||{})])if(list!=null&&(!Array.isArray(list)||!list.every(v=>typeof v==='string')))return false
  for(const [k,v] of Object.entries(j.settings||{})){
@@ -2452,7 +2469,14 @@ function directory(kind,back,idx){
 
 
  let db={jobs:[fresh('TRAIN')],current:0,cfg:defaults},warning=''
- try{snapshot=localStorage.getItem(storeKey);const saved=JSON.parse(snapshot);if(saved?.jobs?.[saved.current])db={...saved,cfg:{...defaults,...saved.cfg}}}catch{}
+ try{
+  snapshot=localStorage.getItem(storeKey)
+  if(snapshot!==null){
+   const saved=JSON.parse(snapshot)
+   if(saved?.jobs?.[saved.current])db={...saved,cfg:{...defaults,...saved.cfg}}
+   else throw Error('Invalid project schema')
+  }
+ }catch{corruptedRaw=snapshot;blocked=true;warning='Повреждённые данные в хранилище. Исходная строка сохранена, автосохранение остановлено.'}
  let cfg=db.cfg
  if(!Number.isFinite(cfg.scale)||cfg.scale<.9996||cfg.scale>1.0004)cfg.scale=1
  if(!['Да','Нет'].includes(cfg.atmosChoice))cfg.atmosChoice=cfg.atmos?'Да':'Нет'
@@ -2487,17 +2511,23 @@ function directory(kind,back,idx){
   savePoint(q);return point(name)
  }
  function log(type,data){J().raw.push({...data,type,time:now().toISOString()});persist()}
- function savePoint(p,type='UP'){
+ function savePoint(p,type='UP',forceBoth=false){
   if(cfg.tempNoSave)return info('Без записи',['Временные парам.','Запись отключена','Создайте проект'],home)
+  const clean={...p};delete clean._forceBoth
   const observation=['SS','CP','SO'].includes(type)
-  if(!observation||cfg.record!=='RAW'){
-   const q=point(p.id)
+  if(observation&&!clean.obsUid)clean.obsUid=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)
+  if(observation&&ST().stUid&&!clean.stUid)clean.stUid=ST().stUid
+  const writeXYZ=forceBoth||!observation||cfg.record!=='RAW'
+  const writeRAW=forceBoth||!observation||cfg.record!=='XYZ'
+  if(writeXYZ){
+   if(clean.id===ST().id)return info('Защищено',['Имя занято СТН'],home)
+   const q=point(clean.id)
    if(q&&protectedPoint(q))return info('Защищено',['Задайте другое имя'],home)
-   if(q)Object.assign(q,p,{type});else J().pts.push({...p,type})
-   if(J().names&&!J().names.includes(p.id))J().names.push(p.id)
-   if(p.code&&J().codes&&!J().codes.includes(p.code))J().codes.push(p.code)
+   if(q)Object.assign(q,clean,{type});else J().pts.push({...clean,type})
+   if(J().names&&!J().names.includes(clean.id))J().names.push(clean.id)
+   if(clean.code&&J().codes&&!J().codes.includes(clean.code))J().codes.push(clean.code)
   }
-  if(!observation||cfg.record!=='XYZ')log(type,p);else persist()
+  if(writeRAW)log(type,clean);else persist()
  }
  const activeDist=()=>sample&&Math.abs(delta(sample.ha-ha()))<.0002&&Math.abs(delta(sample.va-va()))<.0002?sample:null
  function sync(){st.redraw();refresh();if(!dlg.open)redraw()}
@@ -2559,7 +2589,7 @@ function directory(kind,back,idx){
      for(let j=0;j<rows.length;j++){
       const s=u.vals[j].trim(),t=rows[j][2]
       let val=s
-      if(t==='optional'&&!s){vals.push(null);continue}
+      if((t==='optional'||t==='optLen')&&!s){vals.push(null);continue}
       if(!['text','id'].includes(t)&&!Array.isArray(t)){
        val=Number(s)
        if(t==='angle'){
@@ -2569,14 +2599,14 @@ function directory(kind,back,idx){
          const f=((s.split('.')[1]||'')+'0000'),m=+f.slice(0,2),sec=+f.slice(2,4)
          val=m>=60||sec>=60||s.split('.')[1]?.length>4?NaN:Math.sign(val)*(Math.floor(Math.abs(val))+m/60+sec/3600)
         }
-       }else if(t==='len'){
+       }else if(t==='len'||t==='optLen'){
         if(cfg.unit==='ft-in'){
          const m=s.match(/^([+-]?)(\d+)[′'-](\d{1,2})(?:[″'-](\d))?$/)
          if(m){val=(+m[3]>=12||(+m[4]||0)>=8)?NaN:(m[1]==='-'?-1:1)*(+m[2]+(+m[3])/12+(+m[4]||0)/96)*.3048}
          else val=val/unit()
         }else val/=unit()
        }
-       if(!s||!Number.isFinite(val)||Math.abs(val)>1e8||t==='pos'&&val<=0)val=null
+       if(!s||!Number.isFinite(val)||Math.abs(val)>(t==='len'||t==='optLen'?1e9:1e8)||t==='pos'&&val<=0)val=null
       }
       if(val===null||t==='id'&&!s){u.idx=j;u.fresh=true;u.err='Проверьте поле '+rows[j][0];sync();return}
       vals.push(val)
@@ -4604,20 +4634,38 @@ function checkDetail(i){
    comp:['0','ESC'],laser:['LIGHT','2','ESC'],base:['MSR1',enter,'MSR1',enter,'MSR1',enter]
   })[code]
   demo.aim=h=>code==='angles'&&h.view==='keys'&&h.seq[0]===enter&&(h.i===1||h.seq.length===2)
+  function sampleFace(h,isSecond){
+   const baseHa=isSecond?180:0,baseVa=isSecond?270:90,sign=isSecond?1:-1
+   const tx=sign*(h.tx||0),ty=sign*(h.ty||0)
+   const aimH=(h.x||0)*2/3600,aimV=(h.y||0)*2/3600
+   // Synthetic instrument residual: 2C = +20″ (ACH = -10″ or +10″), 2i = -8″ (ACV = -4″), tilt offset (6″, -5″)
+   return {a:wrap(baseHa+aimH-sign*10/3600),v:wrap(baseVa-sign*aimV-4/3600),x:tx+6,y:ty-5}
+  }
   function calMetrics(h){
-   const dx=h?.calOffset?Number(h.calOffset.dx):Math.round(h?.x||0)*0.5
-   const dy=h?.calOffset?Number(h.calOffset.dy):Math.round(h?.y||0)*0.5
-   const ach=h?.calOffset?Number(h.calOffset.ach):10.0+dx*0.2
-   const acv=h?.calOffset?Number(h.calOffset.acv):-4.0+dy*0.2
-   return {acv,ach,dx,dy}
+   if(h?.calOffset)return h.calOffset
+   if(h?.calFirst&&h?.calSecond){
+    const s1=h.calFirst,s2=h.calSecond
+    return {acv:Number((delta(s2.v+s1.v)/2*3600).toFixed(1)),ach:Number((delta(s2.a-s1.a-180)/2*3600).toFixed(1)),dx:Number(((s2.x+s1.x)/2).toFixed(1)),dy:Number(((s2.y+s1.y)/2).toFixed(1))}
+   }
+   return {acv:-4.0,ach:10.0,dx:6.0,dy:-5.0}
   }
   demo.key=(h,k,paint,advance)=>{
    const confirm=(code==='angles'&&h.i>1&&h.seq.length===1)||(code==='axis'&&h.seq.length===1)
    if(k==='ESC'&&confirm){h.result='Оба круга проверены. Оставлены прежние поправки.';advance();return}
    if(k!==h.seq[0]){h.message='Нажато '+k+'. Сейчас нужна клавиша '+h.seq[0]+'.';paint();return}
    if(demo.aim(h)&&Math.hypot(h.x,h.y)>3){h.message='Сначала перетащите марку A в центр перекрестия.';paint();return}
-   if((code==='angles'||code==='axis')&&k===enter&&!confirm){
-    h.calOffset={acv:Number(((-4)+((h.y||0)*0.2)).toFixed(1)),ach:Number(((10)+((h.x||0)*0.2)).toFixed(1)),dx:Number(((h.tx||0)*0.1).toFixed(1)),dy:Number(((h.ty||0)*0.1).toFixed(1))}
+   if(code==='angles'&&k===enter&&!confirm){
+    if(h.i===1)h.calFirst=sampleFace(h,false)
+    else{
+     h.calSecond=sampleFace(h,true)
+     const s1=h.calFirst||sampleFace(h,false),s2=h.calSecond
+     h.calOffset={acv:Number((delta(s2.v+s1.v)/2*3600).toFixed(1)),ach:Number((delta(s2.a-s1.a-180)/2*3600).toFixed(1)),dx:Number(((s2.x+s1.x)/2).toFixed(1)),dy:Number(((s2.y+s1.y)/2).toFixed(1))}
+    }
+   }
+   if(code==='axis'&&k===enter&&!confirm){
+    const s1=sampleFace(h,false),s2=sampleFace(h,true)
+    h.calFirst=s1;h.calSecond=s2
+    h.calOffset={acv:Number((delta(s2.v+s1.v)/2*3600).toFixed(1)),ach:Number((delta(s2.a-s1.a-180)/2*3600).toFixed(1)),dx:Number(((s2.x+s1.x)/2).toFixed(1)),dy:Number(((s2.y+s1.y)/2).toFixed(1))}
    }
    h.log.push(k);h.seq.shift();h.message=''
    if(h.seq.length)return paint()
@@ -4910,7 +4958,7 @@ function home96(){
   const route=routes[n].join(' → ')
   const names=lessons35[n][2].split('|')
   const rows=Array.from(order[n],(key,i)=>'<li>'+names[stages29[n][2].findIndex(t=>t[0]===key)]+' · '+(actions[n][i]==='M'?'MSR1':'REC/ENT')+'</li>').join('')
-  page(stages29[n][0],'<article><h2>'+lessons35[n][0]+'</h2><p>'+brief[n]+'</p><strong>'+model+' · '+courses[n]+'</strong><p>'+(route?'Откройте программу клавишами '+route+'. ':'')+'Данные урока хранятся отдельно. После зачёта скачайте результат до выхода.</p><p>Ведите пальцем по окуляру. Стрелки укажут направление к цели. Для точной наводки увеличьте изображение.</p><ol>'+rows+'</ol><p>'+lessons35[n][3]+'</p><button id="nfBegin">'+(review?'Продолжить':'На полигон →')+'</button></article>',review?()=>catalog.close():()=>showList(),review?'Закрыть':'К задачам')
+  page(stages29[n][0],'<article><h2>'+lessons35[n][0]+'</h2><p>'+brief[n]+'</p><strong>'+model+' · '+courses[n]+'</strong><p>'+(route?'Откройте программу клавишами '+route+'. ':'')+'Данные урока хранятся отдельно. После зачёта скачайте результат до выхода.</p><p>Ведите пальцем по окуляру. Стрелки укажут направление к цели. Для точной наводки увеличьте изображение.</p><ol>'+rows+'</ol><p>'+lessons35[n][3]+'</p><button id="nfBegin">'+(review?'Продолжить':'На полигон →')+'</button></article>',review?()=>{catalog.close();if(dlg.open)board.focus({preventScroll:true})}:()=>showList(),review?'Закрыть':'К задачам')
   if(review)try{history.pushState({nfReview:true},'')}catch{}
   id('Begin').onclick=()=>{catalog.close();if(!review)startField(n);else if(dlg.open)board.focus({preventScroll:true})}
  }
@@ -4969,11 +5017,11 @@ function home96(){
  function initAcademy(){
   id('Home').onclick=e=>{e.preventDefault();menuHome()}
   hub.oncancel=e=>{e.preventDefault();location.href='index.html'}
-  catalog.oncancel=e=>{e.preventDefault();if(proof)return showList(true);if(course)catalog.close();else menuHome()}
+  catalog.oncancel=e=>{e.preventDefault();if(proof)return showList(true);if(course){catalog.close();if(dlg.open)board.focus({preventScroll:true})}else menuHome()}
   window.addEventListener('popstate',()=>{
    if(panelBack){panelBack=false;return}
-   if(course&&catalog.open){catalog.close();guard();return}
-   if(course&&id('Guide').open){id('Guide').close();guard();return}
+   if(course&&catalog.open){catalog.close();if(dlg.open)board.focus({preventScroll:true});guard();return}
+   if(course&&id('Guide').open){id('Guide').close();if(dlg.open)board.focus({preventScroll:true});guard();return}
    if(course){leaveCourse();guard();return}
    if(hub.open)return
    if(!history.state?.nf){menuHome();guard()}
@@ -5109,7 +5157,8 @@ function home96(){
   }
   if(n===4){
    let area=0,per=0
-   ms.forEach((v,i)=>{const u=ms[(i+1)%ms.length];area+=v.x*u.y-u.x*v.y;per+=polar(v,u).hd})
+   const x0=ms[0].x,y0=ms[0].y
+   ms.forEach((v,i)=>{const u=ms[(i+1)%ms.length];area+=(v.x-x0)*(u.y-y0)-(u.x-x0)*(v.y-y0);per+=polar(v,u).hd})
    result.push('S '+fmt(Math.abs(area/2),2)+' м²');row('P',per)
   }
   if(n===5){
@@ -5596,12 +5645,14 @@ function home96(){
    return info('Учебный COM',['Файл COM.txt','Без связи с портом','ТЧ '+J().next],back)
   }
   const save=([name,ht,code],again=back)=>{
-   if(protectedPoint(point(name)))return info('Защищено',['Задайте другое имя'],again)
+   if(name===ST().id||protectedPoint(point(name)))return info('Защищено',['Задайте другое имя'],again)
+   const forceBoth=!!q._forceBoth
    const p={...q,id:name,code,ht,z:q.z+(q.ht??ht)-ht}
+   delete p._forceBoth
    if(p.design)p.residual={x:p.design.x-p.x,y:p.design.y-p.y,z:p.design.z-p.z}
    const finish=()=>{
-    if(q.angleOnly)log(type,{...q,id:name,sd:0,code,ht})
-    else savePoint(p,type)
+    if(q.angleOnly)log(type,{...p,id:name,sd:0,code,ht})
+    else savePoint(p,type,forceBoth)
     remember('point',name);remember('code',code);remember('ht',dist(ht))
     cfg.ht=ht;cfg.code=code;J().next=nextId(name);persist()
     if(auto)return back()
@@ -5620,6 +5671,13 @@ function home96(){
   set(u)
  }
  function incl(type='SS'){
+  if(sample&&sample.face&&sample.face!==faceName()){
+   const da=delta(reducedHA(ha(),faceName())-reducedHA(sample.ha,sample.face)),dv=delta(sample.va+va())
+   if(Math.abs(da)<=1&&Math.abs(dv)<=1){
+    const first=sample
+    return faceMean(first,angleReading(),q=>{sample=null;record(q,type)},home)
+   }
+  }
   const q=activeDist()||(sample?angularOffset(sample):angleReading())
   if(!q)return info('Смещение',['Проверьте ВК'])
   return record(q,type)
@@ -5634,15 +5692,18 @@ function home96(){
    }
    const first=ha()
    if(i===3)return facePair(activeDist()||angleReading(),b)
-   let count=0,total=0
+   let count=0,total=0,firstAngle=null
    function bs(){const origin=ha()
     info('Повт. · ПТ',()=>['ГК '+D(ha()-origin),'N '+count,'Наведите на ПТ'],()=>{
-     total+=wrap(ha()-origin);count++
-     set({type:'text',title:'Повт.',lines:['N '+count,'Σ '+fmt(total,5)+'°','Сред '+D(total/count)],hint:'ENT — следующее направление. MSR1 или MSR2 — измерить переднюю точку.',back:b,key:k=>{
+     const cur=wrap(ha()-origin)
+     const val=firstAngle==null?(firstAngle=cur):firstAngle+delta(cur-firstAngle)
+     total+=val;count++
+     const mean=wrap(total/count)
+     set({type:'text',title:'Повт.',lines:['N '+count,'Σ '+fmt(total,5)+'°','Сред '+D(mean)],hint:'ENT — следующее направление. MSR1 или MSR2 — измерить переднюю точку.',back:b,key:k=>{
       if(k==='ENT')bs()
       if(/^MSR[12]$/.test(k))observe(+k[3]-1,m=>{
-       const hr=total/count,az=wrap(origin+hr),q=measurement(m.sd,az,m.va,m.target,profile,m.count)
-       info('Повт.',['HRx '+D(hr),'SD '+dist(m.sd)],()=>record(q,'CP'), 'ENT — записать переднюю точку.',b)
+       const hr=wrap(total/count),az=wrap(origin+hr),q=measurement(m.sd,az,m.va,m.target,profile,m.count)
+       info('Повт.',['HRx '+D(hr),'SD '+dist(m.sd)],()=>record({...q,_forceBoth:true},'CP'), 'ENT — записать переднюю точку.',b)
       },b)
      }})
     },'Наведите на переднюю точку. ENT — принять направление.',b)
@@ -5677,7 +5738,8 @@ function home96(){
   set(u)
  }
  function install(p,hi,az,bs='',zero=reducedHA(rawHA(),faceName())-az,extra={}){
-  const station={id:p.id,x:p.x,y:p.y,z:p.z,hi,bs,az:wrap(az),zero,haOrigin:cfg.haMode==='0 на ЗТ'?wrap(az):0,...extra}
+  const stUid=Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)
+  const station={id:p.id,x:p.x,y:p.y,z:p.z,hi,bs,az:wrap(az),zero,haOrigin:cfg.haMode==='0 на ЗТ'?wrap(az):0,stUid,...extra}
   J().station=station;st.haOffset=station.zero;sample=null;log('ST',station);info('Станция '+p.id,[...xyz(p),'HI '+dist(hi),'Аз '+D(az)])
  }
  function knownStation(back){
@@ -5816,10 +5878,30 @@ function home96(){
    if(i===3)return getPoint('Репер',p=>shot('Репер '+p.id,m=>install({...ST(),z:p.z-m.vd+m.ht-ST().hi},ST().hi,asAzimuth(bearing())),b),b)
    if(i===4)return getPoint('Контроль',p=>shot('Изм. '+p.id,m=>info('Контроль',['dX '+dist(m.x-p.x),'dY '+dist(m.y-p.y),'dZ '+dist(m.z-p.z)],b),b),b)
    if(i===5)return coords('XYZ стн',p=>form('Уст. СТН',[['HI',dist(ST().hi),'len'],['Аз',0,'angle']],([hi,az])=>install(p,hi,az),b),b,ST())
-   if(i===6)return shot('Баз.лин. 1',p=>shot('Баз.лин. 2',q=>{
-    const angle=polar(p,q).az,pos=offset({x:0,y:0,z:ST().z},p.az-angle,-p.hd)
-    install({...pos,id:'ST'},ST().hi,asAzimuth(q.az-angle))
-   },b),b)
+   if(i===6){
+    const runBaseline=(ref1,baseAz,ref2,refHd)=>shot('Баз.лин. 1 (Т1)',p=>shot('Баз.лин. 2 (Т2)',q=>{
+     const meas=polar(p,q)
+     const sameShot=p.target&&q.target&&p.target===q.target&&Math.abs(delta(p.ha-q.ha))<0.05&&Math.abs(p.sd-q.sd)<0.01
+     if(meas.hd<0.01||sameShot)return info('Баз.лин.',['Базис вырожден','Нужны 2 разные тч'],b)
+     const dAz=delta(baseAz-meas.az),bearing1=wrap(p.az+dAz)
+     const z1=ref1.z!=null?ref1.z:ST().z
+     const pos={...offset(ref1,bearing1,-p.hd),z:z1+(p.ht??cfg.ht)-p.vd-ST().hi}
+     const newZero=wrap(st.haOffset-dAz)
+     const dHD=refHd!=null?meas.hd-refHd:null
+     const lines=[...xyz(pos),'Аз '+D(asAzimuth(bearing1)),...(dHD!=null?['dHD '+dist(dHD)]:[]),'ENT Да   ESC Нет']
+     set({type:'text',title:'Подтв. Баз.лин.',lines,back:b,hint:'Проверьте вычисленную станцию и невязку. ENT — принять, ESC — отменить.',key:k=>{
+      if(k==='ENT')install({...pos,id:ST().id},ST().hi,asAzimuth(bearing1),ref1.id,newZero)
+     }})
+    },b),b)
+    return getPoint('Баз.лин. Т1',ref1=>menu('Баз.лин. ось',['Т2 (коорд.)','Азимут'],(j,c)=>{
+     if(!j)return getPoint('Баз.лин. Т2',ref2=>{
+      const base=polar(ref1,ref2)
+      if(base.hd<0.001)return info('Баз.лин.',['Точки совпали'],c)
+      runBaseline(ref1,base.az,ref2,base.hd)
+     },c)
+     form('Азимут линии',[['Аз',0,'angle']],([az])=>runBaseline(ref1,asAzimuth(az),null,null),c)
+    },b),b)
+   }
    const accept=()=>{st.haOffset=ST().zero;sample=null;home()}
    const verify=()=>{
     if(ST().az==null)return info('Контроль',['Нет задней точки'],b)
@@ -5878,11 +5960,13 @@ function home96(){
  }
 
 
- function computed(q,back,title='Координаты'){
-  if(![q.x,q.y,q.z].every(Number.isFinite))return info('Ошибка',['Нет решения'],back)
-  info(title,xyz(q),()=>form('Запись CC',[['ТЧ',J().next,'id'],['CD',cfg.code,'text']],([name,code])=>{
-   const save=()=>{savePoint({id:name,x:q.x,y:q.y,z:q.z,code},'CC');J().next=nextId(name);persist();back()}
-   if(protectedPoint(point(name)))return info('Защищено',['Задайте другое имя'],back)
+ function computed(q,back,title='Координаты',planar=false){
+  if(![q.x,q.y].every(Number.isFinite)||(planar?(q.z!=null&&!Number.isFinite(q.z)):!Number.isFinite(q.z)))return info('Ошибка',['Нет решения'],back)
+  const shown=planar?{...q,z:null}:q
+  info(title,xyz(shown),()=>form('Запись CC',planar?[['ТЧ',J().next,'id'],['Z','','optLen'],['CD',cfg.code,'text']]:[['ТЧ',J().next,'id'],['CD',cfg.code,'text']],vals=>{
+   const name=vals[0],zVal=planar?vals[1]:q.z,code=planar?vals[2]:vals[1]
+   const save=()=>{savePoint({id:name,x:q.x,y:q.y,z:zVal,code},'CC');J().next=nextId(name);persist();back()}
+   if(name===ST().id||protectedPoint(point(name)))return info('Защищено',['Задайте другое имя'],back)
    if(point(name))ask('ТЧ существует','Заменить '+name+'?',save,back);else save()
   },back),'ENT — записать результат. ESC — назад.',back)
  }
@@ -5903,13 +5987,24 @@ function home96(){
     if(!n)info('Обратная',['Аз '+D(asAzimuth(t.az)),'HD '+dist(t.hd),'VD '+dist(t.vd),'SD '+dist(t.sd)],c)
     else getPoint('Точка 3',r=>info('Угол',['ГК '+D(polar(a,r).az-t.az),'HD1 '+dist(t.hd),'HD2 '+dist(polar(a,r).hd)],c),c)
    },c),b)
-   if(i===1)return menu('Ввод',['Траверс','XYZ','Деление'],(n,c)=>{
-    if(!n)getPoint('От точки',p=>form('Траверс',[['Аз',0,'angle'],['HD','','len'],['VD',0,'len']],([a,d,h])=>computed(offset(p,asAzimuth(a),d,h),c),c),c)
+   if(i===1)return menu('Ввод',['Траверс','XYZ','Деление','Аз + HD'],(n,c)=>{
+    if(!n)pair((p,q)=>{
+     const t=polar(p,q)
+     if(t.hd<1e-8)return info('Траверс',['Точки совпали'],c)
+     form('Траверс',[['Угол',0,'angle'],['HD','','len'],['VD',0,'len']],([a,d,h],again)=>{
+      if(d<0)return info('Траверс',['Нужно HD >= 0'],again)
+      computed(offset(p,wrap(t.az+a),d,h),c)
+     },c,'Угол поворота от базовой линии Т1→Т2 (+ вправо, − влево).')
+    },c,'От точки','Напр. тч')
     if(n===1)editPoint(null,c)
     if(n===2)pair((p,q)=>form('Деление',[['Части',2,'pos'],['Номер',1,'num']],([parts,j],again)=>{
      if(!Number.isInteger(parts)||!Number.isInteger(j)||j<1||j>parts)return info('Деление',['Части — целое','Номер от 1 до N'],again)
      computed({x:p.x+(q.x-p.x)*j/parts,y:p.y+(q.y-p.y)*j/parts,z:p.z+(q.z-p.z)*j/parts},c)
     },c,'Целое число частей N. Номер точки от 1 до N включительно.'),c)
+    if(n===3)getPoint('От точки',p=>form('Аз + HD',[['Аз',0,'angle'],['HD','','len'],['VD',0,'len']],([a,d,h],again)=>{
+     if(d<0)return info('Аз + HD',['Нужно HD >= 0'],again)
+     computed(offset(p,asAzimuth(a),d,h),c)
+    },c),c)
    },b)
    if(i===2){
     const pts=[]
@@ -5920,27 +6015,44 @@ function home96(){
     },b)}
     function finish(){
      let area=0,per=0
-     pts.forEach((p,j)=>{const q=pts[(j+1)%pts.length];area+=p.x*q.y-q.x*p.y;per+=polar(p,q).hd})
-     info('Площ и Перим',['S '+fmt(Math.abs(area/2)*unit()**2,2)+' '+cfg.unit+'²','P '+dist(per)+' '+cfg.unit],b)
+     const x0=pts[0].x,y0=pts[0].y
+     pts.forEach((p,j)=>{const q=pts[(j+1)%pts.length];area+=(p.x-x0)*(q.y-y0)-(q.x-x0)*(p.y-y0);per+=polar(p,q).hd})
+     const sRaw=Math.abs(area/2),sVal=sRaw*unit()**2
+     info('Площ и Перим',['S '+fmt(sVal,2)+' '+cfg.unit+'²','P '+dist(per)+' '+cfg.unit],()=>{
+      if(cfg.tempNoSave)return info('Без записи',['Временные парам.','Запись отключена','Создайте проект'],b)
+      const defName='AR'+(J().raw.filter(r=>r.type==='AR').length+1)
+      form('Запись площ.',[['Имя',defName,'id']],([name])=>{
+       log('AR',{id:name,area:sRaw,perimeter:per,pts:pts.map(p=>p.id),note:'S='+fmt(sRaw,3)+' P='+fmt(per,3)})
+       info('Записано',[name,'S '+fmt(sVal,2)+' '+cfg.unit+'²','P '+dist(per)+' '+cfg.unit],b)
+      },b)
+     },'ENT — записать результат. ESC — назад.',b)
     }
     return add()
    }
    if(i===3)return pair((p,q)=>along(p,q,b),b)
-   menu('Пересеч.',['Аз / Аз','Аз / Расст.','Расст. / Расст.','4 точки'],(n,c)=>pair((p,q)=>{
+   menu('Пересеч.',['Аз / Аз','Аз / Расст.','Расст. / Расст.','Точка — линия','4 точки'],(n,c)=>pair((p,q)=>{
     const t=polar(p,q)
-    if(n===3)return pair((a,r)=>computed(cross(p,t.az,a,polar(a,r).az),c),c)
+    if(n===3)return getPoint('Точка',r=>{
+     if(t.hd<1e-8)return info('Ошибка',['Точки совпали'],c)
+     const v=polar(p,r),alongLen=v.hd*Math.cos((v.az-t.az)*deg)
+     const hasZ=p.z!=null&&q.z!=null
+     const proj=offset(p,t.az,alongLen,hasZ?(q.z-p.z)*alongLen/t.hd:0)
+     if(!hasZ)proj.z=null
+     computed(proj,c,'Координаты',!hasZ)
+    },c)
+    if(n===4)return pair((a,r)=>computed(cross(p,t.az,a,polar(a,r).az),c,'Координаты',true),c)
     const field=['Радиус','','len'],angle=['Аз','','angle']
     form('Пересечения',[n===2?field:angle,n===0?angle:field],([u,v],again)=>{
      if(n===2&&u<=0||n!==0&&v<=0)return info('Радиус',['Нужно R > 0'],again)
      if(n!==2)u=asAzimuth(u)
      if(n===0)v=asAzimuth(v)
-     if(n===0)return computed(cross(p,u,q,v),c)
+     if(n===0)return computed(cross(p,u,q,v),c,'Координаты',true)
      const dir=n===2?t.az:u,mid=n===2?(u*u-v*v+t.hd*t.hd)/(2*t.hd):t.hd*Math.cos((t.az-dir)*deg)
      const spread=Math.sqrt(n===2?u*u-mid*mid:v*v-t.hd*t.hd+mid*mid)
      if(!Number.isFinite(spread))return info('Ошибка',['Нет пересечения'],c)
      menu('Решение',['Первое','Второе'],k=>{
       const d=(k?-1:1)*spread
-      computed(n===2?offset(offset(p,dir,mid),dir+90,d):offset(p,dir,mid+d),c)
+      computed(n===2?offset(offset(p,dir,mid),dir+90,d):offset(p,dir,mid+d),c,'Координаты',true)
      },c)
     },c)
    },c),b)
@@ -5989,7 +6101,13 @@ function home96(){
  function offsets(){
   menu('Смещ.',['Лин.','Угл.','2призм Веха','+Линия','Ввод HD','Угол','Окруж','Ввод dSD'],(i,b)=>{
    if(i===3)return pair((p,q)=>along(p,q,b),b)
-   if(i===4)return form('Ввод HD',[['HD','','len']],([d])=>computed(offset(ST(),bearing(),d,ST().hi-cfg.ht+d*Math.tan(direction().e*deg)),b),b)
+   if(i===4)return form('Ввод HD',[['HD','','len']],([d],again)=>{
+    if(!(d>0))return info('Ввод HD',['Нужно HD > 0'],again)
+    const v=va(),vd=d*Math.tan(direction().e*deg),sd=Math.hypot(d,vd),az=bearing()
+    const pos=offset(ST(),az,d,ST().hi+vd-cfg.ht)
+    const q={...pos,ha:ha(),va:v,sd,hd:d,vd,ht:cfg.ht,face:faceName(),az,note:'HD '+dist(d)}
+    info('Ввод HD',['HD '+dist(d),...xyz(q)],()=>record(q,'SS',b),'ENT — записать промер SS. ESC — назад.',again)
+   },b)
    if(i===5)return shot('Грань A',a=>shot('Грань B',v=>shot('Грань C',w=>{
     const t=polar(a,v)
     if(t.hd<.001)return info('Угол',['Повторная точка'],b)
@@ -6073,7 +6191,7 @@ function home96(){
   if(protectedPoint(p))return info('Защищено',['Исходная запись','только для чтения'],back)
   coords('Ввод XYZ',q=>{
    const save=()=>{if(p&&p.id!==q.id)J().pts.splice(J().pts.indexOf(p),1);savePoint(q);if(q.id===String(J().next)||Number.isFinite(+q.id)&&Number.isFinite(+J().next)&&+q.id>=+J().next)J().next=nextId(q.id);persist();back()}
-   if(protectedPoint(point(q.id)))return info('Защищено',['Укажите другое имя'],back)
+   if(q.id===ST().id||protectedPoint(point(q.id)))return info('Защищено',['Укажите другое имя'],back)
    if(point(q.id)&&p!==point(q.id))ask('ТЧ существует','Заменить '+q.id+'?',save,back);else save()
   },back,p||undefined)
  }
@@ -6081,7 +6199,10 @@ function home96(){
   form(title,[['ТЧ','','id']],([id])=>{
    const p=lookup(id)
    if(p)return fn(p)
-   coords('Новая точка',v=>{savePoint(v);fn(v)},back,{id,x:0,y:0,z:100})
+   coords('Новая точка',v=>{
+    if(v.id===ST().id||protectedPoint(point(v.id)))return info('Защищено',['Укажите другое имя'],back)
+    savePoint(v);fn(v)
+   },back,{id,x:0,y:0,z:100})
   },back)
  }
  function pair(next,b,t1='От точки',t2='До точки'){getPoint(t1,p=>getPoint(t2,q=>next(p,q),b),b)}
@@ -6133,7 +6254,7 @@ function home96(){
   function show(i){
    const q=rows[i]
    if(!q)return
-   const values=[...(q.x!=null?xyz(q):[]),...(q.ha!=null?['ГК '+D(q.ha),'ВК '+D(q.va)]:[]),...(q.sd!=null?['SD '+dist(q.sd)]:[]),q.code||q.note||q.type||'']
+   const values=[...(q.type==='AR'?['S '+fmt(q.area*unit()**2,2)+' '+cfg.unit+'²','P '+dist(q.perimeter)+' '+cfg.unit]:[]),...(q.x!=null?xyz(q):[]),...(q.ha!=null?['ГК '+D(q.ha),'ВК '+D(q.va)]:[]),...(q.sd!=null?['SD '+dist(q.sd)]:[]),q.code||q.note||q.type||'']
    let page=0
    function draw(){set({type:'text',title:q.id||q.type,lines:values.slice(page*5,page*5+5),back:()=>again(i),hint:'DSP — ещё данные. Стрелки — соседняя запись.',key:k=>{
     if(k==='DSP'){page=(page+1)%Math.ceil(values.length/5);draw()}
@@ -6142,7 +6263,41 @@ function home96(){
   }
   menu(title,rows.length?rows.map(q=>kind===4?q.code+' '+q.id:(q.type||'UP')+','+(q.id||q.note||q.target||'')+','+(q.code||'')):['Нет записей'],i=>rows.length?show(i):editPoint(null,again),back,idx<0?Math.max(0,rows.length-1):idx,
    {plain:true,labels:['Удал','Ред.','Иск','Ввод'],hint:'ENT — посмотреть. ANG — ввести точку. MSR2 — правка. DSP — поиск.',soft:{
-    MSR1:i=>{if(!raw&&protectedPoint(rows[i]))return info('Защищено',['Только для чтения'],()=>again(i));if(rows[i])ask('Удалить?',rows[i].id||rows[i].type,()=>{const list=raw?job.raw:job.pts;list.splice(list.indexOf(rows[i]),1);persist();again(i)},()=>again(i))},
+    MSR1:i=>{
+     const target=rows[i]
+     if(!target)return
+     if(!raw&&protectedPoint(target))return info('Защищено',['Только для чтения'],()=>again(i))
+     if(!raw)return ask('Удалить?',target.id||target.type,()=>{job.pts.splice(job.pts.indexOf(target),1);persist();again(i)},()=>again(i))
+     if(target.type==='ST'){
+      const stIdx=job.raw.indexOf(target)
+      const linkedRaw=[]
+      if(target.stUid){
+       for(const r of job.raw)if(r!==target&&['SS','CP','SO','F1','F2'].includes(r.type)&&r.stUid===target.stUid)linkedRaw.push(r)
+      }else{
+       for(let k=stIdx+1;k<job.raw.length;k++){
+        const r=job.raw[k]
+        if(r.type==='ST')break
+        if(['SS','CP','SO','F1','F2'].includes(r.type))linkedRaw.push(r)
+       }
+      }
+      const linkedPts=job.pts.filter(p=>linkedRaw.some(r=>r.obsUid?p.obsUid===r.obsUid:(['SS','CP','SO'].includes(r.type)&&p.id===r.id&&p.type===r.type)))
+      return ask('Удалить ST?',target.id+' · связ. '+linkedRaw.length+' RAW, '+linkedPts.length+' XYZ',()=>{
+       set({type:'text',title:'Подтверд. ST',lines:['Удалить ST '+target.id,'RAW: '+(linkedRaw.length+1)+', XYZ: '+linkedPts.length,'MSR1 — удалить','ESC — отмена'],labels:['Удал','','',''],back:()=>again(i),hint:'Нажмите MSR1 для окончательного удаления станции и связанных наблюдений.',key:k=>{
+        if(k!=='MSR1')return
+        const rawSet=new Set([target,...linkedRaw]),ptSet=new Set(linkedPts)
+        job.raw=job.raw.filter(r=>!rawSet.has(r))
+        job.pts=job.pts.filter(p=>!ptSet.has(p))
+        persist();again(0)
+       }})
+      },()=>again(i))
+     }
+     const linked=['SS','CP','SO'].includes(target.type)?job.pts.find(p=>target.obsUid?p.obsUid===target.obsUid:(p.id===target.id&&p.type===target.type)):null
+     ask('Удалить RAW'+(linked?'+XYZ?':'?'),(target.id||target.type)+(linked?' (и тч XYZ)':''),()=>{
+      const ri=job.raw.indexOf(target);if(ri>=0)job.raw.splice(ri,1)
+      if(linked){const pi=job.pts.indexOf(linked);if(pi>=0)job.pts.splice(pi,1)}
+      persist();again(i)
+     },()=>again(i))
+    },
     MSR2:i=>{const q=rows[i];if(!raw)editPoint(q,again);else if(q)form('Ред. RAW',[['CD',q.code||'','text']],([v])=>{q.code=v;persist();again(i)},()=>again(i))},
     DSP:i=>form('Поиск',[['ТЧ / CD','','id']],([s])=>{const j=rows.findIndex(q=>(q.id+' '+q.code).includes(s));if(j<0)info('Поиск',['Нет данных'],()=>again(i));else again(j)},()=>again(i)),
     ANG:()=>editPoint(null,again)
@@ -6156,7 +6311,7 @@ function home96(){
  function exportFile(i,b){
   const rows=i===0?J().pts:J().raw
   if(!rows.length)return info('Выгрузка',['Нет данных'],b)
-  const fields=i===0?['id','x','y','z','code']:['type','id','ha','va','sd','ht','code','x','y','z','note','time','hi','bs','az','zero','haOrigin','face','hd','vd','dSD','originalSD','faces','residual','design','arc','resection']
+  const fields=i===0?['id','x','y','z','code']:['type','id','ha','va','sd','ht','code','x','y','z','note','time','hi','bs','az','zero','haOrigin','face','hd','vd','dSD','originalSD','faces','residual','design','arc','resection','area','perimeter','pts']
   const txt=(i?fields.join('\t')+'\r\n':'')+rows.map(p=>fields.map(k=>String(p[k]&&typeof p[k]==='object'?JSON.stringify(p[k]):p[k]??'').replace(/[\r\n\t]/g,' ')).join('\t')).join('\r\n')
   download(J().name+(i?'-RAW-training':'-XYZ')+'.txt',txt)
   info('Выгрузка',[i?'Учебный TSV':'XYZ','Записей '+rows.length],b)
@@ -6168,16 +6323,34 @@ function home96(){
    if(file.size>2e6)return info('Файл',['Более 2 МБ'],b)
    const lines=(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n/).filter(s=>s.trim())
    if(!lines.length)return info('Ошибка ввода',['Пустой файл'],b)
-   if(kind==='names'){J().names=[...new Set(lines.map(q=>q.trim()))];persist();return info('Спис.тч',['Список загружен'],b)}
-   if(kind==='codes'){
-    J().codes=lines.map(v=>v.trim().slice(0,16));cfg.quick=cfg.quick.map((v,i)=>J().codes[i]||v);persist();return info('Спис.код',['Коды загружены'],b)
+   const maxLen=nikon?16:20
+   if(kind==='names'){
+    const seen=new Set(),parsed=[]
+    for(let idx=0;idx<lines.length;idx++){
+     const nm=lines[idx].trim()
+     if(!nm||/[\t\r\n]/.test(nm)||nm.length>maxLen)return info('Ошибка ввода',['Строка '+(idx+1),nm.length>maxLen?'Имя до '+maxLen+' симв.':'Формат имени'],b)
+     if(seen.has(nm))return info('Ошибка ввода',['Строка '+(idx+1),'Дубль имени'],b)
+     seen.add(nm);parsed.push(nm)
+    }
+    J().names=parsed;persist();return info('Спис.тч',['Список загружен'],b)
    }
-   const rows=[],names=new Set([...J().pts.map(p=>p.id),ST().id]),maxLen=nikon?16:20
+   if(kind==='codes'){
+    const seen=new Set(),parsed=[]
+    for(let idx=0;idx<lines.length;idx++){
+     const cd=lines[idx].trim()
+     if(!cd||/[\t\r\n]/.test(cd)||cd.length>16)return info('Ошибка ввода',['Строка '+(idx+1),cd.length>16?'Код до 16 симв.':'Формат кода'],b)
+     if(seen.has(cd))return info('Ошибка ввода',['Строка '+(idx+1),'Дубль кода'],b)
+     seen.add(cd);parsed.push(cd)
+    }
+    J().codes=parsed;cfg.quick=cfg.quick.map((v,i)=>J().codes[i]||v);persist();return info('Спис.код',['Коды загружены'],b)
+   }
+   const rows=[],names=new Set([...J().pts.map(p=>p.id),ST().id])
    for(const s of lines){
     const [id,x,y,z,...code]=s.split(s.includes('\t')?'\t':s.includes(';')?';':s.includes(',')?',':/ +/)
     const nums=[x,y,z].map(v=>v?.trim()?Number(v.trim().replace(',','.')):NaN)
     if(!id.trim()||id!==id.trim()||/[\t\r\n]/.test(id)||id.length>maxLen)return info('Ошибка ввода',['Строка '+(rows.length+1),id.length>maxLen?'Имя до '+maxLen+' симв.':'Формат имени'],b)
     if(!x||!y||!z||!nums.every(Number.isFinite)||names.has(id))return info('Ошибка ввода',['Строка '+(rows.length+1),names.has(id)?'Дубль / СТН':'Формат / дубль'],b)
+    if(nums.some(v=>Math.abs(v)>1e9))return info('Ошибка ввода',['Строка '+(rows.length+1),'Коорд. вне ±1e9'],b)
     names.add(id);rows.push({id,x:nums[0],y:nums[1],z:nums[2],code:code.join(' ')})
    }
    ask('Импорт','Добавить '+rows.length+' тч?',()=>{J().pts.push(...rows);persist();b()},b)
@@ -6474,10 +6647,17 @@ function home96(){
    if(k==='8')return tolerance()
    if(k==='ENT')return incl('CP')
   }
-  if(k==='MSR1'||k==='MSR2')return observe(+k[3]-1,m=>{
-   const mode=cfg.profiles[profile].record
-   if(mode==='Изм')home();else record(m,'SS',home,mode==='Авто')
-  })
+  if(k==='MSR1'||k==='MSR2'){
+   const prevSample=sample
+   return observe(+k[3]-1,m=>{
+    const mode=cfg.profiles[profile].record
+    if(prevSample&&prevSample.face&&prevSample.face!==m.face){
+     const da=delta(reducedHA(m.ha,m.face)-reducedHA(prevSample.ha,prevSample.face)),dv=delta(prevSample.va+m.va)
+     if(Math.abs(da)<=1&&Math.abs(dv)<=1)return faceMean(prevSample,m,q=>{sample=null;record(q,'SS',home,mode==='Авто')},home)
+    }
+    if(mode==='Изм')home();else record(m,'SS',home,mode==='Авто')
+   })
+  }
   if(k==='1'||k==='2'){
    const fn=[note,targetList,ht,angles,level,programs,()=>records(1),comm,code,cogo,()=>stations(4),()=>stations(5),()=>hot(home,4),()=>hot(home,1),offsets,()=>assign(+k-1)]
    const assigned=cfg.user[+k-1]
@@ -6570,6 +6750,7 @@ function home96(){
    const code=({ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Escape:'ESC',Enter:'REC/ENT',Backspace:'LEFT',F1:'MSR1',F2:'MSR2',F3:'DSP',F4:'ANG',m:'MENU',p:'PWR',',':'.'})[e.key]||e.key
    if(keys[code]){e.preventDefault();if(!e.repeat||code.length>1&&['UP','DOWN','LEFT','RIGHT'].includes(code))press(code,e.shiftKey)}
   })
+  showCorrupted()
   initSight()
  }
 
