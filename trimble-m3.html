@@ -11862,12 +11862,13 @@ if(teach){
  svg.before(live)
  live.after(document.createElement('strong'))
  svg.setAttribute('viewBox','31 22 162 156')
- let note=document.createElement('small');note.textContent=['angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':id==='laser'?'Вид со стороны ключа · ↻ по часовой стрелке':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.'
+ let note=document.createElement('small');note.textContent=stationCheck?.showNote?stationCheck.showNote(id):['angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':id==='laser'?'Вид со стороны ключа · ↻ по часовой стрелке':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.'
  box.append(note)
 }
 const gold='#ffc54d',mint='#72e4c4',ink='#213747',milk='#e4edf0'
 function draw(t){
  const b=steps[k],a=steps[Math.max(0,k-1)],f=t*t*(3-2*t),v=i=>a[i]+(b[i]-a[i])*f,x=112+v(1),y=100+v(2),r=v(3)
+ if(stationCheck?.drawShow){stationCheck.drawShow(svg,live,teach,id,mode,k,f,r,v(1),v(2),b);return}
  let html=''
  const circle=(x,y,r,fill,stroke='none',w=1)=>html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'
  const line=(x,y,X,Y,c=ink,w=2)=>html+='<path d="M'+x+' '+y+' L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>'
@@ -12093,8 +12094,8 @@ function paint(){
  keys:id==='base'?'Измерьте AB, AC и CB. MEAS/ENT — отсчёт, F1 — следующий отрезок, F4 — невязка.':h.seq.length===1&&h.seq[0]==='F4'?'Сравните поправки. F4 — принять, F2 — оставить прежние, F1 — измерить заново.':id==='angles'&&h.seq[0]==='MEAS/ENT'?'Перетащите цель A на перекрестие и нажмите MEAS/ENT на панели.':'Нажмите на 3D-панели '+h.seq[0]+'.',
  done:id==='base'?'AB = 60,003 м. AC + CB = 60,000 м. Невязка +3 мм.':h.result||'Контроль пройден. Метка или пузырёк в центре.'
  }
- const names={axis:'Цилиндрический уровень',round:'Круглый уровень',opt:'Оптический центрир',laser:'Лазерный указатель',angles:'С/МО',comp:'Компенсатор',base:'Постоянная'}
- h.status=turn?'Алидада · '+Math.round(h.turn-h.start)+'°':flip?'Труба · '+Math.round(h.flip)+'°':keys?'Панель · '+(h.key||names[id]):h.sel?'Винт '+h.sel+' '+((h.rot[h.sel]||0)<0?'↺':'↻')+' '+Math.round(Math.abs(h.rot[h.sel]||0)*180/Math.PI)+'°'+(id==='axis'?' · '+(h.x/16).toFixed(2).replace('.',',')+' дел.':''):names[id]
+ const names={axis:stationCheck?'Электронный уровень':'Цилиндрический уровень',round:'Круглый уровень',opt:'Оптический центрир',laser:'Лазерный указатель',angles:'С/МО',comp:'Компенсатор',base:'Постоянная'}
+ h.status=turn?'Алидада · '+Math.round(h.turn-h.start)+'°':flip?'Труба · '+Math.round(h.flip)+'°':keys?'Панель · '+(h.key||names[id]):h.sel?(stationCheck&&id==='laser'?'Ось ':'Винт ')+h.sel+' '+((h.rot[h.sel]||0)<0?'↺':'↻')+' '+Math.round(Math.abs(h.rot[h.sel]||0)*180/Math.PI)+'°'+(id==='axis'?' · '+(h.x/16).toFixed(2).replace('.',',')+' дел.':''):names[id]
  let result=h.seq[0]==='F4',ang=id==='angles'
  h.rows=id==='base'?['Линия '+['AB','AC','CB'][Math.min(2,Math.floor(h.log.length/2))],h.log.length%2?['60,003 м','25,000 м','35,000 м'][Math.floor(h.log.length/2)]:'MEAS/ENT',result?'F4   Итог':h.seq[0]==='F1'?'F1   Далее':'']:result?['Пример    стар    нов',ang?'С          +4″    +6″':'sz         +3″    +5″',ang?'МО        −2″    −4″':'sk         −2″    −3″']:[names[id],h.i===1?'КЛ':'КП',h.seq[0]||'']
  if(stationCheck)stationCheck.update(live,h,tip,press)
@@ -12112,7 +12113,7 @@ function paint(){
  if(id==='laser')dial+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#ef2222"/>'
  else if(id==='opt'||ang&&keys)dial+='<path d="M-8 -8L8 8M-8 8L8 -8" transform="translate('+x+' '+y+')" stroke="#b62924" stroke-width="4"/>'
  else dial+=(id==='axis'?'':'<circle cx="112" cy="100" r="17" stroke="#243944" stroke-width="2" fill="none"/>')+'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fffdf5bb" stroke="#42624f" stroke-width="2"/>'
- svg.innerHTML=dial
+ if(stationCheck?.drawHandDial)stationCheck.drawHandDial(svg,id,x,y,mode,h,tx,ty);else svg.innerHTML=dial
  if(document.body.classList.contains('exam21')&&!done){
  if(h.message&&!h.penalty)window.dispatchEvent(new CustomEvent('wrong21',{detail:{id,text:h.message}}));h.penalty=!!h.message
  caption.textContent=h.message?'Действие не принято':keys?'Работа с панелью':turn?'Поворот алидады':flip?'Перевод трубы':'Выполните регулировку'
@@ -12132,9 +12133,9 @@ function paint(){
     screwBar.append(b)
    }
   }else if(showScrews){
-   screwBar.setAttribute('aria-label','Выбор винта')
+   screwBar.setAttribute('aria-label',stationCheck&&id==='laser'?'Направление смещения':'Выбор винта')
    for(const o of h.hits){
-    const b=document.createElement('button');b.type='button';b.textContent='Винт '+o.n;b.dataset.pickScrew=o.n
+    const b=document.createElement('button');b.type='button';b.textContent=(stationCheck&&id==='laser'?'Ось ':'Винт ')+o.n;b.dataset.pickScrew=o.n
     b.onclick=()=>{h.sel=o.n;h.message='';paint()}
     screwBar.append(b)
    }

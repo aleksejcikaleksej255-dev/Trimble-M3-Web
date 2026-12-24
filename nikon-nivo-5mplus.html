@@ -318,7 +318,11 @@ body>header:has(#nfHome){display:flex;padding:7px 3vw}
 #nfProof.complete .m3movie>.flowButtons{display:flex}
 #nfProof .m3movie:has(figure[hidden]),#nfProof.keyboard .m3movie:not(:has(>svg[style*="block"])){grid-template-columns:1fr;grid-template-areas:'tabs' 'view' 'status' 'dial' 'caption' 'range' 'play' 'note' 'actions' 'finish';text-align:center}
 #nfProof.keyboard .teach17{aspect-ratio:auto;max-width:620px;justify-self:center;overflow:visible;background:none}
-#nfProof.keyboard .teach17>:is(canvas,svg){display:none}
+#nfProof .teach17>.nvDiagramToggle{position:absolute;z-index:2;right:5px;bottom:5px;min-width:44px;min-height:32px;padding:3px 8px;border:1px solid #3c6159;border-radius:6px;background:#fff;color:#17453f;font:700 12px/1.1 system-ui;cursor:pointer}
+#nfProof .teach17>.nvDiagramToggle:focus-visible{outline:3px solid #086d64;outline-offset:1px}
+#nfProof .focusArtMode{position:absolute;right:2.5%;bottom:3.3%;z-index:2;min-width:44px;min-height:32px;padding:4px 8px;border:1px solid #6c929d;border-radius:6px;background:#fffc;color:#153f52;font:650 clamp(10px,1vw,13px)/1.1 system-ui;cursor:pointer}
+#nfProof .focusArtMode:focus-visible{outline:3px solid #965006;outline-offset:1px}
+#nfProof.keyboard .teach17>:is(canvas,svg,.nvDiagramToggle,.focusArtMode),#nfProof.complete .focusArtMode,#nfProof.complete .nvDiagramToggle{display:none}
 #nfProof.keyboard .nfKey,#nfProof #nfGlass{min-height:0;min-width:0;padding:0;box-sizing:border-box}
 #nfProof #nfGlass canvas,#nfProof #nfPlate{display:block;width:100%;height:100%}
 #nfProof .calc{grid-area:dial;font-size:18px;line-height:1.8}
@@ -346,6 +350,76 @@ body>header:has(#nfHome){display:flex;padding:7px 3vw}
  #nfProof .pad18{display:flex}
  #nfProof .pad18>div{flex:1}
  #nfProof.keyboard .teach17{max-width:64dvh}
+}
+</style>
+<style id="nfChecksLayout">/* The checks borrow M3's lesson sheet, numbered rows, and show/practice hierarchy.
+   All selectors are scoped to this catalog; instrument keys retain their native geometry. */
+#nfCatalog:has(.nfProofList),#nfCatalog:has(#nfProof){box-sizing:border-box;width:min(740px,calc(100vw - 24px));max-width:100%;margin:clamp(7px,2.4vh,18px) auto auto;max-height:calc(100dvh - clamp(14px,4.8vh,36px));padding:4px;background:#fff;color:#214456;border:1px solid #c2dfe2;border-radius:17px;box-shadow:0 10px 28px #153c4710;overscroll-behavior:contain}
+#nfCatalog:has(.nfProofList)::backdrop,#nfCatalog:has(#nfProof)::backdrop{background:#f2f6f7}
+#nfCatalog:has(.nfProofList)>header{position:static;background:#123342;color:white;padding:13px 15px;border:0;border-radius:12px 12px 0 0;min-height:58px;box-sizing:border-box}
+#nfCatalog:has(.nfProofList)>header b{font:700 22px/1.2 system-ui}
+#nfCatalog:has(.nfProofList)>header button,#nfCatalog:has(#nfProof)>header button{min-height:42px;padding:8px 13px;border:0;border-radius:8px;color:#075866;background:#e6f2f1;white-space:nowrap}
+#nfCatalog .nfProofList{padding:10px 14px 14px}
+#nfCatalog .nfProofMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#526b76;font:600 12px/1.3 system-ui}
+#nfCatalog .nfProofList progress{display:block;width:100%;height:4px;margin:6px 0 10px;accent-color:#14766c;appearance:none;border:0;border-radius:4px;overflow:hidden;background:#e4efef}
+#nfCatalog .nfProofList progress::-webkit-progress-bar{background:#e4efef}
+#nfCatalog .nfProofList progress::-webkit-progress-value{background:#187b70}
+#nfCatalog .nfProofList progress::-moz-progress-bar{background:#187b70}
+#nfCatalog .nfProofRows{display:grid;grid-template-columns:1fr;gap:6px}
+#nfCatalog .nfProofRows button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:55px;padding:8px 12px;color:#214456;background:#fff;border:1px solid #cfe2e6;border-radius:12px;font:650 15px/1.25 system-ui}
+#nfCatalog .nfProofRows button:hover{border-color:#559f9f;background:#f2f9f8}
+#nfCatalog .nfProofNum{flex:0 0 36px;height:36px;border-radius:9px;display:grid;place-items:center;background:#e6f2f1;color:#076168;font:700 14px/1 monospace}
+#nfCatalog .nfProofRows .nfDone{margin-left:auto;color:#09675b;font-size:12px}
+#nfCatalog .nfProofRows button::after{content:'›';margin-left:auto;color:#007883;font-size:23px}
+#nfCatalog .nfProofRows .nfDone+span{display:none}
+#nfCatalog .nfProofRows button:has(.nfDone)::after{margin-left:0}
+#nfCatalog:has(#nfProof)>header{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:0;padding:12px 13px 0}
+#nfCatalog:has(.nfProofList) button:focus-visible,#nfCatalog:has(#nfProof) button:focus-visible{outline:3px solid #bd7500;outline-offset:1px}
+#nfProof{box-sizing:border-box;padding:0 13px 15px}
+#nfProof .nfProofIntro{padding:10px 0 12px}
+#nfProof .nfProofIntro small{font:650 12px/1.35 system-ui;color:#576d77;letter-spacing:.02em}
+#nfProof .nfProofIntro h2:focus{outline:none}
+#nfProof .nfProofIntro h2{color:#193d4f;font:720 clamp(20px,3.8vw,25px)/1.2 system-ui;margin:4px 0 5px}
+#nfProof .nfProofIntro p{font:400 15px/1.45 system-ui;color:#3c5965;margin:0}
+#nfProof .m3movie{box-sizing:border-box;background:#f3f9f9;border:1px solid #c4dde1;border-radius:12px;padding:0 10px 10px;gap:8px 10px}
+#nfProof .m3movie>div:first-child{margin:0 -10px 2px;background:#123f50;padding:6px;border-radius:11px 11px 0 0}
+#nfProof .m3movie>div:first-child button{min-height:42px;background:#245c6e;color:#fff;border-color:transparent;border-radius:7px}
+#nfProof .m3movie>div:first-child button[aria-pressed=true]{background:#ffca49;color:#173440}
+#nfProof .m3movie>p{font-size:15px;line-height:1.4;color:#214455}
+#nfProof .m3movie>div:not(:first-child) button:not([data-key]),#nfProof .pad18 button:not([data-key]){min-height:42px}
+#nfProof .nfProofGuide,#nfProof .nfProofPractice{border-top:1px solid #d5e5e6;margin:14px 0 0;padding:12px 0 0}
+#nfProof .nfProofGuide summary{font-weight:650;color:#0b5b65;cursor:pointer}
+#nfProof .nfProofGuide ol{padding-left:22px;margin:9px 0 0;color:#30505d;font-size:14px;line-height:1.45}
+#nfProof .nfProofGuide li+li{margin-top:5px}
+#nfProof .nfProofPractice h3{margin:0 0 4px;color:#176859;font-size:17px}
+#nfProof .nfProofPractice p{font-size:14px;line-height:1.45;margin:0 0 9px;color:#3c5965}
+#nfProof .nfProofActions #nfBegin{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#0e6460;color:#fff;border:0;padding:10px 15px;border-radius:8px}
+#nfProof .nfProofActions #nfBegin[aria-pressed=true]{background:#e2eeed;color:#0a5555}
+#nfProof .nfProofDisclaimer{color:#546d76;margin:14px 0 0;font:400 12px/1.45 system-ui}
+@media(max-width:600px){
+ #nfCatalog:has(.nfProofList),#nfCatalog:has(#nfProof){width:calc(100vw - 12px);max-height:calc(100dvh - 12px);margin:6px auto auto;border-radius:14px}
+ #nfCatalog .nfProofList{padding:9px 7px}
+ #nfCatalog .nfProofRows button{min-height:52px;padding:7px 9px;gap:9px}
+ #nfCatalog:has(#nfProof)>header{padding:6px 6px 0}
+ #nfProof{padding:0 6px 10px}
+ #nfProof .nfProofIntro{padding:8px 0}
+ #nfProof .m3movie{padding:0 6px 7px;gap:5px}
+ #nfProof .m3movie>div:first-child{margin:0 -6px 1px}
+}
+#nfProof .nfProofActions{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+#nfProof .nfProofActions button{box-sizing:border-box;min-height:44px;padding:8px 13px;font:650 14px/1.2 system-ui}
+#nfProof .nfProofActions #nfGuided{background:#e5f2ef;color:#075b56;border:1px solid #a9cdca;border-radius:8px}
+#nfProof .nfProofActions #nfGuided[aria-pressed=true]{background:#b9dfd8}
+#nfProof .nfProofPractice .nfProofGuide{margin:8px 0;border:0;padding:0}
+#nfProof .nfProofGuide summary{padding:7px 0}
+#nfProof .nfProofMode:not([hidden]){display:block;color:#175e59;margin:0 0 6px;font:650 13px/1.4 system-ui}
+@media(max-width:600px){
+ #nfProof .nfProofActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #nfProof .nfProofActions button{width:100%;padding:7px;white-space:normal}
+}
+
+@media(max-width:600px){
+ #nfProof:not([data-practice])>.nfProofActions{position:sticky;bottom:0;z-index:3;background:white;box-shadow:0 -4px 8px #153d4512;border-top:1px solid #d5e5e6;border-radius:8px 8px 0 0;padding:5px 0 2px}
 }
 </style>
 <dialog id="nf" aria-label="Измерения">
@@ -4172,12 +4246,13 @@ if(teach){
  svg.before(live)
  live.after(document.createElement('strong'))
  svg.setAttribute('viewBox','31 22 162 156')
- let note=document.createElement('small');note.textContent=['angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':id==='laser'?'Вид со стороны ключа · ↻ по часовой стрелке':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.'
+ let note=document.createElement('small');note.textContent=stationCheck?.showNote?stationCheck.showNote(id):['angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':id==='laser'?'Вид со стороны ключа · ↻ по часовой стрелке':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.'
  box.append(note)
 }
 const gold='#ffc54d',mint='#72e4c4',ink='#213747',milk='#e4edf0'
 function draw(t){
  const b=steps[k],a=steps[Math.max(0,k-1)],f=t*t*(3-2*t),v=i=>a[i]+(b[i]-a[i])*f,x=112+v(1),y=100+v(2),r=v(3)
+ if(stationCheck?.drawShow){stationCheck.drawShow(svg,live,teach,id,mode,k,f,r,v(1),v(2),b);return}
  let html=''
  const circle=(x,y,r,fill,stroke='none',w=1)=>html+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'
  const line=(x,y,X,Y,c=ink,w=2)=>html+='<path d="M'+x+' '+y+' L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>'
@@ -4403,8 +4478,8 @@ function paint(){
  keys:id==='base'?'Измерьте AB, AC и CB. MEAS/ENT — отсчёт, F1 — следующий отрезок, F4 — невязка.':h.seq.length===1&&h.seq[0]==='F4'?'Сравните поправки. F4 — принять, F2 — оставить прежние, F1 — измерить заново.':id==='angles'&&h.seq[0]==='MEAS/ENT'?'Перетащите цель A на перекрестие и нажмите MEAS/ENT на панели.':'Нажмите на 3D-панели '+h.seq[0]+'.',
  done:id==='base'?'AB = 60,003 м. AC + CB = 60,000 м. Невязка +3 мм.':h.result||'Контроль пройден. Метка или пузырёк в центре.'
  }
- const names={axis:'Цилиндрический уровень',round:'Круглый уровень',opt:'Оптический центрир',laser:'Лазерный указатель',angles:'С/МО',comp:'Компенсатор',base:'Постоянная'}
- h.status=turn?'Алидада · '+Math.round(h.turn-h.start)+'°':flip?'Труба · '+Math.round(h.flip)+'°':keys?'Панель · '+(h.key||names[id]):h.sel?'Винт '+h.sel+' '+((h.rot[h.sel]||0)<0?'↺':'↻')+' '+Math.round(Math.abs(h.rot[h.sel]||0)*180/Math.PI)+'°'+(id==='axis'?' · '+(h.x/16).toFixed(2).replace('.',',')+' дел.':''):names[id]
+ const names={axis:stationCheck?'Электронный уровень':'Цилиндрический уровень',round:'Круглый уровень',opt:'Оптический центрир',laser:'Лазерный указатель',angles:'С/МО',comp:'Компенсатор',base:'Постоянная'}
+ h.status=turn?'Алидада · '+Math.round(h.turn-h.start)+'°':flip?'Труба · '+Math.round(h.flip)+'°':keys?'Панель · '+(h.key||names[id]):h.sel?(stationCheck&&id==='laser'?'Ось ':'Винт ')+h.sel+' '+((h.rot[h.sel]||0)<0?'↺':'↻')+' '+Math.round(Math.abs(h.rot[h.sel]||0)*180/Math.PI)+'°'+(id==='axis'?' · '+(h.x/16).toFixed(2).replace('.',',')+' дел.':''):names[id]
  let result=h.seq[0]==='F4',ang=id==='angles'
  h.rows=id==='base'?['Линия '+['AB','AC','CB'][Math.min(2,Math.floor(h.log.length/2))],h.log.length%2?['60,003 м','25,000 м','35,000 м'][Math.floor(h.log.length/2)]:'MEAS/ENT',result?'F4   Итог':h.seq[0]==='F1'?'F1   Далее':'']:result?['Пример    стар    нов',ang?'С          +4″    +6″':'sz         +3″    +5″',ang?'МО        −2″    −4″':'sk         −2″    −3″']:[names[id],h.i===1?'КЛ':'КП',h.seq[0]||'']
  if(stationCheck)stationCheck.update(live,h,tip,press)
@@ -4422,7 +4497,7 @@ function paint(){
  if(id==='laser')dial+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="#ef2222"/>'
  else if(id==='opt'||ang&&keys)dial+='<path d="M-8 -8L8 8M-8 8L8 -8" transform="translate('+x+' '+y+')" stroke="#b62924" stroke-width="4"/>'
  else dial+=(id==='axis'?'':'<circle cx="112" cy="100" r="17" stroke="#243944" stroke-width="2" fill="none"/>')+'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fffdf5bb" stroke="#42624f" stroke-width="2"/>'
- svg.innerHTML=dial
+ if(stationCheck?.drawHandDial)stationCheck.drawHandDial(svg,id,x,y,mode,h,tx,ty);else svg.innerHTML=dial
  if(document.body.classList.contains('exam21')&&!done){
  if(h.message&&!h.penalty)window.dispatchEvent(new CustomEvent('wrong21',{detail:{id,text:h.message}}));h.penalty=!!h.message
  caption.textContent=h.message?'Действие не принято':keys?'Работа с панелью':turn?'Поворот алидады':flip?'Перевод трубы':'Выполните регулировку'
@@ -4442,9 +4517,9 @@ function paint(){
     screwBar.append(b)
    }
   }else if(showScrews){
-   screwBar.setAttribute('aria-label','Выбор винта')
+   screwBar.setAttribute('aria-label',stationCheck&&id==='laser'?'Направление смещения':'Выбор винта')
    for(const o of h.hits){
-    const b=document.createElement('button');b.type='button';b.textContent='Винт '+o.n;b.dataset.pickScrew=o.n
+    const b=document.createElement('button');b.type='button';b.textContent=(stationCheck&&id==='laser'?'Ось ':'Винт ')+o.n;b.dataset.pickScrew=o.n
     b.onclick=()=>{h.sel=o.n;h.message='';paint()}
     screwBar.append(b)
    }
@@ -4560,6 +4635,219 @@ if(stationCheck)stationCheck.bind({move,press,init,paint,live,manual,check,reset
 }
 }
 
+// FOCUS 6+ / 5″ & Nikon Nivo 5.M+ vector plates for the checks player.
+// Extracted verbatim from Focus-Nikon-proverki.zip.
+const focusArt=(()=>{
+ const ids=['axis','round','opt','base','angles','comp','laser']
+ const titles=['Электронный уровень','Круглый уровень','Оптический центрир','Постоянная прибора','Коллимация и место нуля','Компенсатор','Лазерный указатель']
+ const C={paper:'#f4f7f6',line:'#526a70',ink:'#16313e',light:'#c5d5d5',blue:'#265c80',blue2:'#467ca1',navy:'#183e59',red:'#ce4938',amber:'#c5790b',teal:'#097a72',pale:'#e2efea',white:'#ffffff'}
+ const n=v=>Number.isFinite(+v)?Math.round(+v*10)/10:0
+ const esc=s=>String(s??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))
+ const path=(d,fill='none',stroke='none',sw=1,extra='')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`
+ const rect=(x,y,w,h,rx,fill,stroke='none',sw=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+ const circ=(x,y,r,fill,stroke='none',sw=1)=>`<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+ const ell=(x,y,rx,ry,fill,stroke='none',sw=1)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+ const txt=(x,y,s,size=21,fill=C.ink,opt='')=>`<text x="${x}" y="${y}" font-family="system-ui,Arial,sans-serif" font-size="${size}" font-weight="650" fill="${fill}" ${opt}>${esc(s)}</text>`
+ const mid='text-anchor="middle"';const grid=(x,y,w,h,step=34)=>{let a='';for(let i=x+step;i<x+w;i+=step)a+=`M${i} ${y}v${h}`;for(let j=y+step;j<y+h;j+=step)a+=`M${x} ${j}h${w}`;return path(a,'none','#d8e4e3',1)}
+ const g=(a,b)=>'<g transform="'+a+'">'+b+'</g>'
+ const kcap=(x,y,w,h,c)=>rect(x,y,w,h,1.7,c,'#6d7675',.7)
+ // Three-quarter orthographic teaching silhouette. Sourced from the trainer's FOCUS
+ // model/card: carry arch, silver telescope housing, blue right side plate,
+ // low pale console, dark tribrach, levelling wheels. No imitation service ports.
+ function instrument(x,y,s,opt=''){
+  let a=ell(122,325,87,9,'#17333318');
+  a+=path('M42 279l107-9 49 14-7 12-118 12-33-9Z','#42494b','#202c31',2);
+  for(const [cx,cy] of [[66,299],[167,302],[129,288]]){a+=rect(cx-15,cy-5,30,17,4,'#586367','#26383c',1.8)+ell(cx,cy-5,15,4,'#778387');for(let j=-10;j<=10;j+=4)a+=path(`M${cx+j} ${cy-2}v10`,'none','#303e41',1.4)}
+  a+=path('M36 300l33 12 116-12 11 8-7 7-124 13-38-11Z','#384144','#24343b',2)+path('M69 312l116-12','none','#798789',2);
+  a+=ell(112,279,67,13,'#333d43')+rect(55,266,118,14,4,'#555f61')+ell(114,267,59,9,'#8e999b');
+  // Rear carry handle behind the instrument body; no fake Trimble yellow housing.
+  a+=path('M51 79L39 26Q36 13 48 10L145 4Q158 3 163 16L184 75L169 81L150 26Q149 21 143 21L58 26L66 74Z',C.blue,C.navy,2.4)+path('M46 15l95-7q13-1 17 10','none','#6d90ae',2.4);
+  // Left cheek and the silver yoke, split to retain distinctive relief.
+  a+=path('M49 73q-20 11-27 53q-5 25 6 56l10 43 23-5 8-143Z',C.blue,C.navy,2)+path('M52 73q22-5 41-4l-3 15-12 93 10 39-41 6-14-55q-8-29 1-59Z','#c7cccc','#8e9ba1',2);
+  a+=path('M68 74l9-21q4-8 14-9l38-1q8 0 12 8l6 15-3 11Z','#d4d7d4','#9ea7a5',1.8);
+  a+=path('M67 80l80-5 11 19-9 90-26 20-46-11Q64 172 62 151Z','#b6bcbb','#879496',2);
+  a+=path('M73 87l52-5 10 9-5 66-12 13-42-5-7-18Z','#636b6a','#747f80',2);
+  // Coaxial objective / dark focusing barrel.
+  a+=ell(100,124,27,34,'#343c40','#1c252b',2)+ell(95,124,22,29,'#1c252b','#737f80',2.4)+ell(94,124,16,23,'#394654','#15202a',2)+ell(92,125,11,17,'#212b44','#637887',1.5)+ell(90,127,7,10,'#382f58')+ell(89,118,3.8,5.4,'#749eac')+path('M81 148q10 8 20 1','none','#526069',1.5);
+  a+=path('M77 172l47 4-2 17-44-7Z','#e7e8e1','#b2b7b2',1)+txt(99,184,'SPECTRA',5.8,'#515e68',mid);
+  // Blue battery side housing, offset dark axle and adjustment knob.
+  a+=path('M144 72q23-16 39-3 12 9 15 28l9 124-16 37-32 6-13-61-12-27 1-71Z',C.blue2,C.navy,2.4)+path('M173 73q14 1 19 23l7 64-43 13-9-67q-2-26 14-32Z','#4a7797',C.navy,1.4);
+  a+=path('M157 92l28-2 1 9-29 2Z','#80a0b0')+txt(171,96.9,'FOCUS 6+',5.6,'#f3f5ef',mid)+path('M160 114h21m-10-10v20','none','#274e67',1.6)+circ(172,144,8,'#293b45','#17262e',1.5)+path('M160 177l37-6 2 38-34 7Z','#365e77',C.navy,1.5)+ell(180,188,8,11,'#1e2b33');
+  a+=path('M189 218l18-3v12l-17 4Z','#2e353c','#111d25',2)+ell(144,178,12,16,'#424d50','#212c31',2)+ell(140,179,9,13,'#2c3438','#6b7779',1.4);
+  // Console: sloped silver keypad, LCD on the left, right keypad, bottom soft keys.
+  let panel=path('M0 0h126l4 4v57l-4 3H0l-4-4V5Z','#e1e3dc','#737d7d',2)+rect(3,5,120,54,4,'#cbd0c9','#939b98',1)+rect(10,11,63,29,2,'#b3c2a8','#77857b',1.5)+circ(23,25,7,'none','#758172',.8)+circ(23,25,2,'#99a791')+path('M38 20h24m-23 5h14m-12 5h19','none','#76836d',1);
+  for(let i=0;i<6;i++)panel+=kcap(8+i*11,45,7,5,i===0?'#d7bb5c':'#d5d9d3');
+  for(let j=0;j<5;j++)for(let i=0;i<3;i++)panel+=kcap(80+i*13,8+j*9,8,5,j===0&&i===2?'#b45141':j===4&&i===2?'#d6b453':i===1?'#677d90':'#e0e0d7');
+  a+=g('matrix(1.04 .13 -.30 1.01 28 196)',panel)+ell(170,257,14,15,'#2d363d','#17252d',2)+ell(165,257,10,13,'#41494d','#202d33',1.2);
+  a+=path('M37 200l17 2','none','#fff',1.5);
+  return g('translate('+x+' '+y+') scale('+s+')',a)
+ }
+ const card=(x,y,w,h)=>rect(x,y,w,h,13,'#fbfcfa','#bfcecf',2)
+ const coords={A:[655,207],B:[539,395],C:[770,395],'1':[655,196],'2':[554,375],'3':[755,375],X:[544,311],Y:[763,311],'В':[548,325],'Г':[762,325]}
+ function plan(r=0){let a=path('M655 205L539 395Q655 432 770 395Z','#d7e3e3','#789295',5)+circ(655,314,53,'#e6eeed','#789295',3);const ang=r*Math.PI/180;
+  a+=g('rotate('+n(r)+' 655 314)',rect(634,269,42,90,8,'#95aab7',C.navy,3)+rect(629,262,52,15,4,C.blue,C.navy,3)+path('M655 250v-30m-7 9 7-9 7 9','none',C.teal,5));return a}
+ function targets(id,x,y,mode,k){let a='',cx=655,cy=302
+  if(id==='round') {a+=path('M655 175 805 394H508Z','#bfc9c7','#69808a',4)+circ(cx,cy,81,'#68838b','#2c444d',4)+circ(cx,cy,68,'#d7e6ac','#82976e',4)+circ(cx,cy,21,'none','#536745',3)+circ(cx+x*.77,cy+y*.77,14,'#f9ffdf','#526649',2);for(let n of ['1','2','3'])a+=circ(...coords[n],15,'#53636a','#324650',3);return a}
+  if(id==='opt'){a+=ell(cx,cy,114,114,'#465b65')+circ(cx,cy,99,'#e5e8dd','#192f39',5)+circ(cx,cy,13,'none',C.ink,2.5)+path('M567 302h66m44 0h66m-88-89v66m0 46v66','none',C.ink,3);let xx=cx+x*1.35,yy=cy+y*1.35;if(mode){a+=path('M655 302l51-32','none',C.amber,2,'stroke-dasharray="6 5"')+circ(680.5,286,5,C.amber)+txt(685,276,'P',16,C.amber)}a+=path(`M${xx-9} ${yy-9}l18 18m0-18-18 18`,'none',C.red,4);return a}
+  if(id==='laser'){a+=rect(559,205,192,192,9,'#ecede5','#73868b',4);for(let q=1;q<=4;q++)a+=circ(cx,cy,q*18,'none',q===4?'#75909a':'#b0c1ba',2);a+=path('M558 302h194m-97-96v193','none','#324c55',2);if(mode||k)a+=circ(cx+x,cy+y,13,'#dc352e28')+circ(cx+x,cy+y,5,C.red);return a}
+  return ''
+ }
+ // Telescope transit in side elevation; instrument yaw is an independent horizontal rotation.
+ function face(r,flip){
+  let a=ell(656,358,96,16,'#e1e9e9','#94a6aa',2)+path('M609 340v-71q0-12 11-13l9 1v55h52v-56l8-2q12 0 12 14v73Z','#c6d3d5',C.navy,3)+rect(608,337,95,14,4,C.blue,C.navy,3);
+  a+=g('rotate('+n(-flip)+' 655 280)',path('M590 269l90-6 28 9v16l-28 8-90-8Z','#aab9bf',C.navy,3)+rect(582,264,16,30,4,C.blue,C.navy,3)+rect(709,273,16,14,4,'#3f4a52',C.navy,3))+circ(655,280,8,'#718992',C.navy,3);
+  a+=path('M583 257a83 78 0 0 1 144-3m-14-6 15 7-1-16','none',C.teal,3)+txt(654,198,'180°',20,C.teal,mid)+txt(655,396,'ГК  '+n(((r%360)+360)%360)+'°',19,C.line,mid);
+  return a
+ }
+ function xy(x,y){let a=rect(541,203,231,191,16,'#45535d','#263b47',5)+rect(555,218,203,161,9,'#dce4ca','#7a8a74',3);a+=path('M578 297h157m-78-63v128','none','#62785b',2);for(let i=-3;i<=3;i++)if(i){a+=path(`M${657+20*i} 290v14m${-7} ${-7}`,'none','#687c60',2);a+=path(`M650 ${297+17*i}h14`,'none','#687c60',2)}a+=circ(657,297,18,'none','#62785b',2)+circ(657+x,297+y,9,'#3b5f48');return a+txt(730,286,'X',14,'#536c53')+txt(669,243,'Y',14,'#536c53')}
+ const names={'axis':'Экран электронного уровня','round':'Круглая ампула','opt':'Поле центрира','base':'Линия измерения','angles':'Два положения круга','comp':'Датчик наклона X / Y','laser':'Матовая мишень'}
+ function plate(id,view,r,x,y,mode,k,flip,hits,toggle=false){const i=ids.indexOf(id),isFoot=hits.some(p=>['A','B','C'].includes(p.n)),foot=isFoot,node=foot?[254,444]:id==='round'?[237,419]:id==='opt'?[252,347]:[222,264];
+  let main=rect(0,0,912,600,12,C.paper)+grid(10,10,890,580)+rect(0,0,912,80,0,'#e4edec')+rect(0,0,9,80,0,C.blue)+txt(28,38,'FOCUS 6+',33,C.navy)+txt(29,62,'SPECTRA PRECISION  /  5″',15,C.line)+txt(871,49,'ПОВЕРКА   '+String(i+1).padStart(2,'0')+' / 07',21,C.navy,'text-anchor="end"');
+  main+=instrument(57,95,1.22)+path(`M${node[0]} ${node[1]}l38 -29h139`,'none','#548797',2,'stroke-dasharray="7 6"')+circ(node[0],node[1],5,C.teal)+card(429,111,450,365);
+  main+=txt(454,148,foot?'Подъёмные винты · план':names[id],24,C.navy)+path('M455 164h397','none','#c2d3d4',2);
+  if(foot)main+=plan(r);else if(['opt','round','laser'].includes(id))main+=targets(id,x,y,mode,k);else if(id==='comp'||id==='axis')main+=xy(x,y);else main+=face(r,flip);
+  if(foot)for(const nm of ['A','B','C'])main+=circ(...coords[nm],16,'#5e6f73','#31474e',3)+txt(coords[nm][0],coords[nm][1]+6,nm,16,'white',mid);
+  let title=foot?'Ось вдоль B–C · перпендикуляр A':id==='angles'?'КЛ  ↔  КП':id==='laser'?'Пятно и перекрестие':id==='round'?'Три винта ампулы':id==='opt'?'Центр сетки и марка X':'Две оси наклона';
+  main+=txt(654,453,title,19,C.line,mid)+path('M32 510H880','none','#c6d5d3',2)+txt(32,554,titles[i],29,C.ink)+(toggle?'':txt(877,553,'СХЕМА',17,C.line,'text-anchor="end"'));return main
+ }
+ function badge(X,Y,nm,selected,angle){const c=selected?'#c8760a':C.teal;return `<g data-screw="${nm}" transform="translate(${X} ${Y})">`+circ(0,0,37,'#fffffff2',c,5)+circ(0,0,29,'none',c,1.5)+g('rotate('+n(angle)+')',path('M0 -37v9','none',c,5))+txt(0,11,nm,31,c,mid)+'</g>'}
+ function base(k,f){const X=[31,156,329],labs=['A','C','B'],sec=[[0,2],[0,1],[1,2]];let a=rect(0,0,360,204,8,C.paper)+grid(0,0,360,204,18)+rect(0,0,360,31,0,'#deeaeb')+txt(13,20,'FOCUS 6+   /   ПОВЕРКА ПОСТОЯННОЙ',11,C.navy)+path('M31 122h298','none','#6c868d',1.6);
+  for(let j=0;j<3;j++){const [l,rr]=sec[j],yy=46+j*17;const on=k===j||k===3;a+=path(`M${X[l]} ${yy+4}v-4h${X[rr]-X[l]}v4`,'none',on?C.teal:'#a1b5b7',on?2:1);if(k===j)a+=path(`M${X[l]} ${yy}h${(X[rr]-X[l])*f}`,'none',C.blue,2.8)}
+  const sta=k===0?0:1;for(let i=0;i<3;i++){let xx=X[i];a+=path(`M${xx-7} 132l7-21 7 21m-7-20v17`,'none',C.ink,2);if(i===sta)a+=g(`translate(${xx-13} 71) scale(.12)`,instrument(0,0,1));else a+=path(`M${xx} 99l5 6-5 6-5-6Z`,C.amber,C.ink,1);a+=txt(xx,147,labs[i],12,C.navy,mid)}
+  a+=rect(10,157,340,36,6,'#e4efea')+txt(180,180,k===3?'Δ = AB − (AC + CB)':['AB   ·   вся линия','AC   ·   первый участок','CB   ·   второй участок'][k]||'Линия A–C–B',15,C.navy,mid);return a
+ }
+ function dial(id,x,y,mode,k,label,manual,target,seq){let a=rect(31,22,162,156,5,C.paper)+grid(31,22,162,156,12);
+ const cx=112,cy=100,xx=n(x),yy=n(y);
+ if(id==='base')return base(k,1);
+ const cap=(s)=>txt(112,38,s,8.5,C.navy,mid);
+ // Two-axis electronic level vs optical circular vial: never depict an adjusting screw on an LCD.
+ if(!manual&&id==='angles'&&/Сравнение|Применить/.test(label)){
+  a+=cap('ЭКРАН КАЛИБРОВКИ');a+=rect(43,48,138,99,9,'#58636b','#354b52',2)+rect(50,56,124,83,4,'#dde6cb')+txt(61,74,'Применить?',11,C.ink)+txt(61,96,'ACV     ACH',12,C.ink)+txt(61,113,'X          Y',12,C.ink)+txt(61,132,'ENT  /  ESC',9,C.line)
+ }else if(id==='axis'||id==='comp'){a+=cap(id==='axis'?'ЭЛЕКТРОННЫЙ УРОВЕНЬ':'КОМПЕНСАТОР · XY');a+=rect(43,48,138,100,9,'#59636a','#354b52',2)+rect(50,56,124,84,5,'#dce6c8');a+=path('M55 100h113m-56-38v71','none','#627959',1);for(let j=-3;j<4;j++)if(j){a+=path(`M${112+14*j} 96v8m${-14*j-3} ${-4+10*j}h6`,'none','#63775c',1)}a+=circ(cx,cy,11,'none','#627959',1)+circ(Math.max(57,Math.min(167,xx)),Math.max(64,Math.min(132,yy)),6,'#435f47','#f0f6e5',1)+txt(163,94,'X',7,'#405641')+txt(116,66,'Y',7,'#405641');}
+ else if(id==='round'){a+=cap('КРУГЛАЯ АМПУЛА');a+=circ(cx,cy,51,'#677f86',C.navy,2)+circ(cx,cy,44,'#d9e7ad','#869d75',1.6)+circ(cx,cy,13,'none','#526747',1.5)+circ(xx,yy,10,'#f8ffda','#536b49',1.4)+circ(xx-3,yy-3,2,'#fff');}
+ else{a+=cap(id==='opt'?'ОПТИЧЕСКИЙ ЦЕНТРИР':id==='laser'?'ЛАЗЕРНЫЙ УКАЗАТЕЛЬ':'ВИЗИРНАЯ МАРКА A');
+  a+=circ(cx,cy,54,'#465c64',C.navy,2.5)+circ(cx,cy,48,id==='laser'?'#f1efe4':'#e4eded','#243f4e',1.6);
+  if(id==='laser')for(let t of [14,27,40])a+=circ(cx,cy,t,'none','#a0adaa',.8)
+  a+=path('M64 100h43m10 0h43m-48-48v43m0 10v43','none','#253d49',1);
+  if(id==='angles'){a+=rect(xx-6,yy-6,12,12,0,'#f7f6e4',C.navy,.9)+rect(xx-6,yy-6,6,6,0,C.navy)+rect(xx,yy,6,6,0,C.navy);if(manual)a+='<path d="M-6 0h12" transform="translate('+xx+' '+yy+')" stroke="#316572" stroke-width=".8"/>'}
+  if(id==='opt'){a+=circ(cx,cy,6,'none',C.navy,1.1);a+=path(`M${xx-5} ${yy-5}l10 10m0-10-10 10`,'none',C.red,2)}
+  if(id==='laser'&&(manual||mode||k))a+=circ(xx,yy,7,'#f35c302b')+circ(xx,yy,3.3,'#cc302b')+circ(xx,yy,1.2,'#fff0c4');
+ }
+ if(target&&(target[0]||target[1]))a+=circ(cx+target[0],cy+target[1],3.2,C.amber,'#72520f',1)
+ let lbl=id==='axis'?'Винты трегера':id==='round'?'Центр пузырька':id==='opt'?'Метка X / сетка':id==='comp'?'X / Y':id==='angles'?'Перекрестие / цель':'Пятно / перекрестие';
+ if(!manual&&id==='angles'&&/Сравнение|Применить/.test(label))lbl='ACV · ACH · X · Y';
+ return a+txt(112,165,lbl,8.5,C.line,mid)
+ }
+ return {ids,titles,coords,instrument,plate,badge,dial,base,txt,rect}
+})();
+
+// Nikon Nivo 5.M+ field plates. All shapes are vector artwork; practice values are
+// supplied by the existing simulator. The small reference rings are diagrammatic.
+const nivoPlateMeta={
+ axis:['01','Электронный уровень','Две оси наклона','Трегер и подъёмные винты'],
+ round:['02','Круглый уровень','Центр ампулы','Ампула круглого уровня'],
+ opt:['03','Оптический центрир','Метка станции','Визирная линия центрира'],
+ base:['04','Постоянная прибора','Линия A–C–B','Измерение трёх отрезков'],
+ angles:['05','Коллимация и место нуля','КЛ / КП','Перевод зрительной трубы'],
+ comp:['06','Компенсатор','Контроль X и Y','Оси электронного уровня'],
+ laser:['07','Лазерный указатель','Пятно и перекрестие','Ось зрительной трубы']
+}
+function nvP(d,fill='none',stroke='none',w=1,extra=''){return '<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>'}
+function nvC(x,y,r,fill,stroke='none',w=1){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'}
+function nvR(x,y,w,h,rx,fill,stroke='none',sw=1){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>'}
+function nvT(x,y,s,size=13,color='#1f3b42',anchor='middle',weight=650){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-family="system-ui,Arial,sans-serif" font-size="'+size+'" font-weight="'+weight+'">'+s+'</text>'}
+function nvG(x,y,s,body){return '<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>'}
+// Operator-side silhouette traced conceptually from the installed instrument: grey
+// carry arch, turquoise double standard, black focusing ring, inclined grey keypad,
+// green-grey LCD, black lower plate and three levelling feet (schematic projection).
+function nvNivo(flip=0){
+ const dark='#243335',steel='#899695',light='#b8c5c1',turq='#77c7bb',deep='#438b86'
+ let b=nvP('M46 81 L29 37 Q26 20 44 18 L137 12 Q154 12 158 30 L168 78 L154 83 L145 35 Q143 28 135 28 L49 34 Q45 34 47 41 L61 78Z',steel,dark,2)+
+ nvP('M45 25L136 19Q145 18 149 29','none',light,4)+nvP('M41 78Q30 84 26 104L24 173Q25 186 38 192L57 181L55 103L63 75Z',turq,deep,2)+
+ nvP('M54 77L127 70L147 95L51 105Z',turq,deep,2)+nvP('M39 170L145 159L160 184L61 199L39 187Z',deep,dark,2)+
+ nvP('M133 75Q151 66 163 83L177 107L172 177Q171 190 156 195L132 193L123 113Z',turq,deep,2)+
+ nvP('M155 77Q168 74 174 95L183 103L179 177L169 187L169 106Z','#62aca5',deep,1.7)
+ b+=nvP('M68 90Q87 83 108 87Q126 94 124 120L121 150Q117 168 96 167L63 159L53 125Z','#515e5a',dark,2)
+ const eye=nvC(79,119,27,'#273332','#111d1d',3)+nvC(77,119,20,'#404a45','#101c1f',2)+nvC(76,119,14,'#1b2b30','#64716a',2)+nvC(75,119,8,'#51313f','#131d23',1.5)+nvC(74,117,3,'#9b6165')
+ b+='<g transform="rotate('+Math.round(Math.sin(flip*Math.PI/180)*-22)+' 89 128)">'+eye+'</g>'
+ b+=nvC(118,156,12,dark,'#172626',2)+nvC(117,155,8,'#485750')+nvP('M145 94L159 93','none',dark,6)+nvP('M147 99L160 98','none','#def1e9',1.6)+nvR(140,113,22,18,4,deep)+nvC(157,157,8,dark)
+ b+=nvP('M53 197L153 183L166 192L163 205L63 219L44 212Z',dark,'#1c2829',2)+
+ nvP('M44 210L64 217L163 203L158 215L62 230L40 222Z','#6a7975',dark,2)
+ for(const [x,y] of [[53,222],[151,209],[114,218]])b+=nvR(x-11,y,22,10,3,'#374644',dark,2)+nvP('M'+(x-8)+' '+(y+3)+'v5m5 -6v6m5 -6v6m5 -6v6','none','#64716c',1)
+ b+=nvP('M38 157L133 164L149 173L135 206L18 193L17 186Z','#9aa39c',dark,2)+nvP('M39 162L130 169L140 174L127 199L24 188Z','#8a938c','#c3cabc',1.5)+
+ nvP('M42 169L83 172L77 185L36 181Z','#c6ceac','#485950',2)
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++)b+=nvR(89+col*8-row*1.7,170+row*5.1+col*.57,6,3.8,1,(col===3&&row===0)?'#a85a48':'#3e4b46')
+ for(let j=0;j<5;j++)b+=nvR(31+j*9.4,184+j*.85,7,3.8,1,j===0?'#daca68':'#384640')
+ return b
+}
+function nvTarget(cx,cy,s=1){return nvG(cx,cy,s,nvR(-10,-10,20,20,.5,'#fff9e6','#43565b',1.5)+nvR(-10,-10,10,10,0,'#2d4346')+nvR(0,0,10,10,0,'#2d4346'))}
+function nvPrism(x,y){return nvG(x,y,1,nvP('M0 0L-8 22M0 0L8 22M0 0V19','none','#536765',1.7)+nvP('M-7 -10L0 -16L7 -10L7 -3L0 1L-7 -3Z','#587572','#263b40',1.6)+nvC(0,-8,3.5,'#d97642','#ecdcb8',1))}
+function nvBaseline(k,f){
+ const xx=[45,157,310],start=k===1?1:k===2?1:0,end=k===1?0:2,active=k<3
+ let a=nvR(0,0,360,204,9,'#edf4ed')+nvP('M12 133L348 133M12 136H348','none','#829893',.7)+nvT(15,23,'NIKON  /  NIVO 5.M+',13,'#244942','start',750)+nvT(344,22,'04 / 07',12,'#57746b','end')+
+ nvT(15,42,'Постоянная прибора',17,'#193d3b','start',700)
+ for(let i=0;i<3;i++){let x=xx[i];if(i===(k===0?0:1))a+=nvG(x-16,85,.17,nvNivo())+nvP('M'+x+' 123l-6 10m6 -10l6 10','none','#425752',1.3);else a+=nvPrism(x,109);a+=nvP('M'+x+' 134l-3 5h6Z','#5c736e')+nvT(x,154,['A','C','B'][i],14)}
+ if(active){const X=xx[start],Y=xx[end],at=X+(Y-X)*(.03+.97*f);a+=nvP('M'+X+' 78H'+Y,'none','#a0b7ad',1.5,'stroke-dasharray="3 4"')+nvP('M'+X+' 78H'+at,'none','#087c70',2.4)+nvC(at,78,2.4,'#087c70')+nvT((X+Y)/2,70,['AB','AC','CB'][k],15,'#096d64')}
+ else a+=nvP('M45 76h265m-265 -3v6m265 -6v6','none','#087c70',2)+nvT(178,69,'AB − (AC + CB)',14,'#116a61')
+ return a+nvR(12,169,336,25,5,'#d7e7dd')+nvT(180,186,k===3?'Контроль: Δ = AB − (AC + CB)':'Учебный базис · точки лежат на одной прямой',11,'#38554c')
+}
+function nvReadout(id,dx,dy,tag='',target=null){
+ const x=112+dx,y=100+dy,c='#284746',grid='#94aaa0',pale='#e8f0df',teal='#087d74'
+ let a=nvR(31,22,162,156,8,'#f3f5e9')+nvR(31,22,162,17,5,'#264e49')+nvT(112,34,'NIVO  5.M+   •   '+nivoPlateMeta[id][0],8.3,'#f8f6df')
+ if(id==='axis'||id==='comp'){
+  a+=nvR(49,45,126,104,7,'#547067')+nvR(54,50,116,94,4,'#c7d4ae')
+  for(const s of [-30,-15,0,15,30])a+=nvP('M'+(112+s)+' 73v49M82 '+(100+s*.7)+'h60','none','#a5b397',.65)
+  a+=nvC(112,100,21,'none',c,1.3)+nvC(112,100,10,'none',c,1)+nvP('M76 100h72M112 70v60','none',c,1)
+  a+=nvC(112+dx*.61,100+dy*.61,5,teal,'#f4f9dd',1)+nvT(155,102,'X',9,c)+nvT(113,64,'Y',9,c)
+  a+=nvT(112,139,id==='axis'?'ЭЛЕКТРОННЫЙ УРОВЕНЬ':'КОМПЕНСАТОР · XY',6.9,c)
+ }else if(id==='angles'&&/Сравнение|Применить/.test(tag)){
+  a+=nvR(47,54,130,91,5,'#bfcfa8','#64786b',2)+nvT(112,73,'КАЛИБРОВКА',10,c)
+  ;['ACV   ·   место нуля','ACH   ·   коллимация','X / Y   ·   наклон'].forEach((q,i)=>a+=nvT(57,95+i*15,q,8.5,c,'start'))
+ }else{
+  a+=nvC(112,100,57,'#72847b','#435e54',2)+nvC(112,100,51,id==='round'?'#d2dda6':pale,'#344e47',1)
+  if(id==='round'){
+   for(let i=0;i<3;i++){let ang=i*Math.PI*2/3,X=112+50*Math.sin(ang),Y=100-50*Math.cos(ang);a+=nvC(X,Y,3.5,'#8e9b91','#546559',.7)+nvP('M'+(X-2)+' '+Y+'h4','none','#40534d',.8)}
+   a+=nvC(112,100,15,'none',c,1.5)+nvC(x,y,9,'#fcfff2','#5a725e',1.2)+nvC(x-2,y-2,2.8,'#fff')
+  }else{
+   if(id==='laser')for(const radius of [10,23,37])a+=nvC(112,100,radius,'none',grid,.8)
+   if(id==='angles')a+=nvTarget(x,y,.76)
+   a+=nvP('M63 100h39m20 0h39M112 51v38m0 22v38','none',c,.85)+nvP('M101 100h22M112 89v22','none',c,.55)
+   if(id==='opt'){a+=nvC(112,100,6,'none',c,1)+nvP('M-5 -5L5 5M-5 5L5 -5','none','#ae543d',2,'transform="translate('+x+' '+y+')"');if(target)a+=nvP('M112 100L'+(112+target[0])+' '+(100+target[1]),'none','#a07225',1,'stroke-dasharray="2 2"')+nvC(112+target[0],100+target[1],3,'#e3ac48','#694d24',.8)}
+   if(id==='laser'&&tag!=='Матовая мишень')a+=nvC(x,y,7,'#eb745832')+nvC(x,y,3,'#d8392e')
+  }
+ }
+ return a+nvT(112,169,({axis:'Электронная индикация',round:'Ампула · вид сверху',opt:'Поле центрира',angles:'Поле трубы · цель A',comp:'Продольная / поперечная',laser:'Матовая мишень'})[id]||'',7.6,'#465f55')
+}
+function nvScene(id,feature,apparatus,r,flip,x,y,mode,k){
+ const meta=nivoPlateMeta[id],cx=668,cy=302,D='#325a56',S='#a9bdb1',M='#e1ece0',T='#087b70'
+ let a='<g aria-hidden="true">'+nvR(0,0,912,600,0,'#edf2e8')+nvP('M36 103h840M36 537h840','none','#bccdc1',2)
+ for(let z=70;z<880;z+=48)a+=nvP('M'+z+' 108v420','none','#dee7db',1)
+ for(let z=144;z<535;z+=48)a+=nvP('M36 '+z+'h840','none','#dee7db',1)
+ a+=nvT(37,54,'Nikon',42,'#263f3e','start',800)+nvT(183,54,'Nivo 5.M+',35,'#38675f','start',600)+nvT(875,52,meta[0]+' / 07',29,'#56776b','end')+nvT(39,87,'ПОВЕРКИ  /  СХЕМА УЗЛА',21,'#647c70','start',600)
+ a+=nvG(50,103,1.78,nvNivo(flip))+nvP('M476 131v355','none','#bccac1',2)+nvT(49,578,meta[3],29,'#2c514a','start',650)
+ const rot=((Math.round(r)%360)+360)%360
+ if(feature==='feet'){
+  a+=nvT(cx,155,'ВИД СВЕРХУ',22,D)+nvP('M668 450L548 245L788 245Z',M,'#59746b',6)+nvC(cx,309,63,'#7fc5b2','#447970',5)+nvC(cx,309,36,'#636f65','#466b64',4)
+  a+=nvP('M632 309h72M668 274v70','none','#cde4d8',3)
+ }else if(id==='opt'||id==='round'||id==='laser'){
+  a+=nvT(cx,154,id==='opt'?'ЦЕНТРИР':id==='round'?'АМПУЛА':'МИШЕНЬ',22,D)
+  a+=nvC(cx,cy,110,'#80928a','#445d54',4)+nvC(cx,cy,97,id==='round'?'#d2dda6':'#f2f4e3','#eaf0dd',4)
+  if(id==='round')a+=nvC(cx,cy,26,'none',D,3)+nvC(cx+x*.86,cy+y*.86,19,'#fff9dc','#65795b',3)
+  else{
+   if(id==='laser')a+=nvC(cx,cy,68,'none',S,3)+nvC(cx,cy,36,'none',S,2)+nvC(cx+x,cy+y,8,'#de554a')
+   else a+=nvP('M-10 -10L10 10M-10 10L10 -10','none','#9e503d',5,'transform="translate('+(cx+x)+' '+(cy+y)+')"')
+   a+=nvP('M572 302H764M668 206V398','none',D,2)
+  }
+  a+=nvT(cx,480,id==='laser'?'Пятно / перекрестие':id==='round'?'Кольцо и пузырёк':'Метка станции X',22,D)
+ }else{
+  a+=nvT(cx,155,id==='comp'?'ОСИ НАКЛОНА':'ПОЛОЖЕНИЕ КРУГА',21,D)+nvC(cx,cy,107,'#dae9dc','#82998b',3)+nvC(cx,cy,78,'none','#a6bbaa',2)
+  a+=nvP('M575 302h188M668 210v184','none','#889f90',2)
+  a+='<g transform="rotate('+r+' '+cx+' '+cy+')">'+nvR(cx-35,cy-24,70,48,8,'#74bcac','#467d70',3)+nvR(cx-12,cy-46,24,89,6,'#68796e','#3d574f',3)+nvR(cx-15,cy-48,30,9,3,'#243b38')+'</g>'
+  a+=nvT(cx,465,rot+'°  ·  '+(id==='comp'?'X / Y':rot>89&&rot<271?'КП':'КЛ'),29,T)
+ }
+ return a+'</g>'
+}
+
 // Trimble's lesson player supplies the diagrams, sequence, screw response and tolerances.
 // The adapter below supplies the model, instrument keys and isolated practice readings.
 const proofIds=['axis','round','opt','base','angles','comp','laser']
@@ -4578,9 +4866,42 @@ function releaseProof(){
 function checkDetail(i){
  releaseProof()
  const code=proofIds[i],[name,goal]=checks[i]
- page(name,'<section id="nfProof"><div class="proofLabel">'+model+' · '+(i+1)+' / 7</div></section>',()=>showList(true),'К поверкам')
+ page(name,'<section id="nfProof"><div class="nfProofIntro"><small></small><h2 id="nfProofTitle" tabindex="-1"></h2><p></p></div></section>',()=>proofListFrom(i),'‹ Все поверки')
+ const hdr=catalog.querySelector('header'),menu=document.createElement('button')
+ hdr.querySelector('b').remove()
+ menu.type='button';menu.textContent='☰ Меню';menu.setAttribute('aria-label','Главное меню');menu.onclick=proofHome;hdr.append(menu)
+ const intro=catalog.querySelector('.nfProofIntro')
+ intro.querySelector('small').textContent=model+' · '+String(i+1).padStart(2,'0')+' / '+checks.length
+ const heading=intro.querySelector('h2');heading.id='nfHeading';heading.textContent=name
+ intro.querySelector('p').textContent=goal+'.'
  const host=id('Proof'),unit=id('Case'),original=unit.parentElement,glass=id('Glass')
  const demo=proof={host,storage:proofKey+'.motion',saveError:false,steps:{axis:['bc','turn','a','turn','keys','done'],base:['keys','answer','done'],laser:['keys','laser','done']}}
+ host.dataset.kind=code
+ demo.showNote=id=>nikon?(['axis','angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':id==='laser'?'В и Г — условные оси учебной схемы. Сервисную юстировку прибора эта модель не изображает.':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.'):(id==='laser'?'В и Г обозначают направления смещения на схеме, а не сервисные винты прибора.':['angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.')
+ demo.drawShow=(svg,live,teach,id,mode,k,f,r,dx,dy,b)=>{
+  if(!nikon){
+   svg.dataset.model='focus-6plus';svg.style.background='#f4f7f6';svg.removeAttribute('aria-hidden');svg.setAttribute('role','img')
+   svg.setAttribute('aria-label',focusArt.titles[focusArt.ids.indexOf(id)]+' · '+b[0])
+   if(id==='base'){svg.setAttribute('viewBox','0 0 360 204');svg.innerHTML=focusArt.base(k,f)}
+   else{svg.setAttribute('viewBox','31 22 162 156');svg.innerHTML=focusArt.dial(id,112+dx,100+dy,mode,k,b[0],false,null);if(live)try{teach(live,id,mode,k,f,r,dx,dy,b[0])}catch(err){console.error(err)}}
+  }else{
+   svg.dataset.model='nikon-nivo-5mplus';svg.style.background='#f3f5e9';svg.setAttribute('role','img');svg.removeAttribute('aria-hidden')
+   svg.setAttribute('aria-label',nivoPlateMeta[id][2]+' · '+b[0]+'. '+b[4])
+   if(id==='base'){svg.setAttribute('viewBox','0 0 360 204');svg.innerHTML=nvBaseline(k,f)}
+   else{svg.setAttribute('viewBox','31 22 162 156');svg.innerHTML=nvReadout(id,dx,dy,b[0],id==='opt'&&mode&&k<2?[19,-12]:null);if(live)try{teach(live,id,mode,k,f,r,dx,dy,b[0])}catch(err){console.error(err)}}
+  }
+ }
+ demo.drawHandDial=(svg,id,x,y,mode,h,tx,ty)=>{
+  if(!nikon){
+   svg.dataset.model='focus-6plus';svg.style.background='#f4f7f6';svg.setAttribute('role','img');svg.removeAttribute('aria-hidden')
+   svg.setAttribute('aria-label',focusArt.titles[focusArt.ids.indexOf(id)]+' · '+(h.status||'самостоятельная работа'))
+   svg.innerHTML=focusArt.dial(id,x,y,mode,h.i,h.status,true,[tx,ty],h.seq)
+  }else{
+   svg.dataset.model='nikon-nivo-5mplus';svg.style.background='#f3f5e9';svg.setAttribute('role','img');svg.removeAttribute('aria-hidden')
+   svg.setAttribute('aria-label',nivoPlateMeta[id][2]+' · '+(h.status||'самостоятельная работа'))
+   svg.innerHTML=id==='base'?nvBaseline(3,1):nvReadout(id,x-112,y-100,'Практика',tx?[tx,ty]:null)
+  }
+ }
  const scene=makeProofScene(code)
  function returnPanel(){
   if(unit.parentElement===original)return
@@ -4611,8 +4932,11 @@ function checkDetail(i){
     row('Проверка',0,0,360,'Ещё раз проконтролируйте показания в двух положениях. Упражнение не меняет калибровку датчика.')]
   }
   if(code==='laser'){
+   movies[0][0][0]='Матовая мишень'
+   movies[0][0][4]=nikon?'Наведитесь на матовую мишень. Не направляйте луч на людей и не используйте призму.':'На учебной матовой мишени сравните центр перекрестия с пятном указателя. Не направляйте луч в глаза.'
+   movies[1][3][4]='Повторно проверьте совпадение пятна и перекрестия. В и Г на схеме обозначают направления, а не реальные сервисные винты.'
    movies[0][1][4]='Нажмите клавишу подсветки, затем 2 и ESC. В учебной сцене загорится красная точка.'
-   movies[1][0][4]='Сохраняйте наведение на плёнку. На схеме В меняет высоту пятна, Г сдвигает его по горизонтали.'
+   movies[1][0][4]=nikon?'Сохраняйте наведение на мишень. На схеме В меняет высоту пятна, Г сдвигает его по горизонтали.':'Сохраняйте наведение на плёнку. На схеме В меняет высоту пятна, Г сдвигает его по горизонтали.'
    movies[1][1][4]='Сместите пятно по вертикали до горизонтальной нити.'
    movies[1][2][4]='Сместите пятно по горизонтали до центра перекрестия.'
   }
@@ -4626,6 +4950,12 @@ function checkDetail(i){
      row('КП · REC/ENT',0,0,180,'Подтвердите второе положение и примите четыре поправки: ACV, ACH, X, Y.')]
    }
    if(code==='base')movies[0][0][4]='На прямой A–C–B измерьте всю линию AB клавишей MSR1. Подтвердите отсчёт клавишей REC/ENT.'
+   // These stations have an electronic plate level, not the M3 cylindrical vial.
+   if(code==='round'){
+    movies[0][0][4]='Отгоризонтируйте прибор по электронному уровню, затем проверьте круглый уровень.'
+    movies[1][3][4]='Повторно проверьте электронный уровень и положение пузырька круглого уровня.'
+   }
+   demo.guideSteps=movies[0].map(step=>step[4])
   }
   const enter='REC/ENT'
   demo.sequence=h=>({
@@ -4725,6 +5055,11 @@ function checkDetail(i){
   }
   if(done){tip.done=h.result||'Контроль выполнен. Метка осталась в центре.';live.hidden=true}
   else live.hidden=answer
+  tip.round='Прибор выставлен по электронному уровню. Винтами 1, 2 и 3 совместите пузырёк с кольцом.'
+  tip.laser='На учебной схеме совместите пятно с центром марки: В отвечает за вертикаль, Г за горизонталь. Это не инструкция по сервисной юстировке.'
+  if(!done&&host.dataset.practice==='solo'&&['bc','a','axis','round','opt','laser','level'].includes(h.view)){
+   tip[h.view]=({bc:'Выполните начальное горизонтирование.',a:'Отгоризонтируйте прибор во втором положении.',axis:'Устраните отклонение.',round:'Совместите центры круглого уровня.',opt:'Исправьте центрирование по контрольной отметке.',laser:'Совместите лазерное пятно с центром марки.',level:'Отгоризонтируйте прибор по двум осям.'})[h.view]
+  }
   tip.answer='Вычислите невязку в миллиметрах с учётом знака и нажмите «Проверить».'
   if(keys){
    if(code==='base')tip.keys=k==='MSR1'?'Измерьте '+sections[Math.floor(h.log.length/2)]+' клавишей MSR1.':'Запомните отсчёт и нажмите REC/ENT.'
@@ -4767,7 +5102,7 @@ function checkDetail(i){
   }
  }
  demo.pass=()=>{checked.add(i);saveCheck()}
- demo.note=h=>h.view==='done'?(demo.saveError?'Зачтено в этом сеансе, но не удалось сохранить в браузере. Повторите сохранение.':'Результат сохранён для '+model+'.'):h.view==='keys'?'Учебные показания. Настройки прибора сохраняются.':h.view==='answer'?'На прямой A–C–B: 1 м = 1000 мм.':['turn','flip'].includes(h.view)?'Поворот выполняется автоматически.':'Выберите винт (кнопками или касанием) и нажимайте − или +.'
+ demo.note=h=>h.view==='done'?(demo.saveError?'Зачтено в этом сеансе, но не удалось сохранить в браузере. Повторите сохранение.':'Результат сохранён для '+model+'.'):h.view==='keys'?'Учебные показания. Настройки прибора сохраняются.':h.view==='answer'?'На прямой A–C–B: 1 м = 1000 мм.':['turn','flip'].includes(h.view)?'Поворот выполняется автоматически.':code==='laser'?'В и Г обозначают направления на учебной схеме. Выберите ось, затем − или +.':'Выберите винт (кнопками или касанием) и нажимайте − или +.'
  demo.teach=(live,...args)=>{
   if(live.hand?.view==='keys')return teachKeys(live,live.hand)
   if(live.hand?.view==='answer')return
@@ -4796,31 +5131,85 @@ function checkDetail(i){
   api.manual.onclick=((start)=>()=>{demo.restore();start()})(api.manual.onclick)
   api.reset.onclick=()=>{demo.restore();api.init()}
   for(const b of tabs.children)b.setAttribute('type','button')
+  // Two entries, one actual instrument exercise and one stored result.
+  const guide=document.createElement('details'),summary=document.createElement('summary'),ol=document.createElement('ol')
+  guide.className='nfProofGuide';summary.textContent='Порядок поверки';guide.append(summary,ol)
+  for(const text of demo.guideSteps||[]){const li=document.createElement('li');li.textContent=text;ol.append(li)}
+  const solo=document.createElement('section'),title=document.createElement('h3'),task=document.createElement('p'),actions=document.createElement('div')
+  solo.className='nfProofPractice';title.textContent='Практика';task.textContent=checks[i][2];actions.className='nfProofActions'
+  const guided=document.createElement('button');guided.id='nfGuided';guided.type='button';guided.textContent='Начать с инструкцией'
+  api.manual.textContent='Выполнить самостоятельно'
+  const state=document.createElement('p');state.className='nfProofMode';state.setAttribute('role','status');state.hidden=true
+  box.before(state)
+  actions.append(guided,api.manual);solo.append(title,guide,task);host.append(actions,solo)
+  const run=api.manual.onclick
+  function begin(mode){
+   if(host.dataset.practice===mode&&box.classList.contains('hand18'))return
+   run();host.dataset.practice=mode;guide.open=mode==='guided'
+   state.textContent=mode==='guided'?'Практика с инструкцией':'Самостоятельная работа';state.hidden=false
+   guided.setAttribute('aria-pressed',String(mode==='guided'));api.manual.setAttribute('aria-pressed',String(mode==='solo'));api.paint()
+   const target=box.querySelector('.nfKey.suggested,.screwBar:not([hidden]) button,.pad18 button:not([disabled])');target?.focus({preventScroll:true})
+   state.scrollIntoView({block:'start',behavior:'instant'})
+  }
+  guided.onclick=()=>begin('guided');api.manual.onclick=()=>begin('solo')
+  const restore=demo.restore
+  demo.restore=()=>{restore();delete host.dataset.practice;state.textContent='';state.hidden=true;guide.open=false;guided.setAttribute('aria-pressed','false');api.manual.setAttribute('aria-pressed','false')}
+  api.reset.onclick=()=>beginAgain()
+  function beginAgain(){const mode=host.dataset.practice||'solo';delete host.dataset.practice;begin(mode)}
+  // A touch key can move the entire panel during pointerup. Consume its compatibility
+  // click so it cannot activate a newly uncovered tab or "К показу" underneath.
+  host.addEventListener('pointerup',event=>{
+   if(!event.target.closest('.nfKey')||!box.classList.contains('hand18'))return
+   let timer
+   function clear(){window.removeEventListener('click',stop,true);window.removeEventListener('pointerdown',clear,true);clearTimeout(timer)}
+   function stop(e){if(e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}clear()}
+   window.addEventListener('click',stop,true);window.addEventListener('pointerdown',clear,true);timer=setTimeout(clear,650)
+  },true)
+  guided.setAttribute('aria-pressed','false');api.manual.setAttribute('aria-pressed','false')
+  demo.backToShow=()=>{api.exit.click();const b=tabs.querySelector('button');b?.focus({preventScroll:true});box.scrollIntoView({block:'start',behavior:'instant'})}
  }
  window.m3Movie(host,code,demo)
- const info=document.createElement('details')
- info.className='proofInfo'
- info.innerHTML='<summary>Зачем нужна поверка</summary><p>'+goal+'. '+checks[i][2]+'</p><p>Показания, ход винтов и регулировочные точки на схеме учебные. Они не задают сервисные настройки прибора.</p>'
- host.append(info)
- catalog.scrollTop=0
+ const note=document.createElement('p')
+ note.className='nfProofDisclaimer';note.textContent='Учебная модель. Показания и ход винтов на схеме не задают сервисные настройки реального прибора.'
+ host.append(note)
+ heading.focus({preventScroll:true});catalog.scrollTop=0
 }
 // Render a temporary pose of the installed instrument with the existing WebGL context.
 // Restore rotations before the next browser frame so practice never changes field settings.
 function makeProofScene(code){
  const camera=new T.PerspectiveCamera(32,1.52,2,2200)
- let canvas,overlay,last=''
+ let canvas,overlay,last='',wants3D=false,toggle=null,frame=null
  const footNames=['A','B','C']
  const vec=(x,y,z)=>new T.Vector3(x,y,z)
  return function draw(live,id,mode,k,f,r,x,y,label){
   const h=live.hand,view=h?.view
+  frame=[live,id,mode,k,f,r,x,y,label]
   if(!canvas){
    canvas=document.createElement('canvas');canvas.width=912;canvas.height=600
    canvas.setAttribute('aria-label',model+' · учебный ракурс')
-   overlay=live.querySelector('svg')
+   overlay=live.querySelector('svg');overlay.setAttribute('role','img')
+   overlay.dataset.model=nikon?'nikon-nivo-5mplus':'focus-6plus'
    live.prepend(canvas)
+   if(!R.no3D){
+    toggle=document.createElement('button');toggle.type='button'
+    toggle.className=nikon?'nvDiagramToggle':'focusArtMode'
+    toggle.setAttribute('aria-pressed','false');toggle.textContent='3D'
+    toggle.setAttribute('aria-label',nikon?'Показать 3D-модель вместо схемы':'Показать модель FOCUS 6+ в 3D')
+    for(const ev of ['pointerdown','pointermove','pointerup','pointercancel'])toggle.addEventListener(ev,e=>e.stopPropagation())
+    toggle.onclick=e=>{e.stopPropagation();wants3D=!wants3D;last='';draw(...frame)}
+    live.append(toggle)
+   }
   }
+  const schematic=!wants3D||R.no3D
+  if(toggle){
+   toggle.textContent=schematic?'3D':'Схема'
+   toggle.setAttribute('aria-pressed',String(!schematic))
+   toggle.setAttribute('aria-label',schematic?(nikon?'Показать 3D-модель вместо схемы':'Показать модель FOCUS 6+ в 3D'):(nikon?'Показать схему вместо 3D-модели':'Показать учебную схему'))
+  }
+  canvas.hidden=schematic
+  overlay.setAttribute('aria-label',nikon?('Nikon Nivo 5.M+ · '+nivoPlateMeta[id][3]+(schematic?' · векторная схема':' · 3D-модель')):('FOCUS 6+ · '+focusArt.titles[focusArt.ids.indexOf(id)]+' · '+(schematic?'векторная схема':'3D-модель')))
   const moving=view==='flip'||view==='turn'
-  const apparatus=view||(!mode&&id==='axis'?(k===3?'a':'bc'):mode&&id==='axis'&&k===2?'a':mode?id:'show')
+  const apparatus=view||(id==='axis'?(!mode&&k<2?(k===1?'a':'bc'):'show'):mode?id:'show')
   const feetMode=['bc','a','level'].includes(apparatus)
   const feature=feetMode?'feet':moving?'overview':id==='round'?'round':id==='opt'?'opt':id==='laser'?'laser':id==='axis'?'feet':'overview'
   let names=feetMode?(apparatus==='a'?['A']:['B','C']):apparatus==='axis'?['Ю']:apparatus==='opt'?['X','Y']:apparatus==='round'?['1','2','3']:apparatus==='laser'?['В','Г']:[]
@@ -4838,7 +5227,7 @@ function makeProofScene(code){
    camera.lookAt(center);camera.updateMatrixWorld()
    const project=p=>{const v=p.project(camera);return {x:456+v.x*456,y:300-v.y*300}}
    const stamp=[feature,apparatus,angle.toFixed(2),flip.toFixed(2),...feet.map(o=>o.rotation.y.toFixed(1)),bubble.position.x.toFixed(1),bubble.position.z.toFixed(1)].join('/')
-   if(R.no3D){const g=canvas.getContext('2d');g.clearRect(0,0,912,600);g.strokeStyle='#4e7983';g.lineWidth=12;g.beginPath();g.arc(456,300,202,0,Math.PI*2);g.stroke();g.fillStyle='#153645';g.textAlign='center';g.font='34px Arial';g.fillText('Учебная схема',456,230);g.fillText(Math.round(r)+'°',456,304)}else if(stamp!==last){
+   if(!schematic&&stamp!==last){
     const W=el.width,H=el.height
     const width=Math.min(W,Math.round(H*1.52)),height=Math.round(width/1.52)
     const viewport=R.getViewport(new T.Vector4())
@@ -4853,19 +5242,26 @@ function makeProofScene(code){
     }finally{R.setViewport(viewport)}
    }
    const hits=[]
-   let markup=''
+   let markup=nikon?(schematic?nvScene(id,feature,apparatus,r,flip/deg,x,y,mode,k):'<g aria-hidden="true">'+nvR(16,16,303,57,9,'#173d38')+nvT(33,53,'Nivo 5.M+  /  '+nivoPlateMeta[id][0]+'·07',29,'#eef5dd','start',650)+'</g>'):(schematic?focusArt.plate(id,view,r,x,y,mode,k,flip/deg,names.map(n=>({n})),!!toggle):focusArt.rect(16,16,304,54,9,'#f1f7f4ed')+focusArt.txt(33,51,'FOCUS 6+   /   '+String(focusArt.ids.indexOf(id)+1).padStart(2,'0')+' / 07',26,'#153e55'))
    for(let j=0;j<names.length;j++){
     const n=names[j],isFoot=footNames.includes(n),selected=h?.sel===n
-    const pos=isFoot?project(spot(feet[footNames.indexOf(n)])):names.length===1?{x:456,y:411}:names.length===3?[{x:456,y:91},{x:190,y:423},{x:722,y:423}][j]:{x:j?730:182,y:300}
+    const fallbackFeet={A:{x:668,y:440},B:{x:548,y:238},C:{x:788,y:238}}
+    const pos=nikon?(schematic?(isFoot?fallbackFeet[n]:names.length===3?[{x:668,y:190},{x:548,y:385},{x:788,y:385}][j]:{x:j?793:543,y:312}):isFoot?project(spot(feet[footNames.indexOf(n)])):names.length===1?{x:456,y:411}:names.length===3?[{x:456,y:91},{x:190,y:423},{x:722,y:423}][j]:{x:j?730:182,y:300}):(schematic&&focusArt.coords[n]?{x:focusArt.coords[n][0],y:focusArt.coords[n][1]}:isFoot?project(spot(feet[footNames.indexOf(n)])):names.length===1?{x:456,y:411}:names.length===3?[{x:456,y:91},{x:190,y:423},{x:722,y:423}][j]:{x:j?730:182,y:300})
     const X=Math.round(pos.x),Y=Math.round(pos.y),a=(h?.rot[n]||(!h?x*.08:0))/deg
-    const color=selected?'#ffd24a':'#5bf5d4'
-    hits.push({x:X,y:Y,n,R:64,wheel:isFoot})
-    if(!isFoot)markup+='<path d="M456 300L'+X+' '+Y+'" stroke="#003948" stroke-width="6" stroke-dasharray="8 8"/>'
-    markup+='<g data-screw="'+n+'" transform="translate('+X+' '+Y+')"><circle r="62" fill="'+(isFoot?'#00222c44':'#163849')+'" stroke="#163348" stroke-width="14"/><circle r="61" fill="none" stroke="'+color+'" stroke-width="7"/><path transform="rotate('+a+')" d="M0 -46v-11" stroke="'+color+'" stroke-width="11"/><text text-anchor="middle" y="18" font-family="Arial" font-weight="bold" font-size="54" stroke="#173542" stroke-width="7" paint-order="stroke" fill="white">'+n+'</text></g>'
+    if(nikon){
+     const color=selected?'#ffe08b':'#b0e6cb'
+     hits.push({x:X,y:Y,n,R:64,wheel:isFoot})
+     if(!isFoot)markup+=nvP('M'+(schematic?'668 302':'456 300')+'L'+X+' '+Y,'none','#365e58',4,'stroke-dasharray="6 8"')
+     markup+='<g data-screw="'+n+'" transform="translate('+X+' '+Y+')"><circle r="49" fill="#204b47" fill-opacity=".92" stroke="#f4f4dd" stroke-width="6"/><circle r="47" fill="none" stroke="'+color+'" stroke-width="5"/><path transform="rotate('+a+')" d="M0 -38v-6" stroke="'+color+'" stroke-width="11"/><text text-anchor="middle" y="18" font-family="Arial" font-weight="bold" font-size="46" stroke="#173542" stroke-width="7" paint-order="stroke" fill="white">'+n+'</text></g>'
+    }else{
+     hits.push({x:X,y:Y,n,R:44,wheel:isFoot})
+     if(!schematic&&!isFoot&&id!=='laser')markup+='<path d="M456 300L'+X+' '+Y+'" fill="none" stroke="#255568" stroke-width="5" stroke-dasharray="8 8"/>'
+     markup+=focusArt.badge(X,Y,n,selected,a)
+    }
    }
    if(!overlay.childNodes.length||overlay.dataset.last!==markup){overlay.innerHTML=markup;overlay.dataset.last=markup}
    if(h)h.hits=hits
-   live.nextElementSibling.textContent=(h?h.status:label)+(names.length&&!feetMode?' · схема регулировки':'')
+   live.nextElementSibling.textContent=(h?h.status:label)+(names.length&&!feetMode?(id==='laser'?' · направления смещения':' · схема регулировки'):'')
   }finally{
    head.rotation.y=headY;tube.rotation.x=tubeX
    feet.forEach((f,i)=>f.rotation.y=previous[i]);bubble.position.copy(bubblePos)
@@ -4948,11 +5344,29 @@ function home96(){
   page('Графика полигона','<div class="nfList">'+['Низкая','Средняя','Высокая'].map((l,i)=>'<button><b>'+(i===q?'✓':i+1)+'</b>'+l+'</button>').join('')+'</div>',menuHome)
   catalog.querySelectorAll('.nfList button').forEach((b,i)=>b.onclick=()=>{try{localStorage.setItem('m3.graphics',i)}catch{}menuHome()})
  }
+ function proofHome(){menuHome();hub.querySelector('[data-entry="2"]')?.focus({preventScroll:true})}
+ function proofListFrom(i){showList(true);catalog.querySelector('[data-lesson="'+i+'"]')?.focus({preventScroll:true})}
+ function backProofLayer(){
+  if(!catalog.open)return false
+  if(proof){
+   if(proof.host.querySelector('.m3movie.hand18')){proof.backToShow();return true}
+   proofListFrom(proofIds.indexOf(proof.host.dataset.kind));return true
+  }
+  if(catalog.querySelector('.nfProofList')){proofHome();return true}
+  return false
+ }
  function showList(isCheck=false){
   releaseProof()
-  const list=isCheck?checks:stages29
-  page(isCheck?'Поверки · '+checked.size+' / 7':'Задачи · '+passed.size+' / 14','<div class="nfList">'+list.map(([name,desc],i)=>'<button data-lesson="'+i+'"><b>'+((isCheck?checked:passed).has(i)?'✓':String(i+1).padStart(2,'0'))+'</b><span>'+name+'<small>'+(isCheck?desc:lessons35[i][0])+'</small></span></button>').join('')+'</div>',menuHome)
-  catalog.querySelectorAll('[data-lesson]').forEach((el,i)=>el.onclick=()=>isCheck?checkDetail(i):detail(i))
+  if(isCheck){
+   loadChecks()
+   const n=checks.length,done=checked.size
+   const cards=checks.map(([name],i)=>'<button type="button" data-lesson="'+i+'" aria-label="'+(i+1)+'. '+name+(checked.has(i)?'. Пройдено':'')+'"><b class="nfProofNum" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</b><span>'+name+'</span>'+(checked.has(i)?'<span class="nfDone" aria-hidden="true">✓</span>':'')+'</button>').join('')
+   page('Поверки','<div class="nfProofList"><div class="nfProofMeta"><span>'+model+'</span><span>Пройдено: '+done+' / '+n+'</span></div><progress aria-label="Пройдено поверок" value="'+done+'" max="'+n+'"></progress><div class="nfProofRows">'+cards+'</div></div>',proofHome,'☰ Меню')
+   catalog.querySelectorAll('[data-lesson]').forEach((el,i)=>el.onclick=()=>checkDetail(i))
+   catalog.querySelector('[data-lesson]')?.focus({preventScroll:true});return
+  }
+  page('Задачи · '+passed.size+' / 14','<div class="nfList">'+stages29.map(([name],i)=>'<button data-lesson="'+i+'"><b>'+(passed.has(i)?'✓':String(i+1).padStart(2,'0'))+'</b><span>'+name+'<small>'+lessons35[i][0]+'</small></span></button>').join('')+'</div>',menuHome)
+  catalog.querySelectorAll('[data-lesson]').forEach((el,i)=>el.onclick=()=>detail(i))
  }
  function detail(n,review=false){
   const route=routes[n].join(' → ')
@@ -5017,9 +5431,18 @@ function home96(){
  function initAcademy(){
   id('Home').onclick=e=>{e.preventDefault();menuHome()}
   hub.oncancel=e=>{e.preventDefault();location.href='index.html'}
-  catalog.oncancel=e=>{e.preventDefault();if(proof)return showList(true);if(course){catalog.close();if(dlg.open)board.focus({preventScroll:true})}else menuHome()}
+  // Prevent a native close request from dismissing a dialog that has just changed
+  // level. Some browsers send a non-cancelable dialog cancel after repeated Esc.
+  catalog.addEventListener('keydown',e=>{
+   if(e.key!=='Escape'||e.altKey||e.ctrlKey||e.metaKey||!catalog.open||
+      !catalog.querySelector('#nfProof,.nfProofList'))return
+   e.preventDefault();e.stopPropagation()
+   if(!e.repeat)backProofLayer()
+  },true)
+  catalog.oncancel=e=>{e.preventDefault();if(backProofLayer())return;if(course){catalog.close();if(dlg.open)board.focus({preventScroll:true})}else menuHome()}
   window.addEventListener('popstate',()=>{
    if(panelBack){panelBack=false;return}
+   if(backProofLayer()){guard();return}
    if(course&&catalog.open){catalog.close();if(dlg.open)board.focus({preventScroll:true});guard();return}
    if(course&&id('Guide').open){id('Guide').close();if(dlg.open)board.focus({preventScroll:true});guard();return}
    if(course){leaveCourse();guard();return}
