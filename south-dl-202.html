@@ -566,6 +566,21 @@ function bootSouth(){try{
 const T=THREE,P=Math.PI,S=new T.Scene,C=new T.PerspectiveCamera(35,1,1,3000),stage=document.getElementById('stage');let R
 try{R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:false})}catch(err){stage.classList.add('no3d');document.querySelectorAll('#tools button').forEach(b=>b.disabled=true);throw err}
 const el=R.domElement;stage.append(el);R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.96
+let dlLostNotice=null
+el.addEventListener('webglcontextlost',e=>{
+ e.preventDefault()
+ if(!dlLostNotice){
+  dlLostNotice=document.createElement('p');dlLostNotice.setAttribute('role','status');dlLostNotice.className='webglLost'
+  dlLostNotice.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:900;margin:0;padding:10px 14px;border-radius:8px;background:#fff0d6;color:#4a2900;border:2px solid #bc6900;font:600 14px/1.35 system-ui'
+  dlLostNotice.textContent='Контекст WebGL потерян. Ожидание восстановления 3D-сцены — панель нивелира продолжает работать.'
+  document.body.append(dlLostNotice)
+ }
+},false)
+el.addEventListener('webglcontextrestored',()=>{
+ if(dlLostNotice){dlLostNotice.remove();dlLostNotice=null}
+ R.shadowMap.needsUpdate=true;if(typeof draw==='function')draw()
+ window.dispatchEvent(new Event('resize'))
+},false)
 let hd=false,interacting=false,settleTimer=null
 function mat(color,roughness=.54,metalness=.1){return new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide})}
 
@@ -897,12 +912,23 @@ let lit=true,powered=true,measurePrompt=false,power,mirrorBacking,mirrorHood,lev
 
 const dl=(()=>{
  const $=id=>document.getElementById('dl'+id),panel=$('Panel'),face=$('Face'),display=$('Display')
+ const storeKey='southDL.state.v1'
  let db={rows:[],n:1,step:.0005,unit:'m',save:0,inv:false,off:true,contrast:6,light:true,correction:0}
- try{Object.assign(db,JSON.parse(localStorage.getItem('southDL.state.v1')||'{}'))}catch{}
+ let snapshot=null,blocked=false
+ try{snapshot=localStorage.getItem(storeKey);Object.assign(db,JSON.parse(snapshot||'{}'))}catch{}
  let warning='',session=1,view,active=false,timer,auto,flip=false,repeat=false,job='',seq=1,write=false,blink=true
  lit=db.light
- function persist(){try{localStorage.setItem('southDL.state.v1',JSON.stringify(db));warning='';return true}
-  catch(e){
+ function conflictMsg(){return 'Журнал изменён в другой вкладке. Автосохранение остановлено. Скачайте проект через Data Manage → File Output до перезагрузки.'}
+ window.addEventListener('storage',e=>{
+  if((e.key===storeKey&&e.newValue!==snapshot)||e.key===null){blocked=true;warning=conflictMsg();if(typeof paint==='function')paint()}
+ })
+ function persist(){
+  if(blocked){warning=conflictMsg();if(typeof paint==='function')paint();return false}
+  try{
+   if(localStorage.getItem(storeKey)!==snapshot){blocked=true;warning=conflictMsg();if(typeof paint==='function')paint();return false}
+   const raw=JSON.stringify(db)
+   localStorage.setItem(storeKey,raw);snapshot=raw;warning='';return true
+  }catch(e){
    warning=(e.name==='QuotaExceededError'?'В браузере нет места.':'Хранилище браузера недоступно.')+' Изменения остались только в этой вкладке. Скачайте проект через Data Manage → File Output до закрытия.'
    return false
   }
@@ -3947,7 +3973,6 @@ new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAni
 fitStage()
 R.shadowMap.autoUpdate=false;
 const initialAzimuth=a;a=0;draw();a=initialAzimuth;draw();
-el.addEventListener('webglcontextrestored',()=>location.reload());
 instrument.traverse(o=>{if(o.isMesh&&!o.geometry.boundingBox)o.geometry.computeBoundingBox()})
 function componentAt(e){const r=el.getBoundingClientRect();const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);let raw;motionGeometry(true);try{raw=ray.intersectObjects(instrument.children,true)}finally{motionGeometry(false)}const hits=raw.filter(h=>(()=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true})()),hit=hits[0];if(!hit)return null;let i=hit.object.userData.footIndex??footKnobs.indexOf(hit.object);if(i>=0)return{kind:'foot',index:i};const nearSide=hits.find(h=>sideKnobs.includes(h.object)&&h.distance-hit.distance<9);if(nearSide)return{kind:'side',index:sideKnobs.indexOf(nearSide.object)};let o=hit.object;while(o){if(o===pressGroup)return{kind:'power'};const r=rings.findIndex(f=>f.node===o);if(r>=0)return{kind:'ring',index:r};if(o===batteryAssembly)return{kind:'battery'};o=o.parent}if(hit.object.userData.dlkey)return{kind:'dlkey',code:hit.object.userData.dlkey};if(hit.object===lcd||hit.object===screenGlass)return{kind:'lcd'};if(!batteryOut&&hit.object===cover){const p=cover.worldToLocal(hit.point.clone()).applyMatrix4(restCoverMatrix);if(Math.abs(p.x-holeCx)<holeW&&Math.abs(p.z-holeCz)<holeL)return{kind:'battery'}}return null}
 

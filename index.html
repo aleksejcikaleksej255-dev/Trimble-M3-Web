@@ -38,6 +38,17 @@ a:nth-child(4) figure{background:radial-gradient(ellipse,#f6fcfb,#cde6e1)}
 @media(min-width:781px) and (max-width:1160px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}figure{height:clamp(170px,30vh,270px)}section{padding:12px 20px}h2{margin-bottom:4px}}
 @media(min-width:1161px){nav{gap:16px}section{padding:18px 15px}h2{font-size:clamp(22px,1.87vw,27px)}figure{height:min(40vh,25vw)}}
 @media(max-width:520px){main{padding:18px 0}h1{margin:8px 0 16px}figure{min-height:136px}section{padding:12px 9px}h2{margin-bottom:10px}nav{gap:10px}span,small{font-size:13px}}
+.backup{margin-top:22px;padding:18px 22px;background:white;border:1px solid #d5e4e6;border-radius:18px;box-shadow:0 6px 26px #183a4a0a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px}
+.backup .backupInfo{flex:1 1 280px;min-width:0}
+.backup h2{font-size:clamp(17px,1.8vw,20px);letter-spacing:-.02em;margin:0 0 4px}
+.backup p{margin:0;color:#49616d;font-size:14px}
+.backupActions{display:flex;flex-wrap:wrap;gap:10px}
+.backupActions button{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid #00665d;background:#00665d;color:white;font:600 14px/1.2 system-ui,sans-serif;cursor:pointer}
+.backupActions button.secondary{background:#eef6f5;color:#00574f}
+.backupActions button:is(:hover,:focus-visible){outline:3px solid #008477;outline-offset:2px}
+#backupStatus{flex-basis:100%;font-weight:600;color:#00665d}
+#backupStatus.err{color:#a1281d}
+#backupStatus:empty{display:none}
 </style>
 <main>
 <header><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M13 0v8m0 10v8M0 13h8m10 0h8"/><circle cx="13" cy="13" r="1"/></svg>Геодезический тренажёр</header>
@@ -47,4 +58,88 @@ a:nth-child(4) figure{background:radial-gradient(ellipse,#f6fcfb,#cde6e1)}
 <a href="south-dl-202.html?v=checks25"><figure><img src="dl202.webp" alt=""></figure><section><small>Цифровой нивелир</small><h2>SOUTH DL-202</h2><span>11 учебных локаций</span></section></a>
 <a href="focus-6plus.html?v=checks25"><figure><img src="focus-6plus.webp?v=studio3" alt=""></figure><section><small>Электронный тахеометр</small><h2>FOCUS 6+ 5″</h2><span>14 задач и поверки</span></section></a>
 <a href="nikon-nivo-5mplus.html?v=checks25"><figure><img src="nikon-nivo-5mplus.webp" alt=""></figure><section><small>Электронный тахеометр</small><h2>Nikon Nivo 5.M+</h2><span>14 задач и поверки</span></section></a>
-</nav></main></html>
+</nav>
+<section class="backup" aria-labelledby="backupHeading">
+<div class="backupInfo">
+<h2 id="backupHeading">Резервная копия прогресса и проектов</h2>
+<p id="backupSummary">Проверка сохранённых данных…</p>
+</div>
+<div class="backupActions">
+<button type="button" id="backupExport">Скачать копию (.json)</button>
+<button type="button" id="backupImport" class="secondary">Восстановить из файла</button>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+</div>
+<p id="backupStatus" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+(()=>{
+ const ALLOWED=[
+  'trimbleMenuM3v1','m3.pass96','RangeM321','m3.graphics','m3.studio61','M3.motion.19',
+  'southDL.state.v1','dl202.tasks.2','southDL.park3D.v1','dl202.park3d.1',
+  'station.v1.nivo','station.v1.nivo.lessons','station.v1.nivo.checks',
+  'station.v1.focus','station.v1.focus.lessons','station.v1.focus.checks'
+ ]
+ const allowedSet=new Set(ALLOWED)
+ const summary=document.getElementById('backupSummary')
+ const status=document.getElementById('backupStatus')
+ const exp=document.getElementById('backupExport')
+ const imp=document.getElementById('backupImport')
+ const fileInput=document.getElementById('backupFile')
+ function setStatus(msg,err=false){status.textContent=msg;status.classList.toggle('err',err)}
+ function collect(){
+  const entries={}
+  for(const key of ALLOWED){
+   try{const v=localStorage.getItem(key);if(v!==null)entries[key]=v}catch{}
+  }
+  return entries
+ }
+ function updateSummary(){
+  let count=0
+  try{count=Object.keys(collect()).length}catch{summary.textContent='Хранилище браузера недоступно.';return}
+  summary.textContent=count?'Сохранено разделов в браузере: '+count+' из '+ALLOWED.length+'. Формат совместим с файлами аварийного восстановления приборов.':'Сохранённых данных в этом браузере пока нет. Можно восстановить резервную копию.'
+ }
+ exp.onclick=()=>{
+  const entries=collect(),keys=Object.keys(entries)
+  if(!keys.length)return setStatus('Сохранённых данных в этом браузере пока нет.',false)
+  const payload=JSON.stringify({format:'geodesy-backup-v1',exportedAt:new Date().toISOString(),entries},null,2)
+  const url=URL.createObjectURL(new Blob([payload],{type:'application/json;charset=utf-8'}))
+  const a=document.createElement('a')
+  a.href=url;a.download='geodesy-backup-'+new Date().toISOString().slice(0,10)+'.json'
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+  setStatus('Скачана копия ('+keys.length+' разд.).')
+ }
+ imp.onclick=()=>{fileInput.value='';fileInput.click()}
+ fileInput.onchange=async()=>{
+  const file=fileInput.files[0];if(!file)return
+  if(file.size>16*1024*1024)return setStatus('Файл больше 16 МБ — восстановление отменено.',true)
+  let data
+  try{data=JSON.parse((await file.text()).replace(/^\uFEFF/,''))}catch{return setStatus('Файл не является корректным JSON.',true)}
+  if(!data||data.format!=='geodesy-backup-v1'||!data.entries||typeof data.entries!=='object'||Array.isArray(data.entries)){
+   return setStatus('Неверный формат файла. Ожидается geodesy-backup-v1.',true)
+  }
+  const toWrite=[]
+  for(const [k,v] of Object.entries(data.entries)){
+   if(!allowedSet.has(k))continue
+   if(typeof v!=='string')return setStatus('Повреждено значение для ключа '+k+'.',true)
+   try{JSON.parse(v)}catch{return setStatus('Некорректный JSON внутри ключа '+k+'.',true)}
+   toWrite.push([k,v])
+  }
+  if(!toWrite.length)return setStatus('В файле нет поддерживаемых разделов для восстановления.',true)
+  if(!window.confirm('Восстановить '+toWrite.length+' разд. из файла? Существующие данные этих разделов будут заменены.')){
+   return setStatus('Восстановление отменено.')
+  }
+  let written=0
+  try{
+   for(const [k,v] of toWrite){localStorage.setItem(k,v);written++}
+  }catch{
+   updateSummary()
+   return setStatus('Ошибка записи в хранилище браузера (записано '+written+' из '+toWrite.length+'). Возможно, недостаточно места.',true)
+  }
+  updateSummary()
+  setStatus('Восстановлено разделов: '+written+'.')
+ }
+ updateSummary()
+})()
+</script>
+</html>

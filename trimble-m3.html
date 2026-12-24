@@ -140,16 +140,31 @@ let readingTimer=null, tracking=false, busyText='', heldUntil=0, holdTimer;
 function haltReading(){
  clearTimeout(readingTimer);readingTimer=null;tracking=false;busyText='';
 }
+function nextPointIdM3(id,j){
+ let s=String(id||'1').trim()
+ if(!/\d+$/.test(s))s+='0'
+ const used=new Set((j?.pts||[]).map(r=>r[0]))
+ do{s=s.replace(/\d+$/,n=>String(BigInt(n)+1n).padStart(n.length,'0'))}while(used.has(s))
+ return s
+}
 function takeReading(continuous){
  invalidateSight()
  if(window.manual34?.()&&!window.sample34())return
  if(window.active26?.()&&window.read31?.())return
  haltReading();
  const prefs=db.prefs, n=Number(prefs['Дальномер|Осреднение']||1);
+ const startMark=field.mark,startTarget=targets[field.mark]?.slice()
+ const startDr=prefs['Режим DR/PR|Отражатель']==='DR',startPr=startDr?'0 мм':prefs['Поправки|Постоянная призмы']||'−18 мм'
+ const changed=()=>{
+  const curDr=prefs['Режим DR/PR|Отражатель']==='DR',curPr=curDr?'0 мм':prefs['Поправки|Постоянная призмы']||'−18 мм'
+  const cur=targets[field.mark]
+  return field.mark!==startMark||curDr!==startDr||curPr!==startPr||!startTarget||!cur||cur.some((v,i)=>v!==startTarget[i])
+ }
  tracking=continuous||prefs['Дальномер|Режим']==='СЛЕЖ';
  let count=0,total=0;
  function step(){
    if(screen!=='home'||!power){haltReading();return}
+   if(changed()){haltReading();invalidateSight();notice('Цель изменена.\nСерия прервана');return}
    const dr=prefs['Режим DR/PR|Отражатель']==='DR',pr=dr?'0 мм':prefs['Поправки|Постоянная призмы']||'−18 мм';
    const correction=parseFloat(pr.replace('−','-'))/1000;
    if(!(targets[field.mark][0]>=1.5)){haltReading();notice('Слишком близко. Минимум 1,5 м');return}
@@ -159,6 +174,7 @@ function takeReading(continuous){
    if(tracking)fmeasure(total/count);else lcd();
    readingTimer=setTimeout(()=>{
      if(screen!=='home'||!power){haltReading();return}
+     if(changed()){haltReading();invalidateSight();notice('Цель изменена.\nСерия прервана');return}
      if(tracking){count=0;total=0;step();return}
      if(count<n){step();return}
      haltReading();if(!fmeasure(total/count))return;
@@ -176,7 +192,7 @@ function recordReading(){
  j.pts.push([id,(ss[0]+hd*Math.cos(a)).toFixed(3),(ss[1]+hd*Math.sin(a)).toFixed(3),(ss[2]+field.dist*Math.cos(v)+field.ih-field.th).toFixed(3),field.pointCode||'']);
  const addr=saveAddress({kind:'measure',id,code:field.pointCode||'',hd,hz:field.hz,h:field.dist*Math.cos(v)+field.ih-field.th,ih:field.ih,th:field.th})
  field.log='Запись по адресу: '+addr+' · '+id;flashAddress(addr);
- if(/^\d+$/.test(id))field.pointId=String(Number(id)+1).padStart(id.length,'0');
+ field.pointId=nextPointIdM3(id,j);
  save();paint()
 }
 document.addEventListener('pointerdown',e=>{
@@ -204,6 +220,7 @@ function fmeasure(rawDistance){
  const opts=settingsM3(),prefs=db.prefs
  const step=Number(String(prefs['Расст.|Точность']||'0.001').replace(',','.'))
  const [hz,z]=calSample(1,false).values
+ if(!(rawDistance>=1.5)){invalidateSight();notice('Слишком близко. Минимум 1,5 м');return false}
  if(!(opts.scale>=.995&&opts.scale<=1.005&&opts.temperature>=-40&&opts.temperature<=70&&opts.pressure>=440&&opts.pressure<=1460&&rawDistance>0)){
   invalidateSight();notice('Проверьте поправки');return false
  }
@@ -755,13 +772,19 @@ function activate(){if(extraActivate())return;
  if(screen==='job'){const p=db.jobs[sel];if(!p)return;if(form.kind===1){db.active=p.name;save();back();return}
  if(form.kind===3){db.control=p.name;save();back();return}
  if(form.kind===2){edit('Удалить проект '+p.name+'?',[['Введи имя для подтверждения','']],v=>{if(v[0]!==p.name)return 'Имя не совпадает.';db.jobs=db.jobs.filter(j=>j!==p);if(db.active===p.name)db.active=db.jobs[0]?.name||'';if(db.control===p.name)db.control='';save();return true});return}}
- if(screen==='editdata'){const p=job();if(!p){notice('Открой проект.');return}const old=p.pts[sel-1];edit(old?'Правка точки':'Добавить точку',[['Имя',old?.[0]||''],['N / X',old?.[1]||'','num'],['E / Y',old?.[2]||'','num'],['Z',old?.[3]||'','num']],v=>{if(!v[0].trim()||v.slice(1).some(n=>!n.trim()||!Number.isFinite(Number(n.replace(',','.')))))return 'Нужны имя и три числовые координаты.';if(p.pts.some(r=>r!==old&&r[0]===v[0].trim()))return 'Имя занято';v[0]=v[0].trim();if(old){v.push(old[4]||'',old[5]);p.pts.splice(p.pts.indexOf(old),1,v)}else{v[5]=nextAddress(p);p.pts.push(v)}save();return true});return}
+ if(screen==='editdata'){const p=job();if(!p){notice('Открой проект.');return}const old=p.pts[sel-1];edit(old?'Правка точки':'Добавить точку',[['Имя',old?.[0]||''],['N / X',old?.[1]||'','num'],['E / Y',old?.[2]||'','num'],['Z',old?.[3]||'','num']],v=>{const zRaw=v[3].trim().replace(',','.');if(!v[0].trim()||v.slice(1,3).some(n=>!n.trim()||!Number.isFinite(Number(n.replace(',','.'))))||(zRaw&&!Number.isFinite(Number(zRaw))))return 'Нужны имя, X/Y и корректная Z (можно оставить пустой).';if(p.pts.some(r=>r!==old&&r[0]===v[0].trim()))return 'Имя занято';v[0]=v[0].trim();v[3]=zRaw?fixed(+zRaw):'';if(old){v.push(old[4]||'',old[5]);p.pts.splice(p.pts.indexOf(old),1,v)}else{v[5]=nextAddress(p);p.pts.push(v)}save();return true});return}
  if(screen==='transfer'){
   const p=job();if(!p){notice('Открой проект.');return}
   if(sel===0){const csv=csvPoints(p,bypass98?.lo,bypass98?.hi);if(window.M3Export){M3Export.saveCsv(p.name+'.csv',csv);notice('Выбери папку для сохранения CSV.');return}const u=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=p.name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice('CSV сформирован. Это экспорт тренажёра, не порт тахеометра.')}
   else if(sel===2){
    const flat=p.pts.filter(r=>!String(r[3]??'').trim())
    if(flat.length){notice('Нет высоты ('+flat.length+')\n'+flat.slice(0,3).map(r=>r[0]).join(', ')+'\nВыберите CSV');return}
+   const seen=new Map(),dups=[]
+   p.pts.forEach((r,j)=>{
+    const nm=String(r[0]||j+1).replace(/[,\r\n]/g,'_')
+    if(seen.has(nm))dups.push(nm);else seen.set(nm,r[0])
+   })
+   if(dups.length){notice('Совпадение имён:\n'+dups.slice(0,2).join(', ')+'\nВыберите CSV');return}
    const raw=['CO,Nikon RAW format V2.00','CO,Units: Metres, North-East-Elevation (N,E,Z)',...p.pts.map((r,j)=>{const nm=String(r[0]||j+1).replace(/[,\r\n]/g,'_'),xyz=r.slice(1,4).map(n=>Number(String(n).replace(',','.')).toFixed(3));return ['UP',nm,nm,...xyz,String(r[4]||'').replace(/[,\r\n]/g,' ')].join(',')})].join('\r\n');if(window.M3Export){M3Export.saveCsv(p.name+'-Nikon.txt',raw);notice('Выбери папку для файла координат.');return}const u=URL.createObjectURL(new Blob([raw],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download=p.name+'-Nikon.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice('Файл координат Nikon сформирован.');}
   else edit('Загрузить точки CSV',[['Имя;N;E;Z;код','','area']],v=>importPoints(p,v[0]))
  }
@@ -1134,7 +1157,7 @@ function geoKey(k){
    let p=requireSight();if(!p)break
    if(f.shift){let a=(field.hz+90*['Спереди','Справа','Сзади','Слева'].indexOf(f.shift.dir))*Rad;p[0]+=Math.cos(a)*f.shift.offset;p[1]+=Math.sin(a)*f.shift.offset;if(!f.shift.permanent)f.shift=null}
    f.point=p;f.more=false
-   if(job()){job().pts.push([field.pointId,...p.map(fixed),field.pointCode]);const addr98=saveAddress({kind:'input',id:field.pointId,code:field.pointCode||'',x:p[0],y:p[1],z:p[2]});flashAddress(addr98);field.pointId=String(field.pointId).replace(/\d+$/,n=>String(+n+1).padStart(n.length,'0'));save()}paint()
+   if(job()){job().pts.push([field.pointId,...p.map(fixed),field.pointCode]);const addr98=saveAddress({kind:'input',id:field.pointId,code:field.pointCode||'',x:p[0],y:p[1],z:p[2]});flashAddress(addr98);field.pointId=nextPointIdM3(field.pointId,job());save()}paint()
   }
   if(k==='F4'){f.more=!f.more;paint()}
   if(k==='F3'){calPhase='level';compMode=false;openM('cal')}
@@ -1187,7 +1210,7 @@ function normal101(k){if(lineKey101(k)||project101(k)||key101(k)||key99(k)||key9
  if(screen==='elect'){if(k==='F1')field.tx=0;if(k==='F2')field.ty=0;paint();return}
  if(screen==='setup'){stationKey(k);return}
  if(screen==='zero'){if(k==='MEAS/ENT'){field.zero=window.active26?.()&&!window.manual34?.()?field.hz+(field.zero||0):targets[field.mark][1];field.hz=0;back()}return}
- if(screen==='home'){if(k==='▲'||k==='▼'){field.i=(field.i+(k==='▲'?3:1))%4;paint()}else if(k==='F4'){field.page=(field.page+1)%3;paint()}else if(field.page===2&&k==='F1')openM('elect');else if(field.page===2&&k==='F2')openM('coords');else if(field.page===2&&k==='F3')openM('cal');else if(k==='MEAS/ENT')takeReading(false);else if(k==='F1'&&!field.page)openM('zero');else if(k==='F2'&&!field.page){if(field.i>1)openM('heights');else{field.percent=!field.percent;paint()}}else if(k==='F3'&&!field.page)quickCalc();else if(k==='F3'){field.laser=!field.laser;paint()}else if(k==='F1'){const u=['м','US ft','ft'],p='Расст.|Единицы';db.prefs[p]=u[(u.indexOf(db.prefs[p]||'м')+1)%3];save();paint()}else if(k==='F2'){const j=job();if(!j){notice('Открой проект.');return}if(!field.dist){notice('Сначала выполни измерение.');return}const a=field.hz*Math.PI/180,v=field.v*Math.PI/180,hd=field.dist*Math.sin(v),ss=field.station||[0,0,0];j.pts.push([field.pointId||field.mark,(ss[0]+hd*Math.cos(a)).toFixed(3),(ss[1]+hd*Math.sin(a)).toFixed(3),(ss[2]+field.dist*Math.cos(v)+field.ih-field.th).toFixed(3),field.pointCode,nextAddress(j)]);save();notice('Точка '+field.pointId+(field.pointCode?' · '+field.pointCode:'')+' записана в '+j.name)}return}
+ if(screen==='home'){if(k==='▲'||k==='▼'){field.i=(field.i+(k==='▲'?3:1))%4;paint()}else if(k==='F4'){field.page=(field.page+1)%3;paint()}else if(field.page===2&&k==='F1')openM('elect');else if(field.page===2&&k==='F2')openM('coords');else if(field.page===2&&k==='F3')openM('cal');else if(k==='MEAS/ENT')takeReading(false);else if(k==='F1'&&!field.page)openM('zero');else if(k==='F2'&&!field.page){if(field.i>1)openM('heights');else{field.percent=!field.percent;paint()}}else if(k==='F3'&&!field.page)quickCalc();else if(k==='F3'){field.laser=!field.laser;paint()}else if(k==='F1'){const u=['м','US ft','ft'],p='Расст.|Единицы';db.prefs[p]=u[(u.indexOf(db.prefs[p]||'м')+1)%3];save();paint()}else if(k==='F2'){const j=job();if(!j){notice('Открой проект.');return}if(!field.dist){notice('Сначала выполни измерение.');return}const a=field.hz*Math.PI/180,v=field.v*Math.PI/180,hd=field.dist*Math.sin(v),ss=field.station||[0,0,0],pid=field.pointId||field.mark;j.pts.push([pid,(ss[0]+hd*Math.cos(a)).toFixed(3),(ss[1]+hd*Math.sin(a)).toFixed(3),(ss[2]+field.dist*Math.cos(v)+field.ih-field.th).toFixed(3),field.pointCode,nextAddress(j)]);field.pointId=nextPointIdM3(pid,j);save();notice('Точка '+pid+(field.pointCode?' · '+field.pointCode:'')+' записана в '+j.name)}return}
  if(screen==='form'){formKey(k);return}
  if(screen==='run'){
  if(k==='MEAS/ENT')measure();else if(k==='F4'&&run.d===tasks[2]&&run.result)axisOffset();else if(k==='F3'&&run.d===tasks[0]){run.option=run.option==='Без высот'?'С высотами':'Без высот';if(run.result)run.result=labCalc(0,run);paint()}else if(/^F[1-4]$/.test(k)&&Number(k.slice(1))<=run.d[1].length)aim(Number(k.slice(1))-1);else if(['▲','▼','◀','▶'].includes(k)&&run.result)changeSight(k);else if(k==='▲'||k==='▼')aim(Math.max(0,(run.at??(k==='▲'?1:-1))+(k==='▲'?-1:1)));return}
@@ -1715,7 +1738,7 @@ function m3NewPoint(v){
  if(!id||!xyz[0]||!xyz[1]||xyz.some(n=>n&&!Number.isFinite(+n)))return 'Ошибка ввода'
  if(j.pts.some(r=>r[0]===id))return "Имя занято"
  j.pts.push([id,...xyz.map(n=>n?fixed(+n):''),code])
- field.pointId=id.replace(/\d+$/,n=>String(+n+1).padStart(n.length,'0'))
+ field.pointId=nextPointIdM3(id,j)
  field.pointCode=code
  const current=form
  const addr=saveAddress({kind:'input',id,code,x:+xyz[0],y:+xyz[1],z:xyz[2]?+xyz[2]:null})
@@ -11882,6 +11905,10 @@ pad.className='pad18';pad.hidden=true
 pad.innerHTML='<div><button>−</button><button>+</button><button style="flex:3">Проверить</button></div><div><button>Сначала</button><button>К показу</button></div>'
 box.append(pad)
 const [minus,plus,check,reset,exit]=pad.querySelectorAll('button')
+const screwBar=document.createElement('div')
+screwBar.className='screwBar';screwBar.hidden=true;screwBar.setAttribute('role','group');screwBar.setAttribute('aria-label','Выбор винта')
+pad.append(screwBar)
+let screwSig=''
 const note=pad.previousElementSibling;if(id==='base')note.textContent=stationCheck?'Для измерения трёх отрезков выберите «Самостоятельно».':'Для измерений на панели выберите «Практика 3D».';const oldNote=note.textContent
 const cal=document.createElement('details')
 cal.hidden=true;cal.className='cal19'
@@ -12046,6 +12073,29 @@ function paint(){
  }else caption.innerHTML='<b>'+(done?'Готово':(h.i+1)+' / '+(steps18[id].length-1))+'</b> '+(h.message||tip[z])
  check.disabled=done||keys||turn||flip;check.textContent=turn||flip?'Поворот…':done?'Готово':keys?'Нажмите клавишу':'Проверить'
  minus.disabled=plus.disabled=done||keys||turn||flip||!h.sel
+ const aimMode=id==='angles'&&keys&&(stationCheck?stationCheck.aim(h):h.seq[0]==='MEAS/ENT')
+ const showScrews=!done&&!keys&&!turn&&!flip&&h.hits.length>0
+ const nextSig=aimMode?'aim':showScrews?h.hits.map(o=>o.n).join(','):''
+ if(nextSig!==screwSig){
+  screwSig=nextSig;screwBar.replaceChildren()
+  if(aimMode){
+   screwBar.setAttribute('aria-label','Наведение марки A')
+   for(const [lbl,name,dx,dy] of [['←','Сместить марку влево',-3,0],['↑','Сместить марку вверх',0,-3],['↓','Сместить марку вниз',0,3],['→','Сместить марку вправо',3,0]]){
+    const b=document.createElement('button');b.type='button';b.textContent=lbl;b.setAttribute('aria-label',name)
+    b.onclick=()=>{h.x=clamp(h.x+dx,38);h.y=clamp(h.y+dy,38);h.message='';paint()}
+    screwBar.append(b)
+   }
+  }else if(showScrews){
+   screwBar.setAttribute('aria-label','Выбор винта')
+   for(const o of h.hits){
+    const b=document.createElement('button');b.type='button';b.textContent='Винт '+o.n;b.dataset.pickScrew=o.n
+    b.onclick=()=>{h.sel=o.n;h.message='';paint()}
+    screwBar.append(b)
+   }
+  }
+ }
+ screwBar.hidden=!nextSig
+ if(showScrews)for(const b of screwBar.children)b.setAttribute('aria-pressed',String(h.sel===b.dataset.pickScrew))
  note.textContent=stationCheck?stationCheck.note(h):done?'Результат учебного сеанса.':keys?'Касайтесь кнопок на модели. Значения учебные.':turn||flip?'Дождитесь окончания поворота.':'Коснитесь отмеченного винта и ведите палец в сторону или по кругу. Для доводки нажимайте − и +. Угол отсчитывается со стороны головки. Ход винта учебный.'
 }
 function move(d){
@@ -12787,10 +12837,21 @@ function measure(){
  if(a.sd<1.5||err*D*a.sd>tol29(p)){out.textContent='Нет сигнала. Совместите перекрестие с центром призмы.';return}
  if(Math.abs(1/s.focus-1/a.sd)*185>1.5){out.textContent='Изображение размыто. Настройте фокус.';return}
  const sign=s.flip?-1:1,az=sight30().az*D,t=sight30().el*D
- let hz=az+D/3600*(sign*s.coll/Math.cos(t)+(s.tx*Math.cos(az)-s.ty*Math.sin(az))*30/16*Math.tan(t))
- let v=t+D/3600*(sign*s.zero+(s.tx*Math.sin(az)+s.ty*Math.cos(az))*30/16)
- let d=a.sd*Math.cos(v),n=s.n+d*Math.cos(hz),e=s.e+d*Math.sin(hz),z=s.ih+a.sd*Math.sin(v)-s.ht
- let item={time:new Date().toLocaleString('ru'),pt:p.name,face:s.flip?'КП':'КЛ',n,e,z,d,sd:a.sd,hz:hz/D,ih:s.ih,ht:s.ht,stN:s.n,stE:s.e,refN:p.n,refE:p.e}
+ const [cBias,moBias]=typeof currentBias==='function'?currentBias(false):[0,0]
+ const [cxBias,cyBias]=typeof currentBias==='function'?currentBias(true):[0,0]
+ const useComp=typeof field==='undefined'||field.comp!==false
+ const tx=useComp?s.tx-cxBias:s.tx,ty=useComp?s.ty-cyBias:s.ty
+ const opts=typeof settingsM3==='function'?settingsM3():{ppm:0,scale:1}
+ const prefs=typeof db!=='undefined'&&db.prefs?db.prefs:{}
+ const kRaw=String(prefs['Поправки|Кривизна и рефракция']||'0.132').replace(',','.')
+ const R=6371000
+ let hz=az+D/3600*(sign*(s.coll-cBias)/Math.cos(t)+(tx*Math.cos(az)-ty*Math.sin(az))*30/16*Math.tan(t))
+ let v=t+D/3600*(sign*(s.zero-moBias)+(tx*Math.sin(az)+ty*Math.cos(az))*30/16)
+ let sd=a.sd*(1+(opts.ppm||0)/1e6)*(opts.scale||1)
+ let hdRaw=sd*Math.cos(v),vdRaw=sd*Math.sin(v)+(kRaw==='ВЫКЛ'?0:(1-Number(kRaw))*hdRaw*hdRaw/(2*R))
+ let d=prefs['Поправки|Поправка уровня моря']==='ВКЛ'?hdRaw*R/(R+(s.z||0)):hdRaw
+ let n=s.n+d*Math.cos(hz),e=s.e+d*Math.sin(hz),z=s.ih+vdRaw-s.ht
+ let item={time:new Date().toLocaleString('ru'),pt:p.name,face:s.flip?'КП':'КЛ',n,e,z,d,sd:Math.hypot(d,vdRaw),hz:hz/D,ih:s.ih,ht:s.ht,stN:s.n,stE:s.e,refN:p.n,refE:p.e}
  if(!window.edgeOn28?.()){if(points===site29)item.scene=stages29[task26][0];project.rows.push(item);last25=item;save()}beep(1180);redraw()
  out.textContent=p.name+' · '+item.face+' · HD '+F(d)+' м · N '+F(n)+' E '+F(e)+' Z '+F(z)+' м · ошибка плана '+Math.round(Math.hypot(n-p.n,e-p.e)*1000)+' мм'
  return {...item,v:90-v/D}
@@ -13923,13 +13984,13 @@ const lessons35=[
  ['Как высоко расположена верхняя марка?','На башню нельзя подняться с отражателем. Сначала определите расстояние до нижней марки. Затем измените только наклон трубы.','Нижняя марка A|Верхняя марка P','Z показывает превышение верхней марки над нижней.'],
  ['Где проходит ось фундамента?','Задайте прямую двумя точками и проверьте, насколько веха P смещена от оси. После измерения P задайте смещение 100 м по каждой оси для следующей точки.','Начало оси A|Конец оси B|Веха P','x отсчитывается вдоль оси, y — поперёк неё.'],
  ['Где точка на фасаде?','По двум нижним маркам постройте вертикальную плоскость стены. Определите положение верхней марки.','Левая марка A|Правая марка B|Верхняя марка P','x показывает смещение вдоль стены, h — превышение.'],
- ['Какова площадь участка?','Сначала измерьте дальность до P, затем наведитесь на угол A.','Ближний левый угол A|Дальний левый B|Дальний правый C|Ближний правый P','Площадь замкнутого контура измеряется в квадратных метрах.'],
+ ['Какова площадь участка?','Обойдите четыре угла участка и измерьте каждую вершину по порядку.','Ближний левый угол A|Дальний левый B|Дальний правый C|Ближний правый P','Площадь замкнутого контура измеряется в квадратных метрах.'],
  ['Где стоит прибор?','Станция пока неизвестна. Измерьте направление и расстояние до A, затем направление на B. Вычислите координаты станции.','Левый пункт A|Правый пункт B','Xs и Ys — координаты вашей станции.'],
  ['Как задать направление на север?','Укажите координаты станции и примите направление на опорную призму за нулевое.','Призма A в рамке','Ориентирование связывает отсчёт на приборе с местной системой координат.'],
  ['Какова отметка станции?','Репер под мостом расположен на известной высоте. Перенесите эту отметку на землю под прибором.','Марка C на опоре','Zs — отметка станции с учётом высоты прибора.'],
  ['Где проходит обочина?','Определите координаты пикета, чтобы нанести край дороги на план.','Веха P справа от дороги','X и Y задают положение на плане, Z — отметку.'],
  ['Совпадает ли точка с проектом?','Введите проектные координаты. Измерьте веху на пересечении осей и проверьте отклонения.','Веха P на красных осях','Чем ближе dx и dy к нулю, тем точнее вынесена точка.'],
- ['Как измерить угол здания?','Зафиксируйте направление на угол, затем измерьте расстояние по соседней марке на стене.','Угол A|Соседняя марка P','Результат объединяет направление первого наблюдения и расстояние второго.'],
+ ['Как измерить угол здания?','Сначала измерьте расстояние до доступной марки P на стене, затем наведитесь на угол A.','Угол A|Соседняя марка P','Результат объединяет расстояние первого измерения и направление второго.'],
  ['Как найти точку на стене?','Задайте плоскость щита измерениями по нижним меткам. Направьте трубу на верхнюю метку.','Слева A|Справа B|Красная метка P','Точка найдена пересечением визирного луча и плоскости щита.'],
  ['Где пересекаются стены?','Определите угол склада по двум точкам на дальней стене и одной на правой. В упражнении стены перпендикулярны.','Дальняя стена A|Дальняя стена B|Правая стена C','Пересечение плоскостей задаёт угол здания.'],
  ['Как найти центр столба?','Внутрь столба нельзя поставить веху. Измерьте переднюю поверхность и наведитесь на правый край на той же высоте.','Лицевая марка A|Правая кромка B','r — радиус опоры. Прибавьте его к расстоянию до передней поверхности, чтобы найти центр.']
