@@ -93,8 +93,8 @@
 #nf #nfStep{flex:2}
 #nfBoard{position:relative;aspect-ratio:116/53;container-type:inline-size;background:linear-gradient(165deg,#777c80,#343639 52%,#202225);border-radius:4% / 9%;box-shadow:0 1px 0 1px #1a1e20,0 5px 0 #292c30,0 9px 14px #14212c40,inset 0 2px 4px #ffffff90}
 #nfBoard.spectra{background:linear-gradient(#f3f2ef,#aeafad);aspect-ratio:116/52}
-#nf #nfGlass,#nf #nfPop{padding:0;background:#101611;border:0;cursor:zoom-in;position:absolute;left:5.17%;width:52.07%;height:50.56%;top:23%;border-radius:.5cqw;overflow:hidden;box-shadow:0 0 0 .22cqw #141810}
-#nf .spectra #nfGlass{left:7.7%;width:52.7%;height:52.2%;top:24.4%}
+#nf #nfGlass,#nf #nfPop{padding:0;background:#101611;border:0;cursor:zoom-in;position:absolute;left:8.45%;width:48.276%;height:52.83%;top:21.89%;border-radius:.5cqw;overflow:hidden;box-shadow:0 0 0 .22cqw #141810}
+#nf .spectra #nfGlass{left:10.69%;width:46.81%;height:52.2%;top:24.4%}
 #nf #nfGlass canvas,#nfPop canvas{cursor:inherit;pointer-events:none}
 #nfDock{position:relative}
 #nf #nfPop{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:100%;height:auto;aspect-ratio:2;z-index:6;border:5px solid #242d30;box-shadow:0 6px 12px #06141b65;cursor:zoom-out}
@@ -139,7 +139,42 @@
 }
 #nf .nfKey::after{margin-left:calc(2 * var(--dx))}
 #nf .nfKey{-webkit-tap-highlight-color:transparent}
-#nf #nfPop canvas{image-rendering:auto}
+#nf #nfPop canvas,#nf #nfGlass canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+
+#nfCase{position:relative;padding:3.3% 4.3%;border-radius:5% / 10%;background:linear-gradient(165deg,#e1e2dd,#aaada9 31%,#999d98 70%,#cececa);box-shadow:inset 1px 2px 4px #fff9,inset -2px -3px 4px #383e4288,0 4px 6px #14212c40}
+#nfCase:has(.spectra){background:linear-gradient(170deg,#faf9ee,#d5d4cb 50%,#bdbdb7)}
+#nfCase:before{content:'';position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(circle at 3.2% 7%,#565c5e 0.95%,#2229 1.15%,#fff8 1.45%,transparent 1.56%),
+ radial-gradient(circle at 96.8% 7%,#565c5e 0.95%,#2229 1.15%,#fff8 1.45%,transparent 1.56%)}
+#nf .nfBolt{position:absolute;width:3.3%;aspect-ratio:1;border-radius:50%;bottom:3.6%;background:linear-gradient(90deg,transparent 43%,#282829 43% 55%,transparent 55%) center/56% 55% no-repeat,linear-gradient(transparent 43%,#242528 43% 55%,transparent 55%) center/56% 55% no-repeat,radial-gradient(circle,#e0dfd9 20%,#969897 52%,#393b38 58%,#525555 65%,#eee 70%);transform:rotate(25deg)}
+#nfBoard{box-shadow:0 1px 1px #fff8,0 -1px 2px #15171790;background:transparent}
+#nfBoard.spectra{background:transparent}
+#nf #nfGlass{box-shadow:inset 0 2px 3px #0006,0 0 0 .19cqw #141810}
+#nf #nfGlass:after{content:'';position:absolute;inset:0;box-shadow:inset 0 .5cqw 1cqw #1218104d;pointer-events:none}
+#nf .nfKey::after{width:3.05cqw;height:2.1cqw}
+#nf .spectra .nfKey::after{width:3.48cqw;height:2.48cqw}
+#nf .nfKey[data-key=PWR]::after{height:3.1cqw;width:3.1cqw}
+#nf .nfKey.down::after{box-shadow:inset 0 .3cqw .38cqw #17171799}
+#nf .nfKey.held::after{outline:.2cqw solid #fff}
+#nf .nfDevice,#nf .nfScope{min-width:0}
+#nf #nfZoom{white-space:nowrap;font-size:13px;padding:7px}
+#nfJob{min-width:0;overflow-wrap:anywhere}
+#nf.zoom .nfDesk{display:flex;flex-direction:column;justify-content:center;max-width:1180px;padding:8px;gap:12px}
+#nf.zoom .nfDevice{width:min(100%,129dvh)}
+#nf.zoom .nfScope{display:none}
+#nf.zoom .nfDesk:has(#nfPop:not([hidden])) .nfScope{display:block;width:min(100%,54dvh)}
+#nf.zoom .nfTurn{display:none}
+@media(max-aspect-ratio:6/5){
+ #nf.zoom .nfDevice{width:100%;overflow-x:auto;scrollbar-width:thin;padding:5px 0}
+ #nf.zoom #nfCase{width:170%;box-sizing:border-box;padding:5.6% 7.3%}
+ #nf.zoom #nfHint{position:sticky;left:0}
+ #nf .nfFooter button{font-size:12px;flex-shrink:0;padding:7px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #nf .nfDevice{width:min(100%,118dvh)}
+ #nf.zoom .nfDesk:has(#nfPop:not([hidden])){display:grid;grid-template-columns:37fr 63fr}
+ #nf.zoom .nfDesk:has(#nfPop:not([hidden])) .nfScope{width:100%}
+}
 </style>
 <dialog id="nf" aria-label="Измерения">
  <div class="nfBar"><button id="nfBack">‹ К прибору</button><strong id="nfTitle"></strong><button id="nfExpand" aria-expanded="false">Экран +</button></div>
@@ -150,19 +185,19 @@
    <div class="nfTurn"><button data-turn="-1,0" aria-label="Влево">◀</button><button data-turn="0,-1" aria-label="Выше">▲</button><button id="nfStep">Шаг 1°</button><button data-turn="0,1" aria-label="Ниже">▼</button><button data-turn="1,0" aria-label="Вправо">▶</button></div>
   </section>
   <section class="nfDevice">
-   <div id="nfBoard"><canvas id="nfPlate" aria-hidden="true"></canvas><button id="nfGlass" aria-label="Увеличить дисплей"><canvas id="nfLcd" role="img" width="640" height="320"></canvas></button></div>
-   <div id="nfHint" role="status"></div>
+   <div id="nfCase"><div id="nfBoard"><canvas id="nfPlate" aria-hidden="true"></canvas><button id="nfGlass" aria-label="Увеличить дисплей"><canvas id="nfLcd" role="img" width="640" height="320"></canvas></button></div>
+   </div><div id="nfHint" role="status"></div>
   </section>
  </div>
- <div class="nfFooter"><b id="nfJob"></b><button id="nfHelp">Как работать</button></div>
+ <div class="nfFooter"><b id="nfJob"></b><button id="nfZoom" aria-pressed="false">Клавиши +</button><button id="nfHelp">Как работать</button></div>
  <input id="nfFile" type="file" accept=".txt,.csv,.tsv,.xyz,.json" hidden>
  <dialog id="nfGuide"><button id="nfDone">Закрыть</button><h2>Первые измерения</h2>
  <p>Нажмите красную PWR. После заставки проверьте пузырёк и нажмите ESC. Если есть наклон, вернитесь к модели и поверните подъёмные винты.</p>
  <p>Ведите по виду из трубы, чтобы совместить перекрестие с центром марки. Нажмите ×1 для увеличения. Стрелки под видом доводят направление, кнопка «Шаг» меняет точность.</p>
  <p><b>MSR1</b> измеряет до отражателя, <b>MSR2</b> работает без призмы. Нажмите <b>DSP</b> для следующей страницы, <b>REC/ENT</b> для записи. Подписи нижней строки экрана относятся к четырём белым клавишам под ним.</p>
  <p>Клавиша <b>7</b> открывает установку станции, <b>8</b> — разбивку, <b>9</b> — смещения. Программы находятся на <b>4</b>, координаты — на <b>6</b>, уровень — на <b>0</b>, высота цели — на <b>HOT</b>. Удерживайте клавишу одну секунду для её настроек.</p>
- <p>Углы вводите в формате ГГГ.ММСС. В текстовых полях MODE переключает цифры и буквы. LEFT стирает знак. Для отрицательного числа нажмите HOT дважды в начале ввода.</p>
- <h3>Учебная площадка</h3><p>Вид из трубы показывает учебные марки. Дальность измеряется до центра марки. Исходная отметка станции 100 м, высота прибора и призмы 1,5 м. Фон сам по себе не является целью.</p><div id="nfTargets"></div>
+ <p>Углы вводите в формате ГГГ.ММСС. В текстовых полях MODE переключает цифры и буквы. Стрелка влево переводит курсор в конец выделенного поля, затем стирает знак. ESC очищает ввод, повторное нажатие возвращает назад. Для отрицательного числа нажмите HOT дважды в начале ввода.</p>
+ <p>Профиль видео использует USR1 для примечаний и USR2 для цели. Заводские назначения можно выбрать в меню «Клавиши» → USR. Для непрерывного измерения задайте усреднение 0. Остановите его клавишей MSR или ESC.</p><h3>Учебная площадка</h3><p>Вид из трубы показывает учебные марки. Дальность измеряется до центра марки. Исходная отметка станции 100 м, высота прибора и призмы 1,5 м. Фон сам по себе не является целью.</p><div id="nfTargets"></div>
  <p>Проекты сохраняются отдельно для каждого прибора в этом браузере. Для обмена используйте МЕНЮ → Связь или установите флешку на 3D-модели. Файлы координат содержат номер, X, Y, Z и код.</p>
  </dialog>
 </dialog>
@@ -290,7 +325,20 @@ function buildPanel(parent){
  const keyMat=[0x272b30,0xf5c222,0xf5f2e3,0x39b6d2,0xdf3124].map(c=>material(c,.47))
  const cap=new T.ExtrudeGeometry(shape(3.43,2.38,.55),{depth:.82,bevelSegments:4,bevelThickness:.43,bevelSize:.43,curveSegments:5})
  const power=new T.CylinderGeometry(1.95,2.18,1.52,40).rotateX(Math.PI/2)
+ function lightSymbol(x,y){
+  ctx.save();ctx.strokeStyle=ctx.fillStyle=ink;ctx.lineWidth=.19
+  for(const a of [-1.4,1.4]){
+   ctx.beginPath();ctx.arc(x+a,y,.76,0,Math.PI*2);a>0?ctx.fill():ctx.stroke()
+   for(let j=0;j<8;j++){const t=j*Math.PI/4,b=Math.cos(t),c=Math.sin(t);ctx.beginPath();ctx.moveTo(x+a+.91*b,y+.91*c);ctx.lineTo(x+a+1.24*b,y+1.24*c);ctx.stroke()}
+  }
+  ctx.restore()
+ }
+ function bubbleSymbol(x,y){
+  ctx.save();ctx.strokeStyle=blue;ctx.lineWidth=.19;ctx.strokeRect(x,y,4.35,1.96)
+  ctx.beginPath();ctx.moveTo(x+.34,y+.28);ctx.quadraticCurveTo(x+.76,y+1.31,x+1.42,y+1.31);ctx.lineTo(x+2.93,y+1.31);ctx.quadraticCurveTo(x+3.68,y+1.31,x+4.01,y+.28);ctx.stroke();ctx.restore()
+ }
  function key(label,x,y,id=0){
+  if(id===4)rounded(x,y,7.15,3.8,.85,'#aaa99e')
   rounded(x,y,5.21,3.8,1.08,'#63645f')
   rounded(x,y,4.8,3.55,.97,'#181b1e')
   const k=put(id===4?power:cap,keyMat[id],x-58,26-y,id===4?1.13:.66,label)
@@ -298,40 +346,41 @@ function buildPanel(parent){
  }
  for(const [x,label,id] of [[79.1,'MODE',3],[87.9,'MENU',0],[96.7,'Свет',0],[106.7,'PWR',4]]){
   if(id===4)text('⏻',x,3.7,3.25)
-  else if(x===96.7){text('☼',x-1.1,3.85,3.1);text('●',x+1.35,3.9,1.7)}
+  else if(x===96.7)lightSymbol(x,3.12)
   else text(label,x,3.8,2.26)
   key(label,x,6.6,id)
  }
  const nums=['7','8','9','4','5','6','1','2','3','','0','.']
- const names=['STN','S-O','O/S','PRG','','DAT','USR','USR','COD','','␣','HOT']
- const alpha=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','*/','−+']
+ const names=['STN','S-O','O/S','PRG','','DAT','USR','USR','COD','','','HOT']
+ const alpha=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','*/=','·−+']
  for(let i=0;i<12;i++){
   if(i===9)continue
-  const x=81.25+(i%3)*12.6,y=12.9+Math.floor(i/3)*7.64
+  const x=81.25+(i%3)*12.6,y=13.05+Math.floor(i/3)*7.91
   rounded(x,y,11.72,6.91,1.33,null,blue,.36)
+  if(i===10)bubbleSymbol(x-5,y-2.67)
   text(names[i],x-2.37,y-1.56,2.22,blue)
-  text(alpha[i],x+3.33,y-1.43,1.4,blue)
+  text(alpha[i],x+3.31,y-1.43,1.49,ink)
   text(nums[i],x-3.72,y+1.26,2.48,ink)
   key(nums[i],x+.72,y+1.58)
  }
- for(const [label,x,y,a] of [['UP',82.5,38.5,0],['LEFT',74,45.55,-Math.PI/2],['DOWN',82.5,45.55,Math.PI],['RIGHT',91,45.55,Math.PI/2]]){
-  ctx.save();ctx.translate(x,y-1.8);ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-3.3);ctx.lineTo(3.4,2.5);ctx.lineTo(-3.4,2.5);ctx.closePath();ctx.fillStyle=blue;ctx.fill();ctx.restore();key(label,x,y)
+ for(const [label,x,y,a] of [['UP',82.5,39.2,0],['LEFT',74,46.75,-Math.PI/2],['DOWN',82.5,46.75,Math.PI],['RIGHT',91,46.75,Math.PI/2]]){
+  ctx.save();ctx.translate(x,y-1.8);ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-3.3);ctx.lineTo(3.4,2.5);ctx.lineTo(-3.4,2.5);ctx.closePath();ctx.fillStyle=blue;ctx.fill();ctx.restore();if(label==='LEFT')text('BS',x+.24,y-2.43,1.47,'white');key(label,x,y)
  }
  for(const [x,label] of [[9.45,'ESC'],[24.45,'MSR1'],[37.95,'MSR2'],[51.45,'DSP'],[64.95,'ANG'],[105,'REC/ENT']]){
   const yellow=label==='ESC'||label==='REC/ENT'
-  if(yellow)rounded(x,44.88,label==='ESC'?11.35:13.12,8.85,1.55,'#acafa9',ink,.39)
-  text(label,x,42.59,yellow?2.16:2.48)
-  key(label,x,46.2,yellow?1:2)
+  if(yellow)rounded(x,45.42,label==='ESC'?11.35:13.12,8.85,1.55,'#acafa9',ink,.39)
+  text(label,x,42.94,yellow?2.16:2.48)
+  key(label,x,47,yellow?1:2)
  }
- rounded(39.55,26.24,62.76,28.76,1.32,'#676b60','#eae9de',.45)
- rounded(39.55,26.24,62.2,28.24,1.2,'#282e24')
+ rounded(39.55,26.24,56.42,28.76,1.32,'#676b60','#eae9de',.45)
+ rounded(39.55,26.24,55.75,28.24,1.2,'#282e24')
  const face=new T.ShapeGeometry(shape(116,52,4.2),10)
  const uv=face.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/116+.5,uv.getY(i)/52+.5)
  put(face,new T.MeshStandardMaterial({map:print,roughness:.58}),0,-.8,.12,'Маркировка')
  for(const o of g.children)if(o.userData.key)o.position.y-=.8
  const [lcd,display]=texture(512,256)
- const lm=put(new T.PlaneGeometry(61.15,27.15),new T.MeshStandardMaterial({map:display,roughness:.39}),-18.45,-1.04,.18,'Экран')
+ const lm=put(new T.PlaneGeometry(54.3,27.15),new T.MeshStandardMaterial({map:display,roughness:.39}),-18.45,-1.04,.18,'Экран')
  lm.userData.lcd=true
  for(const o of g.children){
   if(o.userData.key)o.userData.restZ=o.position.z
@@ -1481,11 +1530,19 @@ function startStation(nikon){
  }
  const unit=()=>cfg.unit==='ft'?1/.3048:1,dist=x=>x==null?'----':fmt(x*unit(),cfg.precision)
  const fresh=(name)=>({name,created:new Date().toLocaleDateString('ru'),next:1,pts:[],raw:[],station:{id:'ST',x:0,y:0,z:100,hi:1.5,zero:0}})
- const defaults={ht:1.5,code:'',temperature:20,pressure:760,comp:'XY',angular:'ГМС',unit:'м',precision:3,contrast:6,owner:'',auto:'Нет',sound:true,pointer:false,laser:false,dat:1,user:['Прим','Цель'],quick:['P1','311','784-2','358','OZERO','ROAD','TREE','WALL','ST','POLE'],pages:[['ГК','ВК','SD'],['ГК','VD','HD'],['X','Y','Z'],['ГК','ВК','HD']],profiles:[{target:'Призма',constant:0,avg:1,mode:'Точн.',record:'Изм'},{target:'Н-Призм',constant:0,avg:1,mode:'Точн.',record:'Изм'}],targets:[[18,1.52],[0,1],[-18,1],[0,0],[0,0]],axis:'Зенит',horizontal:'Прав',scale:1,offset:0,vCorr:0,haCorr:0,az:'Север',order:'XYZ',serial:'9600',record:'RAW+XYZ',confirm:'Да',start:'ЭКР',time:0}
+ const defaults={ht:1.5,code:'',temperature:20,pressure:760,comp:'XY',angular:'ГМС',unit:'м',precision:3,contrast:6,owner:'',auto:'Нет',sound:true,pointer:false,laser:false,dat:1,user:['Прим','Цель'],quick:['P1','311','784-2','358','OZERO','ROAD','TREE','WALL','ST','POLE'],pages:[['ГК','ВК','SD'],['ГК','VD','HD'],['X','Y','Z'],['ГК','ВК','HD']],profiles:[{target:'Призма',constant:0,avg:1,mode:'Точн.',record:'Изм'},{target:'Н-Призм',constant:0,avg:1,mode:'Точн.',record:'Изм'}],targets:[[18,1.52],[0,1],[-18,1],[0,0],[0,0]],axis:'Зенит',horizontal:'Прав',scale:1,offset:0,vCorr:0,haCorr:0,az:'Север',order:'XYZ',port:'RS-232C',serial:'9600',record:'RAW+XYZ',confirm:'Да',start:'ЭКР',time:0}
  let db={jobs:[fresh('TRAIN')],current:0,cfg:defaults},warning=''
  try{const saved=JSON.parse(localStorage.getItem(storeKey));if(saved?.jobs?.[saved.current])db={...saved,cfg:{...defaults,...saved.cfg}}}catch{}
  const cfg=db.cfg,J=()=>db.jobs[db.current],ST=()=>J().station,now=()=>new Date(Date.now()+cfg.time)
- function persist(){try{localStorage.setItem(storeKey,JSON.stringify(db))}catch{warning='Память браузера недоступна. Выгрузите точки в файл.'}}
+ const menuIndex=new Map()
+ const corrections=['scale','offset','atmos','atmosChoice','az','order']
+ function keepSettings(){J().settings=Object.fromEntries(corrections.map(k=>[k,cfg[k]??defaults[k]??(k==='atmos'?false:'Нет')]))}
+ function remember(type,value){
+  if(value==null||value==='')return
+  const history=J().history??={}
+  history[type]=[String(value),...(history[type]||[]).filter(s=>s!==String(value))].slice(0,20)
+ }
+ function persist(){keepSettings();try{localStorage.setItem(storeKey,JSON.stringify(db))}catch{warning='Память браузера недоступна. Выгрузите точки в файл.'}}
  let ui={type:'off'},sample=null,heldAngle=null,operation=0,autoTimer,bootTimer,profile=0
  const over=()=>cfg.comp!=='Выкл'&&tilt().slice(0,cfg.comp==='X'?1:2).some(x=>Math.abs(x)>210)
  const overflow=nikon?'OVER':'ЧРЕЗМ'
@@ -1514,25 +1571,49 @@ function startStation(nikon){
  }
  function ask(title,msg,yes,no=home){set({type:'text',title,lines:[msg,'','ENT   Да','ESC   Нет'],hint:'Подтвердите действие или вернитесь клавишей ESC.',back:no,key:k=>{if(k==='ENT')yes()}})}
  function menu(title,items,choose,back=home,idx=0,opt={}){
+  const saved=['Уст. СТН','Разбив.','Смещ.','Программы','МЕНЮ','Устан.','Кл.HOT','Задачи','Быстр.кл','Вид/Ред','Связь'].includes(title)
+  if(saved)idx=menuIndex.get(title)??idx
   const u={type:'menu',title,items,idx:Math.max(0,Math.min(idx,items.length-1)),back,...opt}
   u.key=k=>{
    if(u.soft?.[k])return u.soft[k](u.idx)
    if(['UP','DOWN','LEFT','RIGHT'].includes(k)){
+    const vertical=k==='UP'||k==='DOWN'
+    if((u.plain&&!u.quick&&!vertical)||(title==='Уст. СТН'&&vertical)){
+     const step=k==='UP'||k==='LEFT'?-5:5
+     if(step>0&&Math.floor(u.idx/5)<Math.floor((items.length-1)/5))u.idx=Math.min(items.length-1,u.idx+5)
+     if(step<0&&u.idx>=5)u.idx-=5
+     return sync()
+    }
     const d=k==='UP'?-1:k==='DOWN'?1:(k==='LEFT'?-1:1)*(u.columns?5:1)
     u.idx=u.columns&&Math.abs(d)===5?(u.idx>=5?u.idx-5:Math.min(items.length-1,u.idx+5)):(u.idx+d+items.length)%items.length
    }else if(!u.plain&&/^[1-9]$/.test(k)&&+k<=items.length)u.idx=+k-1
    else if(k!=='ENT')return
-   if(k==='ENT'||/^\d$/.test(k))return choose(u.idx,()=>set(u))
+   if(k==='ENT'||/^\d$/.test(k)){if(saved)menuIndex.set(title,u.idx);return choose(u.idx,()=>set(u))}
    sync()
   }
   set(u)
  }
  function form(title,rows,done,back=home,help=''){
   const u={type:'form',title,rows,idx:0,back,vals:rows.map(r=>String(r[1]??'')),fresh:true,alpha:false,last:0}
-  const keys=[' */=0','PQRS1','TUV2','WXYZ3','GHI4','JKL5','MNO6','7','ABC8','DEF9']
-  function change(n){u.idx=(u.idx+n+rows.length)%rows.length;u.fresh=true;u.last=0;u.alpha=false;u.err=''}
+  const keys=['*/= 0','PQRS1','TUV2','WXYZ3','GHI4','JKL5','MNO6','7','ABC8','DEF9']
+  function change(n){u.cursor=null;u.idx=(u.idx+n+rows.length)%rows.length;u.fresh=true;u.last=0;u.alpha=false;u.err=''}
+  function category(name,kind){return name==='CD'?'code':name==='HT'?'ht':name==='Прим'?'note':kind==='id'&&['ТЧ','ST','Т','ЗТ'].includes(name)?'point':''}
+  function picker(group,stack,prefix=''){
+   const i=u.idx
+   const values=stack?(J().history?.[group]||[]):group==='code'?[...(J().codes||[]),...J().pts.map(p=>p.code),...cfg.quick]:J().pts.map(p=>p.id)
+   const arr=[...new Set(values.filter(Boolean).map(String))].filter(v=>v.startsWith(prefix))
+   const ret=()=>set(u)
+   if(!arr.length)return info(stack?'Стек':'Спис',['Нет записей'],ret)
+   menu(stack?'Стек':'Спис',arr,j=>{u.vals[i]=arr[j];u.cursor=null;u.fresh=true;ret()},ret,0,{plain:true})
+  }
+  u.group=()=>category(rows[u.idx][0],rows[u.idx][2])
   u.key=k=>{
    const i=u.idx,[label,init,kind]=rows[i];let v=u.vals[i];u.err=''
+   const group=u.group()
+   if(group&&k==='ANG')return picker(group,true)
+   if(group==='code'&&title==='Код'&&k==='MSR1')return quick()
+   if((group==='code'||group==='point')&&k==='DSP')return picker(group,false)
+   if(k==='ENT'&&['code','point'].includes(group)&&v.endsWith('*'))return picker(group,false,v.slice(0,-1))
    if(k==='UP'||k==='DOWN'){change(k==='UP'?-1:1)}
    else if(k==='ENT'){
     if(i<rows.length-1)change(1)
@@ -1541,6 +1622,7 @@ function startStation(nikon){
      for(let j=0;j<rows.length;j++){
       const s=u.vals[j].trim(),t=rows[j][2]
       let val=s
+      if(t==='optional'&&!s){vals.push(null);continue}
       if(!['text','id'].includes(t)&&!Array.isArray(t)){
        val=Number(s)
        if(t==='angle'){
@@ -1555,15 +1637,22 @@ function startStation(nikon){
       if(val===null||t==='id'&&!s){u.idx=j;u.fresh=true;u.err='Проверьте поле '+rows[j][0];sync();return}
       vals.push(val)
      }
-     return done(vals,()=>set(u))
+     rows.forEach(([n,,t],j)=>{const group=category(n,t);if(group)remember(group,u.vals[j])})
+     persist();return done(vals,()=>set(u))
     }
    }else if(Array.isArray(kind)){
     if(k==='LEFT'||k==='RIGHT')u.vals[i]=kind[(kind.indexOf(v)+(k==='LEFT'?-1:1)+kind.length)%kind.length]
    }else if(k==='MODE'&&(kind==='id'||kind==='text')){u.alpha=!u.alpha;u.last=0}
-   else if(k==='LEFT'){u.vals[i]=v.slice(0,-1);u.fresh=false;u.last=0}
-   else if(k==='RIGHT'){u.fresh=false;u.last=0}
+   else if(k==='LEFT'){
+    if(!u.fresh){const c=u.cursor??v.length;if(c>0){u.vals[i]=v.slice(0,c-1)+v.slice(c);u.cursor=c-1}}
+    else u.cursor=v.length
+    u.fresh=false;u.last=0
+   }
+   else if(k==='RIGHT'){u.cursor=u.fresh?0:Math.min(v.length,(u.cursor??v.length)+1);u.fresh=false;u.last=0}
    else if(/^[0-9.]$/.test(k)){
-    if(u.fresh)v=''
+    if(u.fresh){v='';u.cursor=null}
+    const pos=u.cursor??v.length,orig=v
+    v=v.slice(0,pos)
     u.fresh=false
     if(u.alpha){
      const letters=keys[+k]||'.-+',next=performance.now()
@@ -1572,7 +1661,9 @@ function startStation(nikon){
     }else if(k!=='.')v+=k
     else if(v==='0.')v='-'
     else if(!v.includes('.'))v+=(v===''||v==='-'?'0':'')+'.'
-    u.vals[i]=v.slice(0,kind==='text'?28:14)
+    const max=title==='Созд. проект'?8:group==='code'?16:group==='note'?50:kind==='id'?(nikon?16:20):kind==='text'?28:14
+    u.vals[i]=(v+orig.slice(Math.max(pos,v.length))).slice(0,max)
+    u.cursor=Math.min(max,v.length)
    }else if(k==='DSP'&&kind==='id'&&J().pts.length){
     return listPoints(p=>{u.vals[i]=p.id;u.fresh=true;set(u)},()=>set(u))
    }else return
@@ -1719,48 +1810,115 @@ function startStation(nikon){
  }
 
 
- const glyphs={...{"0": [126, 161, 153, 133, 126], "1": [0, 130, 255, 128, 0], "2": [130, 193, 161, 153, 134], "3": [65, 129, 133, 155, 97], "4": [56, 36, 34, 255, 32], "5": [71, 133, 133, 133, 121], "6": [124, 154, 153, 153, 96], "7": [1, 225, 25, 5, 3], "8": [102, 153, 153, 153, 102], "9": [6, 153, 153, 89, 62], "A": [248, 38, 33, 38, 248], "B": [255, 153, 153, 153, 102], "C": [126, 129, 129, 129, 66], "D": [255, 129, 129, 66, 60], "E": [255, 153, 153, 153, 129], "F": [255, 25, 25, 25, 1], "G": [126, 129, 153, 153, 250], "H": [255, 24, 24, 24, 255], "I": [0, 129, 255, 129, 0], "J": [64, 128, 129, 127, 1], "K": [255, 24, 36, 66, 129], "L": [255, 128, 128, 128, 128], "M": [255, 2, 12, 2, 255], "N": [255, 4, 24, 32, 255], "O": [126, 129, 129, 129, 126], "P": [255, 9, 9, 9, 6], "Q": [126, 129, 161, 65, 190], "R": [255, 25, 57, 89, 134], "S": [134, 153, 153, 153, 97], "T": [1, 1, 255, 1, 1], "U": [127, 128, 128, 128, 127], "V": [63, 64, 128, 64, 63], "W": [127, 128, 120, 128, 127], "X": [195, 36, 24, 36, 195], "Y": [7, 24, 224, 24, 7], "Z": [193, 161, 153, 133, 131], "a": [64, 180, 180, 180, 248], "b": [255, 136, 132, 132, 120], "c": [120, 132, 132, 132, 64], "d": [120, 132, 132, 136, 255], "e": [120, 180, 180, 180, 56], "f": [8, 254, 9, 1, 2], "g": [12, 178, 178, 178, 126], "h": [255, 8, 4, 4, 248], "i": [0, 132, 253, 128, 0], "j": [64, 128, 132, 125, 0], "k": [255, 48, 72, 132, 0], "l": [0, 129, 255, 128, 0], "m": [252, 4, 56, 4, 248], "n": [252, 8, 4, 4, 248], "o": [120, 132, 132, 132, 120], "p": [252, 52, 52, 52, 8], "q": [8, 52, 52, 56, 252], "r": [252, 8, 4, 4, 8], "s": [136, 180, 180, 180, 64], "t": [4, 127, 132, 128, 64], "u": [124, 128, 128, 64, 252], "v": [60, 64, 128, 64, 60], "w": [124, 128, 112, 128, 124], "x": [132, 72, 48, 72, 132], "y": [12, 176, 176, 176, 124], "z": [132, 196, 180, 140, 132], "\u0411": [255, 153, 153, 153, 97], "\u0413": [255, 1, 1, 1, 1], "\u0414": [192, 126, 65, 65, 255], "\u0416": [231, 36, 255, 36, 231], "\u0417": [66, 137, 137, 137, 118], "\u0418": [255, 64, 48, 8, 255], "\u0419": [254, 65, 34, 25, 254], "\u041b": [128, 126, 1, 1, 255], "\u041f": [255, 1, 1, 1, 255], "\u0423": [15, 144, 144, 80, 63], "\u0424": [60, 66, 255, 66, 60], "\u0426": [127, 64, 64, 127, 192], "\u0427": [7, 24, 24, 24, 255], "\u0428": [255, 128, 255, 128, 255], "\u0429": [127, 64, 127, 64, 255], "\u042a": [1, 255, 152, 152, 96], "\u042b": [255, 152, 96, 0, 255], "\u042c": [255, 152, 152, 152, 96], "\u042d": [66, 129, 153, 153, 126], "\u042e": [255, 24, 126, 129, 126], "\u042f": [134, 25, 25, 25, 255], "\u0431": [124, 138, 137, 137, 114], "\u0432": [252, 148, 148, 148, 104], "\u0433": [252, 4, 4, 4, 4], "\u0434": [384, 248, 132, 252, 384], "\u0436": [204, 48, 252, 48, 204], "\u0437": [72, 132, 180, 180, 72], "\u0438": [252, 64, 32, 16, 252], "\u0439": [252, 66, 49, 10, 252], "\u043a": [252, 32, 48, 72, 132], "\u043b": [128, 124, 4, 4, 252], "\u043c": [252, 8, 48, 8, 252], "\u043d": [252, 32, 32, 32, 252], "\u043f": [252, 4, 4, 4, 252], "\u0442": [4, 4, 252, 4, 4], "\u0444": [56, 68, 254, 68, 56], "\u0446": [124, 64, 64, 124, 192], "\u0447": [28, 32, 32, 16, 252], "\u0448": [252, 128, 252, 128, 252], "\u0449": [124, 64, 124, 64, 252], "\u044a": [4, 252, 144, 144, 96], "\u044b": [252, 144, 96, 0, 252], "\u044c": [252, 144, 144, 144, 96], "\u044d": [72, 132, 180, 180, 120], "\u044e": [252, 48, 120, 132, 120], "\u044f": [136, 52, 52, 52, 252], "\u0410": [248, 38, 33, 38, 248], "\u0412": [255, 137, 137, 137, 118], "\u0415": [255, 137, 137, 137, 129], "\u0401": [254, 147, 146, 147, 130], "\u041a": [255, 24, 36, 66, 129], "\u041c": [255, 2, 12, 2, 255], "\u041d": [255, 16, 16, 16, 255], "\u041e": [126, 129, 129, 129, 126], "\u0420": [255, 9, 9, 9, 6], "\u0421": [126, 129, 129, 129, 66], "\u0422": [1, 1, 255, 1, 1], "\u0425": [195, 36, 24, 36, 195], "\u0430": [96, 148, 148, 84, 248], "\u0435": [120, 148, 148, 148, 88], "\u0451": [120, 149, 148, 149, 88], "\u043e": [120, 132, 132, 132, 120], "\u0440": [252, 36, 36, 36, 24], "\u0441": [120, 132, 132, 132, 72], "\u0443": [28, 160, 160, 160, 124], "\u0445": [132, 72, 48, 72, 132], " ": [0, 0, 0, 0, 0], ".": [0, 192, 192, 0, 0], ",": [0, 64, 32, 0, 0], ":": [0, 54, 54, 0, 0], ";": [0, 86, 54, 0, 0], "!": [0, 0, 95, 0, 0], "?": [2, 1, 81, 9, 6], "+": [8, 8, 62, 8, 8], "-": [8, 8, 8, 8, 8], "=": [20, 20, 20, 20, 20], "/": [32, 16, 8, 4, 2], "\u00b0": [6, 9, 9, 6, 0], "\u2032": [0, 4, 3, 0, 0], "\u2033": [4, 3, 0, 4, 3], "(": [0, 28, 34, 65, 0], ")": [0, 65, 34, 28, 0], "[": [0, 127, 65, 65, 0], "]": [0, 65, 65, 127, 0], "%": [35, 16, 8, 4, 98], "<": [8, 20, 34, 65, 0], ">": [0, 65, 34, 20, 8], "_": [64, 64, 64, 64, 64], "\u2191": [4, 2, 127, 2, 4], "\u2193": [16, 32, 127, 32, 16], "\u2192": [8, 8, 42, 28, 8], "\u2190": [8, 28, 42, 8, 8], "\u2195": [20, 34, 127, 34, 20], "\u2194": [8, 28, 8, 28, 8], "\u25ba": [127, 62, 28, 8, 0], "\u25e2": [64, 96, 112, 120, 124], "\u00b1": [136, 136, 190, 136, 136], "\u0394": [128, 124, 67, 124, 128], "\u2212": [8, 8, 8, 8, 8], "\u2726": [8, 28, 62, 28, 8], "\u00b7": [0, 8, 8, 0, 0], "\u00d7": [34, 20, 8, 20, 34], "\u2514": [63, 32, 32, 32, 32], "\u2500": [8, 8, 8, 8, 8], "\u2713": [16, 32, 16, 8, 4], "\u2666": [8, 28, 62, 28, 8], "\u25c6": [8, 28, 62, 28, 8]},'#':[36,126,36,126,36],'‹':[0,16,40,68,0],'›':[0,68,40,16,0],'●':[56,124,124,124,56],'²':[0,18,25,22,0],'Σ':[129,195,165,153,129]}
+ /* Logical 128x64 monochrome LCD. Every pixel is an integer cell; text is never compressed.
+    Glyph cells: small 5x8 (pitch 6), tall 7x10 (pitch 8) for measurement values. */
+ const LW=128,LH=64
+ const glyphs={...{"0": [126, 161, 153, 133, 126], "1": [0, 130, 255, 128, 0], "2": [130, 193, 161, 153, 134], "3": [65, 129, 133, 155, 97], "4": [56, 36, 34, 255, 32], "5": [71, 133, 133, 133, 121], "6": [124, 154, 153, 153, 96], "7": [1, 225, 25, 5, 3], "8": [102, 153, 153, 153, 102], "9": [6, 153, 153, 89, 62], "A": [248, 38, 33, 38, 248], "B": [255, 153, 153, 153, 102], "C": [126, 129, 129, 129, 66], "D": [255, 129, 129, 66, 60], "E": [255, 153, 153, 153, 129], "F": [255, 25, 25, 25, 1], "G": [126, 129, 153, 153, 250], "H": [255, 24, 24, 24, 255], "I": [0, 129, 255, 129, 0], "J": [64, 128, 129, 127, 1], "K": [255, 24, 36, 66, 129], "L": [255, 128, 128, 128, 128], "M": [255, 2, 12, 2, 255], "N": [255, 4, 24, 32, 255], "O": [126, 129, 129, 129, 126], "P": [255, 9, 9, 9, 6], "Q": [126, 129, 161, 65, 190], "R": [255, 25, 57, 89, 134], "S": [134, 153, 153, 153, 97], "T": [1, 1, 255, 1, 1], "U": [127, 128, 128, 128, 127], "V": [63, 64, 128, 64, 63], "W": [127, 128, 120, 128, 127], "X": [195, 36, 24, 36, 195], "Y": [7, 24, 224, 24, 7], "Z": [193, 161, 153, 133, 131], "a": [64, 180, 180, 180, 248], "b": [255, 136, 132, 132, 120], "c": [120, 132, 132, 132, 64], "d": [120, 132, 132, 136, 255], "e": [120, 180, 180, 180, 56], "f": [8, 254, 9, 1, 2], "g": [12, 178, 178, 178, 126], "h": [255, 8, 4, 4, 248], "i": [0, 132, 253, 128, 0], "j": [64, 128, 132, 125, 0], "k": [255, 48, 72, 132, 0], "l": [0, 129, 255, 128, 0], "m": [252, 4, 56, 4, 248], "n": [252, 8, 4, 4, 248], "o": [120, 132, 132, 132, 120], "p": [252, 52, 52, 52, 8], "q": [8, 52, 52, 56, 252], "r": [252, 8, 4, 4, 8], "s": [136, 180, 180, 180, 64], "t": [4, 127, 132, 128, 64], "u": [124, 128, 128, 64, 252], "v": [60, 64, 128, 64, 60], "w": [124, 128, 112, 128, 124], "x": [132, 72, 48, 72, 132], "y": [12, 176, 176, 176, 124], "z": [132, 196, 180, 140, 132], "\u0411": [255, 153, 153, 153, 97], "\u0413": [255, 1, 1, 1, 1], "\u0414": [192, 126, 65, 65, 255], "\u0416": [231, 36, 255, 36, 231], "\u0417": [66, 137, 137, 137, 118], "\u0418": [255, 64, 48, 8, 255], "\u0419": [254, 65, 34, 25, 254], "\u041b": [128, 126, 1, 1, 255], "\u041f": [255, 1, 1, 1, 255], "\u0423": [15, 144, 144, 80, 63], "\u0424": [60, 66, 255, 66, 60], "\u0426": [127, 64, 64, 127, 192], "\u0427": [7, 24, 24, 24, 255], "\u0428": [255, 128, 255, 128, 255], "\u0429": [127, 64, 127, 64, 255], "\u042a": [1, 255, 152, 152, 96], "\u042b": [255, 152, 96, 0, 255], "\u042c": [255, 152, 152, 152, 96], "\u042d": [66, 129, 153, 153, 126], "\u042e": [255, 24, 126, 129, 126], "\u042f": [134, 25, 25, 25, 255], "\u0431": [124, 138, 137, 137, 114], "\u0432": [252, 148, 148, 148, 104], "\u0433": [252, 4, 4, 4, 4], "\u0434": [384, 248, 132, 252, 384], "\u0436": [204, 48, 252, 48, 204], "\u0437": [72, 132, 180, 180, 72], "\u0438": [252, 64, 32, 16, 252], "\u0439": [252, 66, 49, 10, 252], "\u043a": [252, 32, 48, 72, 132], "\u043b": [128, 124, 4, 4, 252], "\u043c": [252, 8, 48, 8, 252], "\u043d": [252, 32, 32, 32, 252], "\u043f": [252, 4, 4, 4, 252], "\u0442": [4, 4, 252, 4, 4], "\u0444": [56, 68, 254, 68, 56], "\u0446": [124, 64, 64, 124, 192], "\u0447": [28, 32, 32, 16, 252], "\u0448": [252, 128, 252, 128, 252], "\u0449": [124, 64, 124, 64, 252], "\u044a": [4, 252, 144, 144, 96], "\u044b": [252, 144, 96, 0, 252], "\u044c": [252, 144, 144, 144, 96], "\u044d": [72, 132, 180, 180, 120], "\u044e": [252, 48, 120, 132, 120], "\u044f": [136, 52, 52, 52, 252], "\u0410": [248, 38, 33, 38, 248], "\u0412": [255, 137, 137, 137, 118], "\u0415": [255, 137, 137, 137, 129], "\u0401": [254, 147, 146, 147, 130], "\u041a": [255, 24, 36, 66, 129], "\u041c": [255, 2, 12, 2, 255], "\u041d": [255, 16, 16, 16, 255], "\u041e": [126, 129, 129, 129, 126], "\u0420": [255, 9, 9, 9, 6], "\u0421": [126, 129, 129, 129, 66], "\u0422": [1, 1, 255, 1, 1], "\u0425": [195, 36, 24, 36, 195], "\u0430": [96, 148, 148, 84, 248], "\u0435": [120, 148, 148, 148, 88], "\u0451": [120, 149, 148, 149, 88], "\u043e": [120, 132, 132, 132, 120], "\u0440": [252, 36, 36, 36, 24], "\u0441": [120, 132, 132, 132, 72], "\u0443": [28, 160, 160, 160, 124], "\u0445": [132, 72, 48, 72, 132], " ": [0, 0, 0, 0, 0], ".": [0, 192, 192, 0, 0], ",": [0, 64, 32, 0, 0], ":": [0, 54, 54, 0, 0], ";": [0, 86, 54, 0, 0], "!": [0, 0, 95, 0, 0], "?": [2, 1, 81, 9, 6], "+": [8, 8, 62, 8, 8], "-": [8, 8, 8, 8, 8], "=": [20, 20, 20, 20, 20], "/": [32, 16, 8, 4, 2], "\u00b0": [6, 9, 9, 6, 0], "\u2032": [0, 4, 3, 0, 0], "\u2033": [4, 3, 0, 4, 3], "(": [0, 28, 34, 65, 0], ")": [0, 65, 34, 28, 0], "[": [0, 127, 65, 65, 0], "]": [0, 65, 65, 127, 0], "%": [35, 16, 8, 4, 98], "<": [8, 20, 34, 65, 0], ">": [0, 65, 34, 20, 8], "_": [64, 64, 64, 64, 64], "\u2191": [4, 2, 127, 2, 4], "\u2193": [16, 32, 127, 32, 16], "\u2192": [8, 8, 42, 28, 8], "\u2190": [8, 28, 42, 8, 8], "\u2195": [20, 34, 127, 34, 20], "\u2194": [8, 28, 8, 28, 8], "\u25ba": [127, 62, 28, 8, 0], "\u25e2": [64, 96, 112, 120, 124], "\u00b1": [136, 136, 190, 136, 136], "\u0394": [128, 124, 67, 124, 128], "\u2212": [8, 8, 8, 8, 8], "\u2726": [8, 28, 62, 28, 8], "\u00b7": [0, 8, 8, 0, 0], "\u00d7": [34, 20, 8, 20, 34], "\u2514": [63, 32, 32, 32, 32], "\u2500": [8, 8, 8, 8, 8], "\u2713": [16, 32, 16, 8, 4], "\u2666": [8, 28, 62, 28, 8], "\u25c6": [8, 28, 62, 28, 8]},'#':[36,126,36,126,36],'‹':[0,16,40,68,0],'›':[0,68,40,16,0],'●':[56,124,124,124,56],'²':[0,18,25,22,0],'Σ':[129,195,165,153,129],
+  '*':[20,8,62,8,20],'…':[64,0,64,0,64],'▲':[16,24,28,24,16],'▼':[4,12,28,12,4],'▶':[127,62,28,8,0],'◀':[0,8,28,62,127],'@':[62,65,93,85,30],'⚠':[96,120,126,120,96]}
  const lcd=id('Lcd'),ctx=lcd.getContext('2d')
  function screenValues(rear){
   const m=activeDist(),h=wrap((heldAngle??ha())+(rear?180:0)),v=wrap(rear?360-va():va())
   return {'ГК':D(cfg.horizontal==='Лев'?-h:h),'ВК':cfg.axis==='Зенит'?D(v):D(90-v,true),
    SD:dist(m?.sd),HD:dist(m?.hd),VD:dist(m?.vd),X:dist(m?.x),Y:dist(m?.y),Z:dist(m?.z),
-   'ГКл':D(-h),'Укл':m?.hd?fmt(100*m.vd/m.hd,2)+'%':'----'}
+   '': '',AZ:D(h),'ГКл':D(-h),'Укл':m?.hd?fmt(100*m.vd/m.hd,2)+'%':'----'}
  }
- function paint(){
-  if(ui.type==='home'&&st.on&&over()&&!st.measuring)return level()
-  if(!bays.some(b=>b.out<.99)&&st.on){reset();return}
-  const u=ui,backlit=st.light&&st.on,ink=backlit?'#132618':'#192116',bg=backlit?'#d9edab':'#b0be9b'
-  const grad=ctx.createLinearGradient(0,0,0,320)
-  grad.addColorStop(0,st.on?(backlit?'#aec482':'#859471'):'#75816a');grad.addColorStop(.14,st.on?bg:'#a0aa95');grad.addColorStop(1,st.on?(backlit?'#cbde9a':'#9ba88a'):'#939e87')
-  ctx.globalAlpha=1;ctx.fillStyle=grad;ctx.fillRect(0,0,640,320)
-  const read=[]
-  const box=(x,y,w,h,fill=false,c=ink)=>{ctx.lineWidth=3;ctx.fillStyle=ctx.strokeStyle=c;if(fill)ctx.fillRect(x,y,w,h);else ctx.strokeRect(x,y,w,h)}
-  function write(txt,x,y,size=37,max=610,invert=false,right=false){
-   txt=String(txt);read.push(txt)
-   const cells=Array.from(txt),pitch=Math.min(5,max/(cells.length*6||1),size*.134)
-   const height=Math.min(5.3,size/8.35),left=right?x-cells.length*pitch*6:x
-   ctx.fillStyle=invert?bg:ink
-   cells.forEach((c,j)=>{
-    const rows=glyphs[c]||glyphs['?']
-    rows.forEach((mask,l)=>{for(let r=0;r<8;r++)if(mask&(1<<r))
-     ctx.fillRect(Math.round(left+(j*6+l)*pitch),Math.round(y+(r-4)*height),Math.ceil(pitch*.92),Math.ceil(height*.92))})
-   })
+ function newFrame(){
+  const fb=new Uint8Array(LW*LH),read=[]
+  const px=(x,y,v=1)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<LW&&y>=0&&y<LH)fb[y*LW+x]=v}
+  const fill=(x,y,w,h,v=1)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,v)}
+  const frame=(x,y,w,h)=>{fill(x,y,w,1);fill(x,y+h-1,w,1);fill(x,y,1,h);fill(x+w-1,y,1,h)}
+  function line(x0,y0,x1,y1,dash=0){
+   x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1)
+   const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1
+   let err=dx+dy,n=0
+   for(;;){
+    if(!dash||n%(dash*2)<dash)px(x0,y0)
+    n++;if(x0===x1&&y0===y1)break
+    const e2=2*err
+    if(e2>=dy){err+=dy;x0+=sx}
+    if(e2<=dx){err+=dx;y0+=sy}
+   }
   }
-  function line(s,y,i=false){if(i)box(12,y-21,570,42,true);write(s,20,y,36,554,i)}
+  function circle(cx,cy,r,solid=false){
+   for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+    const d=Math.hypot(x,y)
+    if(solid?d<=r+.2:Math.abs(d-r)<.62)px(cx+x,cy+y)
+   }
+  }
+  function glyph(ch,x,y,big,v){
+   const rows=glyphs[ch]||glyphs['?']
+   if(!big){for(let c=0;c<5;c++)for(let r=0;r<8;r++)if(rows[c]&(1<<r))px(x+c,y+r,v);return}
+   for(let c=0;c<7;c++){const src=Math.floor(c*5/7);for(let r=0;r<10;r++)if(rows[src]&(1<<Math.floor(r*8/10)))px(x+c,y+r,v)}
+  }
+  /* o: inv (inverse video), right (x is right edge), big (7x10), max (clip, never squeeze), quiet (not read by assistive text) */
+  function text(s,x,y,o={}){
+   s=String(s);if(!o.quiet)read.push(s)
+   const pitch=o.big?8:6,chars=Array.from(s),w=chars.length*pitch-1
+   if(o.right)x-=w
+   if(o.inv)fill(x-1,y-1,Math.min(w,o.max||128)+2,(o.big?10:8)+2)
+   chars.forEach((c,i)=>{if(o.max&&(i+1)*pitch-1>o.max)return;glyph(c,x+i*pitch,y,o.big,o.inv?0:1)})
+   return w
+  }
+  return {fb,read,px,fill,frame,line,circle,text}
+ }
+ function present(c,fb,backlit){
+  const scale=Math.max(1,Math.floor(c.canvas.width/LW)),w=LW*scale,h=LH*scale
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false
+  const on=st.on,grad=c.createLinearGradient(0,0,0,h)
+  grad.addColorStop(0,on?(backlit?'#aec482':'#859471'):'#75816a')
+  grad.addColorStop(.14,on?(backlit?'#d9edab':'#b0be9b'):'#a0aa95')
+  grad.addColorStop(1,on?(backlit?'#cbde9a':'#9ba88a'):'#939e87')
+  c.fillStyle=grad;c.fillRect(0,0,c.canvas.width,c.canvas.height)
+  if(!on)return
+  c.globalAlpha=Math.min(1,.54+cfg.contrast*.067)
+  c.fillStyle=backlit?'#132618':'#192116'
+  const gap=0
+  for(let y=0;y<LH;y++)for(let x=0;x<LW;x++)if(fb[y*LW+x])c.fillRect(x*scale,y*scale,scale-gap,scale-gap)
+  c.globalAlpha=1
+ }
+ let blinkOn=true
+ function buildFrame(rear){
+  const u=ui.type==='switch'?ui.under:ui,{fb,read,px,fill,frame,line,circle,text}=newFrame()
+  const inv=(s,x,y,o={})=>text(s,x,y,{...o,inv:true})
+  function battery(y,j){
+   frame(120,y,7,9);fill(122,y-1,3,1)
+   const bars=bays[j].out<.99?Math.max(1,Math.min(4,Math.round((bays[j].charge??1)*4))):0
+   for(let b=0;b<bars;b++)fill(121,y+6-b*2,5,1)
+   if(!bars){line(121,y+1,125,y+7);line(125,y+1,121,y+7)}
+  }
+  function status(){
+   const kind=u.type==='form'?u.rows[u.idx][2]:null
+   if(u.type==='form'&&(kind==='id'||kind==='text'||typeof kind==='string'&&kind!=='angle'))inv(u.alpha?'A':'1',122,3,{quiet:true})
+   text(st.mode==='PR'?'P':'N',122,14,{quiet:true})
+   if(cfg.pointer)text('●',122,24,{quiet:true})
+   if(cfg.port==='Bluetooth')text('B',122,33,{quiet:true})
+   battery(42,0);battery(53,1)
+  }
+  function heading(title){
+   line(2,5,117,5)
+   const w=title.length*6+5,x=Math.round(60-w/2)
+   fill(x,0,w,11,0);text(title,x+3,1)
+  }
+  function softkeys(labels){
+   fill(2,54,115,10)
+   labels.forEach((s,i)=>{if(s){const w=s.length*6-1;text(s,Math.round(2+i*28.75+14.4-w/2),55,{inv:true})}})
+  }
   function icon(){
-   const i=u.idx
-   function path(arr,dash=false){
-    ctx.setLineDash(dash?[7,7]:[]);ctx.beginPath()
-    for(let n=0;n<arr.length;n+=2)if(!n)ctx.moveTo(arr[n],arr[n+1]);else ctx.lineTo(arr[n],arr[n+1])
-    ctx.stroke();ctx.setLineDash([])
-   }
-   function dot(x,y){box(x-5,y-5,10,10,true)}
-   function stand(x,y){
-    box(x-17,y-30,34,26);box(x-9,y-24,18,14,true)
-    path([x-33,y+46,x,y-4,x+33,y+46]);path([x,y-4,x,y+48])
-   }
-   if(u.title==='Связь'||u.title==='USB пам'){
+   const i=u.idx,S=v=>Math.round(v/5)
+   const L=(x0,y0,x1,y1,d)=>line(S(x0),S(y0),S(x1),S(y1),d?2:0)
+   const path=(arr,dash=false)=>{for(let n=2;n<arr.length;n+=2)L(arr[n-2],arr[n-1],arr[n],arr[n+1],dash)}
+   const box=(x,y,w,h,solid=false)=>solid?fill(S(x),S(y),Math.max(1,S(w)),Math.max(1,S(h))):frame(S(x),S(y),Math.max(2,S(w)),Math.max(2,S(h)))
+   const dot=(x,y)=>fill(S(x)-1,S(y)-1,3,3)
+   const stand=(x,y)=>{box(x-17,y-30,34,26);box(x-9,y-24,18,14,true);path([x-33,y+46,x,y-4,x+33,y+46]);path([x,y-4,x,y+48])}
+   if(u.title==='Смещ.'&&i===1){
+    stand(61,235);circle(23,25,9);circle(17,26,6);circle(29,26,6);line(23,33,23,46);line(12,42,23,36,2);line(12,42,39,36,2);frame(37,34,5,5);line(39,39,39,51)
+   }else if(u.title==='Смещ.'&&i===4){
+    stand(54,199);line(14,39,41,21,2);line(41,21,41,45);line(15,45,41,45);text('HD',22,48,{quiet:true})
+   }else if((u.title==='Программы'&&[0,5,6].includes(i))||u.title==='Разбив.'&&i===3){
+    line(8,47,37,23);line(20,37,31,49,2);circle(31,49,2);text('T1',3,49,{quiet:true});text('T2',32,14,{quiet:true})
+    if(i>=5){line(8,47,8,22);line(37,23,37,46);if(i===6)line(8,22,37,23)}
+    else text('O/S',27,39,{quiet:true})
+   }else if(u.title==='Связь'||u.title==='USB пам'){
     stand(186,102);box(40,190,84,60);box(30,251,104,10);box(49,199,66,42)
     path([96,121,96,164,151,164]);path(i?[138,152,151,164,138,176]:[84,135,96,121,108,135])
    }else if(u.title==='Задачи'){
@@ -1768,112 +1926,138 @@ function startStation(nikon){
     else{path([48,77,48,243,216,243]);path([48,243,208,92],true);dot(208,92);path([208,92,208,243,48,92,208,92],true)}
    }else if(u.title==='Программы'){
     stand(114,217);dot(46,111);dot(196,78);path([46,111,114,192,196,78],true)
-    if(i===1){ctx.beginPath();ctx.arc(139,189,102,3.98,5.34);ctx.stroke()}
+    if(i===1)circle(S(139),S(189),S(102)>16?16:S(102))
     else if(i===4)path([196,78,196,239,114,192])
     else path([46,111,196,78])
    }else if(u.title==='Смещ.'){
     stand(72,218);path([72,198,200,112,151,112],true);dot(200,112)
-    if(i===6){ctx.beginPath();ctx.arc(151,112,44,0,Math.PI*2);ctx.stroke()}
-    else {box(115,79,65,56);path([115,80,147,56,180,79]);box(141,105,14,30)}
+    if(i===6)circle(S(151),S(112),9)
+    else{box(115,79,65,56);path([115,80,147,56,180,79]);box(141,105,14,30)}
    }else{
+    if(u.title==='Уст. СТН'){text('(XYZ)',18,51,{quiet:true});if(i===5){line(17,33,17,14);text('HA',21,15,{quiet:true})}}
     stand(85,188);dot(215,75);path([106,162,215,75],true)
     if(i===1||i===2){dot(225,213);path([106,162,225,213],true)}
     if(i===3)path([90,241,213,241,213,75],true)
    }
   }
-  function heading(title){
-   box(12,25,572,2,true);const w=Math.min(552,title.length*28+25)
-   box(292-w/2,1,w,44,true,bg);write(title,303-w/2,25,34,w-15)
-  }
-  function status(){
-   for(let j=0;j<2;j++){const y=205+j*52;box(600,y,24,39);box(607,y-6,10,5,true);if(bays[j].out<.99)box(605,y+6,14,28,true)}
-   write(st.mode==='PR'?'P':'N',600,83,30,30)
-   if(cfg.pointer)write('●',600,130,32,28)
-   if(u.alpha)write('A',600,166,29,30)
-  }
-  function mainScreen(rear){
-   const values=screenValues(rear)
-   write(rear?'КП':'ЭКР',14,23,32);write(st.measuring?'ИЗМ…':(st.page+1)+'/4',574,23,32,160,false,true)
-   box(10,44,574,158)
+  function mainScreen(back){
+   const values=screenValues(back)
+   inv(back?'КП':'ЭКР',3,2)
+   text(st.measuring?'ИЗМ…':(st.page+1)+'/4',115,2,{right:true})
+   frame(2,11,115,33)
    cfg.pages[st.page].forEach((v,i)=>{
-    const k=cfg.order==='YXZ'&&st.page===2?({X:'Y',Y:'X'}[v]||v):v
-    const y=71+i*52
-    write(k+(cfg.comp==='Выкл'?'#':cfg.scale!==1?'_':':'),20,y,39,112)
-    write(st.measuring&&['SD','HD','VD'].includes(k)?'...':values[k],505,y,45,366,false,true)
-    if(['SD','HD','VD','X','Y','Z'].includes(k))write(cfg.unit,516,y,32,57)
+    const k=cfg.order==='YXZ'&&st.page===2?({X:'Y',Y:'X'}[v]||v):v,y=12+i*10
+    if(!k)return
+    text((k==='SD'&&sample?.count>1?'SDx':k)+(cfg.comp==='Выкл'?'#':cfg.scale!==1?'_':':'),5,y)
+    text(st.measuring&&!sample&&['SD','HD','VD'].includes(k)?'...':values[k],99,y,{right:true,big:values[k].length<=9})
+    if(['SD','HD','VD','X','Y','Z'].includes(k))text(cfg.unit,103,y)
    })
-   write('ТЧ:'+J().next,28,231,34,310);write(cfg.code,577,231,31,235,false,true)
-   write('HT:  '+dist(cfg.ht)+' '+cfg.unit,28,285,38,542)
+   text('ТЧ:'+J().next,5,45,{max:108})
+   if(st.measuring){const p=cfg.profiles[profile];text(p.constant+' '+seriesCount+'/'+(p.avg||'∞'),113,2,{right:true})}
+   else text(cfg.code.slice(0,Math.max(0,14-String(J().next).length)),115,46,{right:true})
+   text('HT:',5,55);text(dist(cfg.ht),84,55,{right:true});text(cfg.unit,88,55)
   }
-  ctx.globalAlpha=Math.min(1,.54+cfg.contrast*.067)
-  if(st.on&&u.type!=='sleep'){
-   status()
-   if(u.type==='home')mainScreen(false)
-   else if(u.quick){
-    const vals=screenValues(false);write('Qкод',15,24,34)
-    box(10,45,345,151)
-    cfg.pages[st.page].forEach((k,i)=>write(k+' '+vals[k],18,74+i*48,35,327))
-    write('ТЧ:'+J().next,17,220,32,325);write('HT:'+dist(cfg.ht),17,251,29,325)
-    const start=u.idx<5?0:5
-    u.items.slice(start,start+5).forEach((s,j)=>{
-     if(j+start===u.idx)box(360,14+50*j,220,46,true)
-     write(s,365,36+50*j,34,210,j+start===u.idx)
-    })
+  if(!st.on||u.type==='sleep')return {fb,read}
+  status()
+  if(u.type==='home')mainScreen(rear)
+  else if(u.quick){
+   const vals=screenValues(false)
+   text('Qкод',3,1);frame(2,10,69,32)
+   cfg.pages[st.page].forEach((k,i)=>text(k+' '+vals[k],5,13+i*9,{max:65}))
+   frame(72,1,46,52);text('ТЧ:'+J().next,4,44,{max:66});text('HT:'+dist(cfg.ht),4,54)
+   const start=u.idx<5?0:5
+   u.items.slice(start,start+5).forEach((s,j)=>{
+    const sel=j+start===u.idx
+    if(sel)fill(73,2+10*j,44,10)
+    text(s,75,3+10*j,{inv:sel,max:42})
+   })
+  }else if(u.type==='level'){
+   const [x,y]=tilt()
+   circle(40,27,19);circle(40,27,7)
+   const m=Math.max(1,Math.hypot(x,y)/75)
+   circle(Math.round(40+x/m/5),Math.round(27+y/m/5),3,true)
+   frame(4,8,5,38);for(let t=0;t<=8;t++)line(9,8+t*4.75,12,8+t*4.75)
+   fill(4,Math.round(27+Math.max(-17,Math.min(17,y/5))),5,2)
+   frame(14,50,52,5);for(let t=0;t<=10;t++)line(14+t*5.2,55,14+t*5.2,57)
+   fill(Math.round(40+Math.max(-24,Math.min(24,x/5))),50,2,5)
+   if(cfg.comp==='Выкл'){text('↕ ВЫК',70,20);text('↔ ВЫК',70,32)}
+   else{text('↕ '+Math.round(y)+'″',70,20);text('↔ '+Math.round(x)+'″',70,32)}
+   text(over()?overflow:'КМП '+cfg.comp,70,46)
+  }else if(u.type==='menu'){
+   heading(u.title)
+   const n=5,first=u.columns?0:Math.floor(u.idx/n)*n,pic=u.icon&&!u.columns
+   if(pic)icon()
+   if(u.title==='Быстр.кл'){
+    frame(50,14,66,35)
+    const desc=[['Точность','и усред.','MSR1/MSR2'],['Строки','экрана'],['Назначить','USR1/USR2'],['Допуск','разбивки'],['Формат','данных']]
+    desc[u.idx].forEach((v,j)=>text(v,54,18+j*10))
    }
-   else if(u.type==='level'){
-    const [x,y]=tilt()
-    ctx.strokeStyle=ink;ctx.lineWidth=4
-    for(const r of [30,94]){ctx.beginPath();ctx.arc(190,140,r,0,Math.PI*2);ctx.stroke()}
-    const m=Math.max(1,Math.hypot(x,y)/75)
-    ctx.beginPath();ctx.arc(190+x/m,140+y/m,18,0,Math.PI*2);ctx.fillStyle=ink;ctx.fill()
-    for(const a of [32,548]){box(a,45,21,186);box(a,132+Math.max(-85,Math.min(85,y)),21,7,true)}
-    box(95,254,190,20);box(186+Math.max(-85,Math.min(85,x)),254,8,20,true)
-    write('X '+Math.round(x)+'″',318,112,35,213);write('Y '+Math.round(y)+'″',318,170,35,213)
-    write(over()?overflow:'КМП '+cfg.comp,346,288,30,215)
-   }else if(u.type==='menu'){
-    heading(u.title)
-    const n=5,first=u.columns?0:Math.floor(u.idx/n)*n
-    const pic=u.icon&&!u.columns
-    if(pic)icon()
-    u.items.slice(first,first+(u.columns?10:n)).forEach((val,j)=>{
-     const i=j+first,selected=u.idx===i,x=u.columns?16+Math.floor(j/5)*290:pic?265:15
-     const w=u.columns?280:pic?317:565,y=69+(j%5)*43+(!u.columns&&j===5?215:0)
-     if(selected)box(x,y-20,w,41,true)
-     write((u.plain?'':(i+1)+'.')+val,x+5,y,35,w-10,selected)
-    })
-    if(u.items.length>n&&!u.columns)write('↕',600,40,30,26)
-   }else if(u.type==='form'){
-    heading(u.title)
-    const first=Math.floor(u.idx/5)*5
-    u.rows.slice(first,first+5).forEach(([name,init,kind],i)=>{
-     const j=i+first,y=71+45*i,on=u.idx===j
-     write(name,16,y,33,210);if(on)box(231,y-20,349,41,true)
-     write((Array.isArray(kind)?'‹ '+u.vals[j]+' ›':u.vals[j]+(on?'_':'')),239,y,34,330,on)
-    })
-    if(u.rows.length>5)write((u.idx+1)+'/'+u.rows.length,455,297,27,118)
-   }else{
-    heading(u.title)
-    const arr=typeof u.lines==='function'?u.lines():u.lines
-    arr.slice(0,6).forEach((s,i)=>line(s,70+i*43))
-   }
-   if(u.labels){
-    box(9,270,575,46,true)
-    u.labels.forEach((s,i)=>write(s,16+i*142,294,30,129,true))
-   }
+   u.items.slice(first,first+(u.columns?10:n)).forEach((val,j)=>{
+    const i=j+first,sel=u.idx===i,col=u.columns?Math.floor(j/5):0,y=12+(j%5)*9+(!u.columns&&j===5?43:0)
+    const x=u.columns?1+col*59:pic?42:3
+    if(u.plain){text(val,x,y,{inv:sel,max:114})}
+    else{
+     text(String(i+1)+'.',x,y,{quiet:true});read.push(String(i+1)+'.'+val)
+     text(val,x+11,y,{inv:sel,quiet:true,max:u.columns?47:pic?65:104})
+    }
+   })
+   if(u.items.length>n&&!u.columns){if(first>0)text('▲',121,12,{quiet:true});if(first+n<u.items.length)text('▼',121,34,{quiet:true})}
+  }else if(u.type==='form'&&['Код','Введи ПРИМ'].includes(u.title)){
+   const cd=u.title==='Код'
+   if(cd){mainScreen(rear);fill(3,22,113,21,0);frame(4,23,111,17);text('CD:',6,28);read.push('Код')}
+   else{frame(2,1,63,11);text(u.title,4,3);line(3,37,115,37,1)}
+   const pos=u.cursor??u.vals[0].length,first=Math.max(0,pos-(cd?13:17)),x=cd?25:4
+   text(u.vals[0].slice(first),x,28,{inv:u.fresh&&!!u.vals[0],max:112-x})
+   if(blinkOn&&!u.fresh||!u.vals[0])fill(x+(pos-first)*6,27,5,9)
+   softkeys(cd?['Qкод','','Спис','Стек']:['','','','Стек'])
+  }else if(u.type==='form'){
+   heading(u.title)
+   const first=Math.floor(u.idx/5)*5
+   u.rows.slice(first,first+5).forEach(([name,init,kind],i)=>{
+    const j=i+first,y=12+9*i,on=u.idx===j
+    text(name,3,y,{max:40})
+    const val=Array.isArray(kind)?'‹ '+u.vals[j]+' ›':u.vals[j]
+    if(on&&u.fresh)inv(val,47,y,{max:70})
+    else{const c=u.cursor??val.length,start=on?Math.max(0,c-10):0;text(val.slice(start),47,y,{max:68});if(on&&blinkOn)fill(47+(c-start)*6,y-1,5,9)}
+   })
+   if(u.group())softkeys(['','',['code','point'].includes(u.group())?'Спис':'','Стек'])
+   else if(u.rows.length>5)text((u.idx+1)+'/'+u.rows.length,91,56)
+  }else if(u.title==='Нет внеш.памяти'){
+   frame(3,6,114,52);inv('!',6,10);text(u.title,14,10);text('Подтв. зап. на USB',7,27);text('Наж. люб. клав.',13,45)
+  }else{
+   heading(u.title)
+   const arr=typeof u.lines==='function'?u.lines():u.lines
+   arr.slice(0,6).forEach((s,i)=>text(s,3,11+i*8,{max:114}))
   }
-  ctx.globalAlpha=1
-  const label=read.join(' ')
-  lcd.setAttribute('aria-label',label)
-  function copy(c){c.imageSmoothingEnabled=true;c.drawImage(lcd,0,0,c.canvas.width,c.canvas.height)}
-  copy(panel1.lcd);panel1.display.needsUpdate=true
-  if(!id('Pop').hidden)copy(id('Big').getContext('2d'))
-  if(panel2){
-   if(st.on&&u.type==='home'){
-    ctx.fillStyle=grad;ctx.fillRect(0,0,640,320);status();mainScreen(true)
+  if(u.labels)softkeys(u.labels)
+  if(ui.type==='switch'){
+   const a=ui.idx
+   fill(88,0,31,64,0);frame(88,0,31,64)
+   const states=[st.light,cfg.pointer,cfg.sound]
+   for(let j=0;j<4;j++){
+    const y=4+j*15
+    text(j+1,91,y,{inv:j===a})
+    if(j===0){circle(107,y+3,4,states[j]);line(105,y+9,109,y+9)}
+    if(j===1){circle(104,y+4,2,true);line(107,y+4,115,y+4,2)}
+    if(j===2){frame(101,y+2,4,5);line(105,y+2,109,y-1);line(109,y-1,109,y+9);line(105,y+6,109,y+9);if(states[j])line(112,y+1,112,y+7)}
+    if(j===3)text(cfg.contrast,105,y,{inv:ui.adjust})
+    else if(!states[j])line(101,y+9,114,y-1)
    }
-   copy(panel2.lcd);panel2.display.needsUpdate=true
-   if(st.on&&u.type==='home'){ctx.fillStyle=grad;ctx.fillRect(0,0,640,320);status();mainScreen(false)}
+   read.push('Переключатели',ui.adjust?'Контраст '+cfg.contrast:['Свет','Указатель','Звук','Контраст'][a])
   }
+  return {fb,read}
+ }
+ function paint(){
+  if(ui.type==='home'&&st.on&&over()&&!st.measuring)return level()
+  if(!bays.some(b=>b.out<.99)&&st.on){reset();return}
+  const u=ui,backlit=st.light&&st.on
+  const front=buildFrame(false)
+  const rear=panel2&&st.on&&u.type==='home'?buildFrame(true):front
+  lcd.setAttribute('aria-label',front.read.join(' '))
+  present(ctx,front.fb,backlit)
+  present(panel1.lcd,front.fb,backlit);panel1.display.needsUpdate=true
+  if(!id('Pop').hidden)present(id('Big').getContext('2d'),front.fb,backlit)
+  if(panel2){present(panel2.lcd,rear.fb,backlit);panel2.display.needsUpdate=true}
   let msg=u.hint||'Стрелки — выбор, REC/ENT — подтвердить, ESC — назад.'
   if(u.type==='off')msg='Нажмите красную PWR, чтобы включить прибор.'
   if(u.type==='home')msg=sample&&activeDist()?'DSP — сменить данные. REC/ENT — записать точку.':'Наведитесь на марку. MSR1 — призма, MSR2 — без отражателя.'
@@ -1881,45 +2065,76 @@ function startStation(nikon){
    const kind=u.rows[u.idx][2]
    msg=u.err||u.help||(Array.isArray(kind)?'◀ / ▶ — изменить значение. ENT — дальше.':kind==='angle'?'Введите угол '+(cfg.angular==='ГМС'?'в формате ГГГ.ММСС':cfg.angular)+'. ENT — подтвердить.':(kind==='id'||kind==='text'?'MODE — '+(u.alpha?'цифры':'буквы')+'. '+(kind==='id'?'DSP — список. ':''):'')+'◀ — стереть знак, ENT — подтвердить.')
   }
-  if(st.measuring)msg='Выполняется измерение. ESC — остановить.'
+  if(st.measuring)msg='Измерений ‒ '+seriesCount+'. MSR или ESC — остановить.'
   id('Hint').textContent=warning||msg
   id('Job').textContent=J().name+' · '+J().pts.length+' тч. · '+(st.mode==='PR'?'Призма':'Без призмы')
   if(!dlg.open&&st.on&&ui.type!=='home')tip(msg)
   paintEye()
  }
+ setInterval(()=>{if(dlg.open&&st.on&&ui.type==='form'){blinkOn=!blinkOn;paint()}},520)
 
  function targetMode(n=1-profile,draw=true){
   profile=n;st.mode=cfg.profiles[n].target==='Призма'?'PR':'NP'
   if(draw)sync()
  }
- function observe(n,done,back=home){
+ let finishSeries=null,seriesCount=0
+ function measurement(sd,a,v,first,n,count){
+  const hd=Math.abs(sd*Math.sin(v*deg)),vd=sd*Math.cos(v*deg)
+  const pos=offset(ST(),a+(cfg.az==='Юг'?180:0)+(direction().rev?180:0),hd,ST().hi+vd-cfg.ht)
+  return {...pos,ha:a,va:v,sd,hd,vd,ht:cfg.ht,target:first,method:n+1,count}
+ }
+ function observe(n,done,back=home,options=cfg.profiles[n]){
   if(st.measuring)return
   targetMode(n,false)
-  const first=aim(),p=cfg.profiles[n],a=ha(),v=va(),token=++operation
-  sample=null
+  const p={...options},token=++operation,first=aim(),a=ha(),v=va()
   const fail=text=>info('Ошибка',[text,'Повторите замер'],back,'Проверьте установку и наведитесь на центр марки.',back)
   if(lift>.01||unlocked)return fail('Закрепите трегер')
   if(over())return fail(overflow)
-  st.measuring=true;sync()
-  setTimeout(()=>{
+  let sum=0,timer
+  seriesCount=0;sample=null;st.measuring=true
+  function stop(){
+   clearTimeout(timer);finishSeries=null;st.measuring=false
+  }
+  finishSeries=k=>{
+   stop()
+   if(!p.avg&&sample&&k!=='ESC')done(sample)
+   else {if(p.avg)sample=null;sync()}
+  }
+  const period=p.mode==='Быстр.'||p.mode==='Норма'?190:420
+  function tick(){
    if(operation!==token)return
-   st.measuring=false
-   if(!first.hit||!aim().hit||Math.abs(delta(a-ha()))>.005||Math.abs(delta(v-va()))>.005)return fail('Нет сигнала')
+   const goal=aim()
+   if(!goal.hit||p.avg&&(!first.hit||goal.id!==first.id||Math.abs(delta(a-ha()))>.005||Math.abs(delta(v-va()))>.005)||over()||unlocked||lift>.01){
+    stop();sample=null;return fail(over()?overflow:unlocked||lift>.01?'Закрепите трегер':'Нет сигнала')
+   }
    const atmos=277.62-79.426*cfg.pressure/(273.15+cfg.temperature)
    const scale=(1+(cfg.offset+(cfg.atmos?atmos:0))/1e6)*cfg.scale
-   const sd=(Math.hypot(first.d,first.v)+(p.target==='Призма'?p.constant/1000:0))*scale
-   const hd=Math.abs(sd*Math.sin(v*deg)),vd=sd*Math.cos(v*deg)
-   const pos=offset(ST(),a+(cfg.az==='Юг'?180:0)+(direction().rev?180:0),hd,ST().hi+vd-cfg.ht)
-   sample={...pos,ha:a,va:v,sd,hd,vd,ht:cfg.ht,target:first.id,method:n+1}
-   st.sd=sd;done(sample)
-  },Math.min(4500,(p.mode==='Быстр.'?190:420)*p.avg))
+   const sd=(Math.hypot(goal.d,goal.v)+(p.target==='Призма'?p.constant/1000:0))*scale
+   sum+=sd;seriesCount++
+   if(!p.avg||seriesCount===p.avg){
+    sample=measurement(p.avg?sum/seriesCount:sd,ha(),va(),goal.id,n,p.avg)
+    st.sd=sample.sd
+    if(p.avg){stop();return done(sample)}
+   }
+   sync();timer=setTimeout(tick,period)
+  }
+  sync();timer=setTimeout(tick,period)
  }
  function record(q,type='SS',back=home,auto=false){
+  if(cfg.record==='COM'){
+   const packet=[J().next,D(q.ha),D(q.va),fmt(q.sd,4),dist(cfg.ht)].join('\t')
+   download('COM.txt',packet+'\r\n')
+   return info('COM',['Данные переданы','ТЧ '+J().next],back)
+  }
   const save=([name,ht,code])=>{
    const p={...q,id:name,code,ht,z:q.z+(q.ht??ht)-ht}
    const finish=()=>{
-    savePoint(p,type)
-    cfg.ht=ht;cfg.code=code;J().next=/^\d+$/.test(name)?Number(name)+1:(name.replace(/\d+$/,'')+(Number(name.match(/\d+$/)?.[0]||0)+1));persist()
+    if(q.angleOnly)log(type,{id:name,ha:q.ha,va:q.va,sd:0,code,ht,angleOnly:true})
+    else savePoint(p,type)
+    remember('point',name);remember('code',code);remember('ht',dist(ht))
+    cfg.ht=ht;cfg.code=code;J().next=String(name).replace(/\d+$/,n=>String(BigInt(n)+1n).padStart(n.length,'0'));persist()
+    if(auto)return back()
+    if(q.angleOnly)return info('Запись',['ТЧ '+name,'ГК '+D(q.ha),'ВК '+D(q.va),'SD 0.0000'],back)
     info('Запись',['ТЧ '+p.id,...xyz(p)],back,'Точка записана. ENT — продолжить.',back)
    }
    if(point(name))ask('ТЧ существует','Заменить '+name+'?',finish,back);else finish()
@@ -1928,15 +2143,14 @@ function startStation(nikon){
   form('Запись '+type,[['ТЧ',J().next,'id'],['HT',dist(cfg.ht),'len'],['CD',cfg.code,'text']],save,back)
  }
  function shot(title,fn,back=home,hint='Наведитесь на цель и нажмите MSR1 или MSR2.'){
-  const u={type:'text',title,lines:()=>['ГК  '+D(ha()),'ВК  '+D(va()),'HT  '+dist(cfg.ht),'','MSR1 / MSR2'],hint,back,key:k=>{
+  const u={type:'text',observation:true,title,lines:()=>['ГК  '+D(ha()),'ВК  '+D(va()),'HT  '+dist(cfg.ht),'','MSR1 / MSR2'],hint,back,key:k=>{
    if(/^MSR[12]$/.test(k))observe(+k[3]-1,fn,()=>set(u))
   }}
   set(u)
  }
- function incl(){
-  const m=activeDist()
-  if(m)return record(m)
-  info('Нет замера',['Нажмите MSR1','или MSR2'])
+ function incl(type='SS'){
+  const q=activeDist()||(sample?measurement(sample.sd,ha(),va(),sample.target,profile,sample.count):{angleOnly:true,ha:ha(),va:va(),sd:0,ht:cfg.ht})
+  return record(q,type)
  }
  function angles(){
   menu('Угол',['0-Уст','Ввод','Повт.','КЛ/КП','Удрж'],(i,b)=>{
@@ -1954,9 +2168,12 @@ function startStation(nikon){
    function bs(){const origin=ha()
     info('Повт. · ПТ',()=>['ГК '+D(ha()-origin),'N '+count,'Наведите на ПТ'],()=>{
      total+=wrap(ha()-origin);count++
-     set({type:'text',title:'Повт.',lines:['N '+count,'Σ '+fmt(total,5)+'°','Сред '+D(total/count)],hint:'ENT — принять средний угол. MSR1 — повторить с задней точки.',back:b,key:k=>{
-      if(k==='ENT')orient(total/count)
-      if(k==='MSR1')info('Повт. · ЗТ',['Наведите на ЗТ'],bs,undefined,b)
+     set({type:'text',title:'Повт.',lines:['N '+count,'Σ '+fmt(total,5)+'°','Сред '+D(total/count)],hint:'ENT — следующее направление. MSR1 или MSR2 — измерить переднюю точку.',back:b,key:k=>{
+      if(k==='ENT')bs()
+      if(/^MSR[12]$/.test(k))observe(+k[3]-1,m=>{
+       const hr=total/count,az=wrap(origin+hr),q=measurement(m.sd,az,m.va,m.target,profile,m.count)
+       info('Повт.',['HRx '+D(hr),'SD '+dist(m.sd)],()=>record(q,'CP'), 'ENT — записать переднюю точку.',b)
+      },b)
      }})
     },'Наведите на переднюю точку. ENT — принять направление.',b)
    }
@@ -1964,14 +2181,14 @@ function startStation(nikon){
   })
  }
  function orient(a){st.haOffset=rawHA()-a;ST().zero=st.haOffset;sample=null;persist();home()}
- function install(p,hi,az){
-  const station={id:p.id,x:p.x,y:p.y,z:p.z,hi,zero:rawHA()-az}
+ function install(p,hi,az,bs=''){
+  const station={id:p.id,x:p.x,y:p.y,z:p.z,hi,bs,az,zero:rawHA()-az}
   J().station=station;st.haOffset=station.zero;sample=null;log('ST',station);info('Станция '+p.id,[...xyz(p),'HI '+dist(hi),'Аз '+D(az)])
  }
- function stations(){
+ function stations(select){
   menu('Уст. СТН',['Извст','Засечка','Быстр','Высотн.','Контрол','XYZ стн','Баз.лин.','Последний'],(i,b)=>{
    if(i===0)return getPoint('Станция',p=>form('Выс. прибора',[['HI',dist(ST().hi),'len']],([hi])=>menu('Задняя тч',['Координаты','Азимут'],(j,c)=>{
-    if(!j)getPoint('ЗТ',q=>info('Задняя тч',['ЗТ '+q.id,'Аз '+D(polar(p,q).az),'Наведите на ЗТ'],()=>install(p,hi,polar(p,q).az),'Совместите перекрестие с ЗТ и нажмите ENT.',c),c)
+    if(!j)getPoint('ЗТ',q=>info('Задняя тч',['ЗТ '+q.id,'Аз '+D(polar(p,q).az),'Наведите на ЗТ'],()=>install(p,hi,polar(p,q).az,q.id),'Совместите перекрестие с ЗТ и нажмите ENT.',c),c)
     else form('Задний азимут',[['Аз','','angle']],([az])=>install(p,hi,az),c,'Наведитесь на ЗТ и введите азимут. ENT — установить.')
    },b),b),b)
    if(i===1)return getPoint('Засечка 1',p=>shot('Изм. '+p.id,r=>getPoint('Засечка 2',q=>shot('Изм. '+q.id,s=>{
@@ -1990,15 +2207,21 @@ function startStation(nikon){
     const angle=polar(p,q).az,pos=offset({x:0,y:0,z:ST().z},p.ha-angle,-p.hd)
     install({...pos,id:'ST'},ST().hi,ha()-angle)
    },b),b)
-   info('Последний СТН',['ST '+ST().id,'HI '+dist(ST().hi),...xyz(ST())],()=>{st.haOffset=ST().zero;home()},'ENT — восстановить ориентацию последней станции.',b)
+   const accept=()=>{st.haOffset=ST().zero;sample=null;home()}
+   const verify=()=>{
+    if(ST().az==null)return info('Контроль',['Нет задней точки'],b)
+    info('Проверка ЗТ',['ЗТ '+(ST().bs||'—'),'Аз '+D(ST().az),'dГК '+D(rawHA()-ST().zero-ST().az,true)],accept,'Наведитесь на заднюю точку. ENT — принять.',b)
+   }
+   set({type:'text',title:'Последний СТН',lines:['ST: '+ST().id,'HI: '+dist(ST().hi)+' '+cfg.unit,'ЗТ: '+(ST().bs||'')],labels:['Пров','','','Да'],back:b,key:k=>{if(k==='MSR1')verify();if(k==='ENT'||k==='ANG')accept()}})
   },home,0,{icon:true})
+  if(select!=null)ui.key(String(select+1))
  }
  function stake(){
   menu('Разбив.',['HA-HD','XYZ','Створ','Линия'],(i,b)=>{
    function go(p){
     const t=polar(ST(),p)
     let page=0
-    const u={type:'text',title:'Разбив. '+(p.id||''),lines:()=>{
+    const u={type:'text',observation:true,title:'Разбив. '+(p.id||''),lines:()=>{
      const r=activeDist()
      if(page)return ['SO '+(page+1)+'/5',...cfg.pages[page-1].map(k=>k+' '+screenValues(false)[k])]
      return ['dГК '+D(t.az-ha()-(cfg.az==='Юг'?180:0),true),'HD '+dist(t.hd),'dHD '+dist(r?t.hd-r.hd:null),'dZ '+dist(r?p.z-r.z:null),r&&Math.hypot(p.x-r.x,p.y-r.y)<=(cfg.tolerance??.01)?'В допуске':'MSR1 / MSR2']
@@ -2167,7 +2390,9 @@ function startStation(nikon){
  function pair(next,b,t1='От точки',t2='До точки'){getPoint(t1,p=>getPoint(t2,q=>next(p,q),b),b)}
  function listPoints(fn,back){menu('XYZ',J().pts.map(p=>p.id+' '+(p.code||'')),i=>fn(J().pts[i]),back,0,{plain:true})}
  function selectJob(i){
-  db.current=i;sample=null;st.haOffset=ST().zero||0;persist();home()
+  db.current=i
+  for(const k of corrections)cfg[k]=J().settings?.[k]??defaults[k]??(k==='atmos'?false:'Нет')
+  sample=null;st.haOffset=ST().zero||0;persist();home()
  }
  function jobs(){
   const create=()=>form('Созд. проект',[['Имя','','id']],([name])=>{
@@ -2179,11 +2404,18 @@ function startStation(nikon){
    if(!db.jobs.length)db.jobs.push(fresh('TRAIN'))
    selectJob(Math.max(0,db.jobs.indexOf(cur)))
   },jobs)
-  menu('Проекты',db.jobs.map((j,i)=>(i===db.current?'*':' ')+j.name.padEnd(10)+' '+j.created),i=>selectJob(i),mainMenu,db.current,
-   {plain:true,hint:'MSR1 — создать, MSR2 — удалить, ENT — открыть. DSP — выбрать опорный проект.',labels:['Созд','Удал','FNC','Инфо'],soft:{MSR1:create,MSR2:del,DSP:i=>{db.control=db.jobs[i].name;persist();info('Контр. проект',[db.control],jobs)},ANG:i=>{const j=db.jobs[i];info(j.name,[j.created,'ТЧ '+j.pts.length,'RAW '+j.raw.length],jobs)}}})
+  const ordered=db.jobs.map((_,i)=>i).reverse()
+  menu('Проекты',ordered.map(i=>{const j=db.jobs[i];return (i===db.current?'*':db.control===j.name?'@':' ')+j.name.padEnd(8)+' '+j.created.replace(/(\d{2})\.(\d{2})\.\d\d(\d{2})/,'$1-$2-$3')}),i=>selectJob(ordered[i]),mainMenu,ordered.indexOf(db.current),
+   {plain:true,hint:'MSR1 — создать, MSR2 — удалить, ENT — открыть. DSP — функции проекта.',labels:['Созд','Удал','FNC','Инфо'],soft:{MSR1:create,MSR2:i=>del(ordered[i]),DSP:i=>menu('FNC',['Контр. проект','Импорт USB','Экспорт USB'],j=>{
+    const proj=db.jobs[ordered[i]]
+    if(!j)return ask('Контр. проект',proj.name,()=>{db.control=proj.name;persist();jobs()},jobs)
+    if(!usbDriveIn)return comm(true)
+    if(j===1)return importProject(jobs)
+    download(proj.name+'.json',JSON.stringify({format:'nf1',project:proj}))
+   },jobs),ANG:i=>{const j=db.jobs[ordered[i]];info(j.name,[j.created,'ТЧ '+j.pts.length,'RAW '+j.raw.length],jobs)}}})
  }
- function dataMenu(){
-  menu('Вид/Ред',['RAW данные','XYZ данные','ST→SS/SO/CP','Спис.тч','Спис.код'],i=>records(i,dataMenu),mainMenu)
+ function dataMenu(back=mainMenu){
+  menu('Вид/Ред',['RAW данные','XYZ данные','ST→SS/SO/CP','Спис.тч','Спис.код'],i=>records(i,()=>dataMenu(back)),back)
  }
  function records(kind=cfg.dat,back=home,idx=-1){
   const job=J(),raw=kind===0||kind===2
@@ -2228,7 +2460,7 @@ function startStation(nikon){
    if(file.size>2e6)return info('Файл',['Более 2 МБ'],b)
    const lines=(await file.text()).trim().split(/\r?\n/).filter(Boolean)
    if(kind==='codes'){
-    cfg.quick=cfg.quick.map((v,i)=>lines[i]?.trim().slice(0,15)||v);persist();return info('Спис.код',['Коды загружены'],b)
+    J().codes=lines.map(v=>v.trim().slice(0,16));cfg.quick=cfg.quick.map((v,i)=>J().codes[i]||v);persist();return info('Спис.код',['Коды загружены'],b)
    }
    const rows=[],names=new Set(J().pts.map(p=>p.id))
    for(const s of lines){
@@ -2295,10 +2527,10 @@ function startStation(nikon){
    [['Масштаб','scale','pos'],['PPM','offset','num'],['Атмосф.','atmosChoice',['Нет','Да']]],
    [['Порядок','order',['XYZ','YXZ']],['Азимут','az',['Север','Юг']]],
    [['Авто выкл','auto',['Нет','5','10','30','60']]],
-   [['Бод','serial',['4800','9600','19200','38400']]],
+   [['Порт','port',['RS-232C','Bluetooth']],['Бод','serial',['4800','9600','19200','38400']]],
    [['Допуск','tolerance','pos']],
    [['Длина','unit',['м','ft']],['Угол','angular',['ГМС','град','гон']]],
-   [['Запись','record',['RAW+XYZ','RAW','XYZ']],['Подтв.','confirm',['Да','Нет']]],
+   [['Запись','record',['RAW+XYZ','RAW','XYZ','COM']],['Подтв.','confirm',['Да','Нет']]],
    [['Владелец','owner','text'],['Контраст','contrast','pos'],['Знаков','precision',['2','3','4']]]
   ]
   menu('Устан.',['Угол','Расст.','Коорд.','Питание','Связь','Разбив.','Единицы','Запись','Другие'],(i,b)=>{
@@ -2313,7 +2545,7 @@ function startStation(nikon){
  function calibrate(){
   const step=(first=null)=>{
    const pos=first?'КП':'КЛ'
-   set({type:'text',title:'Калибр. '+pos,lines:()=>['X '+Math.round(tilt()[0])+'″','ВК '+D(va()),'ГК '+D(ha()),'Нав на Т('+pos+')','и нажми ENT'],back:mainMenu,hint:'Совместите перекрестие с одной и той же целью при двух кругах. ENT — принять.',key:k=>{
+   set({type:'text',title:'Калибр. '+pos,lines:()=>['X '+Math.round(tilt()[0])+'″ Y '+Math.round(tilt()[1])+'″','ВК '+D(va()),'ГК '+D(ha()),'Нав на Т('+pos+')','и нажми ENT'],back:mainMenu,hint:'Совместите перекрестие с одной и той же целью при двух кругах. ENT — принять.',key:k=>{
     if(k!=='ENT')return
     if(!first)return step({a:ha(),v:va()})
     const dh=delta(ha()-first.a-180)/2,dv=delta(va()+first.v)/2
@@ -2324,30 +2556,36 @@ function startStation(nikon){
   step()
  }
  function msrSetup(i,back=home){
-  const p=cfg.profiles[i]
-  form('MSR'+(i+1),[['Цель',p.target,['Призма','Н-Призм']],['Конст',p.constant],['Реж.',p.mode,['Точн.','Быстр.']],['Усред',p.avg,'pos'],['Реж.ЗАП',p.record,['Изм','Ввод','Авто']]],([target,constant,mode,avg,record],again)=>{
-   if(!Number.isInteger(avg)||avg>99||Math.abs(constant)>999)return info('MSR',['Проверьте ввод'],again)
+  const quickMode=back===quick
+  const p=quickMode?(cfg.quickProfile??={...cfg.profiles[i],record:'Ввод'}):cfg.profiles[i]
+  form('MSR'+(i+1),[['Цель',p.target,['Призма','Н-Призм']],['Конст',p.constant],['Реж.',p.mode,['Точн.','Быстр.']],['Усред',p.avg,'num'],['Реж.ЗАП',p.record,quickMode?['Ввод','Авто']:['Изм','Ввод','Авто']]],([target,constant,mode,avg,record],again)=>{
+   if(!Number.isInteger(avg)||avg<0||avg>99||Math.abs(constant)>999)return info('MSR',['Проверьте ввод'],again)
    Object.assign(p,{target,constant,mode,avg,record});sample=null;persist();targetMode(i,false);back()
   },back)
  }
  function dspSetup(back=home){
-  const values=['ГК','ВК','SD','HD','VD','X','Y','Z','ГКл','Укл']
+  const values=['ГК','ВК','SD','HD','VD','X','Y','Z','ГКл','Укл','AZ','']
   menu('ЭКР',cfg.pages.map((v,i)=>'ЭКР'+(i+1)+' '+v.join(' ')),(i,b)=>{
    form('ЭКР '+(i+1),cfg.pages[i].map((v,n)=>['Строка '+(n+1),v,values]),(data,r)=>{
-    if(new Set(data).size!==3)return info('ЭКР',['Повтор строки'],r)
+    if(new Set(data.filter(Boolean)).size!==data.filter(Boolean).length)return info('ЭКР',['Повтор строки'],r)
     cfg.pages[i]=data;persist();b()
    },b)
   },back)
  }
- const usrNames=['Прим','Цель','HT','Угол','Уровень','Программы','XYZ','Связь','Код','Задачи']
- function assign(i,back=home){menu('USR'+(i+1),usrNames,j=>{cfg.user[i]=usrNames[j];persist();back()},back,usrNames.indexOf(cfg.user[i]))}
- function datSetup(back=home){menu('Выбор формата',['DAT МЕНЮ','RAW','XYZ','ST→SS/SO/CP'],i=>{cfg.dat=i-1;persist();back()},back,cfg.dat+1)}
+ const usrNames=['Прим','Цель','HT','Угол','Уровень','Программы','XYZ','Связь','Код','Задачи','Контроль ЗТ','База XYZ','ТЧ по умлч','Темп-Давл','Смещение','Свободна']
+ function assign(i,back=home){
+  const names=[...usrNames]
+  for(const [name,count] of [['Задачи',5],['Программы',7],['Смещ',7]])for(let j=1;j<=count;j++)names.push(name+' / '+j)
+  const active=names.indexOf(cfg.user[i])
+  menu('USR'+(i+1),names.map((n,j)=>(active===j?'*':' ')+n),j=>{cfg.user[i]=names[j];persist();back()},back,active,{plain:true})
+ }
+ function datSetup(back=home){menu('Выбор формата',['DAT МЕНЮ','RAW','XYZ','ST→SS/SO/CP'],i=>{cfg.dat=i-1;persist();if(cfg.dat<0)dataMenu(back);else records(cfg.dat,back)},back,cfg.dat+1)}
  function tolerance(back=home){form('Разбив.',[['Допуск м',cfg.tolerance??.01,'pos']],([v])=>{cfg.tolerance=v;persist();back()},back)}
  function shortcuts(){
   menu('Быстр.кл',['[MSR]','[DSP]','[USR]','[S-O]','[DAT]'],(i,b)=>{
    if(i===0)menu('Точность',['MSR1','MSR2'],(n,c)=>msrSetup(n,c),b)
    if(i===1)dspSetup(b)
-   if(i===2)menu('USR',['USR1','USR2'],(n,c)=>assign(n,c),b)
+   if(i===2)menu('USR',['USR1','USR2','Заводские','Как в видео'],(n,c)=>{if(n<2)return assign(n,c);cfg.user=n===2?['HT','Свободна']:['Прим','Цель'];persist();b()},b)
    if(i===3)tolerance(b)
    if(i===4)datSetup(b)
   },mainMenu)
@@ -2356,15 +2594,19 @@ function startStation(nikon){
  function note(back=home){form('Введи ПРИМ',[['Прим','','text']],([n])=>{if(n)log('CO',{note:n});back()},back)}
  function targetList(back=home){
   function use(i){
-   const [constant,height]=cfg.targets[i];cfg.ht=height;sample=null
-   for(const p of cfg.profiles)Object.assign(p,{target:i===4?'Н-Призм':'Призма',constant})
+   const [constant,height,target]=cfg.targets[i];if(height!=null)cfg.ht=height;sample=null
+   for(const p of [...cfg.profiles,cfg.quickProfile].filter(Boolean))Object.assign(p,{target:target||(i===4?'Н-Призм':'Призма'),constant})
    targetMode(profile,false);persist();back()
   }
-  menu('Цель',cfg.targets.map(([c,h],j)=>(j===4?'Н-Призм':'Призма')+' '+c+' '+dist(h)),use,back,0,{labels:['','Ред.','','Уст'],soft:{
-   ANG:use,MSR2:i=>form('Цель '+(i+1),[['Конст',cfg.targets[i][0]],['HT',dist(cfg.targets[i][1]),'len']],vals=>{cfg.targets[i]=vals;persist();targetList(back)},()=>targetList(back))
+  menu('Цель',cfg.targets.map(([c,h,t],j)=>(t||(j===4?'Н-Призм':'Призма'))+' '+String(c).padStart(3)+' '+(h==null?'':dist(h))),use,back,0,{labels:['','Ред.','','Уст'],soft:{
+   ANG:use,MSR2:i=>form('Цель '+(i+1),[['Тип',cfg.targets[i][2]||(i===4?'Н-Призм':'Призма'),['Призма','Н-Призм']],['Конст',cfg.targets[i][0]],['HT',cfg.targets[i][1]==null?'':dist(cfg.targets[i][1]),'optional']],([target,c,h],again)=>{
+    if(h!=null)h/=unit()
+    if(Math.abs(c)>999||h!=null&&(h< -9.99||h>99.99))return info('Цель',['Проверьте ввод'],again)
+    cfg.targets[i]=[c,h,target];persist();targetList(back)
+   },()=>targetList(back))
   }})
  }
- function hot(back=home){
+ function hot(back=home,select){
   menu('Кл.HOT',['HT','Темп-Давл','Цель','Прим','ТЧ по умлч'],(i,b)=>{
    if(i===0)ht(back)
    if(i===1)form('Темп-Давл',[['°C',cfg.temperature],['мм рт.',cfg.pressure,'pos']],([t,p],again)=>{if(t< -60||t>60||p>1200)return info('Темп-Давл',['Проверьте ввод'],again);cfg.temperature=t;cfg.pressure=p;cfg.atmosChoice='Да';cfg.atmos=true;sample=null;persist();back()},b)
@@ -2372,23 +2614,34 @@ function startStation(nikon){
    if(i===3)note(back)
    if(i===4)form('Точка',[['ТЧ',J().next,'id']],([v])=>{J().next=v;persist();back()},b)
   },back)
+  if(select!=null)ui.key(String(select+1))
  }
  function code(){form('Код',[['CD',cfg.code,'text']],([s])=>{cfg.code=s;persist();home()},home)}
  function quick(){
-  const choose=i=>{cfg.code=cfg.quick[i];persist();observe(profile,m=>record(m,'SS',quick),quick)}
+  const choose=i=>{cfg.code=cfg.quick[i];persist();const p=cfg.quickProfile||cfg.profiles[profile];observe(profile,m=>record(m,'SS',quick,p.record==='Авто'),quick,p)}
   menu('Qкод',cfg.quick.map((v,i)=>(i+1)%10+':'+v),choose,home,0,{columns:true,plain:true,quick:true,labels:['','Ред.','ЭКР','Уст'],soft:{
    MSR2:i=>form('Ред. Qкод',[['CD',cfg.quick[i],'text']],([v])=>{cfg.quick[i]=v;persist();quick()},quick),
    DSP:()=>{st.page=(st.page+1)%4;sync()},ANG:msrSetup.bind(null,profile,quick)
   }})
  }
- function switches(back){
-  const values=[['Свет',st,'light'],['Указатель',cfg,'pointer'],['Звук',cfg,'sound'],['Контраст',cfg,'contrast']]
-  const draw=i=>menu('Переключатели',values.map(([s,o,k])=>s+' '+(k==='contrast'?o[k]:o[k]?'Вкл':'Выкл')),j=>{
-   const [,o,k]=values[j]
-   if(k==='contrast')return form('Контраст',[['1–9',cfg.contrast,'pos']],([v])=>{cfg.contrast=Math.min(v,9);persist();back()},back)
-   o[k]=!o[k];frame='';persist();draw(j)
-  },back,i)
-  draw(0)
+ function switches(under){
+  const u={type:'switch',under,idx:0,adjust:false,hint:'1–4 — выбрать. Стрелки вверх и вниз, ENT — применить, ESC — закрыть.',back:()=>set(under)}
+  u.key=k=>{
+   if(k==='ESC'||k==='LIGHT'){if(u.adjust){u.adjust=false;sync()}else u.back();return}
+   if(k==='UP'||k==='DOWN'){
+    if(u.adjust){cfg.contrast=Math.max(1,Math.min(9,+cfg.contrast+(k==='UP'?1:-1)));persist()}
+    else u.idx=(u.idx+(k==='UP'?3:1))%4
+   }else if(k==='ENT'||/^[1-4]$/.test(k)){
+    if(k!=='ENT')u.idx=+k-1
+    if(u.idx===3)u.adjust=!u.adjust
+    else if(u.idx===0)st.light=!st.light
+    else if(u.idx===1){cfg.pointer=!cfg.pointer;frame=''}
+    else cfg.sound=!cfg.sound
+    persist()
+   }
+   sync()
+  }
+  set(u)
  }
 
  let keySound=null
@@ -2406,6 +2659,7 @@ function startStation(nikon){
    }catch{}
   }
   if(k==='PWR'){
+   if(st.measuring)finishSeries?.('ESC')
    if(!st.on){
     if(bays.every(e=>e.out>.99)){id('Hint').textContent='Установите аккумулятор на 3D-модели.';tip(id('Hint').textContent);return}
     boot()
@@ -2422,16 +2676,27 @@ function startStation(nikon){
   }
   if(!st.on){tip('Включите прибор клавишей PWR');return}
   idle()
-  if(st.measuring){if(k==='ESC'){operation++;st.measuring=false;sync()}return}
-  if(ui.type==='boot'&&k!=='PWR'){clearTimeout(bootTimer);if(k==='ESC'||k==='ENT')return home()}
+  if(st.measuring){
+   if(['ESC','MSR1','MSR2'].includes(k))finishSeries?.(k)
+   return
+  }
+  if(ui.title==='Нет внеш.памяти')return mainMenu()
+  if(ui.type==='switch'&&k!=='PWR')return ui.key(k)
+  if(ui.type==='form'&&k==='ESC'&&!ui.fresh){
+   ui.vals[ui.idx]='';ui.fresh=true;ui.last=0;ui.cursor=null;ui.err='';return sync()
+  }
+  if(ui.type==='boot'&&k!=='PWR'){if(k!=='ESC'&&k!=='ENT'&&k!=='MENU')return;clearTimeout(bootTimer);if(k!=='MENU')return home()}
   if(k==='LIGHT'){
-   if(longPress){st.light=!st.light;sync()}else switches(back)
+   if(longPress){st.light=!st.light;sync()}else switches(prev)
    return
   }
   if(k==='ESC'){heldAngle=null;if(longPress&&ui.type==='home')return records(0);return (ui.back||home)()}
   if(k==='MENU'){heldAngle=null;return mainMenu()}
   if(ui.type==='text'&&ui.title==='Нет внеш.памяти')return mainMenu()
-  if(k==='.'&&ui.type==='text'&&ui.hint?.includes('Наведитесь на цель'))return hot(back)
+  if(ui.observation){
+   if(k==='.')return hot(back)
+   if(k==='6')return cfg.dat<0?dataMenu(back):records(cfg.dat,back)
+  }
   if(ui.quick){
    if(k==='MODE')return home()
    if(/^\d$/.test(k)){ui.idx=(Number(k)+9)%10;return ui.key('ENT')}
@@ -2443,14 +2708,17 @@ function startStation(nikon){
    if(k==='6')return datSetup()
    if(k==='1'||k==='2')return assign(+k-1)
    if(k==='8')return tolerance()
-   if(k==='ENT')return activeDist()?record(sample,'CP'):incl()
+   if(k==='ENT')return incl('CP')
   }
   if(k==='MSR1'||k==='MSR2')return observe(+k[3]-1,m=>{
    const mode=cfg.profiles[profile].record
    if(mode==='Изм')home();else record(m,'SS',home,mode==='Авто')
   })
   if(k==='1'||k==='2'){
-   const fn=[note,targetList,ht,angles,level,programs,()=>records(1),comm,code,cogo]
+   const fn=[note,targetList,ht,angles,level,programs,()=>records(1),comm,code,cogo,()=>stations(4),()=>stations(5),()=>hot(home,4),()=>hot(home,1),offsets,()=>assign(+k-1)]
+   const assigned=cfg.user[+k-1]
+   if(assigned.includes(' / ')){const [name,n]=assigned.split(' / ');({Задачи:cogo,Смещ:offsets,Программы:programs})[name]();return ui.key(n)}
+
    return fn[Math.max(0,usrNames.indexOf(cfg.user[+k-1]))]()
   }
   if(k==='DSP'){st.page=(st.page+1)%4;sync();return}
@@ -2483,30 +2751,45 @@ function startStation(nikon){
   window.addEventListener('popstate',()=>{if(dlg.open){id('Guide').close();toggle(false);dlg.close();redraw()}})
   dlg.oncancel=e=>{e.preventDefault();if(!id('Pop').hidden)toggle(false);else close()}
   board.classList.toggle('spectra',!nikon)
+  for(const left of [1.65,95.05]){
+   const bolt=document.createElement('span');bolt.className='nfBolt';bolt.style.left=left+'%';id('Case').append(bolt)
+  }
+  id('Zoom').onclick=()=>{
+   const zoom=dlg.classList.toggle('zoom')
+   id('Zoom').textContent=zoom?'Клавиши −':'Клавиши +';id('Zoom').setAttribute('aria-pressed',String(zoom))
+   if(zoom&&matchMedia('(max-aspect-ratio:6/5)').matches)toggle(true)
+   else toggle(false)
+   board.parentElement.parentElement.scrollLeft=zoom?board.clientWidth:0
+  }
   const plate=id('Plate')
   plate.width=panel1.print.width;plate.height=panel1.print.height;plate.getContext('2d').drawImage(panel1.print,0,0)
   const keys={}
   for(const key of panel1.g.children){
    const code=key.userData.key
    if(!code)continue
-   const x=key.position.x+58,y=(nikon?26.5:26)-key.position.y-(nikon?0:.8)
+   const x=key.position.x+58,y=(nikon?26.5:26)-key.position.y-(nikon?.6:.8)
    const btn=document.createElement('button'),height=nikon?53:52,number=/^[0-9.]$/.test(code)
-   const left=number?x-(nikon?2.05:.72):x
+   const left=number?x-(nikon?.56:.72):x
    const top=y-(number?1.5:1.55)
-   const w=number?10.7:y>42&&x<70?10.7:code==='REC/ENT'?11:7
-   const h=y<9?7:y>41?7.4:6.95
-   btn.className='nfKey';btn.dataset.key=code;btn.setAttribute('aria-label',code)
+   const w=number?12.4:y>42&&x<70?12.2:code==='REC/ENT'?13:8.3
+   const h=y<9?7.65:y>41?7.7:7.45
+   btn.className='nfKey';btn.dataset.key=code;btn.setAttribute('aria-label',({'7':'7 STN','8':'8 S-O','9':'9 O/S','4':'4 PRG','5':'5 JKL','6':'6 DAT','1':'1 USR','2':'2 USR','3':'3 COD','0':'0 Уровень','.':'HOT',LEFT:'Влево BS',RIGHT:'Вправо',UP:'Вверх',DOWN:'Вниз',LIGHT:'Подсветка'})[code]||code)
    btn.dataset.color=['ESC','REC/ENT'].includes(code)?'yellow':['MSR1','MSR2','DSP','ANG'].includes(code)?'white':'dark'
    btn.style.cssText='left:'+left/1.16+'%;top:'+top*100/height+'%;width:'+w/1.16+'%;height:'+h*100/height+'%;--offset:'+(h/2-(y-top)-(code==='PWR'?1.55:1.085))/1.16+'cqw;--dx:'+(x-left)/1.16+'cqw'
    let start=null
-   btn.onpointerdown=e=>{if(e.button!==0||start)return;e.preventDefault();btn.setPointerCapture(e.pointerId);start={t:performance.now(),id:e.pointerId};btn.classList.add('down')}
+   btn.onpointerdown=e=>{if(e.button!==0||start)return;e.preventDefault();btn.setPointerCapture(e.pointerId);start={t:performance.now(),id:e.pointerId};btn.classList.add('down')
+    if(['LIGHT','MSR1','MSR2','DSP','1','2','6','8','REC/ENT'].includes(code))start.timer=setTimeout(()=>{
+     if(start?.id===e.pointerId&&!start.cancelled){start.fired=true;btn.classList.add('held');press(code,true)}
+    },1000)
+   }
+   btn.onpointermove=e=>{if(start?.id===e.pointerId){const r=btn.getBoundingClientRect();if(e.x<r.left-3||e.x>r.right+3||e.y<r.top-3||e.y>r.bottom+3){start.cancelled=true;btn.classList.remove('down','held')}}}
    btn.onpointerup=e=>{
     if(start?.id!==e.pointerId)return
     const r=btn.getBoundingClientRect(),long=performance.now()-start.t>=1000
-    start=null;btn.classList.remove('down')
+    const skip=start.cancelled||start.fired;clearTimeout(start.timer);start=null;btn.classList.remove('down','held');if(skip)return
     if(e.x>=r.left-3&&e.x<=r.right+3&&e.y>=r.top-3&&e.y<=r.bottom+3)press(code,long)
    }
-   btn.onlostpointercapture=btn.onpointercancel=()=>{start=null;btn.classList.remove('down')}
+   btn.onlostpointercapture=btn.onpointercancel=()=>{clearTimeout(start?.timer);start=null;btn.classList.remove('down','held')}
    btn.oncontextmenu=e=>e.preventDefault()
    btn.onclick=e=>{if(e.detail===0)press(code)}
    board.append(btn);keys[code]=btn
@@ -2516,7 +2799,7 @@ function startStation(nikon){
    if(e.key==='Escape'&&!id('Pop').hidden){e.preventDefault();toggle(false);return}
    if(e.target.matches('button:focus-visible')&&e.key===' ' )return
    const code=({ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Escape:'ESC',Enter:'REC/ENT',Backspace:'LEFT',F1:'MSR1',F2:'MSR2',F3:'DSP',F4:'ANG',m:'MENU',p:'PWR',',':'.'})[e.key]||e.key
-   if(keys[code]){e.preventDefault();press(code,e.shiftKey)}
+   if(keys[code]){e.preventDefault();if(!e.repeat||code.length>1&&['UP','DOWN','LEFT','RIGHT'].includes(code))press(code,e.shiftKey)}
   })
   initSight()
  }
