@@ -421,6 +421,29 @@ body>header:has(#nfHome){display:flex;padding:7px 3vw}
 @media(max-width:600px){
  #nfProof:not([data-practice])>.nfProofActions{position:sticky;bottom:0;z-index:3;background:white;box-shadow:0 -4px 8px #153d4512;border-top:1px solid #d5e5e6;border-radius:8px 8px 0 0;padding:5px 0 2px}
 }
+
+/* M3 lesson layout, with the station's own panel and readout. */
+#nfCatalog:has(#nfProof){margin:0 auto;width:min(740px,100vw - 20px);padding:14px;max-height:100dvh}
+#nfCatalog:has(#nfProof)>header{padding:0;min-height:0}
+#nfProof{padding:0}
+#nfProof .nfProofIntro small{display:none}
+#nfProof .nfProofIntro{padding:0 0 12px}
+#nfProof .nfProofIntro h2{font-size:18px;margin:2px 0 10px}
+#nfCatalog #nfProof .m3movie{grid-template-columns:minmax(0,32%) minmax(0,1fr);grid-template-areas:'tabs tabs' 'view view' 'status status' 'dial caption' 'range range' 'play play' 'note note' 'actions actions' 'finish finish';padding:0 6px 8px;gap:6px;overflow:hidden}
+#nfCatalog #nfProof .m3movie>div:first-child{margin:0 -6px -6px;gap:6px}
+#nfCatalog #nfProof .m3movie>div:first-child button{font:600 clamp(11px,3.2vw,15px)/1.15 Arial;padding:5px 1px}
+#nfCatalog #nfProof:not(.keyboard) .teach17{width:calc(100% + 12px);max-width:none;margin:0 -6px;border-radius:0}
+#nfCatalog #nfProof .teach17+strong{margin:-6px -6px 0;background:#096374;color:white;padding:9px 5px}
+#nfCatalog #nfProof .m3movie>svg{height:auto;aspect-ratio:162/156;border-radius:8px}
+#nfCatalog #nfProof[data-kind=base] .m3movie>svg{grid-column:1/-1;aspect-ratio:360/204}
+#nfCatalog #nfProof:is([data-kind=base],.complete,.answer) .m3movie,#nfCatalog #nfProof.keyboard .m3movie:not(:has(>svg[style*="block"])){grid-template-columns:1fr;grid-template-areas:'tabs' 'view' 'status' 'dial' 'caption' 'range' 'play' 'note' 'actions' 'finish'}
+#nfCatalog #nfProof .m3movie>p{align-self:start;font-size:clamp(14px,3.7vw,16px)}
+#nfCatalog #nfProof .m3movie>input+div button{background:#dbeef0;border:0;color:#113e50}
+#nfCatalog #nfProof .nfProofActions{position:static;display:block;margin:16px 0 0;padding:0;box-shadow:none;border:0}
+#nfCatalog #nfProof :is(#nfGuided,#nfBegin){display:block;width:100%;border:0;border-radius:10px;background:#006f66;color:white;font:650 15px/1.3 system-ui;min-height:44px}
+#nfProof .nfProofGuide{margin-top:8px;border:0;padding:0}
+#nfProof .nfProofGuide summary{font-size:14px}
+#nfProof .nfProofGuide li::marker{font-weight:bold;color:#007a75}
 </style>
 <dialog id="nf" aria-label="Измерения">
  <div class="nfBar"><button id="nfBack">‹ К прибору</button><strong id="nfTitle"></strong><button id="nfExpand" aria-expanded="false">Экран +</button></div>
@@ -4905,12 +4928,12 @@ function checkDetail(i){
  const scene=makeProofScene(code)
  function returnPanel(){
   if(unit.parentElement===original)return
-  original.prepend(unit)
+  unit.inert=false;original.prepend(unit)
   glass.disabled=false
   board.querySelectorAll('.suggested').forEach(e=>e.classList.remove('suggested'))
   paint()
  }
- demo.restore=()=>{demo.press=null;returnPanel();host.classList.remove('keyboard','answer','complete','zoom','bigLcd');const z=host.querySelector('#nfProofZoom'),l=host.querySelector('#nfProofLcd');if(z){z.hidden=true;z.textContent='Клавиши +';z.setAttribute('aria-pressed','false')}if(l){l.hidden=true;l.textContent='Экран +';l.setAttribute('aria-pressed','false')}host.querySelector('#nfRetrySave')?.remove();host.querySelector('.teach17+strong').hidden=false;host.querySelector('.calc')?.remove()}
+ demo.restore=()=>{demo.press=null;unit.inert=false;host.querySelector('.teach17').hidden=code==='base';returnPanel();host.classList.remove('keyboard','answer','complete','zoom','bigLcd');const z=host.querySelector('#nfProofZoom'),l=host.querySelector('#nfProofLcd');if(z){z.hidden=true;z.textContent='Клавиши +';z.setAttribute('aria-pressed','false')}if(l){l.hidden=true;l.textContent='Экран +';l.setAttribute('aria-pressed','false')}host.querySelector('#nfRetrySave')?.remove();host.querySelector('.teach17+strong').hidden=false;host.querySelector('.calc')?.remove()}
  demo.adapt=movies=>{
   // Only the station-specific procedures differ from the shared levelling lessons.
   const row=(name,x,y,a,help)=>[name,x,y,a,help]
@@ -4941,8 +4964,9 @@ function checkDetail(i){
    movies[1][2][4]='Сместите пятно по горизонтали до центра перекрестия.'
   }
    if(code==='axis'){
-    movies[0]=[row('Винты B и C',18,-14,0,'Отгоризонтируйте прибор подъёмными винтами B и C по продольной оси электронного уровня.'),
-     row('Поворот 90°',0,0,90,'Поверните алидаду на 90° и приведите пузырёк винтом A.'),
+    movies[0]=[row('Винты B и C',18,-14,0,'Расположите панель параллельно линии B–C. Откройте электронный уровень клавишей 0.'),
+    row('Центр',0,-14,0,'Отгоризонтируйте прибор подъёмными винтами B и C по продольной оси электронного уровня.'),
+     row('Поворот 90°',0,-14,90,'Поверните алидаду на 90°. Проверьте отклонение по второй оси.'),row('Винт A',0,0,90,'Приведите пузырёк в центр винтом A.'),
      row('Поворот 180°',-16,12,180,'Поверните алидаду на 180° и сравните показания электронного уровня.'),
      row('MENU → 7',0,0,180,'В Nikon/FOCUS электронный уровень калибруется программно через MENU → 7 (ACV, ACH, X, Y).')]
     movies[1]=[row('MENU → 7',14,-10,0,'После горизонтирования откройте MENU → 7 для калибровки электронного уровня и углов.'),
@@ -5106,6 +5130,16 @@ function checkDetail(i){
  demo.teach=(live,...args)=>{
   if(live.hand?.view==='keys')return teachKeys(live,live.hand)
   if(live.hand?.view==='answer')return
+  if(!live.hand){
+   const [,mode,k,f,, , ,label]=args
+   const seq=label==='MENU → 7'?['MENU','7']:label.includes('REC/ENT')?[enter]:label==='Клавиша 0'?['0','ESC']:code==='laser'&&!mode&&k===1?['LIGHT','2','ESC']:null
+   if(seq){
+    const j=Math.min(seq.length-1,Math.floor(f*seq.length))
+    host.classList.add('keyboard');unit.inert=true
+    return teachKeys(live,{view:'keys',i:label.startsWith('КП')?3:1,seq:seq.slice(j).concat(seq[0]===enter?[enter]:[]),log:[]})
+   }
+   host.classList.remove('keyboard');returnPanel()
+  }
   scene(live,...args)
  }
  demo.bind=api=>{
@@ -5141,11 +5175,14 @@ function checkDetail(i){
   api.manual.textContent='Выполнить самостоятельно'
   const state=document.createElement('p');state.className='nfProofMode';state.setAttribute('role','status');state.hidden=true
   box.before(state)
-  actions.append(guided,api.manual);solo.append(title,guide,task);host.append(actions,solo)
+  const practice=document.createElement('button')
+  practice.type='button';practice.textContent='Практика 3D';practice.onclick=()=>begin('guided');tabs.append(practice)
+  title.textContent='Самостоятельная работа'
+  actions.append(guided);solo.append(title,task,api.manual);host.append(actions,guide,solo);guide.open=true
   const run=api.manual.onclick
   function begin(mode){
    if(host.dataset.practice===mode&&box.classList.contains('hand18'))return
-   run();host.dataset.practice=mode;guide.open=mode==='guided'
+   run();practice.setAttribute('aria-pressed','true');host.dataset.practice=mode;guide.open=mode==='guided'
    state.textContent=mode==='guided'?'Практика с инструкцией':'Самостоятельная работа';state.hidden=false
    guided.setAttribute('aria-pressed',String(mode==='guided'));api.manual.setAttribute('aria-pressed',String(mode==='solo'));api.paint()
    const target=box.querySelector('.nfKey.suggested,.screwBar:not([hidden]) button,.pad18 button:not([disabled])');target?.focus({preventScroll:true})
@@ -5153,7 +5190,7 @@ function checkDetail(i){
   }
   guided.onclick=()=>begin('guided');api.manual.onclick=()=>begin('solo')
   const restore=demo.restore
-  demo.restore=()=>{restore();delete host.dataset.practice;state.textContent='';state.hidden=true;guide.open=false;guided.setAttribute('aria-pressed','false');api.manual.setAttribute('aria-pressed','false')}
+  demo.restore=()=>{restore();delete host.dataset.practice;state.textContent='';state.hidden=true;guide.open=true;practice.setAttribute('aria-pressed','false');guided.setAttribute('aria-pressed','false');api.manual.setAttribute('aria-pressed','false')}
   api.reset.onclick=()=>beginAgain()
   function beginAgain(){const mode=host.dataset.practice||'solo';delete host.dataset.practice;begin(mode)}
   // A touch key can move the entire panel during pointerup. Consume its compatibility
@@ -5178,7 +5215,7 @@ function checkDetail(i){
 // Restore rotations before the next browser frame so practice never changes field settings.
 function makeProofScene(code){
  const camera=new T.PerspectiveCamera(32,1.52,2,2200)
- let canvas,overlay,last='',wants3D=false,toggle=null,frame=null
+ let canvas,overlay,last='',wants3D=true,toggle=null,frame=null
  const footNames=['A','B','C']
  const vec=(x,y,z)=>new T.Vector3(x,y,z)
  return function draw(live,id,mode,k,f,r,x,y,label){
@@ -5208,10 +5245,10 @@ function makeProofScene(code){
   }
   canvas.hidden=schematic
   overlay.setAttribute('aria-label',nikon?('Nikon Nivo 5.M+ · '+nivoPlateMeta[id][3]+(schematic?' · векторная схема':' · 3D-модель')):('FOCUS 6+ · '+focusArt.titles[focusArt.ids.indexOf(id)]+' · '+(schematic?'векторная схема':'3D-модель')))
-  const moving=view==='flip'||view==='turn'
-  const apparatus=view||(id==='axis'?(!mode&&k<2?(k===1?'a':'bc'):'show'):mode?id:'show')
+  const moving=view==='flip'||view==='turn'||(!h&&/Поворот|Переход|Перевод|Разворот/.test(label))
+  const apparatus=view||(moving?'show':id==='axis'&&!mode&&k<4?(k===3?'a':'bc'):id==='opt'&&k===(mode?2:1)?'bc':mode?id:'show')
   const feetMode=['bc','a','level'].includes(apparatus)
-  const feature=feetMode?'feet':moving?'overview':id==='round'?'round':id==='opt'?'opt':id==='laser'?'laser':id==='axis'?'feet':'overview'
+  const feature=feetMode?'feet':moving?'overview':id==='round'?'round':id==='opt'?'opt':id==='laser'?'laser':'overview'
   let names=feetMode?(apparatus==='a'?['A']:['B','C']):apparatus==='axis'?['Ю']:apparatus==='opt'?['X','Y']:apparatus==='round'?['1','2','3']:apparatus==='laser'?['В','Г']:[]
   const angle=r*deg,flip=id==='angles'?(h?h.flip*deg:angle):0
   const headY=head.rotation.y,tubeX=tube.rotation.x,previous=feet.map(w=>w.rotation.y),bubblePos=bubble.position.clone()
@@ -5221,8 +5258,8 @@ function makeProofScene(code){
    feet.forEach((w,i)=>{w.rotation.y=h?h.rot[footNames[i]]||0:((i===1?-1:i===2?1:0)*x+y*(i===0?1:0))*.09})
    root.updateWorldMatrix(true,true)
    const spot=(o,p=vec(0,0,0))=>o.localToWorld(p)
-   const center=feature==='round'?spot(bubble.parent):feature==='opt'?spot(pl,vec(0,0,24)):feature==='laser'?spot(tube,vec(0,0,-66)):spot(root,vec(0,feature==='feet'?38:149,0))
-   const [az,pitch,d]=feature==='round'?[2.67+angle,.7,153]:feature==='opt'?[2.48+angle,.11,169]:feature==='laser'?[3.48+angle,.17,307]:feature==='feet'?[apparatus==='a'?-.16:Math.PI-.16,.045,290]:[.73,.14,690]
+   const center=feature==='round'?spot(bubble.parent):feature==='opt'?spot(pl,vec(0,0,24)):feature==='laser'?spot(tube,vec(0,0,-66)):spot(root,vec(0,feature==='feet'?24:149,0))
+   const [az,pitch,d]=feature==='round'?[2.67+angle,.7,153]:feature==='opt'?[2.48+angle,.11,169]:feature==='laser'?[3.48+angle,.17,307]:feature==='feet'?[apparatus==='a'?-.16:Math.PI-.16,.06,apparatus==='a'?186:234]:[.73,.14,690]
    camera.position.copy(center).add(vec(Math.sin(az)*Math.cos(pitch),Math.sin(pitch),Math.cos(az)*Math.cos(pitch)).multiplyScalar(d))
    camera.lookAt(center);camera.updateMatrixWorld()
    const project=p=>{const v=p.project(camera);return {x:456+v.x*456,y:300-v.y*300}}
@@ -5248,6 +5285,14 @@ function makeProofScene(code){
     const fallbackFeet={A:{x:668,y:440},B:{x:548,y:238},C:{x:788,y:238}}
     const pos=nikon?(schematic?(isFoot?fallbackFeet[n]:names.length===3?[{x:668,y:190},{x:548,y:385},{x:788,y:385}][j]:{x:j?793:543,y:312}):isFoot?project(spot(feet[footNames.indexOf(n)])):names.length===1?{x:456,y:411}:names.length===3?[{x:456,y:91},{x:190,y:423},{x:722,y:423}][j]:{x:j?730:182,y:300}):(schematic&&focusArt.coords[n]?{x:focusArt.coords[n][0],y:focusArt.coords[n][1]}:isFoot?project(spot(feet[footNames.indexOf(n)])):names.length===1?{x:456,y:411}:names.length===3?[{x:456,y:91},{x:190,y:423},{x:722,y:423}][j]:{x:j?730:182,y:300})
     const X=Math.round(pos.x),Y=Math.round(pos.y),a=(h?.rot[n]||(!h?x*.08:0))/deg
+    if(!schematic&&!h){
+     const phase=isFoot?feet[footNames.indexOf(n)].rotation.y:a*deg
+     const side=j?-1:1
+     markup+='<g transform="translate('+X+' '+Y+')">'
+     if(isFoot)markup+='<path d="M'+Math.round(31*Math.sin(phase))+' -18v39" stroke="#ffbf3a" stroke-width="10"/>'
+     if(k||!isFoot)markup+='<g transform="scale('+side+' 1) translate('+Math.round(10*Math.sin(f*6.28))+' 0)" fill="#ffcc55" stroke="#152f38" stroke-width="3"><path d="M-65 40 Q-8 84 54 48 L43 34 L85 39 L69 81 L61 63 Q-10 103 -65 40Z"/></g>'
+     markup+='</g>';continue
+    }
     if(nikon){
      const color=selected?'#ffe08b':'#b0e6cb'
      hits.push({x:X,y:Y,n,R:64,wheel:isFoot})
