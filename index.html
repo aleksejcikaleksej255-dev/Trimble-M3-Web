@@ -76,7 +76,7 @@ a:nth-child(4) figure{background:radial-gradient(ellipse,#f6fcfb,#cde6e1)}
 (()=>{
  const ALLOWED=[
   'trimbleMenuM3v1','m3.pass96','RangeM321','m3.graphics','m3.studio61','M3.motion.19',
-  'southDL.state.v1','dl202.tasks.2','southDL.park3D.v1','dl202.park3d.1',
+  'southDL.state.v1','dl202.tasks.2','dl.checks.1.0','dl.checks.1.1','southDL.park3D.v1','dl202.park3d.1',
   'station.v1.nivo','station.v1.nivo.lessons','station.v1.nivo.checks',
   'station.v1.focus','station.v1.focus.lessons','station.v1.focus.checks'
  ]
@@ -121,6 +121,10 @@ a:nth-child(4) figure{background:radial-gradient(ellipse,#f6fcfb,#cde6e1)}
    if(/^[012]$/.test(v.trim()))return null
    try{const n=JSON.parse(v);if(Number.isInteger(n)&&n>=0&&n<=2)return null}catch{}
    return 'ожидается 0, 1 или 2'
+  }
+  if(k==='dl.checks.1.0'||k==='dl.checks.1.1'){
+   if(v==='0'||v==='1')return null
+   return 'ожидается 0 или 1'
   }
   let d
   try{d=JSON.parse(v)}catch{return 'некорректный JSON'}

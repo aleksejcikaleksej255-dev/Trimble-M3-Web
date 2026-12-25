@@ -47,7 +47,7 @@ html.boot44 body>*:not(#m3Wait){visibility:hidden!important;opacity:0!important;
 <main class="compact"><style>.sim{background:#1b3043;border:1px solid #59758d;border-radius:12px;padding:14px;margin:12px 0}.sim h2{margin:0 0 8px}.sim select,.sim input[type=number]{background:#102334;color:white;border:1px solid #7591a8;padding:8px;font:inherit;border-radius:8px;max-width:100%}.sim output{display:block;background:#152218;color:#ceffd8;font:17px monospace;white-space:pre-wrap;padding:10px;border-radius:8px;min-height:45px}.sim button:disabled{opacity:.42;cursor:default}.sim label{display:inline-block;margin:5px 8px 5px 0}.dots{display:grid;place-items:center;min-height:95px;background:#102334;border-radius:8px;margin:8px 0}.dots svg{width:125px;height:95px}.sim p{margin:8px 0}.compact canvas{height:320px;min-height:235px}</style>
 
 <style>.camtools{position:absolute;z-index:5;top:11px;left:11px;display:flex;gap:7px;flex-wrap:wrap}.camtools button{background:#121f29e8;font-size:.86rem}.camtools button:focus-visible{outline:2px solid #fff}.camtools button:first-child{background:#e8bc5c;color:#172734;font-weight:700}[hidden]{display:none!important}#m3sub{display:grid;gap:6px;margin:10px 0}#m3sub:empty{display:none}#m3sub .entries{display:grid;gap:4px}#m3sub .entries button{text-align:left}#m3sub .active{color:#16232b;background:#ffcf6a}#m3sub label{display:grid;gap:4px}#m3sub input,#m3sub textarea,#m3sub select{width:100%;border:1px solid #6c8499;border-radius:6px;background:#0f2232;color:white;padding:7px;font:inherit}body{background:#101820}main{max-width:1220px;padding:24px}.workspace{display:grid;grid-template-columns:1.04fr 1fr;gap:14px;align-items:start}.leftside{min-width:0}.stage{background:radial-gradient(ellipse at 47% 53%,#456072 0%,#233847 54%,#14232d 86%);border-color:#3d586b}.compact canvas{height:clamp(345px,59vh,580px)}.lcd{min-height:88px;overflow:hidden;padding:7px;border-radius:5px;border:3px solid #293e49;background:#adbfaa;color:#122925;white-space:pre-line;font:700 clamp(10px,1.5vw,14px)/1.32 ui-monospace,monospace}.lcd.off{background:#4f625b;color:#b1c2b9}.lcd.lit{background:#d6ecd5}.sim{margin:0;padding:12px}.sim .controls{margin:7px 0}.sim h2{margin-bottom:6px}.metafoot{margin-top:12px}.metafoot a{color:#e5c874}.smallnote{color:#b6cadd;font-size:.85rem}.bubblelegend{font-size:.84rem;color:#c5d6e5}.stage .tip{z-index:3}@media(max-width:820px){.workspace{grid-template-columns:1fr}.compact canvas{height:410px;max-height:52vh}.rightside{grid-row:2}.lcd{font-size:13px}}.workspace{grid-template-columns: minmax(0,1.95fr) minmax(260px,1fr);align-items:start}.leftside{min-width:0}.stage{border-radius:24px;min-height:410px;border-color:#7893a9;background:radial-gradient(ellipse at 42% 48%,#68869b 0%,#334c62 45%,#202e3c 75%)}.compact canvas{height:clamp(450px,70vh,710px)}.sim{border-radius:20px}.sim .controls button{font-size:.92rem}.caption4{margin:8px 0 0;font-size:.89rem}@media(max-width:850px){.workspace{grid-template-columns:1fr}.stage{min-height:350px}.compact canvas{height:64vh;min-height:350px;max-height:520px}}.rtitle{font-weight:850;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px;border-bottom:1px solid #536a5b}.rbody{display:grid;grid-template-columns:1fr 1.14fr;gap:4px;align-items:center;min-height:0;flex:1}.rtext{white-space:pre-line;font-size:11.5px;line-height:1.14;overflow-wrap:anywhere}.rfoot{font-size:10px;line-height:1.15;padding-top:3px;white-space:nowrap;border-top:1px solid #536a5b}.m3map{width:100%;height:auto;max-height:100%;overflow:visible;color:#14251e}.m3map .ray,.m3map .zone{fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}.m3map .dash{stroke-dasharray:3 3;opacity:.72}.m3map .zone{fill:#4e6d5424}.m3map .complete{fill:#344e513f}.m3map text{font:700 11px ui-monospace,monospace;fill:currentColor}.m3map .tiny{font-size:8px}.m3map .point{cursor:pointer;outline:none}.m3map .pickarea{fill:transparent;pointer-events:all}.m3map .node,.m3map .pickring{fill:#baccae;stroke:currentColor;stroke-width:1.3}.m3map .pickring{fill:none;stroke-dasharray:3 2;stroke-width:1.6}.m3map .measured .node{fill:#15251c}.m3map .point:focus-visible .pickarea{fill:#efffeb80}.lcd-fields{display:grid;align-content:center;gap:4px;flex:1;min-height:0;overflow:auto}.lcd-row{display:grid;grid-template-columns:1fr 1.08fr;align-items:center;font-size:12px;line-height:1.15;cursor:pointer;padding:3px 4px;gap:5px;border:1px solid transparent;border-radius:2px}.lcd-row.chosen{border-color:#385147;background:#304b3d;color:#eef6e6}.lcd-row strong{font:inherit;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcd-row .cursor:after{content:"▏";opacity:.8}.lcd-error{font-size:10px;font-weight:bold;border-top:1px dashed #506252;padding:2px 0}@media(max-width:600px){main{padding:max(11px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}h1{font-size:26px;margin-left:5px}main>p{margin:4px 5px 8px;font-size:13px}.workspace{gap:8px}.stage{min-height:290px;border-radius:16px}.compact canvas{height:clamp(290px,49svh,470px);min-height:290px;max-height:none}.camtools{left:6px;top:7px;gap:4px}.camtools button{padding:7px 8px;min-height:34px;font-size:12px}.stage .tip{font-size:10px;bottom:5px}.sim{border-radius:14px}.leftside>.controls{gap:4px;margin:6px 0}.leftside>.controls button{font-size:12px;padding:5px 7px}.leftside>#ex{font-size:13px;padding:7px;min-height:0}.sim h2{font-size:18px}}
-</style><div class="workspace"><div class="leftside"><div class="stage"><div class="camtools"><button id="panelzoom">Панель</button><button id="bodyview">Прибор 3D</button><button id="pluszoom" aria-label="Приблизить">＋</button><button id="minuszoom" aria-label="Отдалить">−</button></div><div class="tip"></div></div><div class="controls" id="controls"></div><div id="ex" aria-live="polite"></div></div><div class="rightside"><section class="sim"><div class="controls"><button id="son" hidden>Вкл.</button><label hidden>Поверка <select id="smode"><option value="axis">Цилиндрический уровень</option><option value="round">Круглый уровень</option><option value="opt">Оптический центрир</option><option value="base">Постоянная инструмента</option><option value="angles">Коллимация и место нуля</option><option value="comp">Компенсатор</option><option value="laser">Лазерный указатель</option></select></label></div><div id="deviceGuide"></div><div id="m3sub"></div><p id="shint"></p><div id="swork"></div><output id="sout" aria-live="polite">Прибор выключен</output></section></div></div><p class="metafoot smallnote">Неофициальный учебный тренажёр по руководству Trimble M3. Работает без сети. Синтетические наблюдения не предназначены для реальных измерений. Проекты и параметры хранятся в этом браузере; прямого подключения к прибору нет. Геометрия и часть настроек упрощены. <a href="https://new.bsau.ru/upload/iblock/9e1/Trimble_M3_User_Guide_Fina_RUS.pdf#page=19" rel="noopener" target="_blank">Руководство Trimble, внешний вид и клавиши</a>.</p></main><style>@supports not (aspect-ratio: 1/1){#photoFrame::after{display:block;content:"";padding-top:61.25%}}</style>
+</style><div class="workspace"><div class="leftside"><div class="stage"><div class="camtools"><button id="panelzoom">Панель</button><button id="bodyview">Прибор 3D</button><button id="pluszoom" aria-label="Приблизить">＋</button><button id="minuszoom" aria-label="Отдалить">−</button></div><div class="tip"></div></div><div class="controls" id="controls"></div><div id="ex" aria-live="polite"></div><div id="m3ElectTools" hidden role="group" aria-label="Внешние подъёмные винты трегера"></div></div><div class="rightside"><section class="sim"><div class="controls"><button id="son" hidden>Вкл.</button><label hidden>Поверка <select id="smode"><option value="axis">Цилиндрический уровень</option><option value="round">Круглый уровень</option><option value="opt">Оптический центрир</option><option value="base">Постоянная инструмента</option><option value="angles">Коллимация и место нуля</option><option value="comp">Компенсатор</option><option value="laser">Лазерный указатель</option></select></label></div><div id="deviceGuide"></div><div id="m3sub"></div><p id="shint"></p><div id="swork"></div><output id="sout" aria-live="polite">Прибор выключен</output></section></div></div><p class="metafoot smallnote">Неофициальный учебный тренажёр по руководству Trimble M3. Работает без сети. Синтетические наблюдения не предназначены для реальных измерений. Проекты и параметры хранятся в этом браузере; прямого подключения к прибору нет. Геометрия и часть настроек упрощены. <a href="https://new.bsau.ru/upload/iblock/9e1/Trimble_M3_User_Guide_Fina_RUS.pdf#page=19" rel="noopener" target="_blank">Руководство Trimble, внешний вид и клавиши</a>.</p></main><style>@supports not (aspect-ratio: 1/1){#photoFrame::after{display:block;content:"";padding-top:61.25%}}</style>
  <script>stage44(0.18)</script><script>
  if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{value:function(i){return this[i<0?this.length+i:i]}})
  if(!String.prototype.replaceAll)Object.defineProperty(String.prototype,'replaceAll',{value:function(a,b){return this.split(a).join(b)}})
@@ -92,7 +92,9 @@ document.getElementById('minuszoom').onclick=()=>{zoom=Math.max(.65,zoom/1.24);d
 window.addEventListener('resize',()=>draw())
 </script><script>
 const $=id=>document.getElementById(id);
-let power=false, mode='axis', value=0, angle=0, hits={}, side=0, fault=0, verdict=null, halfDone=false;
+let power=false, mode='axis', value=0, angle=0, hits={}, side=0, fault=0, verdict=null, halfDone=false, roundX=0, roundY=0, roundTurns=[0,0,0];
+const roundVec=[[0,4],[-3.5,-2],[3.5,-2]];
+window.m3WorkOffset=()=>mode==='round'?[roundX,roundY]:[(value-center())*5,0];
 const opts={
  axis:'Выставь пузырёк в центр, поверни на 90° и снова выставь в центр. Затем поверни на 180° и проверь без подстройки. ',
  round:'Считай, что цилиндрический уровень уже выверен. Подстрой пузырёк круглого уровня и проверь его положение.',
@@ -104,22 +106,26 @@ const opts={
 };
 function out(s){$('sout').textContent=s;if(typeof window.syncAcademy==='function'&&screen==='work')lcd()}
 function center(){if(mode==='axis')return angle===0?2:angle===1?3:3+2*fault;if(mode==='round')return hits.practice?4:0;if(mode==='opt')return 4+(angle?2*fault:0);return mode==='laser'?5:0}
-function graphic(){const d=$('sdot');if(!d)return;const x=62+(value-center())*5;d.setAttribute('cx',String(x));if(mode==='laser')d.setAttribute('opacity',side?'1':'0')}
+function graphic(){const d=$('sdot');if(!d)return;const [dx,dy]=window.m3WorkOffset();d.setAttribute('cx',String(Math.max(18,Math.min(106,62+dx))));d.setAttribute('cy',String(Math.max(19,Math.min(71,45+dy))));if(mode==='laser')d.setAttribute('opacity',side?'1':'0');window.syncAcademy?.()}
 function adjust(n){value=Math.max(-9,Math.min(12,value+n));$('sadj').value=value;graphic()}
 function targetGraphic(){return '<div class="dots"><svg viewBox="0 0 124 90" aria-label="Положение пузырька или метки"><rect x="7" y="12" width="110" height="66" rx="22" fill="#192d3e"/><circle cx="62" cy="45" r="13" fill="none" stroke="#90aab9"/><path d="M37 45h50M62 20v50" stroke="#90aab9"/><circle id="sdot" cx="62" cy="45" r="7" fill="'+(mode==='laser'?'#ff5258':'#c6fba4')+'"/></svg></div>'}
 function build(){
  $('son').textContent=power?'Выкл.':'Вкл.';$('smode').disabled=!power;$('shint').textContent=power?opts[mode]:'';
  let w=$('swork');w.innerHTML='';if(!power){out('Прибор выключен');return}
  if(['axis','round','opt','laser'].includes(mode)){
-  w.innerHTML=((mode==='axis'||mode==='round'||mode==='opt')?'<label><input id="sfault" type="checkbox" '+(hits.practice?'checked':'')+'> Учебный сценарий со смещением</label>':'')+targetGraphic()+'<div class="controls">'+(mode==='axis'?'<button id="s90">Алидада +90°</button><button id="s180">Алидада +180°</button>':mode==='opt'?'<button id="s180">Алидада 180°</button>':mode==='laser'?'<button id="sbeam">Включить лазер</button>':'')+'<label>'+({axis:'Подъёмный / юстировочный винт',round:'Винт круглого уровня',opt:'Подъёмный / юстировочный винт',laser:'Поправка луча'}[mode])+' <input id="sadj" type="range" min="-9" max="12" value="0" aria-label="Регулировка"></label><button id="shalf">Поправить на половину</button><button id="scheck">Проверить</button></div>';
-  if($('sfault'))$('sfault').onchange=e=>{const practice=e.target.checked; value=0;angle=0;turn=0;hits={practice};fault=practice?2:0;verdict=null;halfDone=false;draw();build()};
-  $('sadj').oninput=e=>{value=Number(e.target.value);graphic()};
+  const screwUi=mode==='round'
+   ?'<div class="roundScrews" role="group" aria-label="Три винта круглого уровня">'+[0,1,2].map(i=>'<button type="button" data-rscrew="'+i+',-1" aria-label="Винт '+(i+1)+' минус">В'+(i+1)+'−</button><button type="button" data-rscrew="'+i+',1" aria-label="Винт '+(i+1)+' плюс">В'+(i+1)+'+</button>').join('')+'</div>'
+   :'<label>'+({axis:'Подъёмный / юстировочный винт',opt:'Подъёмный / юстировочный винт',laser:'Поправка луча'}[mode])+' <input id="sadj" type="range" min="-9" max="12" value="0" aria-label="Регулировка"></label>'
+  w.innerHTML=((mode==='axis'||mode==='round'||mode==='opt')?'<label><input id="sfault" type="checkbox" '+(hits.practice?'checked':'')+'> Учебный сценарий со смещением</label>':'')+targetGraphic()+'<div class="controls">'+(mode==='axis'?'<button id="s90">Алидада +90°</button><button id="s180">Алидада +180°</button>':mode==='opt'?'<button id="s180">Алидада 180°</button>':mode==='laser'?'<button id="sbeam">Включить лазер</button>':'')+screwUi+'<button id="shalf">Поправить на половину</button><button id="scheck">Проверить</button></div>';
+  if($('sfault'))$('sfault').onchange=e=>{const practice=e.target.checked; value=0;angle=0;turn=0;hits={practice};fault=practice?2:0;verdict=null;halfDone=false;roundTurns=[0,0,0];roundX=practice?-14:0;roundY=practice?12:0;draw();build()};
+  if($('sadj'))$('sadj').oninput=e=>{value=Number(e.target.value);graphic()};
+  w.querySelectorAll('[data-rscrew]').forEach(b=>b.onclick=()=>{const [idx,dir]=b.dataset.rscrew.split(',').map(Number);const [vx,vy]=roundVec[idx];roundX=Math.max(-42,Math.min(42,roundX+dir*vx));roundY=Math.max(-26,Math.min(26,roundY+dir*vy));roundTurns[idx]+=dir;graphic()});
   if($('s90'))$('s90').onclick=()=>{if(angle===0&&Math.abs(value-center())>1){out('Сначала поставь пузырёк в центр.');return}angle=1;verdict=null;hits.quad=true;turn=Math.PI/2;if(focusPanel)yaw=-turn;draw();graphic();out('Алидада: 90°. Доведи пузырёк до центра.')};
   if($('s180'))$('s180').onclick=()=>{if(mode==='axis'&&angle!==1){out('Сначала поверни на 90° и доведи пузырёк.');return}if(Math.abs(value-center())>1){out('Перед поворотом совмещай метку или пузырёк с центром.');return}if(mode==='opt'&&angle===1){angle=0;turn=0;verdict=null;draw();graphic();out('Исходное положение. Совмести X с центром и повтори поворот.');return}angle=mode==='axis'?2:1;if(mode==='axis'||mode==='opt')verdict=Math.abs(value-center())<=1;turn=mode==='axis'?Math.PI*1.5:Math.PI;if(focusPanel)yaw=-turn;draw();graphic();out('Алидада повернулась на 180°. Проверь смещение.')};
   if($('sbeam'))$('sbeam').onclick=()=>{side=1;graphic();out('Лазер включён. Марка в 25 м.')};
   if(['axis','round','opt'].includes(mode))$('shalf').disabled=!hits.practice;
-  $('shalf').onclick=()=>{if(mode==='axis'||mode==='opt'){if(angle!==(mode==='axis'?2:1)||verdict!==false||halfDone){out('Этот шаг доступен после неудачной поверки в учебном сценарии.');return}const correction=fault;fault=0;adjust(-correction);halfDone=true;out('Половина убрана юстировкой. Доведи метку до центра и повтори контрольный поворот.');return}adjust(Math.round((center()-value)/2));out('Убрана половина текущего смещения. Доведи до совпадения и повтори контроль.')};
-  $('scheck').onclick=()=>out(mode==='laser'&&!side?'Сначала включи лазер.':mode==='axis'?(angle!==2?'Нужна проверка после поворота на 180°.':verdict?'Поверка пройдена: пузырёк остался в центре без подстройки.':'Поверка не пройдена: при повороте пузырёк ушёл. Настройка после поворота не считается проверкой.'):mode==='opt'?(angle!==1?'Сначала поверни алидаду на 180°.':verdict?'Поверка пройдена: метка осталась в центре.':'Поверка не пройдена: метка ушла при повороте.'):Math.abs(value-center())<=1?'Учебная проверка: метка в центре.':'Есть смещение. Доведи до центра, затем снова проверь.');
+  $('shalf').onclick=()=>{if(mode==='round'){roundX=Math.round(roundX)/2;roundY=Math.round(roundY)/2;graphic();out('Убрана половина текущего смещения по двум осям. Доведите до центра винтами 1–3.');return}if(mode==='axis'||mode==='opt'){if(angle!==(mode==='axis'?2:1)||verdict!==false||halfDone){out('Этот шаг доступен после неудачной поверки в учебном сценарии.');return}const correction=fault;fault=0;adjust(-correction);halfDone=true;out('Половина убрана юстировкой. Доведи метку до центра и повтори контрольный поворот.');return}adjust(Math.round((center()-value)/2));out('Убрана половина текущего смещения. Доведи до совпадения и повтори контроль.')};
+  $('scheck').onclick=()=>out(mode==='laser'&&!side?'Сначала включи лазер.':mode==='axis'?(angle!==2?'Нужна проверка после поворота на 180°.':verdict?'Поверка пройдена: пузырёк остался в центре без подстройки.':'Поверка не пройдена: при повороте пузырёк ушёл. Настройка после поворота не считается проверкой.'):mode==='opt'?(angle!==1?'Сначала поверни алидаду на 180°.':verdict?'Поверка пройдена: метка осталась в центре.':'Поверка не пройдена: метка ушла при повороте.'):mode==='round'?(Math.hypot(roundX,roundY)<=3.5?'Учебная проверка: метка в центре.':'Есть смещение. Винтами 1, 2 и 3 совместите пузырёк с центром кольца.'):Math.abs(value-center())<=1?'Учебная проверка: метка в центре.':'Есть смещение. Доведи до центра, затем снова проверь.');
   graphic();out('Выбран режим: '+$('smode').selectedOptions[0].textContent);return;
  }
  if(mode==='base'){w.innerHTML='<div class="controls"><label>Отрезок <select id="sseg"><option>AB</option><option>AC</option><option>CB</option></select></label><button id="smeasure">MEAS/ENT</button><button id="scalc">Вычислить</button></div>';const lens={AB:50012,AC:30026,CB:19988};$('smeasure').onclick=()=>{let k=$('sseg').value;hits[k]=lens[k];out(Object.keys(hits).map(k=>k+' = '+(hits[k]/1000).toFixed(3).replace('.',',')+' м').join(' | '))};$('scalc').onclick=()=>out(Object.keys(hits).length<3?'Нужны измерения AB, AC и CB.':'Δ = AB − (AC + CB) = '+(hits.AB-hits.AC-hits.CB)+' мм. Один замер; ±3 мм относится к средней серии.');}
@@ -127,7 +133,7 @@ function build(){
  if(mode==='comp'){w.innerHTML='<div class="controls"><label>Наклон <input id="stilt" type="range" min="-30" max="30" value="0"></label><button id="scomp">Компенсатор выкл.</button><button id="smeasure">MEAS/ENT</button></div>';$('scomp').onclick=()=>{side=1-side;$('scomp').textContent='Компенсатор '+(side?'вкл.':'выкл.')};$('smeasure').onclick=()=>{const v=Number($('stilt').value);out('Учебный наклон: '+v+'″\nОстаток в упрощённой модели: '+(side?0:v)+'″');};}
  out('Готов к измерению');
 }
-function begin(){mode=$('smode').value;value=0;angle=0;hits={};side=0;turn=0;modelTubeFlip=false;if(focusPanel)yaw=0;fault=0;verdict=null;halfDone=false;const part={axis:'level',round:'round',opt:'plummet',base:'tube',angles:'tube',comp:'head',laser:'tube'}[mode];selected=power&&deviceMode!=='boot'?part:'';show();draw();build()}
+function begin(){mode=$('smode').value;value=0;angle=0;hits={};side=0;turn=0;modelTubeFlip=false;if(focusPanel)yaw=0;fault=0;verdict=null;halfDone=false;roundX=0;roundY=0;roundTurns=[0,0,0];const part={axis:'level',round:'round',opt:'plummet',base:'tube',angles:'tube',comp:'head',laser:'tube'}[mode];selected=power&&deviceMode!=='boot'?part:'';show();draw();build()}
 $('son').onclick=()=>{power=!power;begin()};$('smode').onchange=begin;build();
 
 let deviceMode='',switchRow=0,beep=true,contrast=5,bootTimer,lightBefore=false;let screen='home',light=false,sel=0, stack=[],form=null,run=null;
@@ -243,7 +249,7 @@ function quickCalc(){openM('ints')}
 function directTarget(n){field.mark=n;const p=targets[n];field.v=p[2];field.hz=(p[1]-(field.zero||0)+360)%360;field.dist=0;paint()}
 function sexTilt(x){return (x||0)+'″'}
 field.tx=16;field.ty=-12;field.comp=true;field.pointId='1';field.pointCode='';field.alpha=0;
-function levelUI(z){mk('p','Две оси уровня. Вращай учебные подъёмные винты и выведи обе метки в центр.',null,z);const surface=mk('div','',null,z);surface.style.cssText='position:relative;width:112px;height:112px;border-radius:50%;border:2px solid #6f9eae;background:#1a2934; margin:4px auto';const ring=mk('div','',null,surface);ring.style.cssText='position:absolute;inset:30px;border:1px solid #8dafbb;border-radius:50%';const dot=mk('div','',null,surface);dot.style.cssText='position:absolute;width:14px;height:14px;background:#d3fc9a;border-radius:50%;left:'+ (47+field.tx)+'px;top:'+(47+field.ty)+'px';const row=mk('div','',null,z);row.className='controls';for(const [k,d,axis] of [['X −',-4,'tx'],['X +',4,'tx'],['Y −',-4,'ty'],['Y +',4,'ty']])mk('button',k,()=>{field[axis]=Math.min(43,Math.max(-43,field[axis]+d));paint()},row)}
+function levelUI(z){mk('p','Подъёмные винты трегера (вне клавиатуры прибора): ◀/▶ или F4 на панели переключают компенсатор.',null,z);const surface=mk('div','',null,z);surface.style.cssText='position:relative;width:112px;height:112px;border-radius:50%;border:2px solid #6f9eae;background:#1a2934; margin:4px auto';const ring=mk('div','',null,surface);ring.style.cssText='position:absolute;inset:30px;border:1px solid #8dafbb;border-radius:50%';const dot=mk('div','',null,surface);dot.style.cssText='position:absolute;width:14px;height:14px;background:#d3fc9a;border-radius:50%;left:'+Math.max(4,Math.min(94,47+field.tx))+'px;top:'+Math.max(4,Math.min(94,47+field.ty))+'px';const row=mk('div','',null,z);row.className='controls';row.setAttribute('role','group');row.setAttribute('aria-label','Винты трегера');for(const [k,label,d,axis] of [['B/C −','Винт B/C −',-4,'tx'],['B/C +','Винт B/C +',4,'tx'],['A −','Винт A −',-4,'ty'],['A +','Винт A +',4,'ty']]){const b=mk('button',k,()=>{field[axis]=Math.min(240,Math.max(-240,field[axis]+d));paint()},row);b.setAttribute('aria-label',label)}const zr=mk('button','В центр (0″)',()=>{field.tx=0;field.ty=0;paint()},row);zr.setAttribute('aria-label','Установить наклон в ноль')}
 function codeForm(){edit('ТЧК / Код',[['Номер точки',field.pointId],['Код точки',field.pointCode]],v=>{if(!v[0].trim())return 'Введи номер точки.';field.pointId=v[0].trim();field.pointCode=v[1].trim();return true});form.code=true;paint()}
 
 const abc={1:'PQRS',2:'TUV',3:'WXYZ',4:'GHI',5:'JKL',6:'MNO',7:'- /',8:'ABC',9:'DEF',0:' */='};function modeNum(){return form.fields[form.row]?.[2]==='num'}
@@ -699,7 +705,7 @@ function lcd(){window.syncAcademy?.();if(deviceDisplay()){if(power&&deviceMode&&
  if(power&&a){const offset=Math.max(0,Math.min(sel-2,a.length-4));body+='\n'+a.slice(offset,offset+4).map((s,i)=>(offset+i+1)+(offset+i===sel?' › ':'   ')+s).join('\n')}
  if(power&&screen==='home')body+=(field.station?' · СТАНЦИЯ':'')+'\n'+fscreen();
  if(power&&screen==='cal')body+='\nC: 00°00′17″   МО: 00°22′25″\nКомпенсатор: '+(field.comp?'ВКЛ.':'ВЫКЛ.')+'\nF1:C/MO   F3:КОМП   F4:К-да/нет';
- if(power&&screen==='elect')body+='\nX: '+sexTilt(field.tx)+'  Y: '+sexTilt(field.ty)+'\nF1: центр X   F2: центр Y';
+ if(power&&screen==='elect')body+=field.comp===false?'\nКомпенсатор: ВЫКЛ.\n◀/▶ или F4: К-да':'\n↕ '+sexTilt(field.tx)+'   ↔ '+sexTilt(field.ty)+'\nКомпенсатор: ВКЛ.\nF3:КОМП   ◀/▶,F4:К-да/нет';
  if(power&&screen==='setup')body+='\n'+stationLine();
  if(power&&screen==='zero')body+='\nГК: '+sex(field.hz)+'\nНаведи на цель и нажми MEAS/ENT.';
  if(power&&screen==='work')body+='\n'+$('smode').selectedOptions[0].textContent+'\n'+fmt($('sout').textContent)+'\n'+actionHelp[mode];
@@ -721,6 +727,19 @@ function paint(){
  if(power&&(screen==='home'||screen==='zero')){const a=mk('div','',null,zone);a.className='controls';Object.keys(targets).forEach(n=>{const b=mk('button','Навести: '+n,()=>directTarget(n),a);if(n===field.mark)b.className='active'});mk('p',field.laser?'Указатель включён · цель '+field.mark:(field.log||'Цель: '+field.mark),null,zone);if(field.laser){const d=mk('div','⊕',null,zone);d.style.cssText='text-align:center;background:#394a56;border-radius:8px;color:#ff6664;font-size:32px';}}
  if(power&&screen==='cal'){mk('p','Как в роликах 1–2: F4 включает компенсатор, F1 открывает C/МО, F3 открывает компенсатор.',null,zone);}
  if(power&&screen==='elect')levelUI(zone);
+ const et=document.getElementById('m3ElectTools')
+ if(et){
+  const show=power&&(screen==='elect'||screen==='cal'&&calPhase==='level')
+  et.hidden=!show
+  et.replaceChildren()
+  if(show){
+   mk('span','Винты трегера (вне клавиатуры) · ↕ '+sexTilt(field.tx)+' ↔ '+sexTilt(field.ty)+' · ◀/▶ или F4: К-да/нет',null,et)
+   for(const [k,label,d,axis] of [['B/C −','Винт B/C −',-4,'tx'],['B/C +','Винт B/C +',4,'tx'],['A −','Винт A −',-4,'ty'],['A +','Винт A +',4,'ty']]){
+    const b=mk('button',k,()=>{field[axis]=Math.min(240,Math.max(-240,field[axis]+d));paint()},et);b.setAttribute('aria-label',label)
+   }
+   const zr=mk('button','В центр (0″)',()=>{field.tx=0;field.ty=0;paint()},et);zr.setAttribute('aria-label','Установить наклон в ноль')
+  }
+ }
  if(power&&screen==='setup')stationUI(zone);
  if(power&&screen==='run'){
  mk('strong',run.d[0],null,zone);mk('p',run.d[3],null,zone);
@@ -1217,7 +1236,7 @@ function normal101(k){if(lineKey101(k)||project101(k)||key101(k)||key99(k)||key9
  if(k==='ESC'){back();return}
  if(screen==='light'){if(k==='1'){light=!light;paint()}return}
  if(screen==='cal'){if(k==='F1')choose('angles');else if(k==='F3'){choose('comp');side=field.comp?1:0;build();paint()}else if(k==='F4'){field.comp=!field.comp;paint()}return}
- if(screen==='elect'){if(k==='F1')field.tx=0;if(k==='F2')field.ty=0;paint();return}
+ if(screen==='elect'){if(k==='◀'||k==='▶'||k==='F4'){field.comp=!field.comp;paint()}else if(k==='F3'){enterBranch(true);openM('cal');paint()}return}
  if(screen==='setup'){stationKey(k);return}
  if(screen==='zero'){if(k==='MEAS/ENT'){field.zero=window.active26?.()&&!window.manual34?.()?field.hz+(field.zero||0):targets[field.mark][1];field.hz=0;back()}return}
  if(screen==='home'){if(k==='▲'||k==='▼'){field.i=(field.i+(k==='▲'?3:1))%4;paint()}else if(k==='F4'){field.page=(field.page+1)%3;paint()}else if(field.page===2&&k==='F1')openM('elect');else if(field.page===2&&k==='F2')openM('coords');else if(field.page===2&&k==='F3')openM('cal');else if(k==='MEAS/ENT')takeReading(false);else if(k==='F1'&&!field.page)openM('zero');else if(k==='F2'&&!field.page){if(field.i>1)openM('heights');else{field.percent=!field.percent;paint()}}else if(k==='F3'&&!field.page)quickCalc();else if(k==='F3'){field.laser=!field.laser;paint()}else if(k==='F1'){const u=['м','US ft','ft'],p='Расст.|Единицы';db.prefs[p]=u[(u.indexOf(db.prefs[p]||'м')+1)%3];save();paint()}else if(k==='F2'){const j=job();if(!j){notice('Открой проект.');return}if(!field.dist){notice('Сначала выполни измерение.');return}const a=field.hz*Math.PI/180,v=field.v*Math.PI/180,hd=field.dist*Math.sin(v),ss=field.station||[0,0,0],pid=field.pointId||field.mark;j.pts.push([pid,(ss[0]+hd*Math.cos(a)).toFixed(3),(ss[1]+hd*Math.sin(a)).toFixed(3),(ss[2]+field.dist*Math.cos(v)+field.ih-field.th).toFixed(3),field.pointCode,nextAddress(j)]);field.pointId=nextPointIdM3(pid,j);save();notice('Точка '+pid+(field.pointCode?' · '+field.pointCode:'')+' записана в '+j.name)}return}
@@ -2186,15 +2205,16 @@ var clean94; function special93(el,s){
  }
 
  if(level){
-  frame(11,2,107,60)
+  frame(11,1,107,52)
   const dx=Math.round(Math.max(-12,Math.min(12,field.tx/3))),dy=Math.round(Math.max(-12,Math.min(12,field.ty/3)))
-  frame(15,5,9,43);frame(27,49,43,9)
-  for(let i=-5;i<=5;i++){box(18,26+i*3,3,1);box(48+i*3,52,1,3)}
-  box(16,23+dy,7,7);box(45+dx,50,7,7)
-  for(let i=0;i<36;i++)box(48+Math.round(13*Math.cos(i*Math.PI/18)),26+Math.round(13*Math.sin(i*Math.PI/18)),1,1)
-  box(45+dx,22+dy,7,9);box(44+dx,23+dy,9,7);box(47+dx,25+dy,3,3,paper)
-  label('↕',76,20);label('↔',75,36)
-  ;[field.tx,field.ty].forEach((v,i)=>label((v<0?'-':'')+Math.floor(Math.abs(v)/60)+'′'+String(Math.abs(Math.round(v))%60).padStart(2,'0')+ '″',v<0?83:87,20+i*16,false,false,true))
+  frame(15,4,9,40);frame(27,44,43,8)
+  for(let i=-5;i<=5;i++){box(18,24+i*3,3,1);box(48+i*3,46,1,3)}
+  box(16,21+dy,7,7);box(45+dx,44,7,7)
+  for(let i=0;i<36;i++)box(48+Math.round(13*Math.cos(i*Math.PI/18)),24+Math.round(13*Math.sin(i*Math.PI/18)),1,1)
+  box(45+dx,20+dy,7,9);box(44+dx,21+dy,9,7);box(47+dx,23+dy,3,3,paper)
+  label('↕',76,17);label('↔',75,33)
+  ;[field.tx,field.ty].forEach((v,i)=>label((v<0?'-':'')+Math.floor(Math.abs(v)/60)+'′'+String(Math.abs(Math.round(v))%60).padStart(2,'0')+ '″',v<0?83:87,17+i*16,false,false,true))
+  bar();label('Комп',69,55,true);label('К-да',100,55,true)
  }else if(edm){
   title('Настр дальномера')
   const rows=config[form.name]
@@ -3268,7 +3288,7 @@ function extraKey(k){
  if(window.calBusy37&&k!=='ESC')return true
  if(k==='ESC'){if(calPhase==='level')back();else if(calPhase==='start')calPhase='level';else resetFaces()}
  else if(calPhase==='err')resetFaces();else if(calPhase==='rotate')calPhase='second';
- else if(calPhase==='level'){if(k==='F4')field.comp=!field.comp;if(k==='F1'||k==='F3'){enterBranch(k==='F3')}}
+ else if(calPhase==='level'){if(k==='F4'||k==='◀'||k==='▶')field.comp=!field.comp;if(k==='F1'||k==='F3'){enterBranch(k==='F3')}}
  else if(calPhase==='done'){if(k==='F4'){db[compMode?'compBias':'angleBias']=calCandidate;invalidateSight();save();enterBranch(compMode)}else if(k==='F1'||k==='F2')enterBranch(compMode)}
  else if(k==='F1'&&!compMode)calC='00′00″';else if(k==='F3'&&!compMode)calMO='00′00″';
  else if(k===ent){if(calPhase==='start'){calFirst=calSample(1);calPhase=field.comp&&Math.max(Math.abs(field.tx),Math.abs(field.ty))>180?'err':'second'}
@@ -3282,7 +3302,7 @@ function extraKey(k){
  else {calPhase='second';modelTubeFlip=false;draw()}}
  paint();return true}
  if(screen==='home'&&field.page===2&&k==='F3'){compMode=false;calPhase='level';openM('cal');return true}
- if(screen==='elect'&&k==='F4'){field.comp=!field.comp;paint();return true}
+ if(screen==='elect'&&(k==='F4'||k==='◀'||k==='▶')){field.comp=!field.comp;paint();return true}
  if(screen==='elect'&&k==='F3'){enterBranch(true);openM('cal');return true}
  if(screen==='correction'||screen==='axisConfig'){
  const isC=screen==='correction',count=isC?6:2;
@@ -11100,6 +11120,17 @@ function seat94(u){
   })
   syncAngles99();Vt()
  }
+ function syncM3TiltFromFeet(){
+  const h=turns.map(v=>v*.79),r=Math.hypot(feet[0].position.x,feet[0].position.z)
+  const slope=k=>feet.reduce((s,g,i)=>s+h[i]*g.position[k],0)*2/(3*r*r)
+  const sx=slope('x'),sz=slope('z')
+  if(typeof field==='object'&&field){
+   field.tx=Math.max(-999,Math.min(999,Math.round((sx*Math.cos(turn)-sz*Math.sin(turn))*206265)))
+   field.ty=Math.max(-999,Math.min(999,Math.round((sz*Math.cos(turn)+sx*Math.sin(turn))*206265)))
+   if(typeof paint==='function')paint()
+  }
+ }
+ window.syncM3TiltFromFeet=syncM3TiltFromFeet
  function syncAngles99(){
   $('values93').innerHTML='Алидада '+short(turn/rad)+' · Труба '+short(+Dt.value)+'<br>Наклон '+(Math.atan(Math.hypot(tiltX,tiltZ))/rad*60).toFixed(1).replace('.',',')+'′ · '+(removed?'прибор снят':opened?'зажим открыт':'зажим закрыт')
  }
@@ -11276,6 +11307,7 @@ function reset13(){
   lift.position.y=0
   reset13();portOpen99=false;Wn.userData.posePort(0)
   turns.fill(0);baseAngle=detachedAngle=footView=0;turn=0;du=0;Dt.value=0;modelTubeFlip=false
+  if(typeof field==='object'&&field){field.tx=0;field.ty=0;if(typeof paint==='function')paint()}
   for(const g of drives){g.locked=false;g.spin=g.travel=0}
   opened=removed=released=out=false;lever.rotation.z=lift.position.y=tab.position.y=0;seat94(0)
   view(.39,.105);controls();tell(normal);update()
@@ -11325,6 +11357,7 @@ function reset13(){
   const step=Math.abs(dx)>=Math.abs(dy)?dx:-dy
   if(id.startsWith('foot')){
    const k=+id[4];turns[k]=clamp(turns[k]+step/132,4)
+   window.syncM3TiltFromFeet?.()
    tell('Винт '+(k+1)+' · '+turns[k].toFixed(2).replace('.',',')+' об. · '+(turns[k]<0?'ниже':'выше'))
   }else if(['handle','boltL','boltR'].includes(id)){
    yaw-=dx*.009;pitch=clamp(pitch+dy*.009,1.55)
@@ -11740,7 +11773,8 @@ window.syncAcademy=()=>{
  if(isWork&&mode==='laser'){visible=['Марка'];x+=Math.round((value-center())*6);modeText=side?'Лазерный указатель · марка':'Включите указатель кнопкой F2'}
  if(!power)modeText='Схема наведения · прибор выключен';
  if(waitWrite)modeText='Запись измерения · '+name;
- let stamp=JSON.stringify([field.tx,field.ty,x,y,name,visible,modeText,n,field.laser,deviceMode,isWork,side,angle,value]);
+ const [wx,wy]=isWork&&window.m3WorkOffset?window.m3WorkOffset():[(value-center())*5,0];
+ let stamp=JSON.stringify([field.tx,field.ty,x,y,name,visible,modeText,n,field.laser,deviceMode,isWork,side,angle,value,wx,wy,!!hits.practice,fault]);
  if(stamp===token)return;token=stamp;
  $('beamName').textContent=modeText;
  let aux='';
@@ -11748,7 +11782,7 @@ window.syncAcademy=()=>{
  if(n===3)aux='<rect x="332" y="36" width="300" height="74" fill="#d6e5ec" fill-opacity=".72" stroke="#4c6a7b"/>';
  if(n===2||n===3)aux+='<path d="M'+pts.A.join(' ')+'L'+pts.B.join(' ')+'" stroke="#2e404a" stroke-width="2" stroke-dasharray="5 3"/>';
  if(n===4)aux='<polygon points="323,105 418,50 647,66 540,110" fill="#f3c35566" stroke="#704921" stroke-width="2"/>';
- if(lev)aux='<g transform="translate(475 87)"><circle r="65" fill="#203946" opacity=".91"/><circle r="29" stroke="#d4ead4" stroke-width="2" fill="none"/><path d="M-54 0H54M0 -54V54" stroke="#ebf2ed"/><circle cx="'+Math.max(-46,Math.min(46,isWork?(value-center())*6:field.tx))+'" cy="'+(isWork?0:Math.min(40,field.ty))+'" r="13" fill="#c1df61" stroke="#edffb2"/></g>';
+ if(lev)aux='<g transform="translate(475 87)"><circle r="65" fill="#203946" opacity=".91"/><circle r="29" stroke="#d4ead4" stroke-width="2" fill="none"/><path d="M-54 0H54M0 -54V54" stroke="#ebf2ed"/><circle cx="'+Math.max(-46,Math.min(46,isWork?Math.round(wx*1.2):field.tx))+'" cy="'+Math.max(-40,Math.min(40,isWork?Math.round(wy*1.2):field.ty))+'" r="13" fill="#c1df61" stroke="#edffb2"/></g>';
  $('sceneMarks').innerHTML=aux+visible.map(v=>point(...pts[v],v,v===name)).join('');
  const isLit=power&&deviceMode!=='sleep'&&!(isWork&&mode==='laser'&&!side);
  $('beam').style.visibility=$('beamTip').style.visibility=$('movingRay').style.visibility=isLit?'visible':'hidden';
@@ -12016,17 +12050,18 @@ const values={axis:[-42,0],round:[21,-15],opt:[-28,19],laser:[28,-21],angles:[18
 function projectTilt(){
  let a=h.turn*Math.PI/180
  h.x=h.bias+h.tx*Math.cos(a)+h.ty*Math.sin(a)
+ if(stationCheck)h.y=18-h.tx*Math.sin(a)+h.ty*Math.cos(a)
 }
 function settle(){
  if(!live.hand||!live.isConnected)return
- let now=performance.now(),u=1-Math.exp(-Math.max(1,now-(h.time||now-16))/80)
+ let now=performance.now(),u=1-Math.exp(-Math.max(1,now-(h.time||now-16))/80),lim=id==='axis'?55:38
  h.time=now
  for(let n of ['x','y']){
- let goal=clamp(h[n],id==='axis'?55:38)
+ let goal=clamp(h[n],lim)
  h['p'+n]+=(goal-h['p'+n])*u
  }
  paint()
- if(Math.abs(h.px-clamp(h.x,id==='axis'?55:38))+Math.abs(h.py-clamp(h.y,38))>.05)frame=requestAnimationFrame(settle)
+ if(Math.abs(h.px-clamp(h.x,lim))+Math.abs(h.py-clamp(h.y,lim))>.05)frame=requestAnimationFrame(settle)
 }
 const init=()=>{
  drag=null;cancelAnimationFrame(frame)
@@ -12049,7 +12084,7 @@ function setView(){
  let t=stationCheck&&matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-start)/1350)),u=t*t*(3-2*t)
  if(h.view==='turn'){
  h.turn=h.start+(h.goal-h.start)*u
- if(id==='axis'){projectTilt();h.px=clamp(h.x,55)}
+ if(id==='axis'){projectTilt();h.px=clamp(h.x,55);if(stationCheck)h.py=clamp(h.y,55)}
  }else h.flip=180*u
  paint()
  if(t<1)requestAnimationFrame(rotate37);else advance()
@@ -12058,7 +12093,13 @@ function setView(){
  }
  if(h.view==='keys'){
  h.seq=stationCheck?stationCheck.sequence(h):id==='base'?['MEAS/ENT','F1','MEAS/ENT','F1','MEAS/ENT','F4']:h.i===1?['MENU','2',id==='angles'?'F1':'F3','MEAS/ENT']:['MEAS/ENT','F4']
- h.x=id==='angles'?(h.i===1?22:-18):0;h.y=id==='angles'?-16:0;h.px=h.x;h.py=h.y
+ if(stationCheck&&id==='comp'){
+  if(h.i===1)h.compBase=[h.x,h.y]
+  const [bx,by]=h.compBase||[0,0],s=h.i===1?1:-1
+  h.x=s*bx;h.y=s*by;h.px=h.x;h.py=h.y
+ }else{
+  h.x=id==='angles'?(h.i===1?22:-18):0;h.y=id==='angles'?-16:0;h.px=h.x;h.py=h.y
+ }
  }
  paint()
 }
@@ -12070,7 +12111,7 @@ function advance(){
  if(id==='opt'&&h.i===1){h.x=38;h.y=-24}
  if(id==='opt'&&h.i===2)h.offset=[2*(h.x-19),2*(h.y+12)]
  if(id==='opt'&&h.i===4){h.x+=h.offset[0];h.y+=h.offset[1]}
- if((id==='opt'&&h.i===4||id==='axis'&&h.i===6)&&Math.hypot(h.x,h.y)>2){
+ if((id==='opt'&&h.i===4||!stationCheck&&id==='axis'&&h.i===6)&&Math.hypot(h.x,h.y)>2){
  h.i=0;h.turn=0;h.rot={};h.slack={};setView();h.message='После поворота осталось отклонение. Повторите поверку с более точной доводкой.';paint();return
  }
  h.i++;setView()
@@ -12222,7 +12263,7 @@ svg.onlostpointercapture=()=>aim=null
 minus.onclick=()=>move(-1/Math.max(1,Math.abs(factor(h.sel))));plus.onclick=()=>move(1/Math.max(1,Math.abs(factor(h.sel))));reset.onclick=init
 check.onclick=()=>{
  const [tx,ty]=target()
- let error=h.view==='turn'?Math.abs((id==='axis'&&h.i===1?h.turn-h.start:Math.abs(h.turn-h.start))-(h.goal-h.start)):h.view==='flip'?Math.abs(Math.abs(h.flip)-180):Math.hypot(h.x-tx,h.y-ty)
+ let error=h.view==='turn'?Math.abs((id==='axis'&&h.i===1?h.turn-h.start:Math.abs(h.turn-h.start))-(h.goal-h.start)):h.view==='flip'?Math.abs(Math.abs(h.flip)-180):stationCheck&&id==='axis'&&(h.view==='bc'||h.view==='a')?Math.abs(h.x-tx):Math.hypot(h.x-tx,h.y-ty)
  if(error>2){h.message=['turn','flip'].includes(h.view)?'Доверните до '+(h.view==='flip'?180:h.goal-h.start)+'°. Осталось '+Math.round(error)+'°.':'Отклонение ещё заметно. Доведите до '+(tx?'жёлтой отметки.':'центра.');paint();return}
  if(stationCheck?.validate(h)===false){paint();return}
  if(h.view==='bc'&&id==='axis'&&(!h.rot.B||!h.rot.C||h.rot.B*h.rot.C>=0)){h.message='Вращайте оба винта B и C в противоположных направлениях.';paint();return}
@@ -15413,6 +15454,10 @@ body main.deviceOnly99:not(.rangeOpen) .stage.photoMode{grid-column:2;grid-row:1
 body main.checks98.working98 #course .panelHead{flex-wrap:wrap;gap:6px}
 body main.checks98.working98 #course .panelHead button{padding:8px;font-size:13px}
 }
+#m3ElectTools:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0;padding:8px 10px;background:#fff;border:1px solid #c6dfe0;border-radius:12px;color:#153a4d;grid-column:1/-1}
+#m3ElectTools span{font-size:13px;color:#24495d;margin-right:4px}
+#m3ElectTools button{background:#edf9f7;color:#155061;border:1px solid #b5d5da;border-radius:8px;padding:6px 10px;font-size:13px}
+#m3ElectTools button:hover{background:#006f77;color:#fff;border-color:#006f77}
 </style><style>
 @media(min-width:960px) and (min-height:570px){
 body #rg.aim43.joined31:not(.manual34){

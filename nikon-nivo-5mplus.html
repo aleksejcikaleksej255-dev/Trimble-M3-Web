@@ -146,6 +146,9 @@ button,header a{touch-action:manipulation}
 }
 
 .panelOnly body>nav,.panelOnly #stage,.panelOnly body>.tools{display:none!important}
+#nfFeet2D:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin-top:8px;font:600 12px/1.2 system-ui;color:#274754}
+#nfFeet2D button{min-height:36px;min-width:34px;padding:4px 7px;border:1px solid #8eaeb5;border-radius:6px;background:#eef6f5;color:#124452;font:600 12px/1 system-ui;cursor:pointer}
+#nfFeet2D button:active{background:#08675e;color:white;border-color:#08675e}
 </style>
 <style>:root{--ink96:#102e3e;--accent96:#006f66;--paper96:#f3f6f7;--line96:#d6e1e4;--gold96:#ffd058}
 #hub39[open],#lessons37[open]{color:var(--ink96);font-family:system-ui,sans-serif;overflow:hidden;padding:0;border:0;border-radius:22px;background:white;box-shadow:0 25px 85px #07182842}
@@ -457,6 +460,7 @@ body>header:has(#nfHome){display:flex;padding:7px 3vw}
   <section class="nfDevice">
    <div id="nfCase"><div id="nfBoard" tabindex="-1"><canvas id="nfPlate" aria-hidden="true"></canvas><button id="nfGlass" aria-label="Увеличить дисплей"><canvas id="nfLcd" role="img" aria-live="polite" aria-atomic="true" width="640" height="320"></canvas></button></div>
    </div><div id="nfHint" role="status"></div>
+   <div id="nfFeet2D" class="nfFeet2D" role="group" aria-label="Подъёмные винты трегера" hidden><span>Винты 2D:</span><button type="button" data-foot2d="0,-1" aria-label="Винт A против часовой">A−</button><button type="button" data-foot2d="0,1" aria-label="Винт A по часовой">A+</button><button type="button" data-foot2d="1,-1" aria-label="Винт B против часовой">B−</button><button type="button" data-foot2d="1,1" aria-label="Винт B по часовой">B+</button><button type="button" data-foot2d="2,-1" aria-label="Винт C против часовой">C−</button><button type="button" data-foot2d="2,1" aria-label="Винт C по часовой">C+</button><button type="button" data-foot2d="reset" aria-label="Сбросить винты в ноль">0″</button></div>
   </section>
  </div>
  <div id="nfConflict" role="alert" hidden><span></span><button>Скачать копию</button><button id="nfResetDb" hidden>Создать чистую БД</button></div>
@@ -2298,7 +2302,7 @@ function view(i){
  document.querySelector('#pwrTools').hidden=i!==1&&i!==8
  document.querySelector('#handleTools').hidden=i!==6
  document.querySelector('#portTools').hidden=i!==9
- tip(i===4?'Ведите по колесу винта или нажмите на рычаг с треугольником':i===3?'Коснитесь защёлки отсека, заглушки USB или флешки':i===5?'Коснитесь защёлки второго отсека':i===6?'Ослабьте оба винта, чтобы снять ручку':i===9?'Откройте заглушку 6-pin Hirose или подключите кабель':i===1||i===8?'Нажмите клавиши прямо на 3D-панели (в т.ч. красную PWR)':i===7?'Для регулировки винтами выберите «Трегер»':'Фон — обзор · Труба — наклон · «Макро» — клик по детали')
+ tip(i===4?'Ведите по колесу винта или нажмите на рычаг с треугольником':i===3?'Коснитесь защёлки отсека, заглушки USB или флешки':i===5?'Коснитесь защёлки второго отсека':i===6?'Ослабьте оба винта, чтобы снять ручку':i===9?'Откройте заглушку 6-pin Hirose или подключите кабель':i===1||i===8?'Нажмите клавиши прямо на 3D-панели (в т.ч. красную PWR)':i===7?'Пузырёк показывает наклон прибора · ведите по колесу винта или выберите «Трегер»':'Фон — обзор · Труба — наклон · «Макро» — клик по детали')
  refresh();redraw()
 }
 for(const btn of document.querySelectorAll('[data-v]'))btn.onclick=()=>view(+btn.dataset.v)
@@ -2627,7 +2631,7 @@ function directory(kind,back,idx){
   if(writeRAW)log(type,clean);else persist()
  }
  const activeDist=()=>sample&&Math.abs(delta(sample.ha-ha()))<.0002&&Math.abs(delta(sample.va-va()))<.0002?sample:null
- function sync(){st.redraw();refresh();if(!dlg.open)redraw()}
+ function sync(){const f2d=document.getElementById('nfFeet2D');if(f2d)f2d.hidden=!R.no3D||!!course;st.redraw();refresh();if(!dlg.open)redraw()}
  function set(v){ui=v;sync()}
  function home(){heldAngle=null;set({type:'home'})}
  function info(title,lines,done=home,hint='ENT — продолжить. ESC — назад.',back=done){
@@ -2753,7 +2757,7 @@ function directory(kind,back,idx){
  }
  function idle(){clearTimeout(autoTimer);if(st.on&&+cfg.auto)autoTimer=setTimeout(reset,+cfg.auto*60000)}
  function reset(){clearTimeout(bootTimer);clearTimeout(autoTimer);operation++;sample=null;heldAngle=null;st.measuring=false;st.on=false;st.light=false;st.page=0;st.sd=null;set({type:'off'})}
- function level(){set({type:'level',title:'Уровень',hint:'◀ / ▶ — компенсатор. Выровняйте прибор винтами на модели. ENT или ESC — к измерениям.',back:home,key:k=>{if(k==='ENT'||k==='0')home();if(k==='LEFT'||k==='RIGHT'){cfg.comp=cfg.comp==='Выкл'?'XY':'Выкл';persist();sync()}if(k==='ANG')setting('Компенс.',cfg,'comp',['XY','X','Выкл'],level)}})}
+ function level(){set({type:'level',title:'Уровень',hint:R.no3D?'◀ / ▶ — компенсатор. Регулируйте наклон кнопками винтов A, B, C под панелью. ENT или ESC — к измерениям.':'◀ / ▶ — компенсатор. Выровняйте прибор винтами на модели. ENT или ESC — к измерениям.',back:home,key:k=>{if(k==='ENT'||k==='0')home();if(k==='LEFT'||k==='RIGHT'){cfg.comp=cfg.comp==='Выкл'?'XY':'Выкл';persist();sync()}if(k==='ANG')setting('Компенс.',cfg,'comp',['XY','X','Выкл'],level)}})}
  const targets=[
   ['A',0,25,0],['B',12,36,1.2],['C',-15,18,-.4],['D',45,30,0],['E',90,40,0],['F',180,32,0],['G',-90,28,0]
  ].map(([id,h,d,v])=>({id,h,d,v,angle:Math.atan2(v,d)/deg}))
@@ -4423,17 +4427,18 @@ const values={axis:[-42,0],round:[21,-15],opt:[-28,19],laser:[28,-21],angles:[18
 function projectTilt(){
  let a=h.turn*Math.PI/180
  h.x=h.bias+h.tx*Math.cos(a)+h.ty*Math.sin(a)
+ if(stationCheck)h.y=18-h.tx*Math.sin(a)+h.ty*Math.cos(a)
 }
 function settle(){
  if(!live.hand||!live.isConnected)return
- let now=performance.now(),u=1-Math.exp(-Math.max(1,now-(h.time||now-16))/80)
+ let now=performance.now(),u=1-Math.exp(-Math.max(1,now-(h.time||now-16))/80),lim=id==='axis'?55:38
  h.time=now
  for(let n of ['x','y']){
- let goal=clamp(h[n],id==='axis'?55:38)
+ let goal=clamp(h[n],lim)
  h['p'+n]+=(goal-h['p'+n])*u
  }
  paint()
- if(Math.abs(h.px-clamp(h.x,id==='axis'?55:38))+Math.abs(h.py-clamp(h.y,38))>.05)frame=requestAnimationFrame(settle)
+ if(Math.abs(h.px-clamp(h.x,lim))+Math.abs(h.py-clamp(h.y,lim))>.05)frame=requestAnimationFrame(settle)
 }
 const init=()=>{
  drag=null;cancelAnimationFrame(frame)
@@ -4456,7 +4461,7 @@ function setView(){
  let t=stationCheck&&matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(now-start)/1350)),u=t*t*(3-2*t)
  if(h.view==='turn'){
  h.turn=h.start+(h.goal-h.start)*u
- if(id==='axis'){projectTilt();h.px=clamp(h.x,55)}
+ if(id==='axis'){projectTilt();h.px=clamp(h.x,55);if(stationCheck)h.py=clamp(h.y,55)}
  }else h.flip=180*u
  paint()
  if(t<1)requestAnimationFrame(rotate37);else advance()
@@ -4465,7 +4470,13 @@ function setView(){
  }
  if(h.view==='keys'){
  h.seq=stationCheck?stationCheck.sequence(h):id==='base'?['MEAS/ENT','F1','MEAS/ENT','F1','MEAS/ENT','F4']:h.i===1?['MENU','2',id==='angles'?'F1':'F3','MEAS/ENT']:['MEAS/ENT','F4']
- h.x=id==='angles'?(h.i===1?22:-18):0;h.y=id==='angles'?-16:0;h.px=h.x;h.py=h.y
+ if(stationCheck&&id==='comp'){
+  if(h.i===1)h.compBase=[h.x,h.y]
+  const [bx,by]=h.compBase||[0,0],s=h.i===1?1:-1
+  h.x=s*bx;h.y=s*by;h.px=h.x;h.py=h.y
+ }else{
+  h.x=id==='angles'?(h.i===1?22:-18):0;h.y=id==='angles'?-16:0;h.px=h.x;h.py=h.y
+ }
  }
  paint()
 }
@@ -4477,7 +4488,7 @@ function advance(){
  if(id==='opt'&&h.i===1){h.x=38;h.y=-24}
  if(id==='opt'&&h.i===2)h.offset=[2*(h.x-19),2*(h.y+12)]
  if(id==='opt'&&h.i===4){h.x+=h.offset[0];h.y+=h.offset[1]}
- if((id==='opt'&&h.i===4||id==='axis'&&h.i===6)&&Math.hypot(h.x,h.y)>2){
+ if((id==='opt'&&h.i===4||!stationCheck&&id==='axis'&&h.i===6)&&Math.hypot(h.x,h.y)>2){
  h.i=0;h.turn=0;h.rot={};h.slack={};setView();h.message='После поворота осталось отклонение. Повторите поверку с более точной доводкой.';paint();return
  }
  h.i++;setView()
@@ -4629,7 +4640,7 @@ svg.onlostpointercapture=()=>aim=null
 minus.onclick=()=>move(-1/Math.max(1,Math.abs(factor(h.sel))));plus.onclick=()=>move(1/Math.max(1,Math.abs(factor(h.sel))));reset.onclick=init
 check.onclick=()=>{
  const [tx,ty]=target()
- let error=h.view==='turn'?Math.abs((id==='axis'&&h.i===1?h.turn-h.start:Math.abs(h.turn-h.start))-(h.goal-h.start)):h.view==='flip'?Math.abs(Math.abs(h.flip)-180):Math.hypot(h.x-tx,h.y-ty)
+ let error=h.view==='turn'?Math.abs((id==='axis'&&h.i===1?h.turn-h.start:Math.abs(h.turn-h.start))-(h.goal-h.start)):h.view==='flip'?Math.abs(Math.abs(h.flip)-180):stationCheck&&id==='axis'&&(h.view==='bc'||h.view==='a')?Math.abs(h.x-tx):Math.hypot(h.x-tx,h.y-ty)
  if(error>2){h.message=['turn','flip'].includes(h.view)?'Доверните до '+(h.view==='flip'?180:h.goal-h.start)+'°. Осталось '+Math.round(error)+'°.':'Отклонение ещё заметно. Доведите до '+(tx?'жёлтой отметки.':'центра.');paint();return}
  if(stationCheck?.validate(h)===false){paint();return}
  if(h.view==='bc'&&id==='axis'&&(!h.rot.B||!h.rot.C||h.rot.B*h.rot.C>=0)){h.message='Вращайте оба винта B и C в противоположных направлениях.';paint();return}
@@ -4746,7 +4757,7 @@ const focusArt=(()=>{
  // Two-axis electronic level vs optical circular vial: never depict an adjusting screw on an LCD.
  if(!manual&&id==='angles'&&/Сравнение|Применить/.test(label)){
   a+=cap('ЭКРАН КАЛИБРОВКИ');a+=rect(43,48,138,99,9,'#58636b','#354b52',2)+rect(50,56,124,83,4,'#dde6cb')+txt(61,74,'Применить?',11,C.ink)+txt(61,96,'ACV     ACH',12,C.ink)+txt(61,113,'X          Y',12,C.ink)+txt(61,132,'ENT  /  ESC',9,C.line)
- }else if(id==='axis'||id==='comp'){a+=cap(id==='axis'?'ЭЛЕКТРОННЫЙ УРОВЕНЬ':'КОМПЕНСАТОР · XY');a+=rect(43,48,138,100,9,'#59636a','#354b52',2)+rect(50,56,124,84,5,'#dce6c8');a+=path('M55 100h113m-56-38v71','none','#627959',1);for(let j=-3;j<4;j++)if(j){a+=path(`M${112+14*j} 96v8m${-14*j-3} ${-4+10*j}h6`,'none','#63775c',1)}a+=circ(cx,cy,11,'none','#627959',1)+circ(Math.max(57,Math.min(167,xx)),Math.max(64,Math.min(132,yy)),6,'#435f47','#f0f6e5',1)+txt(163,94,'X',7,'#405641')+txt(116,66,'Y',7,'#405641');}
+ }else if(id==='axis'||id==='comp'){const bx=id==='axis'&&manual?cx+(x-cx)*.6:xx,by=id==='axis'&&manual?cy+(y-cy)*.6:yy;a+=cap(id==='axis'?'ЭЛЕКТРОННЫЙ УРОВЕНЬ':'КОМПЕНСАТОР · XY');a+=rect(43,48,138,100,9,'#59636a','#354b52',2)+rect(50,56,124,84,5,'#dce6c8');a+=path('M55 100h113m-56-38v71','none','#627959',1);for(let j=-3;j<4;j++)if(j){a+=path(`M${112+14*j} 96v8m${-14*j-3} ${-4+10*j}h6`,'none','#63775c',1)}a+=circ(cx,cy,11,'none','#627959',1)+circ(Math.max(57,Math.min(167,bx)),Math.max(64,Math.min(132,by)),6,'#435f47','#f0f6e5',1)+txt(163,94,'X',7,'#405641')+txt(116,66,'Y',7,'#405641');}
  else if(id==='round'){a+=cap('КРУГЛАЯ АМПУЛА');a+=circ(cx,cy,51,'#677f86',C.navy,2)+circ(cx,cy,44,'#d9e7ad','#869d75',1.6)+circ(cx,cy,13,'none','#526747',1.5)+circ(xx,yy,10,'#f8ffda','#536b49',1.4)+circ(xx-3,yy-3,2,'#fff');}
  else{a+=cap(id==='opt'?'ОПТИЧЕСКИЙ ЦЕНТРИР':id==='laser'?'ЛАЗЕРНЫЙ УКАЗАТЕЛЬ':'ВИЗИРНАЯ МАРКА A');
   a+=circ(cx,cy,54,'#465c64',C.navy,2.5)+circ(cx,cy,48,id==='laser'?'#f1efe4':'#e4eded','#243f4e',1.6);
@@ -4821,7 +4832,7 @@ function nvReadout(id,dx,dy,tag='',target=null){
   a+=nvR(49,45,126,104,7,'#547067')+nvR(54,50,116,94,4,'#c7d4ae')
   for(const s of [-30,-15,0,15,30])a+=nvP('M'+(112+s)+' 73v49M82 '+(100+s*.7)+'h60','none','#a5b397',.65)
   a+=nvC(112,100,21,'none',c,1.3)+nvC(112,100,10,'none',c,1)+nvP('M76 100h72M112 70v60','none',c,1)
-  a+=nvC(112+dx*.61,100+dy*.61,5,teal,'#f4f9dd',1)+nvT(155,102,'X',9,c)+nvT(113,64,'Y',9,c)
+  a+=nvC(Math.max(58,Math.min(166,112+dx*.61)),Math.max(56,Math.min(134,100+dy*.61)),5,teal,'#f4f9dd',1)+nvT(155,102,'X',9,c)+nvT(113,64,'Y',9,c)
   a+=nvT(112,139,id==='axis'?'ЭЛЕКТРОННЫЙ УРОВЕНЬ':'КОМПЕНСАТОР · XY',6.9,c)
  }else if(id==='angles'&&/Сравнение|Применить/.test(tag)){
   a+=nvR(47,54,130,91,5,'#bfcfa8','#64786b',2)+nvT(112,73,'КАЛИБРОВКА',10,c)
@@ -4898,7 +4909,7 @@ function checkDetail(i){
  const heading=intro.querySelector('h2');heading.id='nfHeading';heading.textContent=name
  intro.querySelector('p').textContent=goal+'.'
  const host=id('Proof'),unit=id('Case'),original=unit.parentElement,glass=id('Glass')
- const demo=proof={host,storage:proofKey+'.motion',saveError:false,steps:{axis:['bc','turn','a','turn','keys','done'],base:['keys','answer','done'],laser:['keys','laser','done']}}
+ const demo=proof={host,storage:proofKey+'.motion',saveError:false,soloHint:false,steps:{axis:['bc','turn','a','turn','keys','flip','turn','keys','done'],base:['keys','answer','done'],laser:['keys','laser','done']}}
  host.dataset.kind=code
  demo.showNote=id=>nikon?(['axis','angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':id==='laser'?'В и Г — условные оси учебной схемы. Сервисную юстировку прибора эта модель не изображает.':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.'):(id==='laser'?'В и Г обозначают направления смещения на схеме, а не сервисные винты прибора.':['angles','comp'].includes(id)?'Учебный показ кнопок · значения условные':'Учебный пример · ↻ по часовой, ↺ против. Ориентируйтесь по движению метки или пузырька.')
  demo.drawShow=(svg,live,teach,id,mode,k,f,r,dx,dy,b)=>{
@@ -4933,7 +4944,7 @@ function checkDetail(i){
   board.querySelectorAll('.suggested').forEach(e=>e.classList.remove('suggested'))
   paint()
  }
- demo.restore=()=>{demo.press=null;unit.inert=false;host.querySelector('.teach17').hidden=code==='base';returnPanel();host.classList.remove('keyboard','answer','complete','zoom','bigLcd');const z=host.querySelector('#nfProofZoom'),l=host.querySelector('#nfProofLcd');if(z){z.hidden=true;z.textContent='Клавиши +';z.setAttribute('aria-pressed','false')}if(l){l.hidden=true;l.textContent='Экран +';l.setAttribute('aria-pressed','false')}host.querySelector('#nfRetrySave')?.remove();host.querySelector('.teach17+strong').hidden=false;host.querySelector('.calc')?.remove()}
+ demo.restore=()=>{demo.press=null;demo.soloHint=false;unit.inert=false;host.querySelector('.teach17').hidden=code==='base';returnPanel();host.classList.remove('keyboard','answer','complete','zoom','bigLcd');const z=host.querySelector('#nfProofZoom'),l=host.querySelector('#nfProofLcd'),hb=host.querySelector('#nfProofHint');if(z){z.hidden=true;z.textContent='Клавиши +';z.setAttribute('aria-pressed','false')}if(l){l.hidden=true;l.textContent='Экран +';l.setAttribute('aria-pressed','false')}if(hb){hb.hidden=true;hb.setAttribute('aria-pressed','false')}host.querySelector('#nfRetrySave')?.remove();host.querySelector('.teach17+strong').hidden=false;host.querySelector('.calc')?.remove()}
  demo.adapt=movies=>{
   // Only the station-specific procedures differ from the shared levelling lessons.
   const row=(name,x,y,a,help)=>[name,x,y,a,help]
@@ -4943,7 +4954,7 @@ function checkDetail(i){
     row('Перевод трубы',22,-16,180,'Переведите трубу через зенит и поверните алидаду на 180°.'),
     row('КП · REC/ENT',0,0,180,'Снова наведитесь на ту же цель A и нажмите REC/ENT.'),
     row('Сравнение',0,0,180,'Сопоставьте поправки коллимации и места нуля, полученные по двум кругам.')]
-   movies[1]=movies[0].slice(1).concat([row('Применить?',0,0,180,'Подтвердите учебную поправку клавишей REC/ENT. ESC сохранит прежние значения.')])
+   movies[1]=movies[0].slice(1).concat([row('Применить?',0,0,180,'Подтвердите учебную поправку клавишей REC/ENT. ESC повторит цикл с КЛ.')])
   }
   if(code==='comp'){
    movies[0]=[row('Клавиша 0',-16,13,0,'Откройте электронный уровень клавишей 0. Проверьте, что включены обе оси компенсатора.'),
@@ -4983,11 +4994,16 @@ function checkDetail(i){
   }
   const enter='REC/ENT'
   demo.sequence=h=>({
-   axis:['MENU','7',enter,enter],
+   axis:h.i===4?['MENU','7',enter]:[enter,enter],
    angles:h.i===1?['MENU','7',enter]:[enter,enter],
    comp:['0','ESC'],laser:['LIGHT','2','ESC'],base:['MSR1',enter,'MSR1',enter,'MSR1',enter]
   })[code]
+  const firstCalFace=h=>(code==='angles'&&h.i===1)||(code==='axis'&&h.i===4)
   demo.aim=h=>code==='angles'&&h.view==='keys'&&h.seq[0]===enter&&(h.i===1||h.seq.length===2)
+  function compReading(h){
+   const [bx,by]=h.compBase||[h.x||0,h.y||0],s=h.i===1?1:-1
+   return [Number((s*bx*3).toFixed(1)),Number((s*by*3).toFixed(1))]
+  }
   function sampleFace(h,isSecond){
    const baseHa=isSecond?180:0,baseVa=isSecond?270:90,sign=isSecond?1:-1
    const tx=sign*(h.tx||0),ty=sign*(h.ty||0)
@@ -5004,30 +5020,47 @@ function checkDetail(i){
    return {acv:-4.0,ach:10.0,dx:6.0,dy:-5.0}
   }
   demo.key=(h,k,paint,advance)=>{
-   const confirm=(code==='angles'&&h.i>1&&h.seq.length===1)||(code==='axis'&&h.seq.length===1)
-   if(k==='ESC'&&confirm){h.result='Оба круга проверены. Оставлены прежние поправки.';advance();return}
-   if(k!==h.seq[0]){h.message='Нажато '+k+'. Сейчас нужна клавиша '+h.seq[0]+'.';paint();return}
+   const confirm=(code==='angles'&&h.i>1&&h.seq.length===1)||(code==='axis'&&h.i>4&&h.seq.length===1)
+   if(k==='ESC'&&confirm){
+    delete h.calFirst;delete h.calSecond;delete h.calOffset
+    h.flip=0;h.i=code==='axis'?4:1;h.view='keys';h.seq=[enter];demo.soloHint=false
+    if(code==='angles'){h.x=22;h.y=-16;h.px=22;h.py=-16}
+    h.message='Повтор: выполните наблюдение при КЛ и нажмите REC/ENT.'
+    paint();return
+   }
+   if(k!==h.seq[0]){
+    h.message=host.dataset.practice==='solo'&&!demo.soloHint?'Нажато '+k+'. Проверьте порядок действий или нажмите «Подсказка».':'Нажато '+k+'. Сейчас нужна клавиша '+h.seq[0]+'.'
+    paint();return
+   }
    if(demo.aim(h)&&Math.hypot(h.x,h.y)>3){h.message='Сначала перетащите марку A в центр перекрестия.';paint();return}
-   if(code==='angles'&&k===enter&&!confirm){
-    if(h.i===1)h.calFirst=sampleFace(h,false)
-    else{
-     h.calSecond=sampleFace(h,true)
-     const s1=h.calFirst||sampleFace(h,false),s2=h.calSecond
+   if((code==='angles'||code==='axis')&&k===enter&&!confirm){
+    if(firstCalFace(h)){
+     h.calFirst={...sampleFace(h,false),face:'КЛ'}
+     delete h.calSecond;delete h.calOffset
+    }else{
+     if(!h.calFirst||h.calFirst.face!=='КЛ'||Math.abs(h.flip)<90){
+      h.message='Проверьте КЛ/КП: сначала выполните наблюдение при КЛ и перевод трубы.'
+      paint();return
+     }
+     h.calSecond={...sampleFace(h,true),face:'КП'}
+     const s1=h.calFirst,s2=h.calSecond
      h.calOffset={acv:Number((delta(s2.v+s1.v)/2*3600).toFixed(1)),ach:Number((delta(s2.a-s1.a-180)/2*3600).toFixed(1)),dx:Number(((s2.x+s1.x)/2).toFixed(1)),dy:Number(((s2.y+s1.y)/2).toFixed(1))}
     }
    }
-   if(code==='axis'&&k===enter&&!confirm){
-    const s1=sampleFace(h,false),s2=sampleFace(h,true)
-    h.calFirst=s1;h.calSecond=s2
-    h.calOffset={acv:Number((delta(s2.v+s1.v)/2*3600).toFixed(1)),ach:Number((delta(s2.a-s1.a-180)/2*3600).toFixed(1)),dx:Number(((s2.x+s1.x)/2).toFixed(1)),dy:Number(((s2.y+s1.y)/2).toFixed(1))}
+   if(code==='comp'&&k==='0'){
+    if(h.i===1)h.compFirst=compReading(h)
+    else h.compSecond=compReading(h)
    }
-   h.log.push(k);h.seq.shift();h.message=''
+   h.log.push(k);h.seq.shift();h.message='';demo.soloHint=false
    if(h.seq.length)return paint()
    if(confirm){
     const m=calMetrics(h)
     h.result='Приняты учебные поправки: ACV '+fmt(m.acv,1)+'″, ACH '+fmt(m.ach,1)+'″, X '+fmt(m.dx,1)+'″, Y '+fmt(m.dy,1)+'″.'
    }
-   if(code==='comp'&&h.i>1)h.result='Сравнение выполнено. На обеих осях индикатор остался в центре.'
+   if(code==='comp'&&h.i>1){
+    const [x1,y1]=h.compFirst||compReading(h),[x2,y2]=h.compSecond||[-x1,-y1]
+    h.result='Сравнение выполнено. 0°: X '+fmt(x1,1)+'″, Y '+fmt(y1,1)+'″ · 180°: X '+fmt(x2,1)+'″, Y '+fmt(y2,1)+'″.'
+   }
    if(code==='laser'){h.x=28;h.y=-21}
    advance()
   }
@@ -5038,11 +5071,18 @@ function checkDetail(i){
     const j=Math.floor(h.log.length/2)
     return ['Линия '+sections[j],'HD '+(k===enter?lengths[j]+' м':'----'),'Отсчёт '+(j+1)+' / 3',k]
    }
-   if(code==='comp')return k==='0'?['ЭКР','ГК '+(h.i===1?'0°00′00″':'180°00′00″'),'0  Уровень']:['Уровень','X  0″','Y  0″','КМП XY','ESC']
+   if(code==='comp'){
+    if(k==='0')return ['ЭКР','ГК '+(h.i===1?'0°00′00″':'180°00′00″'),'0  Уровень']
+    const [rx,ry]=(h.i===1?h.compFirst:h.compSecond)||compReading(h)
+    return ['Уровень','X  '+fmt(rx,1)+'″','Y  '+fmt(ry,1)+'″','КМП XY','ESC']
+   }
    if(code==='laser')return k==='LIGHT'?['ЭКР','Подсветка']:['Переключатели','2  Указатель',k==='2'?'Выкл':'Вкл']
    if(k==='MENU')return ['ЭКР','ГК 0°00′00″','ВК 90°00′00″']
    if(k==='7')return ['МЕНЮ','6. Клавиши','7. Калибр.','8. Время']
-   if(demo.aim(h)||(code==='axis'&&h.seq.length===2))return ['Калибр. '+(h.i===1?'КЛ':'КП'),'Нав на Т('+(h.i===1?'КЛ':'КП')+')','и нажми ENT']
+   if(demo.aim(h)||(code==='axis'&&((h.i===4&&h.seq.length===1)||(h.i>4&&h.seq.length===2)))){
+    const f=firstCalFace(h)?'КЛ':'КП'
+    return ['Калибр. '+f,'Нав на Т('+f+')','и нажми ENT']
+   }
    const m=calMetrics(h)
    return ['Применить?','ACV '+fmt(m.acv,1)+'″','ACH '+fmt(m.ach,1)+'″','X '+fmt(m.dx,1)+'″  Y '+fmt(m.dy,1)+'″','ENT Да   ESC Повт']
   }
@@ -5055,8 +5095,9 @@ function checkDetail(i){
    present(ctx,buildFrame(false).fb,true)
   }finally{ui=before;st.on=on}
   lcd.setAttribute('aria-label',[title,...lines].join(' '))
-  for(const key of board.querySelectorAll('.nfKey'))key.classList.toggle('suggested',key.dataset.key===h.seq[0])
-  live.nextElementSibling.textContent=title+' · '+h.seq[0]
+  const showKey=!live.hand||host.dataset.practice!=='solo'||!!demo.soloHint
+  for(const key of board.querySelectorAll('.nfKey'))key.classList.toggle('suggested',showKey&&key.dataset.key===h.seq[0])
+  live.nextElementSibling.textContent=showKey?title+' · '+h.seq[0]:title
   h.hits=[]
  }
  demo.update=(live,h,tip,press)=>{
@@ -5064,9 +5105,10 @@ function checkDetail(i){
   const k=h.seq[0]
   demo.press=keys?press:null
   host.classList.toggle('keyboard',keys);host.classList.toggle('complete',done);host.classList.toggle('answer',answer)
-  const zBtn=host.querySelector('#nfProofZoom'),lBtn=host.querySelector('#nfProofLcd')
+  const zBtn=host.querySelector('#nfProofZoom'),lBtn=host.querySelector('#nfProofLcd'),hBtn=host.querySelector('#nfProofHint')
   if(zBtn)zBtn.hidden=!keys
   if(lBtn)lBtn.hidden=!keys
+  if(hBtn){hBtn.hidden=!(keys&&host.dataset.practice==='solo');hBtn.setAttribute('aria-pressed',String(!!demo.soloHint))}
   if(!keys){host.classList.remove('zoom','bigLcd');returnPanel()}
   if(!answer)host.querySelector('.calc')?.remove()
   if(h.view==='keys'||h.view==='answer')live.nextElementSibling.hidden=answer
@@ -5086,11 +5128,19 @@ function checkDetail(i){
   }
   tip.answer='Вычислите невязку в миллиметрах с учётом знака и нажмите «Проверить».'
   if(keys){
-   if(code==='base')tip.keys=k==='MSR1'?'Измерьте '+sections[Math.floor(h.log.length/2)]+' клавишей MSR1.':'Запомните отсчёт и нажмите REC/ENT.'
-   if(code==='laser')tip.keys=k==='LIGHT'?'Нажмите кнопку подсветки рядом с PWR.':k==='2'?'Включите указатель клавишей 2.':'Закройте переключатели клавишей ESC.'
-   if(code==='comp')tip.keys=k==='0'?'Нажмите 0, чтобы проверить наклон по двум осям.':'Проверьте X и Y, затем нажмите ESC.'
-   if(code==='angles')tip.keys=demo.aim(h)?'Перетащите метку A на схеме в центр перекрестия. Нажмите REC/ENT.':k===enter?'REC/ENT примет учебные поправки, ESC сохранит прежние.':'Нажмите '+k+' для входа в калибровку.'
-   if(code==='axis')tip.keys=k===enter?(h.seq.length===1?'REC/ENT примет учебные поправки ACV/ACH/X/Y, ESC сохранит прежние.':'Подтвердите измерение клавишей REC/ENT.'):'Нажмите '+k+' для входа в калибровку электронного уровня.'
+   if(host.dataset.practice==='solo'&&!demo.soloHint){
+    if(code==='base')tip.keys='Измерьте и подтвердите по очереди три участка линии A–C–B.'
+    if(code==='laser')tip.keys='Откройте переключатели подсветки, включите указатель и вернитесь к схеме.'
+    if(code==='comp')tip.keys='Проверьте показания электронного уровня в текущем положении и закройте окно.'
+    if(code==='angles')tip.keys=demo.aim(h)?'Совместите марку A с перекрестием и подтвердите наблюдение.':'Выполните калибровку углов при двух положениях круга в меню прибора.'
+    if(code==='axis')tip.keys='Выполните программную калибровку электронного уровня при двух кругах.'
+   }else{
+    if(code==='base')tip.keys=k==='MSR1'?'Измерьте '+sections[Math.floor(h.log.length/2)]+' клавишей MSR1.':'Запомните отсчёт и нажмите REC/ENT.'
+    if(code==='laser')tip.keys=k==='LIGHT'?'Нажмите кнопку подсветки рядом с PWR.':k==='2'?'Включите указатель клавишей 2.':'Закройте переключатели клавишей ESC.'
+    if(code==='comp')tip.keys=k==='0'?'Нажмите 0, чтобы проверить наклон по двум осям.':'Проверьте X и Y, затем нажмите ESC.'
+    if(code==='angles')tip.keys=demo.aim(h)?'Перетащите метку A на схеме в центр перекрестия. Нажмите REC/ENT.':k===enter?'REC/ENT примет учебные поправки, ESC повторит цикл с КЛ.':'Нажмите '+k+' для входа в калибровку.'
+    if(code==='axis')tip.keys=k===enter?(h.i>4&&h.seq.length===1?'REC/ENT примет учебные поправки ACV/ACH/X/Y, ESC повторит цикл с КЛ.':'Подтвердите наблюдение при '+(firstCalFace(h)?'КЛ':'КП')+' клавишей REC/ENT.'):'Нажмите '+k+' для входа в калибровку электронного уровня.'
+   }
   }
  }
  demo.validate=h=>{
@@ -5154,12 +5204,14 @@ function checkDetail(i){
   if(i===6)row.lastChild.textContent='К первой поверке'
   const zoomRow=document.createElement('div')
   zoomRow.className='proofZoomBar'
-  const zBtn=document.createElement('button'),lBtn=document.createElement('button')
+  const zBtn=document.createElement('button'),lBtn=document.createElement('button'),hBtn=document.createElement('button')
   zBtn.id='nfProofZoom';zBtn.type='button';zBtn.hidden=true;zBtn.textContent='Клавиши +';zBtn.setAttribute('aria-pressed','false')
   lBtn.id='nfProofLcd';lBtn.type='button';lBtn.hidden=true;lBtn.textContent='Экран +';lBtn.setAttribute('aria-pressed','false')
+  hBtn.id='nfProofHint';hBtn.type='button';hBtn.hidden=true;hBtn.textContent='Подсказка';hBtn.setAttribute('aria-pressed','false')
   zBtn.onclick=()=>{const on=host.classList.toggle('zoom');if(on)host.classList.remove('bigLcd');zBtn.textContent=on?'Клавиши −':'Клавиши +';zBtn.setAttribute('aria-pressed',String(on));lBtn.textContent='Экран +';lBtn.setAttribute('aria-pressed','false')}
   lBtn.onclick=()=>{const on=host.classList.toggle('bigLcd');if(on)host.classList.remove('zoom');lBtn.textContent=on?'Экран −':'Экран +';lBtn.setAttribute('aria-pressed',String(on));zBtn.textContent='Клавиши +';zBtn.setAttribute('aria-pressed','false')}
-  zoomRow.append(zBtn,lBtn)
+  hBtn.onclick=()=>{demo.soloHint=!demo.soloHint;hBtn.setAttribute('aria-pressed',String(demo.soloHint));api.paint()}
+  zoomRow.append(zBtn,lBtn,hBtn)
   box.querySelector('.pad18').append(zoomRow)
   box.append(row)
   api.manual.onclick=((start)=>()=>{demo.restore();start()})(api.manual.onclick)
@@ -5176,14 +5228,14 @@ function checkDetail(i){
   const state=document.createElement('p');state.className='nfProofMode';state.setAttribute('role','status');state.hidden=true
   box.before(state)
   const practice=document.createElement('button')
-  practice.type='button';practice.textContent='Практика 3D';practice.onclick=()=>begin('guided');tabs.append(practice)
+  practice.type='button';practice.textContent=R.no3D?'Практика на схеме':'Практика 3D';practice.onclick=()=>begin('guided');tabs.append(practice)
   title.textContent='Самостоятельная работа'
   actions.append(guided);solo.append(title,task,api.manual);host.append(actions,guide,solo);guide.open=true
   const run=api.manual.onclick
   function begin(mode){
    if(host.dataset.practice===mode&&box.classList.contains('hand18'))return
    run();practice.setAttribute('aria-pressed','true');host.dataset.practice=mode;guide.open=mode==='guided'
-   state.textContent=mode==='guided'?'Практика с инструкцией':'Самостоятельная работа';state.hidden=false
+   state.textContent=(mode==='guided'?'Практика с инструкцией':'Самостоятельная работа')+(R.no3D?' · WebGL недоступен, открыта интерактивная схема':'');state.hidden=false
    guided.setAttribute('aria-pressed',String(mode==='guided'));api.manual.setAttribute('aria-pressed',String(mode==='solo'));api.paint()
    const target=box.querySelector('.nfKey.suggested,.screwBar:not([hidden]) button,.pad18 button:not([disabled])');target?.focus({preventScroll:true})
    state.scrollIntoView({block:'start',behavior:'instant'})
@@ -6814,12 +6866,17 @@ function home96(){
    }
    const rows=[],names=new Set([...J().pts.map(p=>p.id),ST().id])
    for(const s of lines){
-    const [id,x,y,z,...code]=s.split(s.includes('\t')?'\t':s.includes(';')?';':s.includes(',')?',':/ +/)
-    const nums=[x,y,z].map(v=>v?.trim()?Number(v.trim().replace(',','.')):NaN)
-    if(!id.trim()||id!==id.trim()||/[\t\r\n]/.test(id)||id.length>maxLen)return info('Ошибка ввода',['Строка '+(rows.length+1),id.length>maxLen?'Имя до '+maxLen+' симв.':'Формат имени'],b)
-    if(!x||!y||!z||!nums.every(Number.isFinite)||names.has(id))return info('Ошибка ввода',['Строка '+(rows.length+1),names.has(id)?'Дубль / СТН':'Формат / дубль'],b)
-    if(nums.some(v=>Math.abs(v)>1e9))return info('Ошибка ввода',['Строка '+(rows.length+1),'Коорд. вне ±1e9'],b)
-    names.add(id);rows.push({id,x:nums[0],y:nums[1],z:nums[2],code:code.join(' ')})
+    const sep=s.includes('\t')?'\t':s.includes(';')?';':s.includes(',')?',':null
+    const [ptId,x,y,z,...code]=sep?s.split(sep):s.trim().split(/ +/)
+    const nx=x?.trim()?Number(x.trim().replace(',','.')):NaN
+    const ny=y?.trim()?Number(y.trim().replace(',','.')):NaN
+    const zTrim=z===undefined?'':z.trim()
+    const zEmpty=(sep!==null&&zTrim==='')||zTrim==='----'
+    const nz=zEmpty?null:(zTrim?Number(zTrim.replace(',','.')):NaN)
+    if(!ptId?.trim()||ptId!==ptId.trim()||/[\t\r\n]/.test(ptId)||ptId.length>maxLen)return info('Ошибка ввода',['Строка '+(rows.length+1),ptId?.length>maxLen?'Имя до '+maxLen+' симв.':'Формат имени'],b)
+    if(!x?.trim()||!y?.trim()||!Number.isFinite(nx)||!Number.isFinite(ny)||(nz!==null&&!Number.isFinite(nz))||names.has(ptId))return info('Ошибка ввода',['Строка '+(rows.length+1),names.has(ptId)?'Дубль / СТН':'Формат / дубль'],b)
+    if([nx,ny,...(nz===null?[]:[nz])].some(v=>Math.abs(v)>1e9))return info('Ошибка ввода',['Строка '+(rows.length+1),'Коорд. вне ±1e9'],b)
+    names.add(ptId);rows.push({id:ptId,x:nx,y:ny,z:nz,code:code.join(' ').trim()})
    }
    ask('Импорт','Добавить '+rows.length+' тч?',()=>{J().pts.push(...rows);persist();b()},b)
   }
@@ -7171,12 +7228,19 @@ function home96(){
   for(const left of [1.65,95.05]){
    const bolt=document.createElement('span');bolt.className='nfBolt';bolt.style.left=left+'%';id('Case').append(bolt)
   }
-  id('Zoom').onclick=()=>{
+   id('Zoom').onclick=()=>{
    const zoom=dlg.classList.toggle('zoom')
    id('Zoom').textContent=zoom?'Клавиши −':'Клавиши +';id('Zoom').setAttribute('aria-pressed',String(zoom))
    toggle(false)
    board.parentElement.parentElement.scrollLeft=0
   }
+  id('Feet2D')?.addEventListener('click',e=>{
+   const b=e.target.closest('[data-foot2d]');if(!b)return
+   const v=b.dataset.foot2d
+   if(v==='reset')turns.fill(0)
+   else{const [i,dir]=v.split(',').map(Number);turns[i]=T.MathUtils.clamp(turns[i]+dir*.012,-4,4)}
+   applyRig();sync()
+  })
   const plate=id('Plate')
   plate.width=panel1.print.width;plate.height=panel1.print.height;plate.getContext('2d').drawImage(panel1.print,0,0)
   const keys={}
