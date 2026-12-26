@@ -926,12 +926,12 @@ function sv(name,attrs,parent){const n=document.createElementNS(svgNS,name);Obje
 // matching field records in order, reserving even the non-coordinate addresses.
 function addressPoints(j){
  if(!j)return
- const byId=new Map(),used=new Set()
+ const byId=new Map(),used=new Set(),assigned=new Set(j.pts.map(r=>r[5]).filter(Boolean))
  let max=j.lastAddress||0
  for(const r of [...(j.fieldBook||[]),...(j.m3log||[]),...(j.areas||[])]){
   if(!r.addr)continue
   used.add(r.addr);max=Math.max(max,r.addr)
-  if(r.id==null)continue
+  if(r.id==null||assigned.has(r.addr))continue
   if(!byId.has(r.id))byId.set(r.id,[])
   byId.get(r.id).push(r.addr)
  }
@@ -942,7 +942,10 @@ function addressPoints(j){
  for(const r of j.pts){
   if(r[5])continue
   while(used.has(next))next++
-  r[5]=byId.get(r[0])?.shift()||next
+  const candidates=byId.get(r[0])
+  while(candidates?.length&&assigned.has(candidates[0]))candidates.shift()
+  r[5]=candidates?.shift()||next
+  assigned.add(r[5])
   used.add(r[5]);max=Math.max(max,r[5])
  }
  j.lastAddress=max
@@ -1165,7 +1168,7 @@ function activate(){if(extraActivate())return;
  if(screen==='job'){const p=db.jobs[sel];if(!p)return;if(form.kind===1){switchActiveJob(p);back();return}
  if(form.kind===3){db.control=p.name;save();back();return}
  if(form.kind===2){edit('Удалить проект '+p.name+'?',[['Введи имя для подтверждения','']],v=>{if(v[0]!==p.name)return 'Имя не совпадает.';db.jobs=db.jobs.filter(j=>j!==p);if(db.active===p.name)db.active=db.jobs[0]?.name||'';if(db.control===p.name)db.control='';save();return true});return}}
- if(screen==='editdata'){const p=job();if(!p){notice('Открой проект.');return}const old=p.pts[sel-1];edit(old?'Правка точки':'Добавить точку',[['Имя',old?.[0]||''],['N / X',old?.[1]||'','num'],['E / Y',old?.[2]||'','num'],['Z',old?.[3]||'','num']],v=>{const zRaw=v[3].trim().replace(',','.');if(!v[0].trim()||v.slice(1,3).some(n=>!n.trim()||!Number.isFinite(Number(n.replace(',','.'))))||(zRaw&&!Number.isFinite(Number(zRaw))))return 'Нужны имя, X/Y и корректная Z (можно оставить пустой).';if(p.pts.some(r=>r!==old&&r[0]===v[0].trim()))return 'Имя занято';v[0]=v[0].trim();v[3]=zRaw?fixed(+zRaw):'';const xn=+v[1].replace(',','.'),yn=+v[2].replace(',','.'),zn=zRaw?+zRaw:null;if(old){v.push(old[4]||'',old[5]);p.pts.splice(p.pts.indexOf(old),1,v);const rec=p.fieldBook?.find(r=>r.addr===old[5]&&r.kind==='input');if(rec)Object.assign(rec,{id:v[0],x:xn,y:yn,z:zn})}else{const addr=nextAddress(p);v[4]='';v[5]=addr;p.pts.push(v);(p.fieldBook??=[]).push({addr,kind:'input',id:v[0],code:'',x:xn,y:yn,z:zn,time:Date.now()})}save();return true});return}
+ if(screen==='editdata'){const p=job();if(!p){notice('Открой проект.');return}const old=p.pts[sel-1];edit(old?'Правка точки':'Добавить точку',[['Имя',old?.[0]||''],['N / X',old?.[1]||'','num'],['E / Y',old?.[2]||'','num'],['Z',old?.[3]||'','num']],v=>{const zRaw=v[3].trim().replace(',','.');if(!v[0].trim()||v.slice(1,3).some(n=>!n.trim()||!Number.isFinite(Number(n.replace(',','.'))))||(zRaw&&!Number.isFinite(Number(zRaw))))return 'Нужны имя, X/Y и корректная Z (можно оставить пустой).';if(p.pts.some(r=>r!==old&&r[0]===v[0].trim()))return 'Имя занято';v[0]=v[0].trim();v[3]=zRaw?fixed(+zRaw):'';v[1]=v[1].trim().replace(',','.');v[2]=v[2].trim().replace(',','.');const xn=+v[1],yn=+v[2],zn=zRaw?+zRaw:null;if(old){v.push(old[4]||'',old[5]);p.pts.splice(p.pts.indexOf(old),1,v);const rec=p.fieldBook?.find(r=>r.addr===old[5]&&r.kind==='input');if(rec)Object.assign(rec,{id:v[0],x:xn,y:yn,z:zn})}else{const addr=nextAddress(p);v[4]='';v[5]=addr;p.pts.push(v);(p.fieldBook??=[]).push({addr,kind:'input',id:v[0],code:'',x:xn,y:yn,z:zn,time:Date.now()})}save();return true});return}
  if(screen==='transfer'){
   const p=bypass98?.targetJob||job();if(!p){notice('Открой проект.');return}
   if(sel===0){const csv=csvPoints(p,bypass98?.lo,bypass98?.hi);if(window.M3Export){M3Export.saveCsv(p.name+'.csv',csv);notice('Выбери папку для сохранения CSV.');return}const u=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=p.name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);notice('CSV сформирован. Это экспорт тренажёра, не порт тахеометра.')}
