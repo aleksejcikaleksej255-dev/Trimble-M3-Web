@@ -139,8 +139,17 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 
 #belt{display:block;width:100%;height:100%;touch-action:pan-y;cursor:pointer}
 #hero .belt-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#hero .belt-hit{position:absolute;border-radius:32px;cursor:pointer;z-index:2}
-#hero .belt-hit:is(:hover,:focus-visible){background:#ffffff14;outline:1px solid #fff6}
+#hero .belt-hit{
+  position:absolute;z-index:2;cursor:pointer;box-sizing:border-box;
+  background:rgba(255,255,255,.115);border:1px solid rgba(255,255,255,.34);
+  color:#fafafd;border-radius:13px;font:500 clamp(14px,1.08vw,16px)/1 Arial,sans-serif;
+  letter-spacing:-.012em;box-shadow:0 2px 6px #0001;
+  transition:background .16s,border-color .16s,transform .12s;
+}
+#hero .belt-hit:active{transform:scale(.97)}
+#hero .belt-hit:disabled{pointer-events:none}
+#hero .belt-hit:is(:hover,:focus-visible){background:#ffffff30;border-color:#fff8}
+#hero .belt-hit:focus-visible{outline:2px solid white;outline-offset:3px}
 #hero #belt:focus-visible{outline-offset:-4px}
 .site-header .model-nav{gap:clamp(16px,2.4vw,48px)}
 @media(max-width:1020px){.site-header .model-nav{display:none}}
@@ -503,7 +512,7 @@ function load(key){
  const job=decodeSheet(key).catch(()=>null).then(a=>{
    if(!a){pending.delete(key);return null}
    pending.delete(key);bank.set(key,a)
-   if(bank.size>18)for(const k of bank.keys())if(/-[0-9]+$/.test(k)){bank.delete(k);break}
+   if(bank.size>20)for(const k of bank.keys())if(/-[0-9]+$/.test(k)){bank.delete(k);break}
    return a
  })
  pending.set(key,job);return job
@@ -512,12 +521,17 @@ function prime(i,k){
  const key=i+'-'+(k+28)%28
  if(playing&&!navigator.connection?.saveData&&!bank.has(key)&&pending.size<5)load(key)
 }
-function turn(u){
- const t=u*240
- if(t>=16&&t<=224)return t-8
- const m=Math.min(t,240-t)
- const v=.5*m-8/Math.PI*Math.sin(m*Math.PI/16)
- return t<16?v:224-v
+// Size and yaw share their start and end. The next instrument starts
+// turning before the outgoing one comes to rest.
+const radius=.72
+function turn(u){return 224*S(u)}
+const blend=document.createElement('canvas')
+blend.width=blend.height=320
+const layer=blend.getContext('2d')
+layer.globalCompositeOperation='lighter'
+function drawPose(ctx,image,cell,x,y,size){
+ if(cell<0)ctx.drawImage(image,x,y,size,size)
+ else ctx.drawImage(image,cell%4*512,(cell>>2)*512,512,512,x,y,size,size)
 }
 function art(i,x,y,d,roll,t){
  const u=t+.5,base=centers[i],staticView=(t===0&&clock<3640)||Math.abs(t)===.5
@@ -538,8 +552,23 @@ function art(i,x,y,d,roll,t){
   }
  }
  lastFrame[i]={source,cell}
- if(cell<0)c.drawImage(source,x-d/2,y-d/2,d,d)
- else c.drawImage(source,cell%4*512,(cell>>2)*512,512,512,x-d/2,y-d/2,d,d)
+ // Blend fractional views in the slow part of the turn.
+ const delta=a-Math.round(a)
+ if(!staticView&&playing&&!navigator.connection?.saveData&&Math.abs(t)>.30&&Math.abs(delta)>.005&&bank.has(key)){
+  const other=(f+Math.sign(delta)+224)%224
+  const sheet=bank.get(i+'-'+(other>>3))
+  if(sheet){
+   const frames=Array.isArray(sheet)
+   layer.clearRect(0,0,320,320)
+   layer.globalAlpha=1-Math.abs(delta)
+   drawPose(layer,source,cell,0,0,320)
+   layer.globalAlpha=Math.abs(delta)
+   drawPose(layer,frames?sheet[other%8]:sheet,frames?-1:other%8,0,0,320)
+   c.drawImage(blend,x-d/2,y-d/2,d,d)
+   return
+  }
+ }
+ drawPose(c,source,cell,x-d/2,y-d/2,d)
 }
 function ellipse(x,y,rx,ry,col){
  c.save();c.translate(x,y);c.scale(rx,ry);let g=c.createRadialGradient(0,0,0,0,0,1)
@@ -574,15 +603,18 @@ function controls(id,p,intro){
  if(id){
   const n=Math.round(p),alpha=S((.5-Math.abs(p-n))/.20)*intro
   c.save();c.globalAlpha=alpha
-  const font=mob?Math.min(w*.09,h*.056):Math.min(w*.049,h*.082)
-  const Y=h*(mob?.805:.832)+font*.22*(1-alpha)
-  text(names[id],cx(),Y,font,700,'center','#fff',-.058)
-  const t=h<360?12:mob?15:Math.max(14,Math.min(w*.014,h*.022))
-  const ty=Y+font*.93+(mob?6:5)
-  text('Открыть тренажёр',cx()-10,ty,t,400,'center','#f2f1f0',-.015)
-  arrow(cx()+c.measureText('Открыть тренажёр').width/2+7,ty,-Math.PI/4,7)
+  const compact=h<370,wide=compact&&w>=550
+  const font=mob?Math.min(w*.09,h*.056):Math.min(w*.049,h*.078)
+  const bh=compact?38:44,bw=compact?164:196
+  const bottom=Math.min(34,Math.max(9,h*.036)),by=h-bottom-bh
+  const Y=wide?by+bh/2:by-font*.55-(compact?7:Math.max(10,h*.022))
+  text(names[id],wide?cx()-20:cx(),Y,font,700,wide?'right':'center','#fff',-.045)
   c.restore()
-  if(alpha>.25)hit('Открыть '+names[id],cx()-100,ty-18,200,40,()=>openDevice(id))
+  hit('Открыть '+names[id],wide?cx()+20:cx()-bw/2,by,bw,bh,()=>openDevice(id))
+  const button=targets[0]
+  if(!button.textContent)button.textContent='Открыть тренажёр'
+  button.style.opacity=alpha.toFixed(3)
+  button.disabled=alpha<.2
  }
 
 }
@@ -605,17 +637,22 @@ function paint(){
  bg(pos(prev),pos(prev+1),k,entry)
  c.globalAlpha=1
  const spread=mob?.52:.366
- const ground=mob?.69:.704
+ const ground=h<370&&w<550?.605:mob?.66:.665
+ if(entry>0&&raw-Math.floor(raw)<.32){
+  const next=pos(Math.floor(raw)+1)
+  const first=(centers[next]+112)>>3
+  prime(next,first);prime(next,first+1)
+ }
  const all=[]
  function add(j,dist,i,alpha){
-  const q=Math.abs(dist),focus=Math.exp(-4.3*q*q)
+  const q=Math.abs(dist),focus=S(1-q/radius)
   const baseSize=Math.min(h*(mob?.54:.695),w*(mob?1.01:.485))*(.50+.50*focus)*(i===4?(mob?.78:.875):1)
-  const zoom=S(1-q/.48)
+  const zoom=focus
   const yy=h*(ground-.053*(1-focus)+.022*zoom)
-  const safeTop=mob?Math.max(68,h*.142,w>1020?Math.min(132,innerHeight*.112):0)+17:Math.max(68,h*.142,w>1020?Math.min(132,innerHeight*.112):0)+17
+  const safeTop=Math.max(68,h*.142,w>1020?Math.min(132,innerHeight*.112):0)+17
   const d=Math.min(baseSize*(1+.09*zoom),(yy-safeTop)/.95)
   const x=w*(.5+dist*spread)
-  const rot=clamp((raw-j)*1.1+.5)-.5
+  const rot=clamp(.5-dist/(2*radius))-.5
   const roll=0
   all.push({x,y:yy,d,roll,i,rot,alpha:alpha*(.36+.64*focus),depth:focus})
  }
