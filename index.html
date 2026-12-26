@@ -434,15 +434,15 @@ footer svg{width:25px;height:25px}
   const smooth = x => x*x*(3-2*x)
   const mix = (a,b,t) => a+(b-a)*t
   const easeOut = t => 1-(1-t)**3
-  const COUNT = 112, EXIT_MS = 360
+  const COUNT = 112, EXIT_MS = 440
   // The actual azimuth and elevation come from the rendered cameras in
   // tools/showroom/orbit.py. Each composition adds framing and lens roll.
   // Poses: scale, horizontal / vertical shift (% of frame), roll (degrees).
   const paths = {
-    m3:    {views:[[-12,40],[104,56]], tint:'#edb349', ms:2180, close:[1.08,2,2,3], rest:[.96,0,1,-3]},
-    south: {views:[[-14,34],[100,52]], tint:'#f8d992', ms:2050, close:[1.04,1,1,-4],rest:[.96,1,1,3]},
-    focus: {views:[[-10,38],[108,58]], tint:'#7399cd', ms:2090, close:[1.06,2,2,-3],rest:[.95,0,1,3]},
-    nikon: {views:[[-12,42],[107,56]], tint:'#74cdbc', ms:2240, close:[1.07,2,2,4], rest:[.96,0,1,-3]}
+    m3:    {views:[[-12,40],[104,56]], tint:'#edb349', ms:2740, close:[1.08,2,2,3], rest:[.96,0,1,-3]},
+    south: {views:[[-14,34],[100,52]], tint:'#f8d992', ms:2540, close:[1.04,1,1,-4],rest:[.96,1,1,3]},
+    focus: {views:[[-10,38],[108,58]], tint:'#7399cd', ms:2540, close:[1.06,2,2,-3],rest:[.95,0,1,3]},
+    nikon: {views:[[-12,42],[107,56]], tint:'#74cdbc', ms:2820, close:[1.07,2,2,4], rest:[.96,0,1,-3]}
   }
   const shots = items.map((item,i) => {
     const node = stage.querySelector('[data-id="'+item.id+'"]')
@@ -458,7 +458,7 @@ footer svg{width:25px;height:25px}
     $('dots').append(dot)
     return {item,i,node,rig,light,dot,front,path:paths[item.id],face:front,frame:0,visit:0}
   })
-  let current = null, bank = null, flight = null, gesture = null
+  let current = null, bank = null, flight = null, queued = null, gesture = null
   let playing = false
   let time = 0, last = 0, request = 0, visible = true, draws = 0
   const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')
@@ -476,24 +476,43 @@ footer svg{width:25px;height:25px}
     const img=new Image()
     img.src=url
     await img.decode()
+    // Pin decoded pixels before playback. Otherwise large WebP sheets can
+    // be evicted and decoded again on the first draw at each boundary.
+    if(window.createImageBitmap){
+      try{return await createImageBitmap(img)}catch{/* Older Safari can still draw the image. */}
+    }
     return img
   }
   // Unwrapped frame numbers allow the camera to glide through the zero angle.
   function preload(s){
     const [start,stop]=s.path.views[s.visit%s.path.views.length]
     const from=reduced.matches?stop:start
-    const source={from,stop,ready:new Map()}
+    const source={from,stop,ready:new Map(),steps:1}
     const tiles=new Set()
     for(let i=Math.min(from,stop);i<=Math.max(from,stop);i++)tiles.add(Math.floor(mod(i,COUNT)/16))
     source.loaded=(async()=>{
       if(!ctx)return 'poster'
       if(!navigator.connection?.saveData && !(navigator.deviceMemory<=2)){
         try{
+          // Start with the original renders. A missing half-step must never
+          // downgrade a complete HD sequence or change quality mid-transition.
+          const series=kind=>Promise.all([...tiles].map(async tile=>[
+            tile,await decode('geo/'+s.item.id+'-'+kind+'-'+tile+'.webp')
+          ]))
+          const originals=series('axis')
+          const extras=from!==stop && !(navigator.deviceMemory<=4)
+            ? series('half').catch(()=>null) : null
           const images=await Promise.race([
-            Promise.all([...tiles].map(async tile=>[tile,await decode('geo/'+s.item.id+'-axis-'+tile+'.webp')])),
-            new Promise((_,reject)=>setTimeout(reject,3000))
+            originals, new Promise((_,reject)=>setTimeout(reject,3000))
           ])
           source.ready=new Map(images)
+          if(extras){
+            const half=await Promise.race([extras,new Promise(resolve=>setTimeout(resolve,650))])
+            if(half){
+              source.half=new Map(half)
+              source.steps=2
+            }
+          }
           return 'atlas'
         }catch{/* Use the complete embedded sequence when a sheet is unavailable. */}
       }
@@ -519,9 +538,15 @@ footer svg{width:25px;height:25px}
   function draw(value){
     const compact=!!bank.strip
     const position=mod(value,COUNT)
-    const frame=Math.floor(position), next=(frame+1)%COUNT, fraction=smooth(position-frame)
-    const a=bank.strip || bank.ready.get(Math.floor(frame/16))
-    const b=bank.strip || bank.ready.get(Math.floor(next/16))
+    // Ease the whole camera move only once. Easing each cell causes
+    // periodic stops even when the requested camera speed is constant.
+    const cursor=position*bank.steps
+    const base=Math.floor(cursor), fraction=cursor-base
+    function paintStep(step,weight){
+      const index=Math.floor(step/bank.steps)%COUNT
+      const sheets=bank.steps===2 && step%2 ? bank.half : bank.ready
+      paint(bank.strip || sheets.get(Math.floor(index/16)),index,weight)
+    }
     const side=canvas.width, cols=compact?8:4
     function paint(image,index,opacity){
       const cell=compact?index:index%16
@@ -531,8 +556,8 @@ footer svg{width:25px;height:25px}
     ctx.clearRect(0,0,side,side)
     // Add premultiplied samples so the transparent silhouette stays opaque inside.
     ctx.globalCompositeOperation='lighter'
-    paint(a,frame,1-fraction)
-    if(fraction)paint(b,next,fraction)
+    paintStep(base,1-fraction)
+    if(fraction)paintStep(base+1,fraction)
     ctx.globalAlpha=1
     ctx.globalCompositeOperation='source-over'
     if(canvas.parentElement!==current.rig)current.rig.append(canvas)
@@ -589,13 +614,17 @@ footer svg{width:25px;height:25px}
     lines.forEach((_,i)=>caption(i,1,0))
     frameRig(s,1)
     playing=false
+    for(const image of bank.ready.values())image.close?.()
+    if(bank.half)for(const image of bank.half.values())image.close?.()
+    bank.strip?.close?.()
     bank.ready.clear()
+    bank.half?.clear()
     bank.strip=null
   }
   function arrive(s,source=preload(s)){
     current=s
     bank=source
-    flight=gesture=null
+    queued=flight=gesture=null
     time=last=0
     playing=!reduced.matches
     for(const o of shots){
@@ -609,7 +638,7 @@ footer svg{width:25px;height:25px}
     if(playing)entrance(s)
     prepare(s,bank)
   }
-  function select(index,options={}){
+  async function select(index,options={}){
     const target=shots[mod(index,shots.length)]
     if(!target)return
     if(reduced.matches || !visible || options.scroll)return arrive(target)
@@ -619,16 +648,22 @@ footer svg{width:25px;height:25px}
       flight.to=target
       return
     }
-    if(target===current)return
+    if(target===current){queued=null;return}
+    if(queued?.target===target)return
+    // Continue the current shot until the incoming one is ready to show.
+    const pending=queued={target,source:preload(target)}
+    await pending.source.loaded
+    if(queued!==pending)return
+    queued=null
     gesture=null
     playing=false
-    flight={to:target,source:preload(target),elapsed:0,exposure:current.exposure,shift:current.shift,
+    flight={to:target,source:pending.source,elapsed:0,exposure:current.exposure,shift:current.shift,
       opacity:lines.map(line=>Number(line.style.opacity))}
     last=0
     wake()
   }
   function adjacent(dir){
-    select((flight?.to||current).i+dir)
+    select((queued?.target||flight?.to||current).i+dir)
   }
   function tick(now){
     request=0
@@ -689,7 +724,7 @@ footer svg{width:25px;height:25px}
   $('next').onclick=()=>adjacent(1)
   window.selectInstrument=select
   window.GEO_MOTION_METRICS=()=>({
-    index:Number(hero.dataset.active),mode:bank.mode,side:canvas.width,draws,playing,
+    index:Number(hero.dataset.active),mode:bank.mode,steps:bank.steps,side:canvas.width,draws,playing,
     phase:flight?'travel':playing?'turn':'idle',frame:current?.frame
   })
   function resetClock(){last=0;wake()}
