@@ -15,7 +15,7 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 #hero{
   --size:min(95svh,78vw);
   position:relative;isolation:isolate;overflow:hidden;overflow:clip;
-  height:100vh;height:100svh;min-height:355px;
+  height:63vh;height:63svh;min-height:250px;
   color:#faf9fc;background:#080709;
 }
 :is(#hero,.site-header) :is(a,button){color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -111,7 +111,7 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 }
 @media(max-aspect-ratio:10/11), (max-width:580px) and (max-aspect-ratio:11/10){
   #hero{
-    min-height:355px;
+    height:59svh;min-height:250px;
   }
   .hero-atmosphere i{background:radial-gradient(ellipse 78% 53% at 55% 61%,var(--key),var(--fill) 56%,transparent 100%)}
   .site-header{min-height:0}
@@ -245,6 +245,23 @@ footer svg{width:25px;height:25px}
 }
 @media(max-width:360px){.cat-root .filters button{padding-inline:8px}.cat-card-launch{font-size:12px}#compare .cat-wrap{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cat-animate .cat-card{opacity:1;transform:none}.cat-root *,#compare *{transition:none!important}}
+
+.cat-root .cat-wrap{padding-top:clamp(18px,3.8svh,54px)}
+.cat-head{gap:12px;margin-bottom:clamp(14px,2.6svh,34px)}
+.cat-head h2{font-size:clamp(28px,min(4vw,6svh),64px)}
+@media(max-width:650px){
+ .cat-root .cat-wrap{padding-top:clamp(14px,3svh,24px)}
+ .cat-head{gap:10px;margin-bottom:14px}
+ .cat-head h2{font-size:clamp(24px,7vw,34px)}
+ .filters{max-width:100%;flex-wrap:nowrap;overflow-x:auto}
+ .filters button{flex:none}
+}
+@media(max-height:500px){
+ .cat-root .cat-wrap{padding-top:10px}
+ .cat-head{gap:6px;margin-bottom:9px}
+ .cat-head h2{font-size:22px}
+ .cat-root .filters button{min-height:36px;padding:5px 9px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -259,7 +276,6 @@ footer svg{width:25px;height:25px}
     <nav class="model-nav" aria-label="Выбрать прибор"></nav>
     <nav class="hero-nav" aria-label="Разделы">
       <a href="#compare" aria-label="Сравнить приборы" title="Сравнить приборы"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 3v18"/></svg></a>
-      <a href="#progressCopy" aria-label="Резервная копия прогресса" title="Резервная копия прогресса"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
       <a href="#collection" aria-label="Все приборы" title="Все приборы"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
     </nav>
   </header>
@@ -278,7 +294,7 @@ footer svg{width:25px;height:25px}
   <div class="cat-wrap">
     <div class="cat-head">
       <div>
-        <h2 id="cat-title">Приборы</h2>
+        <h2 id="cat-title">Выберите прибор</h2>
         <p>Выберите прибор и перейдите к практике.</p>
       </div>
         <div class="filters" role="group" aria-label="Тип прибора">
@@ -548,28 +564,21 @@ function hit(label,x,y,b,h,fn){
  if(button.box!==box){button.box=box;button.style.cssText=box}button.onclick=fn;targets.push(button)
 }
 function controls(id,p,intro){
- const x=w*.052
  if(id&&selected!==id){
   selected=id
   const index=itemIndex(id)
   hero.dataset.active=index
   window.dispatchEvent(new CustomEvent('geo:change',{detail:{index,instrument:items[index]}}))
  }
- const yy=h*(mob?.921:.882),br=mob?23:Math.max(19,Math.min(w*.019,h*.036))
- for(let i=0;i<2;i++){
-  const xx=i?w-x-br:x+br
-  circle(xx,yy,br,'#ffffff60');arrow(xx,yy,i?0:Math.PI,br*.33)
-  hit(i?'Далее':'Назад',xx-br,yy-br,2*br,2*br,()=>move(i?1:-1))
- }
- if(id){c.save();c.globalAlpha=intro*S((.5-Math.abs(p-Math.round(p)))/.20);text(id===4?'Цифровой нивелир':'Электронный тахеометр',w/2,Math.max(78,h*.133),mob?14:Math.min(22,Math.max(15,w*.012)),400,'center','#e1dfe3');c.restore()}
+ if(id){c.save();c.globalAlpha=intro*S((.5-Math.abs(p-Math.round(p)))/.20);text(id===4?'Цифровой нивелир':'Электронный тахеометр',w/2,Math.max(68,h*.142,w>1020?Math.min(132,innerHeight*.112):0),h<360?12:mob?14:Math.min(20,Math.max(14,w*.012)),400,'center','#e1dfe3');c.restore()}
  if(id){
   const n=Math.round(p),alpha=S((.5-Math.abs(p-n))/.20)*intro
   c.save();c.globalAlpha=alpha
   const font=mob?Math.min(w*.09,h*.056):Math.min(w*.049,h*.082)
-  const Y=h*(mob?.751:.843)+font*.22*(1-alpha)
+  const Y=h*(mob?.805:.832)+font*.22*(1-alpha)
   text(names[id],cx(),Y,font,700,'center','#fff',-.058)
-  const t=mob?15:Math.max(14,Math.min(w*.014,h*.022))
-  const ty=Y+font*.93+(mob?10:5)
+  const t=h<360?12:mob?15:Math.max(14,Math.min(w*.014,h*.022))
+  const ty=Y+font*.93+(mob?6:5)
   text('Открыть тренажёр',cx()-10,ty,t,400,'center','#f2f1f0',-.015)
   arrow(cx()+c.measureText('Открыть тренажёр').width/2+7,ty,-Math.PI/4,7)
   c.restore()
@@ -596,14 +605,14 @@ function paint(){
  bg(pos(prev),pos(prev+1),k,entry)
  c.globalAlpha=1
  const spread=mob?.52:.366
- const ground=mob?.661:.723
+ const ground=mob?.69:.704
  const all=[]
  function add(j,dist,i,alpha){
   const q=Math.abs(dist),focus=Math.exp(-4.3*q*q)
-  const baseSize=Math.min(h*(mob?.491:.695),w*(mob?1.01:.485))*(.50+.50*focus)*(i===4?(mob?.78:.875):1)
+  const baseSize=Math.min(h*(mob?.54:.695),w*(mob?1.01:.485))*(.50+.50*focus)*(i===4?(mob?.78:.875):1)
   const zoom=S(1-q/.48)
   const yy=h*(ground-.053*(1-focus)+.022*zoom)
-  const safeTop=mob?Math.max(78,h*.133)+17:Math.max(78,h*.133)+17
+  const safeTop=mob?Math.max(68,h*.142,w>1020?Math.min(132,innerHeight*.112):0)+17:Math.max(68,h*.142,w>1020?Math.min(132,innerHeight*.112):0)+17
   const d=Math.min(baseSize*(1+.09*zoom),(yy-safeTop)/.95)
   const x=w*(.5+dist*spread)
   const rot=clamp((raw-j)*1.1+.5)-.5
@@ -613,15 +622,15 @@ function paint(){
  if(entry<1){
   for(let j=0;j<4;j++){
    const i=pos(j),opening=S((clock+550-j*80)/1320)
-   const size=Math.min(w*(mob?.435:.269),h*(mob?.24:.417))*(i===4?.86:1)
+   const size=Math.min(w*(mob?.435:.269),h*(mob?.266:h<=420?.49:.417))*(i===4?.86:1)
    const x=mob?(j%2?.735:.265)*w:w*(.145+j*.237)
-   const y=h*(mob?(j<2?.516:.793):.741)
+   const y=h*(mob?(j<2?.575:.863):(h<=420?.887:.765))
    let a=(1-S((entry-.68)/.32))*(.75+.25*opening)
    all.push({x:x+w*.022*(1-opening)-w*.89*entry,y:y+h*.045*(1-opening),i,d:size*(.94+.06*opening),alpha:a,depth:0,rot:0,roll:0})
   }
   c.save();c.globalAlpha=1-S(entry*2)
-  text('Виртуальная лаборатория',w*.5,mob?Math.max(h*.144,82):Math.max(79,h*.164),mob?Math.min(w*.066,h*.052):Math.min(w*.039,h*.068),700,'center','#fff',-.052)
-  text('Геодезические приборы',w*.5,mob?Math.max(h*.144,82)+Math.min(w*.066,h*.052)*.92+9:Math.max(79,h*.164)+Math.min(w*.039,h*.068)*.88+8,mob?Math.min(w*.04,h*.031):Math.min(w*.016,h*.03),400,'center','#cccbd2')
+  text('Виртуальная лаборатория',w*.5,mob?Math.max(h*.158,71):Math.max(71,h*.192,w>1020?Math.min(150,innerHeight*.128):0),mob?Math.min(w*.066,h*.052):Math.min(w*.039,h*.068),700,'center','#fff',-.052)
+  if(h>360)text('Геодезические приборы',w*.5,mob?Math.max(h*.158,71)+Math.min(w*.066,h*.052)*.92+9:Math.max(71,h*.192,w>1020?Math.min(150,innerHeight*.128):0)+Math.min(w*.039,h*.068)*.88+8,mob?Math.min(w*.04,h*.031):Math.min(w*.016,h*.03),400,'center','#cccbd2')
   c.restore()
  }
  for(let j=n-2;j<=n+2;j++){
@@ -638,13 +647,13 @@ function paint(){
   c.restore()
  }
  if(!mob&&entry<.35&&h>420){c.save();c.globalAlpha=1-S(entry/.35);
-  for(let j=0;j<4;j++)text(names[j+1],w*(.145+j*.237-.89*entry),h*.796,Math.min(24,w*.016,h*.035),500,'center','#e1e1e4');c.restore()
+  for(let j=0;j<4;j++)text(names[j+1],w*(.145+j*.237-.89*entry),h*.85,Math.min(24,w*.016,h*.035),500,'center','#e1e1e4');c.restore()
  }
  controls(id,p,S((entry-.5)*2))
  for(let i=targets.length;document.getElementById('b'+i);i++)document.getElementById('b'+i).remove()
 }
 function resize(){
- w=hero.clientWidth;h=hero.clientHeight;mob=w/h<1.06
+ w=hero.clientWidth;h=hero.clientHeight;mob=w/h<1.06 || (w<600 && innerHeight>w)
  scale=Math.min(2,devicePixelRatio,Math.sqrt(1500000/(w*h)));cv.width=w*scale;cv.height=h*scale
  c.scale(scale,scale);c.imageSmoothingQuality='medium';paint()
 }
@@ -673,7 +682,7 @@ cv.onpointerup=e=>{
  if(!drag)return
  const box=cv.getBoundingClientRect(),x=(e.clientX-box.left)/w,y=(e.clientY-box.top)/h
  if(Math.abs(e.clientX-drag.x)>6){let delta=(drag.x-e.clientX)/w;seek(Math.round((Math.max(6600,drag.start)-6600)/period)+4+(Math.abs(delta)>.13?Math.sign(delta):0))}
- else if(clock<2750)seek(mob?((x>.5?1:0)+(y>.57?2:0)):Math.min(3,Math.floor(x*4)))
+ else if(clock<2750)seek(mob?((x>.5?1:0)+(y>.605?2:0)):Math.min(3,Math.floor(x*4)))
  else if(clock<4400)seek(0)
  else if(x<.27||x>.73)move(x<.27?-1:1)
  else if(y>.16&&y<.89)openDevice(pos(Math.round(offset())))
