@@ -16127,8 +16127,40 @@ body main.compact.deviceOnly99:not(.rangeOpen){
  & #m3Views button{min-width:34px;flex:1 0 auto;max-width:145px}
  &:not([data-view=parts]) :is(#controls,#ex),&:not([data-view=mechanics]) #mech93{display:none!important}
  &[data-view=parts] .stage:not(.photoMode)~#m3Views{display:none}
- &[data-view=parts] #ex{order:1;background:#edf4f8;border-radius:0;padding:9px 12px;color:#173b57!important;font:13px/1.4 system-ui}
- &[data-view=parts] #controls{margin:0;order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:5px;padding:7px;max-height:30dvh;overflow:auto}
+ &[data-view=parts]{
+  & .workspace>.leftside:not(:has(.photoMode)){
+   display:grid!important;grid-template-columns:minmax(0,1fr);
+   grid-template-rows:minmax(0,1fr) auto clamp(240px,48dvh,420px)
+  }
+  & .stage.precise:not(.photoMode){min-height:0!important}
+  & .stage.precise .tip{display:none!important}
+  & #ex{
+   order:1;background:#edf4f8;border-radius:0;padding:7px 10px;color:#173b57!important;
+   font:clamp(11px,1.65dvh,14px)/1.3 system-ui;min-height:0;margin:0
+  }
+  & #controls{
+   margin:0;order:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+   grid-auto-rows:minmax(0,1fr);gap:clamp(3px,.55dvh,6px);padding:6px;max-height:none;overflow:visible
+  }
+  & #controls button{
+   grid-column:span 2;min-height:0;min-width:0;padding:0 2px;font:600 clamp(10px,min(3.1vw,1.8dvh),14px)/1.1 system-ui;
+   white-space:normal;text-wrap:balance
+  }
+  & #controls button:nth-last-child(-n+4){grid-column:span 3}
+  @media(min-width:540px) and (orientation:landscape){
+   & .workspace>.leftside:not(:has(.photoMode)){
+    grid-template-columns:minmax(0,42fr) minmax(0,58fr);grid-template-rows:minmax(0,1fr) auto
+   }
+   & #ex{grid-area:2/1}
+   & #controls{grid-area:1/2/3/3;align-self:center;height:min(100%,520px)}
+   & #controls button{font-size:clamp(10px,min(1.7vw,3.2dvh),15px)}
+  }
+  @media(min-width:900px) and (orientation:landscape){
+   & #controls{grid-template-columns:repeat(5,minmax(0,1fr))}
+   & #controls button:nth-child(n){grid-column:auto}
+   & #controls button{font-size:clamp(11px,1.18vw,15px)}
+  }
+ }
  & #mech93{margin:0;border:0;border-top:1px solid #d6e0e5;border-radius:0;max-height:32dvh;overflow:auto}
  & .stage.photoMode .camtools{background:#edf4f8!important}
  & .stage.photoMode .camtools :is(#panelzoom,#bodyview){display:none!important}
@@ -16159,6 +16191,15 @@ body main.compact.deviceOnly99:not(.rangeOpen){
  views.setAttribute('aria-label','Ракурсы и масштаб')
  stage.after(views)
  const measure=byId('m3Measure'), partsTab=byId('m3Parts')
+ // The description retains the full part name when its compact button is selected.
+ const shortNames={handle:'Ручка',focusRing:'Фокусировка',vertical:'Наводка по ВК',horizontal:'Наводка по ГК',
+   port:'Разъём',level:'Цилиндр. уровень',verticalLock:'Зажим ВК',horizontalLock:'Зажим ГК',reticle:'Крышка сетки'}
+ for(const [id,title] of Object.entries(shortNames)){
+   const button=byId('p-'+id)
+   if(!button)continue
+   button.title=button.textContent
+   button.textContent=title
+ }
  const panel=()=>stage.classList.contains('photoMode')
  function setMode(mode){
    main.dataset.view=mode
