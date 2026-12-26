@@ -16089,3 +16089,140 @@ body:has(#rg.joined31:not([hidden])) #m3KeysButton{
 #m3Keys button:active{background:#8ad6be;color:#062028}
 @media(prefers-reduced-motion:reduce){#rg *,#replica *{animation:none!important;transition:none!important}}
 </style>
+<style>#m3Bar,#m3Views{display:none}
+body:has(main.deviceOnly99:not(.rangeOpen)){padding:0!important;margin:0!important;background:white!important}
+body main.compact.deviceOnly99:not(.rangeOpen){
+ --bar:calc(50px + env(safe-area-inset-top));
+ padding:0!important;margin:0!important;width:100%!important;max-width:none!important;background:#fff!important;
+ & #mast,& .metafoot{display:none!important}
+ & #m3Bar{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;padding:env(safe-area-inset-top) 3vw 0;
+  height:var(--bar);background:white;border-bottom:1px solid #d6e0e5
+ }
+ & #m3Bar strong{flex:1;text-align:center;color:#235685;font:700 clamp(14px,4vw,21px) system-ui;white-space:nowrap}
+ & :is(#m3Bar,#m3Views,#controls,#mech93) button{
+  margin:0;background:#fff;border:1px solid #c0d0da;color:#173b57;border-radius:8px;
+  min-height:36px;padding:7px 10px;font:600 13px/1.2 system-ui;box-shadow:none;touch-action:manipulation
+ }
+ & #m3Bar #m3Home{padding-inline:0;color:#175469;border:0}
+ & #m3Bar #m3Measure{background:#115b70;color:#fff;border-color:#115b70}
+ & :is(#m3Bar,#m3Views,#controls,#mech93) button:is([aria-pressed=true],[aria-expanded=true],:active){
+  background:#194e7d!important;color:white!important;border-color:#194e7d
+ }
+ & .workspace{padding:0!important;margin:0!important;width:100%!important;max-width:none!important;display:block!important}
+ & .workspace>.leftside:not(:has(.photoMode)){
+  display:flex!important;flex-direction:column;position:static!important;height:calc(100dvh - var(--bar));
+  padding:0 0 env(safe-area-inset-bottom)!important;gap:0!important;margin:0!important;max-width:none!important
+ }
+ & .stage.precise:not(.photoMode){
+  display:flex!important;flex-direction:column;flex:1 1 0;min-height:150px!important;
+  padding:0!important;margin:0!important;border:none!important;border-radius:0!important;box-shadow:none!important;max-width:none!important;
+  & .camtools{display:none!important}
+  & canvas#detailed{flex:1 1 0;min-height:0!important;height:0!important;max-height:none!important;width:100%!important}
+  & .tip{order:2;flex:none;padding:6px!important;font:12px system-ui!important;background:#eff3f7!important}
+ }
+ & .stage:not(.photoMode)~#m3Views{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;padding:7px;background:white
+ }
+ & #m3Views button{min-width:34px;flex:1 0 auto;max-width:145px}
+ &:not([data-view=parts]) :is(#controls,#ex),&:not([data-view=mechanics]) #mech93{display:none!important}
+ &[data-view=parts] .stage:not(.photoMode)~#m3Views{display:none}
+ &[data-view=parts] #ex{order:1;background:#edf4f8;border-radius:0;padding:9px 12px;color:#173b57!important;font:13px/1.4 system-ui}
+ &[data-view=parts] #controls{margin:0;order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:5px;padding:7px;max-height:30dvh;overflow:auto}
+ & #mech93{margin:0;border:0;border-top:1px solid #d6e0e5;border-radius:0;max-height:32dvh;overflow:auto}
+ & .stage.photoMode .camtools{background:#edf4f8!important}
+ & .stage.photoMode .camtools :is(#panelzoom,#bodyview){display:none!important}
+}
+@media(max-width:600px),(max-height:520px){
+ body main.compact.deviceOnly99:not(.rangeOpen){
+  & #m3Bar{padding-inline:2vw}
+  & :is(#m3Bar,#m3Views,#controls,#mech93) button{font-size:12px;padding:7px 6px}
+  & #m3Views{gap:4px!important;padding:5px!important}
+ }
+}
+@media(max-width:359px){
+ body main.compact.deviceOnly99:not(.rangeOpen) #m3Bar button{font-size:11px;padding-inline:4px}
+}
+</style>
+<script>// Only the standalone M3 workspace uses this shell. Lessons keep their own controls.
+;(()=>{
+ const byId=id=>document.getElementById(id)
+ const main=document.querySelector('main.compact')
+ const stage=main.querySelector('.stage')
+ const bar=document.createElement('div')
+ bar.id='m3Bar'
+ bar.innerHTML='<button id="m3Home">‹ Меню</button><strong>Trimble M3</strong><button id="m3Parts" aria-controls="controls ex" aria-expanded="false">Устройство</button><button id="m3Measure">Измерения</button>'
+ main.prepend(bar)
+ const views=document.createElement('div')
+ views.id='m3Views'
+ views.setAttribute('role','group')
+ views.setAttribute('aria-label','Ракурсы и масштаб')
+ stage.after(views)
+ const measure=byId('m3Measure'), partsTab=byId('m3Parts')
+ const panel=()=>stage.classList.contains('photoMode')
+ function setMode(mode){
+   main.dataset.view=mode
+   partsTab.setAttribute('aria-expanded',String(mode==='parts'))
+   mechanics.setAttribute('aria-expanded',String(mode==='mechanics'))
+   for(const button of views.querySelectorAll('[data-part]')){
+     const active=button.dataset.part===selected && mode==='overview'
+     button.setAttribute('aria-pressed',String(active))
+   }
+ }
+ function control(label,action,title){
+   const b=document.createElement('button')
+   b.textContent=label
+   if(title)b.setAttribute('aria-label',title)
+   b.onclick=action
+   views.append(b)
+   return b
+ }
+ function overview(){
+   selected=''
+   byId('bodyview').click()
+   show()
+   setMode('overview')
+   window.scrollTo(0,0)
+ }
+ for(const [id,label] of [['','Общий вид'],['base','Трегер'],['level','Уровень'],['battery','Батарея'],['panel','Панель'],['lens','Объектив'],['handle','Ручка']]){
+   const b=control(label,()=>{
+     if(!id || selected===id)return overview()
+     byId('p-'+id).click()
+     setMode('overview')
+   })
+   b.dataset.part=id
+ }
+ const mechanics=control('Механика',()=>setMode(main.dataset.view==='mechanics'?'overview':'mechanics'))
+ mechanics.setAttribute('aria-controls','mech93')
+ control('−',()=>byId('minuszoom').click(),'Отдалить')
+ control('+',()=>byId('pluszoom').click(),'Приблизить')
+ control('Сброс',()=>{byId('reset93')?.click();overview()})
+ if(byId('mech93') && byId('hd61')){
+   const settings=control('Настройки графики',()=>byId('hd61').click())
+   settings.className='wide93'
+   byId('mech93').append(settings)
+ }
+ byId('m3Home').onclick=()=>window.home39()
+ partsTab.onclick=()=>{
+   if(!panel() && main.dataset.view==='parts')return overview()
+   if(panel())byId('bodyview').click()
+   setMode('parts')
+   window.scrollTo(0,0)
+ }
+ measure.onclick=()=>{
+   if(panel())return overview()
+   setMode('overview')
+   byId('panelzoom').click()
+   window.scrollTo(0,0)
+ }
+ function sync(){
+   measure.textContent=panel()?'К прибору':'Измерения'
+   if(panel())setMode('overview')
+ }
+ new MutationObserver(sync).observe(stage,{attributes:true,attributeFilter:['class']})
+ new MutationObserver(()=>setMode(main.dataset.view)).observe(byId('controls'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']})
+ byId('geoHub').querySelector('[data-action=device]')?.addEventListener('click',()=>setMode('overview'))
+ setMode('overview')
+ sync()
+})()
+</script>
