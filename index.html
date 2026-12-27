@@ -988,7 +988,7 @@ footer svg{width:25px;height:25px}
   "version": "3.0"
 }
 ;</script>
-<script defer src="geo/studio/scrub.js"></script>
+<script defer src="geo/studio/scrub.js?v=224"></script>
 <script>;(()=>{
  const hero=document.getElementById('hero'), belt=document.getElementById('belt')
  const film=hero.querySelector('video'), still=hero.querySelector('.still')
@@ -996,6 +996,7 @@ footer svg{width:25px;height:25px}
  const items=window.GEO_CONFIG.instruments, order=['m3','focus','nikon','south']
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const period=4.4, mod=n=>(n%4+4)%4
+ let direction=1,coasting=false
  let active=-1, hold=0, timer, visible=true, drag, loop=0
  const canPlay=()=>navigator.onLine!==false&&!window.geoStatic&&visible&&!document.hidden&&!reduced.matches&&!navigator.connection?.saveData&&!drag&&performance.now()>=hold
  function show(n){
@@ -1034,7 +1035,7 @@ footer svg{width:25px;height:25px}
  // Keep the decoded orbit on screen during braking, holding and acceleration.
  let motion=0
  function cancelMotion(){
-  cancelAnimationFrame(motion);motion=0;pending=null
+  cancelAnimationFrame(motion);motion=0;pending=null;coasting=false
  }
  function glide(ms,step,done){
   cancelMotion()
@@ -1050,11 +1051,14 @@ footer svg{width:25px;height:25px}
  function play(){
   clearTimeout(timer)
   if(hold>performance.now()){timer=setTimeout(play,hold-performance.now()+10);return}
-  if(!canPlay()){film.pause();return}
+  if(!canPlay()){film.pause();if(coasting)cancelMotion();return}
+  if(coasting)return
+  if(direction<0||window.geoScrub?.time!=null){spin(direction*.125);return}
   preload().then(()=>{if(canPlay())film.play().catch(()=>hero.classList.remove('running'))})
  }
  film.addEventListener('playing',()=>{
   if(!canPlay()){film.pause();return}
+  if(coasting){film.pause();return}
   window.geoScrub?.hide()
   hero.classList.add('running')
   if(film.playbackRate<1&&!motion){
@@ -1070,7 +1074,6 @@ footer svg{width:25px;height:25px}
   film.pause()
   hold=performance.now()+wait
   const from=window.geoScrub?.time??film.currentTime
-  window.geoScrub?.hide()
   show(n)
   const target=active*period
   if(wait&&hero.classList.contains('running')&&film.readyState>=1&&!window.geoStatic&&!reduced.matches){
@@ -1079,10 +1082,12 @@ footer svg{width:25px;height:25px}
    film.playbackRate=.125
    // Scrub the same orbit in either direction, including across its loop seam.
    glide(Math.min(1350,420+Math.abs(distance)*140),t=>{
-    if(!film.seeking)film.currentTime=(from+distance*t+duration)%duration
-   },()=>{film.currentTime=target;play()})
+    seek(from+distance*t,true,false)
+   },()=>{seek(target,true,false);play()})
    return
   }
+  direction=1
+  window.geoScrub?.hide()
   film.playbackRate=1
   hero.classList.remove('running')
   if(film.readyState>=1)film.currentTime=target
@@ -1096,45 +1101,35 @@ footer svg{width:25px;height:25px}
  window.selectInstrument=index=>{const n=order.indexOf(items[index]?.id);if(n>=0)choose(n)}
  // Collapse pointer events while the decoder is busy, preserving the last position.
  let pending=null
- function seek(time,direct=true){
+ function seek(time,now=false,update=true){
   const cycle=period*4
   pending=(time%cycle+cycle)%cycle
-  if(direct&&window.geoScrub?.paint(pending)){show(Math.round(pending/period));pending=null;return}
+  if(window.geoScrub?.paint(pending,now)){if(update)show(Math.round(pending/period));pending=null;return}
   if(film.seeking||film.readyState<1)return
   const t=pending;pending=null
   film.currentTime=t
-  show(Math.round(t/period))
+  if(update)show(Math.round(t/period))
  }
  film.addEventListener('seeked',()=>{
   if(pending!==null)seek(pending,false)
   else if(!window.geoStatic&&!reduced.matches&&film.paused&&film.playbackRate===.125)hero.classList.add('running')
  })
- function commitFrame(){
-  const t=window.geoScrub?.time
-  if(t!=null)seek(t,false)
- }
+ // Carry the sign independently of speed. A rightward throw never slows through zero.
  function spin(speed){
-  const start=performance.now(),from=window.geoScrub?.time??pending??film.currentTime
-  const ms=1900+Math.abs(speed)*240
-  hold=start+ms
-  let manual=true
+  direction=Math.sign(speed)
+  const initial=Math.abs(speed)
+  const duration=initial<1?520:1900+initial*240
+  let elapsed=0,last=performance.now(),pos=window.geoScrub?.time??pending??film.currentTime
+  coasting=true
   function frame(now){
-   const t=Math.max(0,Math.min(1,(now-start)/ms))
-   // Integral of velocity 1 + (speed - 1) * (1 - t)^3.
-   const rate=1+(speed-1)*(1-t)**3
-   if(t>=1||!visible||document.hidden){
-    if(manual)commitFrame()
-    motion=0;hold=0;film.playbackRate=1;play();return
-   }
-   if(rate<.15){
-    seek(from+ms/1000*(t+(speed-1)*(1-(1-t)**4)/4))
-   }else{
-    if(manual){commitFrame();manual=false}
-    if(pending!==null){motion=requestAnimationFrame(frame);return}
-    hold=0
-    film.playbackRate=rate
-    if(film.paused)play()
-   }
+   if(!canPlay()){coasting=false;motion=0;return}
+   const dt=Math.max(0,Math.min(50,now-last))
+   last=now
+   elapsed+=dt
+   const t=Math.min(1,elapsed/duration)
+   const rate=1+(initial-1)*(1-t)**3
+   pos+=direction*rate*dt/1000
+   seek(pos,true)
    motion=requestAnimationFrame(frame)
   }
   motion=requestAnimationFrame(frame)
@@ -1157,7 +1152,7 @@ footer svg{width:25px;height:25px}
    pos:window.geoScrub?.time??(running?film.currentTime:active*period),scale:secondsPerPixel(),live}
   if(live){
    film.playbackRate=.125
-   if(!running)preload()
+   if(!running){preload();window.geoScrub?.prepare()}
    show(Math.round(drag.pos/period))
   }
   belt.setPointerCapture(e.pointerId)
@@ -1167,6 +1162,7 @@ footer svg{width:25px;height:25px}
   if(!d?.live||x===d.last)return
   const dt=Math.max(1,time-d.time)
   const delta=(d.last-x)*d.scale
+  if(d.v*delta<0){d.v=0;d.anchor=d.last}
   d.v+=(delta*1000/dt-d.v)*(1-Math.exp(-dt/42))
   d.time=time;d.last=x
   seek(d.pos+(d.x-x)*d.scale)
@@ -1177,15 +1173,16 @@ footer svg{width:25px;height:25px}
   if(d?.id!==e.pointerId)return
   move(e.clientX,e.timeStamp)
   drag=null
-  const dx=e.clientX-d.x
+  const dx=e.clientX-(d.anchor??d.x)
   const v=d.v*Math.exp(-Math.max(0,e.timeStamp-d.time)/42)
+  if(d.live&&Math.abs(dx)>1)direction=-Math.sign(dx)
   if(!d.live&&Math.abs(dx)>24)choose(active-Math.sign(dx))
   else if(Math.abs(dx)>22&&Math.abs(v)>2.8)spin(Math.max(-12,Math.min(12,v)))
-  else {commitFrame();hold=performance.now()+5000;play()}
+  else {hold=performance.now()+5000;play()}
  }
  belt.onpointercancel=belt.onlostpointercapture=e=>{
   if(drag?.id!==e.pointerId)return
-  drag=null;cancelMotion();commitFrame();film.playbackRate=1;if(!loop)sync();play()
+  drag=null;cancelMotion();play()
  }
  document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||!visible||e.target.matches('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return

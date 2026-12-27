@@ -26,18 +26,31 @@
  for(let i=0;i<=16;i++)gradient.addColorStop(i/16,'rgba(0,0,0,'+(.87*Math.exp(-6*(i/16)**2))+')')
  sh.fillStyle=gradient;sh.fillRect(0,0,2,2)
  const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
+ const odd=[]
  let images,loading,raf=0,position=null
+ // Decode once so reverse motion can reuse every angle without a new WebP decode.
+ async function sheetImage(name){
+  const img=new Image()
+  img.decoding='async';img.fetchPriority='low'
+  img.src='geo/studio/'+name+'.webp'
+  await img.decode()
+  if(window.createImageBitmap){
+   try{return await createImageBitmap(img)}catch{}
+  }
+  return img
+ }
  async function prepare(){
   if(loading||!belt.isConnected)return
   loading=true
   try{
-   images=await Promise.all(['floor','turn1','turn2','turn3','turn4'].map(async name=>{
-    const img=new Image()
-    img.decoding='async';img.src='geo/studio/'+name+'.webp'
-    await img.decode()
-    return img
-   }))
-  }catch{loading=false}
+   images=await Promise.all(['floor','turn1','turn2','turn3','turn4'].map(sheetImage))
+  }catch{loading=false;return}
+  // Keep the first pass usable while the interleaved angles decode.
+  for(let i=0;i<4;i++){
+   try{
+    odd[i]=await sheetImage('turn'+(i+1)+'-odd')
+   }catch{/* The even angles still cover the whole rotation. */}
+  }
  }
  function draw(){
   raf=0
@@ -50,23 +63,24 @@
    const size=546*(.51+.49*z)*(i===3?.81:1)
    if(cx+size/2<0||cx-size/2>1440)continue
    const y=480+65*z,cy=y-size*.454
-   const a=([80,76,84,68][i]+112)*.5+112*ease(.5-q/1.44)
+   const stride=odd[i]?1:2
+   const a=([80,76,84,68][i]+112+224*ease(.5-q/1.44))/stride
    const k=Math.floor(a),fraction=a-k
-   const sheet=images[i+1],w=sheet.naturalWidth/14,h=sheet.naturalHeight/8
+   const sheet=images[i+1],w=sheet.width/14,h=sheet.height/8
    const dh=size*480/512,dw=dh*w/h
    c.globalAlpha=.38+.62*z
    c.drawImage(shadow,cx-size*.5,y-size*.066,size,size*.132)
    if(fraction<.01||fraction>.99){
-    const n=Math.round(a)%112
-    c.drawImage(sheet,n%14*w,Math.floor(n/14)*h,w,h,cx-dw/2,cy-dh/2,dw,dh)
+    const index=Math.round(a)*stride%224,n=index>>1
+    c.drawImage(index&1?odd[i]:sheet,n%14*w,Math.floor(n/14)*h,w,h,cx-dw/2,cy-dh/2,dw,dh)
     continue
    }
    mix.clearRect(0,0,w,h)
    mix.globalCompositeOperation='lighter'
    for(let b=0;b<2;b++){
-    const n=(k+b)%112
+    const index=(k+b)*stride%224,n=index>>1
     mix.globalAlpha=b?fraction:1-fraction
-    mix.drawImage(sheet,n%14*w,Math.floor(n/14)*h,w,h,0,0,w,h)
+    mix.drawImage(index&1?odd[i]:sheet,n%14*w,Math.floor(n/14)*h,w,h,0,0,w,h)
    }
    c.drawImage(tile,0,0,w,h,cx-dw/2,cy-dh/2,dw,dh)
   }
@@ -81,10 +95,12 @@
  window.geoScrub={
   prepare,hide,
   get time(){return position},
-  paint(t){
+  get angles(){return images?448+odd.filter(Boolean).length*112:0},
+  paint(t,now=false){
    if(!images)return false
    position=t
-   if(!raf)raf=requestAnimationFrame(draw)
+   if(now){cancelAnimationFrame(raf);draw()}
+   else if(!raf)raf=requestAnimationFrame(draw)
    return true
   }
  }
