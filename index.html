@@ -988,7 +988,7 @@ footer svg{width:25px;height:25px}
   "version": "3.0"
 }
 ;</script>
-<script defer src="geo/studio/scrub.js?v=224"></script>
+<script defer src="geo/studio/scrub.js?v=hz120"></script>
 <script>;(()=>{
  const hero=document.getElementById('hero'), belt=document.getElementById('belt')
  const film=hero.querySelector('video'), still=hero.querySelector('.still')
@@ -998,7 +998,7 @@ footer svg{width:25px;height:25px}
  const period=4.4, mod=n=>(n%4+4)%4
  let direction=1,coasting=false
  let active=-1, hold=0, timer, visible=true, drag, loop=0
- const canPlay=()=>navigator.onLine!==false&&!window.geoStatic&&visible&&!document.hidden&&!reduced.matches&&!navigator.connection?.saveData&&!drag&&performance.now()>=hold
+ const canPlay=()=>visible&&!document.hidden&&!drag&&!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData&&navigator.onLine!==false&&performance.now()>=hold
  function show(n){
   n=mod(n)
   if(active===n)return
@@ -1015,6 +1015,13 @@ footer svg{width:25px;height:25px}
  function sync(){
   loop=0
   if(film.paused||!canPlay())return
+  // Keep the movie for first paint and fallback. Follow the display clock as soon as the atlas is ready.
+  if(window.geoScrub?.angles){
+   film.pause()
+   seek(film.currentTime,true)
+   spin(direction)
+   return
+  }
   show(Math.round(film.currentTime/period))
   loop=requestAnimationFrame(sync)
  }
@@ -1053,7 +1060,12 @@ footer svg{width:25px;height:25px}
   if(hold>performance.now()){timer=setTimeout(play,hold-performance.now()+10);return}
   if(!canPlay()){film.pause();if(coasting)cancelMotion();return}
   if(coasting)return
-  if(direction<0||window.geoScrub?.time!=null){spin(direction*.125);return}
+  if(window.geoScrub?.angles){
+   hero.classList.add('running')
+   if(window.geoScrub.time==null)seek(film.readyState?film.currentTime:active*period,true)
+   spin(direction*(film.playbackRate<1?.125:1));return
+  }
+  if(direction<0){spin(-.125);return}
   preload().then(()=>{if(canPlay())film.play().catch(()=>hero.classList.remove('running'))})
  }
  film.addEventListener('playing',()=>{
@@ -1076,7 +1088,7 @@ footer svg{width:25px;height:25px}
   const from=window.geoScrub?.time??film.currentTime
   show(n)
   const target=active*period
-  if(wait&&hero.classList.contains('running')&&film.readyState>=1&&!window.geoStatic&&!reduced.matches){
+  if(wait&&hero.classList.contains('running')&&(film.readyState>=1||window.geoScrub?.angles)&&!window.geoStatic&&!reduced.matches){
    const duration=period*4
    const distance=target-from-Math.round((target-from)/duration)*duration
    film.playbackRate=.125
@@ -1090,7 +1102,8 @@ footer svg{width:25px;height:25px}
   window.geoScrub?.hide()
   film.playbackRate=1
   hero.classList.remove('running')
-  if(film.readyState>=1)film.currentTime=target
+  if(window.geoScrub?.angles&&!window.geoStatic&&!reduced.matches){hero.classList.add('running');seek(target,true)}
+  else if(film.readyState>=1)film.currentTime=target
   else if(navigator.onLine!==false&&!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData)preload()
   play()
  }
@@ -1122,7 +1135,7 @@ footer svg{width:25px;height:25px}
   let elapsed=0,last=performance.now(),pos=window.geoScrub?.time??pending??film.currentTime
   coasting=true
   function frame(now){
-   if(!canPlay()){coasting=false;motion=0;return}
+   if(!visible||document.hidden||drag||window.geoStatic||reduced.matches){coasting=false;motion=0;return}
    const dt=Math.max(0,Math.min(50,now-last))
    last=now
    elapsed+=dt
@@ -1167,7 +1180,12 @@ footer svg{width:25px;height:25px}
   d.time=time;d.last=x
   seek(d.pos+(d.x-x)*d.scale)
  }
- belt.onpointermove=e=>{if(drag?.id===e.pointerId)move(e.clientX,e.timeStamp)}
+ // Sample the newest sensor position. Paint at most once per display refresh.
+ function sample(e){
+  if(drag?.id===e.pointerId&&e.timeStamp>=drag.time)move(e.clientX,e.timeStamp)
+ }
+ belt.onpointermove=sample
+ if('onpointerrawupdate' in window)belt.addEventListener('pointerrawupdate',sample,{passive:true})
  belt.onpointerup=e=>{
   const d=drag
   if(d?.id!==e.pointerId)return
@@ -1205,8 +1223,7 @@ footer svg{width:25px;height:25px}
     root.dataset.catMounted='1';
     const grid=root.querySelector('.cat-cardgrid'),items=data.instruments;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    const icon='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-          up='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m6 6-6-6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const icon='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function mk(tag,cl,txt,parent){
       const el=document.createElement(tag);if(cl)el.className=cl;
       if(txt)el.textContent=txt;if(parent)parent.append(el);return el
@@ -1224,12 +1241,6 @@ footer svg{width:25px;height:25px}
       cards.forEach(card=>card.hidden=!favorites.has(card.dataset.id))
     }
     root.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>favoriteFilter.setAttribute('aria-pressed','false')))
-    const choose=(i)=>{
-      if(typeof window.selectInstrument==='function'){
-        window.selectInstrument(i,{manual:true,scroll:true});
-        const hero=document.getElementById('hero');if(hero)hero.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});else window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
-      }else location.href=items[i].link;
-    };
     for(const id of ['m3','focus','nikon','south']){
       const index=items.findIndex(m=>m.id===id),m=items[index]
       const name=[m.brand,m.model].filter(Boolean).join(' ');
@@ -1272,9 +1283,6 @@ footer svg{width:25px;height:25px}
           filter.click();filter.focus({preventScroll:true})
         }
       }
-      const view=mk('button','cat-overview','Обзор',card);view.type='button';view.setAttribute('aria-label','Рассмотреть '+name+' в витрине');
-      view.insertAdjacentHTML('beforeend',up);
-      view.addEventListener('click',()=>{choose(index);document.querySelector('#belt').focus({preventScroll:true})});
       const info=mk('div','cat-card-info',null,card);
       mk('a',null,name,mk('h3',null,'',info)).href=m.link;
       mk('p','cat-card-type',m.type||'',info);
@@ -1684,11 +1692,11 @@ footer svg{width:25px;height:25px}
  menu.onclick=home;$('.choose-help').onclick=guide;$('#closeTools').onclick=()=>dialog.close()
  resume();addEventListener('pageshow',resume);addEventListener('geo:restore',resume)
 })()
-</script><style>#toolMenu,.cat-root .choose-help,.cat-root .cat-overview{font-weight:600;line-height:1.2;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;color:#16384b;background:transparent;border:0;padding:0 10px}
+</script><style>#toolMenu,.cat-root .choose-help{font-weight:600;line-height:1.2;font-family:inherit;font-size:14px;cursor:pointer;min-height:44px;color:#16384b;background:transparent;border:0;padding:0 10px}
 #toolMenu{color:inherit;font-weight:600}
 .cat-root .choose-help{padding:0;text-decoration:underline;text-underline-offset:4px}
-.cat-root .cat-overview{position:absolute;top:3px;left:4px;font-size:12px;background:#ffffffde;border-radius:22px;min-height:38px}
-.cat-root .cat-overview svg{width:13px;height:13px;vertical-align:middle;margin-left:2px}
+
+
 .cat-card h3 a{color:inherit;text-decoration:none}
 .cat-card h3 a:hover{text-decoration:underline}
 .cat-root .filters{flex-wrap:wrap;overflow:visible}
@@ -1717,7 +1725,7 @@ body:has(#geoTools[open]){overflow:hidden}
 #geoTools progress{width:100%;accent-color:#196655}
 #geoTools :focus-visible,#toolMenu:focus-visible{outline:3px solid #157498;outline-offset:1px}
 .printOnly{display:none}
-@media(max-width:650px){.cat-head>div:first-child{width:100%;justify-content:space-between;gap:0 6px}.cat-root .choose-help{font-size:12px}.cat-head h2{font-size:clamp(19px,5.7vw,28px)}#toolMenu{padding-inline:6px}.cat-root .cat-overview{font-size:11px;top:0;left:0;padding-inline:8px}}
+@media(max-width:650px){.cat-head>div:first-child{width:100%;justify-content:space-between;gap:0 6px}.cat-root .choose-help{font-size:12px}.cat-head h2{font-size:clamp(19px,5.7vw,28px)}#toolMenu{padding-inline:6px}}
 @media print{body:has(#geoTools[open])> :not(#geoTools),#geoTools :is(button,a,label,header){display:none!important}#geoTools[open],body:has(#geoTools[open]){display:block;position:static;overflow:visible;width:auto;height:auto;max-height:none;max-width:none;box-shadow:none}#geoTools::backdrop{background:none}.printOnly{display:block;white-space:pre-line}}
 @media print{#geoTools{font:11pt/1.35 Arial,sans-serif;color:black}#toolBody{padding:0}#geoTools h3{margin:8px 0 2px}#geoTools p{margin:3px 0 7px;orphans:2;widows:2}}
 </style></body></html>
