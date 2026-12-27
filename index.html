@@ -390,7 +390,7 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
   const main=document.querySelector('.hero-nav')
   if(main){
    const button=btn('',()=>geoSettings(),main);button.id='gp-launch';button.title='Настройки';button.setAttribute('aria-label','Настройки')
-   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m5 0h8M3 18h8m5 0h5M3 12h11m5 0h2"/><circle cx="10.5" cy="6" r="2.2"/><circle cx="16.5" cy="12" r="2.2"/><circle cx="13.5" cy="18" r="2.2"/></svg>'
+   button.innerHTML='<svg viewBox="-1 0 26 26" aria-hidden="true"><path stroke-linejoin="round" d="M10 2h4l.5 2.4 1.7.7 2.1-1.3 2.9 2.9-1.3 2.1.7 1.7L23 11v4l-2.4.5-.7 1.7 1.3 2.1-2.9 2.9-2.1-1.3-1.7.7L14 24h-4l-.5-2.4-1.7-.7-2.1 1.3-2.9-2.9 1.3-2.1-.7-1.7L1 15v-4l2.4-.5.7-1.7-1.3-2.1 2.9-2.9 2.1 1.3 1.7-.7Z"/><circle cx="12" cy="13" r="3.8"/></svg>'
    if(location.hash==='#privacy')geoSettings('privacy')
   }
  })
@@ -1028,6 +1028,31 @@ footer svg{width:25px;height:25px}
  }
  window.addEventListener('geo:motion',()=>choose(active,0))
  film.addEventListener('error',()=>{hero.classList.remove('running');film.pause()})
+ // Keep the decoded orbit on screen during braking, holding and acceleration.
+ let motion=0
+ function cancelMotion(){
+  cancelAnimationFrame(motion);motion=0
+ }
+ function glide(ms,step,done){
+  cancelMotion()
+  const start=performance.now()
+  function tick(now){
+   const t=Math.max(0,Math.min(1,(now-start)/ms))
+   step(t*t*(3-2*t))
+   if(t<1)motion=requestAnimationFrame(tick)
+   else{motion=0;done()}
+  }
+  motion=requestAnimationFrame(tick)
+ }
+ function brake(){
+  clearTimeout(timer)
+  if(film.paused)return
+  const speed=film.playbackRate
+  glide(420,t=>{
+   film.playbackRate=Math.max(.125,speed*(1-t))
+   show(Math.round(film.currentTime/period))
+  },()=>film.pause())
+ }
  function play(){
   clearTimeout(timer)
   if(hold>performance.now()){timer=setTimeout(play,hold-performance.now()+10);return}
@@ -1037,19 +1062,33 @@ footer svg{width:25px;height:25px}
  film.addEventListener('playing',()=>{
   if(!canPlay()){film.pause();return}
   hero.classList.add('running')
+  if(film.playbackRate<1&&!motion){
+   const v=film.playbackRate
+   glide(520,t=>film.playbackRate=v+(1-v)*t,()=>{})
+  }
   if(!loop)sync()
  })
  function choose(n,wait=5000){
-  const before=active
+  cancelMotion()
+  clearTimeout(timer)
   film.pause()
   hold=performance.now()+wait
-  hero.classList.remove('running')
+  const from=film.currentTime
   show(n)
-  if(before>=0&&before!==active&&!reduced.matches){
-   const dx=mod(active-before)===3?-1:1
-   still.animate([{transform:'translateX('+dx*6+'%)',opacity:.45},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.15,.65,.25,1)'})
+  const target=active*period
+  if(wait&&hero.classList.contains('running')&&film.readyState>=1&&!window.geoStatic&&!reduced.matches){
+   const duration=period*4
+   const distance=target-from-Math.round((target-from)/duration)*duration
+   film.playbackRate=.125
+   // Scrub the same orbit in either direction, including across its loop seam.
+   glide(Math.min(1350,420+Math.abs(distance)*140),t=>{
+    if(!film.seeking)film.currentTime=(from+distance*t+duration)%duration
+   },()=>{film.currentTime=target;play()})
+   return
   }
-  if(film.readyState>=1)film.currentTime=active*period
+  film.playbackRate=1
+  hero.classList.remove('running')
+  if(film.readyState>=1)film.currentTime=target
   else if(navigator.onLine!==false&&!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData)preload()
   play()
  }
@@ -1059,7 +1098,7 @@ footer svg{width:25px;height:25px}
   if(e.button!==0||drag)return
   drag={x:e.clientX,id:e.pointerId}
   belt.setPointerCapture(e.pointerId)
-  film.pause()
+  brake()
  }
  belt.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return
@@ -1068,9 +1107,9 @@ footer svg{width:25px;height:25px}
   if(Math.abs(dx)>24)choose(active-Math.sign(dx))
   else if(e.clientX-rect.left<rect.width*.23)choose(active-1)
   else if(e.clientX-rect.left>rect.width*.77)choose(active+1)
-  else choose(active)
+  else {hold=performance.now()+5000;play()}
  }
- belt.onpointercancel=()=>{drag=null;play()}
+ belt.onpointercancel=()=>{drag=null;if(!film.paused){cancelMotion();film.playbackRate=1;if(!loop)sync()}play()}
  document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||!visible||e.target.matches('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(active+(e.key==='ArrowRight'?1:-1))}
