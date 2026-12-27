@@ -729,8 +729,6 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 }
 .model-nav button[aria-pressed=true]::after{transform:none;opacity:.72}
 .hero-nav{margin-right:-10px;gap:clamp(2px,.66vw,18px)}
-.site-header .hero-nav a[href="#features"]{display:grid}
-.hero-nav a{width:clamp(42px,3.2vw,62px);height:44px;display:grid;place-items:center}
 .hero-nav svg{width:clamp(20px,1.52vw,30px);height:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
 
 #hero{--bar:clamp(60px,9svh,88px);background:#0e1720;height:61svh;min-height:320px}
@@ -751,13 +749,10 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 .kind::before{content:'';width:30px;height:2px;background:currentColor}
 .identity h1{font-size:min(5.35vw,10svh);font-weight:600;line-height:1.04;letter-spacing:-.061em;margin:.31em 0 .24em}
 .identity .counts{color:#bdc9d4;font-size:clamp(15px,1.3vw,23px);white-space:pre}
-#hero .belt-hit{pointer-events:auto;font:500 clamp(15px,1.1vw,18px)/1 Arial,sans-serif;letter-spacing:-.01em;background:#d2edea;color:#102624;padding:0 24px;height:clamp(46px,6svh,60px);border-radius:13px;margin-top:clamp(20px,4svh,44px);transition:background .2s,transform .15s}
-#hero .belt-hit:hover{background:#e5f7f5}
-#hero .belt-hit:active{transform:scale(.97)}
 @media(max-width:1020px){.site-header .model-nav{display:none}}
 @media(min-aspect-ratio:19/10){#belt :is(img,video){object-fit:contain;mask-image:radial-gradient(ellipse 50% 52%,black 73%,transparent)}}
 @media(max-aspect-ratio:1/1),(max-width:640px) and (min-height:520px){
- #hero{--bar:56px;--footer:clamp(132px,17svh,165px);height:60svh;min-height:312px}
+ #hero{--bar:56px;--footer:clamp(78px,10svh,105px);height:calc(60svh - 55px);min-height:258px}
  .site-header{min-height:56px}
  #belt{inset:var(--bar) 0 var(--footer);mask-image:none}
  #belt :is(video,img,canvas){object-fit:contain;transform:scale(1.02)}
@@ -765,7 +760,6 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
  .identity .kind{justify-content:center;font-size:13px}
  .kind::before,.identity .counts{display:none}
  .identity h1{font-size:clamp(26px,4svh,42px);margin:.18em 0 0}
- #hero .belt-hit{margin-top:13px;height:42px;font-size:15px}
 }
 @media(max-aspect-ratio:3/4) and (min-height:620px){
  #belt :is(video,img,canvas){object-fit:cover}
@@ -775,13 +769,11 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
  .site-header{min-height:48px}
  .identity h1{font-size:min(5vw,9svh)}
  .identity .kind,.identity .counts{font-size:12px}
- #hero .belt-hit{height:38px;margin-top:12px;font-size:14px;padding-inline:16px}
 }
 @media(max-aspect-ratio:1/1) and (max-height:560px){
- #hero{--footer:106px;--bar:48px;min-height:265px}
+ #hero{--footer:64px;--bar:48px;height:calc(60svh - 42px);min-height:223px}
  .site-header{min-height:48px}
  .identity h1{font-size:23px}
- #hero .belt-hit{height:37px;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#hero *{transition:none!important}}
 
@@ -883,7 +875,6 @@ footer svg{width:25px;height:25px}
 .cat-root .cat-card-art{aspect-ratio:1.35}
 @media(max-width:650px){.cat-root .cat-card-art{aspect-ratio:1.12}.cat-card{border-radius:13px}}
 
-#hero .belt-hit{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
 #belt{cursor:grab}
 #belt:active{cursor:grabbing}
 #features{--fg:#f5fafc;--soft:#bed0da;--ink:#87ded1;--rule:#ffffff24;--well:#192e3d;--grid:#afdeda0c;background:#101b25;color:var(--fg);padding:0 0 32px}
@@ -1003,7 +994,6 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
     <a class="site-logo" href="#hero" aria-label="GeoLab, в начало"><svg aria-hidden="true"><use href="#gl-logo"></use></svg>GeoLab</a>
     <nav class="model-nav" aria-label="Выбрать прибор"></nav>
     <nav class="hero-nav" aria-label="Разделы">
-      <a aria-haspopup="dialog" href="#features" aria-label="Особенности модели" title="Особенности модели"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 10v5M12 8v.2"/></svg></a>
     </nav>
   </header>
   <main>
@@ -1014,7 +1004,6 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
       </div>
       <div class="instrument-summary">
         <div class="identity"><div class="kind"></div><h1>Геодезические тренажёры</h1><div class="counts"></div></div>
-        <a class="belt-hit" href="#collection">К каталогу <span aria-hidden="true">↓</span></a>
       </div>
       <div id="stage" hidden>
         <div class="shot" data-id="m3"><div class="rig"><img src="geo/m3-stage-a.webp" alt="Trimble M3" draggable="false"></div></div>
@@ -1837,7 +1826,6 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
   if(models.has(id))displayProfile(id)
   else if(modal.open)modal.close()
  })
- $('.hero-nav a[href="#features"]').onclick=e=>{e.preventDefault();window.openInstrumentProfile()}
  const direct=location.hash.match(/^#(?:features|compare)(?:-(m3|focus|nikon|south))?$/)
  if(direct){
   if(models.has(history.state?.profileId))displayProfile(history.state.profileId)
