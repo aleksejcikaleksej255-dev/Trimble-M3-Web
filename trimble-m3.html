@@ -135,7 +135,73 @@
  const legacy=localStorage.getItem('m3.graphics')
  if(!Object.hasOwn(stored,'quality')&&['0','1','2'].includes(legacy))s.quality=legacy
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)')
+  // Old links keep their original seed, including leading zeroes on Nikon and FOCUS.
+ const shortVariant=v=>/^(?:[1-9][0-9]?|100)$/.test(v)
+ function validVariant(v,station=false){
+  return shortVariant(v)||(station?/^\d{6}$/:/^[1-9]\d{5}$/).test(v)
+ }
+ function rollVariant(previous){
+  const n=1+Math.floor(Math.random()*(shortVariant(previous)?99:100))
+  return n>=Number(previous)&&shortVariant(previous)?n+1:n
+ }
+ function variantSeed(v){
+  return shortVariant(v)?100000+Number(v)*7919:Number(v)
+ }
+ function variantHint(n,south=false){
+  if(south){
+   if(n===7)return 'Створ фиксирован — 48 м. Вариант не требуется.'
+   if(n===9)return 'Номер задаёт высоту и положение подвесной рейки.'
+   if(n===10)return 'От номера зависят направления на рейки A и B и угол между ними.'
+   if(n===11)return 'От номера зависит дальность до рейки и разность отсчётов по нитям.'
+   if(n===4||n===8)return 'Номер задаёт исходные расстояния до реек.'
+   return 'Номер задаёт расположение реек и их исходные отметки.'
+  }
+  return [
+   'По проекту между стойками 8 м. Вариант меняет фактическое расстояние. Измерьте его и сравните с проектом.',
+   'Номер задаёт расстояние до башни и высоту верхней марки.',
+   'Меняются длина оси AB и положение точки P относительно неё.',
+   'Меняются расстояние до фасада и высота марки P.',
+   'Меняются границы участка, его площадь и периметр.',
+   'Меняются координаты опорных пунктов A и B.',
+   'Меняется расстояние до ориентира A.',
+   'Меняется положение репера относительно прибора.',
+   'Меняются плановые координаты пикета P.',
+   'Меняются проектные координаты точки P для выноса.',
+   'Меняется положение угла стены относительно прибора.',
+   'Меняются координаты марок, задающих плоскость.',
+   'Меняется положение стен относительно прибора.',
+   'Меняется расстояние до опоры.'
+  ][n-1]
+ }
+ function variantPicker(host,id,n,initial,south=false){
+  const wrap=document.createElement('div')
+  wrap.className='geoVariant'
+  wrap.innerHTML='<label>Вариант (1–100) <input required inputmode="numeric" pattern="[1-9][0-9]?|100" title="Введите целое число от 1 до 100"></label><button type="button">Другой вариант</button><small></small>'
+  const input=wrap.querySelector('input'),shuffle=wrap.querySelector('button'),note=wrap.querySelector('small')
+  input.id=id
+  shuffle.id=id==='codeM3'?'shuffleM3':id.replace('Variant','Shuffle')
+  note.id=id+'Hint';input.setAttribute('aria-describedby',note.id)
+  note.textContent=variantHint(n,south)+' Номер не меняет допуск.'
+  const legacy=validVariant(initial,true)&&!shortVariant(initial)
+  input.value=legacy||shortVariant(initial)?initial:1
+  if(legacy){
+   input.parentNode.firstChild.data='Вариант по старой ссылке '
+   input.pattern='[0-9]{6}'
+  }
+  input.readOnly=P.lock||legacy
+  shuffle.hidden=P.lock
+  shuffle.onclick=()=>{
+   input.readOnly=false;input.pattern='[1-9][0-9]?|100'
+   input.parentNode.firstChild.data='Вариант (1–100) '
+   input.value=rollVariant(input.value)
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  host.append(wrap)
+  return {input,wrap,show(on){wrap.hidden=!on;input.disabled=!on}}
+ }
+
  const P=window.GeoPrefs={
+  shortVariant,validVariant,rollVariant,variantSeed,variantHint,variantPicker,
   s,volume(channel){return s.volume*(channel?s[channel]/100:1)},get q(){return s.eco?0:s.quality==='auto'?((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2?0:(navigator.deviceMemory||8)<=4?1:2):+s.quality},
   get shadows(){return !s.eco&&(s.shadows==='auto'?P.q>0:s.shadows!=='off')},
   get shadowSize(){return s.shadows==='high'?2048:s.shadows==='low'?512:[512,1024,2048,2048][P.q]},
@@ -146,7 +212,7 @@
   get demo(){return s.demo&&!P.reduced&&!P.exam},
   get exam(){return s.teacher||s.level==='pro'},get lock(){return s.teacher&&s.lock},
   get tolerance(){return s.teacher?s.tolerance:0},get random(){return s.random||s.teacher&&s.individual},
-  variant(){return P.random?100000+Math.floor(Math.random()*900000):123456},
+  variant(){return P.random?rollVariant():1},
   save(){window.geoWriteBlocked=!geoSave(key,s);apply()},
   accept:v=>schema.every(row=>(row[0]==='theme'&&v?.theme==='default') || valid(row,v?.[row[0]]) || (row[0] in audioFlags && !Object.hasOwn(v||{},row[0])))
  }
@@ -413,6 +479,11 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
  #geoPreferences label{padding-block:5px}
  #geoPreferences select{padding-inline:6px}
 }
+.geoVariant[hidden],.geoVariant button[hidden]{display:none!important}
+.geoVariant{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid #8199a55c;border-radius:14px;background:#7796a414}
+.geoVariant label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+html body .geoVariant input{width:9ch;min-height:44px;box-sizing:border-box;font:600 16px system-ui;text-align:center;border-radius:9px;border:1px solid #78909c;background:var(--gl-card,#fff);color:var(--gl-text,#14212c)}
+html body .geoVariant small{position:static;display:block;flex-basis:100%;text-align:left;color:inherit;font:400 14px/1.45 system-ui}
 `
  document.head.append(style)
  document.addEventListener('DOMContentLoaded',()=>{
@@ -1236,14 +1307,15 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
   function routeLesson(){
   const p=new URLSearchParams(location.search)
   if(!p.has('lesson'))return
-  const n=Number(p.get('lesson')),variant=p.get('individual')==='1'?String(100000+Math.floor(Math.random()*900000)):p.get('variant')||''
-  const valid=Number.isInteger(n)&&n>=1&&n<=item.tasks&&(!variant||(/^(focus|nikon)$/.test(item.id)?/^\d{6}$/:/^[1-9]\d{5}$/).test(variant))&&(!p.has('rev')||p.get('rev')==='1')
+  const n=Number(p.get('lesson')),variant=p.get('individual')==='1'?String(GeoPrefs.rollVariant()):p.get('variant')||''
+  const valid=Number.isInteger(n)&&n>=1&&n<=item.tasks&&(!variant||GeoPrefs.validVariant(variant,/^(focus|nikon)$/.test(item.id)))&&(!p.has('rev')||p.get('rev')==='1')
   close()
   if(!valid){activate('tasks');geoWarn('Задание или вариант недоступны. Выберите занятие из списка.');return}
+  const exam=p.get('exam')==='1'
   try{
-   if(item.id==='south'){activate('tasks');window.geoOpenLesson(n,Number(variant))}
-   else if(item.id==='m3')window.geoOpenLesson(n,{variant:Number(variant)||undefined,exam:p.get('exam')==='1'})
-   else window.openStationLesson(n,variant)
+   if(item.id==='south'){activate('tasks');window.geoOpenLesson(n,Number(variant),exam)}
+   else if(item.id==='m3')window.geoOpenLesson(n,{variant:Number(variant)||undefined,exam})
+   else window.openStationLesson(n,variant,exam)
   }catch{open();geoWarn('Не удалось открыть условие. Перейдите в раздел «Задачи».')}
  }
 
@@ -14784,10 +14856,37 @@ html:has(#rg.joined31:not([hidden])),body:has(#rg.joined31:not([hidden])){overfl
 #rg .variantM3 input:not([type=checkbox]){width:9ch;height:44px;background:white;color:#163d4b;border:1px solid #587482;border-radius:8px;font-size:16px;padding:4px 8px;box-sizing:content-box}
 #rg .variantM3 input[type=checkbox]{width:21px;height:21px;accent-color:#00685e}
 #rg #side21 h2+svg{width:100%;max-height:136px}
-#rg #gateM3 form button{background:#00685e;color:white;min-height:44px}
-#rg #gateM3[open]{height:auto;max-height:94dvh;block-size:fit-content}
-#rg #gateM3 .variantM3 button{width:48px}
 #rg #side21 ol[hidden],#rg #read81[hidden]{display:none!important}
+
+/* The explanation text used to keep its light-theme ink on a dark sheet. */
+html[data-geo-theme=dark] #rg .explain81 article{color:var(--gl-text)}
+#rg #gateM3[open]{
+ --soft:var(--gl-soft,#425f70);--edge:var(--gl-line,#c4d5dc);--accent:var(--gl-mint,#06695e);
+ width:min(440px,calc(100vw - 28px));height:fit-content;max-height:92dvh;border-radius:22px;
+ box-shadow:0 18px 64px #010a1466;border:1px solid var(--edge)
+}
+#rg #gateM3 header{padding:10px 12px 10px 20px}
+#rg #gateM3 header button{border-radius:50%;width:42px}
+#rg #gateM3 article{padding:clamp(14px,4vw,22px);font:16px/1.45 system-ui}
+#rg #gateM3 .gateValues{display:grid;grid-template-columns:1fr 1fr;padding:14px 0;margin:0 0 18px;background:var(--gl-card,#edf5f6);border-radius:14px;text-align:center}
+#rg #gateM3 .gateValues div+div{border-left:1px solid var(--edge)}
+#rg #gateM3 dt{font-size:13px;color:var(--soft)}
+#rg #gateM3 dd{margin:4px 0 0;font-size:clamp(19px,5.6vw,24px);font-weight:650;font-variant-numeric:tabular-nums}
+#rg #gateM3 div+div dd{color:var(--accent)}
+#rg #gateM3 label{display:block;font:600 16px/1.4 system-ui;color:inherit}
+#rg #gateM3 #gateHelp,#rg #gateM3 .gateNote{color:var(--soft);font-size:14px;margin:5px 0 14px}
+#rg #gateM3 .gateNote{margin:12px 0 0;font-size:13px}
+#rg #gateM3 .gateEntry{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;margin-bottom:14px}
+#rg #gateM3 .gateEntry div{position:relative}
+#rg #gateM3 #deltaM3{display:block;width:100%;height:50px;min-width:0;box-sizing:border-box;border:1px solid var(--edge);border-radius:12px;padding:0 50px 0 14px;font:500 18px system-ui}
+#rg #gateM3 #deltaM3::placeholder{color:var(--soft);opacity:1}
+#rg #gateM3 #deltaM3:focus{outline:2px solid var(--accent);outline-offset:0}
+#rg #gateUnit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--soft);pointer-events:none}
+#rg #gateM3 form button{min-height:48px;border:0;border-radius:12px}
+#rg #gateM3 .gateEntry button{font-size:22px}
+#rg #gateM3 #gateError{font-size:14px;color:#a52e20}
+#rg #gateM3 #gateError:empty{display:none}
+html[data-geo-theme=dark] #rg #gateM3 button[type=submit]{background:var(--gl-mint)!important;color:var(--gl-night)!important}
 </style><div id="steps26"><label>Задача на полигоне<select id="pick26"></select></label><label id="mode27" style="display:flex;align-items:center;font-size:14px"><input type="checkbox" style="width:19px;height:19px" id="demo27"><span id="label27"></span></label><div id="about29"><strong id="title29"></strong><div id="desc29"></div><button id="look29">Смотреть в трубу</button> <button id="overview29">Обзор 3D</button> <button id="free29">Свободный полигон</button></div><div id="tip26" role="status"></div><button id="turn27" hidden>Повернуть трубу как в видео</button><div id="aimrow26"><button id="aim26"></button> <button id="manual26">К трубе</button></div><div class="row21"><button id="again26">Сначала</button><button id="help26">Скрыть подсказки</button><button id="zoom26">Увеличить</button></div></div><div class="photoMode" id="pad26"></div>`
 desk.insertAdjacentHTML('beforeend','<button id="menu32" aria-label="Меню полигона">☰</button>')
 window.addEventListener('load',()=>requestAnimationFrame(()=>{
@@ -15494,7 +15593,7 @@ function open81(data){
  }else{
  const {hd,sd,h}=data,d=Math.round(hd*1000)-8000,mm=Math.round(h*1000)
  const conclusion=d===0?'Расстояние совпадает с проектом до миллиметра.':'Расстояние между осями на '+Math.abs(d)+' мм '+(d>0?'больше':'меньше')+' проектного.'
- body=`<div class="summary81"><strong>HD · ${num81(hd)} м</strong><p>${conclusion}</p></div>
+ body=`<div class="summary81"><strong>${practiceM3.passed?'Зачтено · ':''}${d>0?'+':''}${d} мм</strong><p>${conclusion}</p></div>
  <h3>Как получилась разница</h3><p>${num81(hd)} м − 8,000 м = ${d>0?'+':d<0?'−':''}${num81(Math.abs(d)/1000)} м. Умножаем разницу в метрах на 1000 и получаем ${d>0?"+":""}${d} мм.</p>
  <h3>Что показал прибор</h3><p><b>HD · ${num81(hd)} м</b> — расстояние от A до P по горизонтали. С этим значением сравнивают проектные 8 м. Для ширины проезда потребовались бы внутренние края стоек.</p>
  <p><b>SD · ${num81(sd)} м</b> — прямая между центрами марок с учётом перепада высоты.</p>
@@ -15617,6 +15716,37 @@ function decorate96(el){
  })
 }
 
+// Bare numbers are millimetres. Convert metres only when explicitly labelled.
+function gateNumber(text){
+ return text.trim().replace(/^[−–—﹣－]/,'-').replace(/^[＋]/,'+').replace(/^([+-])\s+/,'$1').replace(',','.')
+}
+function checkGateAnswer(text,expected,tolerance){
+ const value=gateNumber(text)
+ const match=/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*(мм|mm|м|m)?$/i.exec(value)
+ if(!match)return 'Введите одно число. Для минуса нажмите ±.'
+ const metres=/^[мm]$/i.test(match[2]||'')
+ const raw=Number(match[1])*(metres?1000:1)
+ const mm=Math.round(raw)
+ if(!metres&&raw===(8000+expected)/1000&&!Number.isInteger(raw))return 'Это измеренная ширина. Вычтите 8,000 м и переведите разницу в миллиметры.'
+ if(!Number.isSafeInteger(mm)||Math.abs(raw-mm)>1e-8){
+  return !metres&&Math.abs(raw)<1?'Похоже, ответ в метрах. Умножьте его на 1000 или добавьте «м» после числа.':'Введите отклонение с точностью до целого миллиметра.'
+ }
+ if(Math.abs(mm-expected)<=tolerance)return ''
+ if(mm!==0&&Math.abs(-mm-expected)<=tolerance)return expected<0?
+  'Измерено меньше проекта. Нажмите ±, чтобы поставить минус, и проверьте ещё раз.':
+  'Измерено больше проекта. Нажмите ±, чтобы убрать минус, и проверьте ещё раз.'
+ if(mm===8000+expected)return 'Это измеренная ширина. Вычтите из неё 8,000 м и переведите разницу в миллиметры.'
+ return 'Проверьте расчёт. Из '+(8000+expected)+' мм вычтите 8 000 мм. Измерения сохранены.'
+}
+function bindGateSign(input,button,note){
+ input.oninput=()=>{input.removeAttribute('aria-invalid');note.textContent=''}
+ button.onclick=()=>{
+  const value=gateNumber(input.value)
+  input.value=value.startsWith('-')?value.slice(1):'-'+value.replace(/^\+/,'')
+  input.oninput();input.focus()
+ }
+}
+
 let practiceM3={variant:codeM3(),exam:false}
 function codeM3(){return GeoPrefs.variant()}
 function startM3(){
@@ -15624,7 +15754,7 @@ function startM3(){
  practiceM3={variant,exam,help:!exam,observations:[],errors:[],pending:false,passed:false}
  help26=!exam
  $('help26').textContent=exam?'Подсказки*':'Скрыть подсказки'
- let seed=variant+task26*1000000
+ let seed=GeoPrefs.variantSeed(variant)+task26*1000000
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  randomM3=random
  return newLayout77(task26,random)
@@ -15645,7 +15775,7 @@ function finishM3(text){
  progressM3('attempt',{result:text,success:true})
 }
 window.geoOpenLesson=(number,{variant,exam=false}={})=>{
- if(!Number.isInteger(number)||number<1||number>14||variant!=null&&!/^[1-9]\d{5}$/.test(variant))throw new RangeError('Проверьте номер урока и вариант')
+ if(!Number.isInteger(number)||number<1||number>14||variant!=null&&!GeoPrefs.validVariant(variant))throw new RangeError('Проверьте номер урока и вариант')
  if(!window.drawRange21)return enterM3('tasks')
  window.geoHub?.close()
  if(hub39.open)hub39.close()
@@ -15667,15 +15797,18 @@ function briefM3(){
   }
   return
  }
- $('begin35').insertAdjacentHTML('beforebegin','<div class="variantM3"><label>Вариант <input id="codeM3" inputmode="numeric" maxlength="6" required pattern="[1-9][0-9]{5}" title="Шесть цифр без начального нуля"></label><button id="shuffleM3">Другой вариант</button><label><input id="examM3" type="checkbox"> Зачёт без подсказок</label></div>')
- const code=$('codeM3'),exam=$('examM3')
- code.value=state.variant;exam.checked=state.exam;exam.disabled=GeoPrefs.exam;if(GeoPrefs.lock){code.readOnly=true;$('shuffleM3').hidden=true}
+ $('begin35').insertAdjacentHTML('beforebegin','<div class="variantM3"><label><input id="examM3" type="checkbox"> Зачёт без подсказок</label></div>')
+ const exam=$('examM3'),picker=GeoPrefs.variantPicker(exam.closest('.variantM3'),'codeM3',task26+1,state.variant)
+ const code=picker.input
+ exam.checked=state.exam;exam.disabled=GeoPrefs.exam
  function update(){
-  if(!code.reportValidity())return false
+  picker.show(exam.checked)
+  if(exam.checked&&!code.reportValidity())return false
+  const selected=exam.checked?+code.value:state.variant
   $('read81').hidden=exam.checked
   side.querySelector('ol').hidden=exam.checked
-  if(+code.value!==practiceM3.variant||exam.checked!==practiceM3.exam){
-   practiceM3={variant:+code.value,exam:exam.checked}
+  if(selected!==practiceM3.variant||exam.checked!==practiceM3.exam){
+   practiceM3={variant:selected,exam:exam.checked}
    reset26()
   }
   return true
@@ -15683,7 +15816,6 @@ function briefM3(){
  code.oninput=()=>{if(code.validity.valid)update()}
  exam.onchange=update
  update()
- $('shuffleM3').onclick=()=>{code.value=100000+Math.floor(Math.random()*900000);update()}
  for(const id of ['begin35','manual35'])$(id).addEventListener('click',e=>{if(!update())e.stopImmediatePropagation()},true)
 }
 function gateAnswerM3(){
@@ -15692,25 +15824,30 @@ function gateAnswerM3(){
  const measured=Math.round(result81.hd*1000),delta=measured-8000
  dlg.id='gateM3';dlg.className='explain81'
  dlg.setAttribute('aria-labelledby','gateTitleM3')
- dlg.innerHTML=`<header><h2 id="gateTitleM3">Вывод по измерениям</h2><button aria-label="Закрыть">×</button></header>
- <article><p>Между осями A и P по проекту 8,000 м. Измерено HD = <strong>${num81(measured/1000)} м</strong>.</p>
- <form><label for="deltaM3">Измерено минус проект, мм</label>
- <div class="variantM3"><input id="deltaM3" type="text" inputmode="decimal" maxlength="12" placeholder="Со знаком" required autofocus><button type="button" aria-label="Сменить знак">±</button></div>
- <button type="submit">Проверить</button><p role="status"></p></form>
- <p>Допуск не задан. По этому измерению нельзя принять или отклонить монтаж.</p></article>`
+ dlg.innerHTML=`<header><h2 id="gateTitleM3">Ширина ворот</h2><button aria-label="Закрыть">×</button></header>
+ <article>
+ <dl class="gateValues"><div><dt>По проекту</dt><dd>8,000 м</dd></div>
+ <div><dt>Измерено (HD)</dt><dd>${num81(measured/1000)} м</dd></div></dl>
+ <form><label for="deltaM3">Отклонение от проекта</label>
+ <p id="gateHelp">Вычтите проектную ширину из измеренной. Если результат отрицательный, нажмите ±.</p>
+ <div class="gateEntry"><div><input id="deltaM3" type="text" inputmode="decimal" maxlength="32" placeholder="Ответ" aria-describedby="gateHelp gateUnit gateError" required autofocus><span id="gateUnit">мм</span></div>
+ <button type="button" aria-label="Сменить знак">±</button></div>
+ <p id="gateError" role="status"></p><button type="submit">Проверить ответ</button></form>
+ <p class="gateNote">Допуск на монтаж не задан. Проверяем только расчёт.</p></article>`
  root.append(dlg)
  const input=$('deltaM3')
  dlg.onclose=()=>dlg.remove()
  dlg.querySelector('header button').onclick=()=>dlg.close()
- dlg.querySelector('form button').onclick=()=>{input.value=input.value.startsWith('-')?input.value.slice(1):'-'+input.value.replace(/^\+/,'');input.focus()}
+ bindGateSign(input,dlg.querySelector('form button'),$('gateError'))
  dlg.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   if(state!==practiceM3){dlg.close();return}
-  const value=input.value.trim().replace('−','-').replace(',','.')
-  if(!/^[+-]?\d+(?:\.0+)?$/.test(value)||Math.abs(Number(value)-delta)>GeoPrefs.tolerance){
+  const value=input.value.trim(),error=checkGateAnswer(value,delta,GeoPrefs.tolerance)
+  if(error){
    state.errors.push({step:'answer',value})
-   dlg.querySelector('[role=status]').textContent='Проверьте знак и перевод в миллиметры. Измерения сохранены.'
-   input.select();return
+   input.setAttribute('aria-invalid','true')
+   $('gateError').textContent=error
+   input.select();$('gateError').scrollIntoView({block:'nearest'});return
   }
   state.pending=false
   const text='HD '+num81(measured/1000)+' м · '+(delta>0?'+':'')+delta+' мм · '+(delta>0?'больше проекта':delta<0?'меньше проекта':'совпадает с проектом')

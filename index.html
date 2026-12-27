@@ -142,7 +142,73 @@
  const legacy=localStorage.getItem('m3.graphics')
  if(!Object.hasOwn(stored,'quality')&&['0','1','2'].includes(legacy))s.quality=legacy
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)')
+  // Old links keep their original seed, including leading zeroes on Nikon and FOCUS.
+ const shortVariant=v=>/^(?:[1-9][0-9]?|100)$/.test(v)
+ function validVariant(v,station=false){
+  return shortVariant(v)||(station?/^\d{6}$/:/^[1-9]\d{5}$/).test(v)
+ }
+ function rollVariant(previous){
+  const n=1+Math.floor(Math.random()*(shortVariant(previous)?99:100))
+  return n>=Number(previous)&&shortVariant(previous)?n+1:n
+ }
+ function variantSeed(v){
+  return shortVariant(v)?100000+Number(v)*7919:Number(v)
+ }
+ function variantHint(n,south=false){
+  if(south){
+   if(n===7)return 'Створ фиксирован — 48 м. Вариант не требуется.'
+   if(n===9)return 'Номер задаёт высоту и положение подвесной рейки.'
+   if(n===10)return 'От номера зависят направления на рейки A и B и угол между ними.'
+   if(n===11)return 'От номера зависит дальность до рейки и разность отсчётов по нитям.'
+   if(n===4||n===8)return 'Номер задаёт исходные расстояния до реек.'
+   return 'Номер задаёт расположение реек и их исходные отметки.'
+  }
+  return [
+   'По проекту между стойками 8 м. Вариант меняет фактическое расстояние. Измерьте его и сравните с проектом.',
+   'Номер задаёт расстояние до башни и высоту верхней марки.',
+   'Меняются длина оси AB и положение точки P относительно неё.',
+   'Меняются расстояние до фасада и высота марки P.',
+   'Меняются границы участка, его площадь и периметр.',
+   'Меняются координаты опорных пунктов A и B.',
+   'Меняется расстояние до ориентира A.',
+   'Меняется положение репера относительно прибора.',
+   'Меняются плановые координаты пикета P.',
+   'Меняются проектные координаты точки P для выноса.',
+   'Меняется положение угла стены относительно прибора.',
+   'Меняются координаты марок, задающих плоскость.',
+   'Меняется положение стен относительно прибора.',
+   'Меняется расстояние до опоры.'
+  ][n-1]
+ }
+ function variantPicker(host,id,n,initial,south=false){
+  const wrap=document.createElement('div')
+  wrap.className='geoVariant'
+  wrap.innerHTML='<label>Вариант (1–100) <input required inputmode="numeric" pattern="[1-9][0-9]?|100" title="Введите целое число от 1 до 100"></label><button type="button">Другой вариант</button><small></small>'
+  const input=wrap.querySelector('input'),shuffle=wrap.querySelector('button'),note=wrap.querySelector('small')
+  input.id=id
+  shuffle.id=id==='codeM3'?'shuffleM3':id.replace('Variant','Shuffle')
+  note.id=id+'Hint';input.setAttribute('aria-describedby',note.id)
+  note.textContent=variantHint(n,south)+' Номер не меняет допуск.'
+  const legacy=validVariant(initial,true)&&!shortVariant(initial)
+  input.value=legacy||shortVariant(initial)?initial:1
+  if(legacy){
+   input.parentNode.firstChild.data='Вариант по старой ссылке '
+   input.pattern='[0-9]{6}'
+  }
+  input.readOnly=P.lock||legacy
+  shuffle.hidden=P.lock
+  shuffle.onclick=()=>{
+   input.readOnly=false;input.pattern='[1-9][0-9]?|100'
+   input.parentNode.firstChild.data='Вариант (1–100) '
+   input.value=rollVariant(input.value)
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  host.append(wrap)
+  return {input,wrap,show(on){wrap.hidden=!on;input.disabled=!on}}
+ }
+
  const P=window.GeoPrefs={
+  shortVariant,validVariant,rollVariant,variantSeed,variantHint,variantPicker,
   s,volume(channel){return s.volume*(channel?s[channel]/100:1)},get q(){return s.eco?0:s.quality==='auto'?((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2?0:(navigator.deviceMemory||8)<=4?1:2):+s.quality},
   get shadows(){return !s.eco&&(s.shadows==='auto'?P.q>0:s.shadows!=='off')},
   get shadowSize(){return s.shadows==='high'?2048:s.shadows==='low'?512:[512,1024,2048,2048][P.q]},
@@ -153,7 +219,7 @@
   get demo(){return s.demo&&!P.reduced&&!P.exam},
   get exam(){return s.teacher||s.level==='pro'},get lock(){return s.teacher&&s.lock},
   get tolerance(){return s.teacher?s.tolerance:0},get random(){return s.random||s.teacher&&s.individual},
-  variant(){return P.random?100000+Math.floor(Math.random()*900000):123456},
+  variant(){return P.random?rollVariant():1},
   save(){window.geoWriteBlocked=!geoSave(key,s);apply()},
   accept:v=>schema.every(row=>(row[0]==='theme'&&v?.theme==='default') || valid(row,v?.[row[0]]) || (row[0] in audioFlags && !Object.hasOwn(v||{},row[0])))
  }
@@ -420,6 +486,11 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
  #geoPreferences label{padding-block:5px}
  #geoPreferences select{padding-inline:6px}
 }
+.geoVariant[hidden],.geoVariant button[hidden]{display:none!important}
+.geoVariant{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid #8199a55c;border-radius:14px;background:#7796a414}
+.geoVariant label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+html body .geoVariant input{width:9ch;min-height:44px;box-sizing:border-box;font:600 16px system-ui;text-align:center;border-radius:9px;border:1px solid #78909c;background:var(--gl-card,#fff);color:var(--gl-text,#14212c)}
+html body .geoVariant small{position:static;display:block;flex-basis:100%;text-align:left;color:inherit;font:400 14px/1.45 system-ui}
 `
  document.head.append(style)
  document.addEventListener('DOMContentLoaded',()=>{
@@ -2124,9 +2195,10 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
   dialog.scrollTop=0;$('#closeTools').focus({preventScroll:true})
  }
  function jump(id){dialog.close();document.getElementById(id).scrollIntoView()}
- function lesson(m,n,v){
+ function lesson(m,n,v,exam=false){
   const u=new URL(m.link,location.href);u.searchParams.set('lesson',n)
-  if((/^(focus|nikon)$/.test(m.id)?/^\d{6}$/:/^[1-9]\d{5}$/).test(v))u.searchParams.set('variant',v)
+  if(GeoPrefs.validVariant(v,/^(focus|nikon)$/.test(m.id)))u.searchParams.set('variant',v)
+  if(exam)u.searchParams.set('exam','1')
   u.searchParams.set('rev','1');return u.href
  }
  const scripts={}
@@ -2150,10 +2222,10 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
   function input(label,tag='input'){
    const box=el('label',label);return el(tag,null,box)
   }
-  const m=input('Прибор','select'),n=input('Номер задачи','select'),v=input('Код варианта • шесть цифр')
+  const m=input('Прибор','select'),n=input('Номер задачи','select'),v=input('Зачёт · Вариант от 1 до 100')
   list.forEach(x=>el('option',name(x),m).value=x.id)
-  v.inputMode='numeric';v.maxLength=6
-  const random=()=>{v.value=100000+Math.floor(Math.random()*900000);update()}
+  v.inputMode='numeric';v.maxLength=4
+  const random=()=>{v.value=GeoPrefs.rollVariant(v.value);update()}
   const reroll=button('Другой вариант',random)
   const status=el('p');status.role='status'
   const out=el('div'),canvas=el('canvas',null,out);canvas.setAttribute('aria-label','QR-код задания')
@@ -2164,10 +2236,14 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
   },out)
   const go=link('Открыть задание','#',out)
   function update(){
-   const fixed=m.value==='south'&&n.value==='7',zero=/^(focus|nikon)$/.test(m.value);const individual=GeoPrefs.s.teacher&&GeoPrefs.s.individual;v.parentElement.hidden=reroll.hidden=fixed||individual;v.disabled=fixed||individual;out.hidden=!fixed&&!individual&&!(zero?/^\d{6}$/:/^[1-9]\d{5}$/).test(v.value)
-   status.textContent=fixed?'В задаче № 7 фиксированный створ 48 м.':out.hidden?'Введите число от 100000 до 999999.':'Одинаковый код задаёт одинаковые условия для этого прибора.'
+   const fixed=m.value==='south'&&n.value==='7'
+   const individual=GeoPrefs.s.teacher&&GeoPrefs.s.individual
+   v.parentElement.hidden=reroll.hidden=fixed||individual
+   v.disabled=fixed||individual
+   out.hidden=!fixed&&!individual&&!GeoPrefs.shortVariant(v.value)
+   status.textContent=out.hidden?'Введите целое число от 1 до 100.':GeoPrefs.variantHint(+n.value,m.value==='south')
    if(out.hidden)return
-   const shared=new URL(lesson(find(m.value),n.value,fixed?'':v.value))
+   const shared=new URL(lesson(find(m.value),n.value,fixed?'':v.value,true))
    const prefs=GeoPrefs.s
    if(prefs.teacher){
     for(const [k,value] of Object.entries({class:1,lock:+prefs.lock,minutes:prefs.minutes,tolerance:prefs.tolerance,grade:+prefs.grade}))shared.searchParams.set(k,value)
@@ -2199,7 +2275,7 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
  function report(d){
   show('Протокол измерений');parentPage=journal
   el('strong','GeoLab · Учебный протокол');el('h3',name(find(d.instrument))+(d.kind==='check'?' · Поверка № ':' · № ')+d.lesson+' · '+d.title)
-  el('p',new Date(d.date).toLocaleString('ru')+' · Вариант '+(d.variant??'—')+' · '+(d.mode==='exam'||d.independent?'Зачёт':'Тренировка'))
+  el('p',new Date(d.date).toLocaleString('ru')+' · '+(d.mode==='exam'||d.independent?'Зачёт'+(d.variant?' · Вариант '+d.variant:''):'Тренировка'))
   if(Number.isFinite(d.seconds))el('p','Время · '+Math.floor(d.seconds/60)+' мин '+d.seconds%60+' с · Ошибок '+d.mistakes)
   if(Number.isFinite(d.score))el('h3','Оценка · '+d.score+' из 10')
   el('p',d.help?'С подсказками':'Без подсказок')
@@ -2210,7 +2286,7 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
   const note=el('textarea',null,el('label','Вывод'))
   const print=el('div');print.className='printOnly'
   button('Распечатать или сохранить PDF',()=>{print.textContent=who.value+'\nВывод: '+note.value;window.print()})
-  if(d.kind==='check')link('К прибору',find(d.instrument).link);else link('Повторить задание',lesson(find(d.instrument),d.lesson,d.variant))
+  if(d.kind==='check')link('К прибору',find(d.instrument).link);else link('Повторить задание',lesson(find(d.instrument),d.lesson,d.variant,d.mode==='exam'||d.independent))
   button('К журналу',journal)
  }
  function journal(){
@@ -2268,7 +2344,7 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
   if(!box.hidden){
    el('strong',name(find(d.instrument))+(d.kind==='check'?' · Поверка № ':' · № ')+d.lesson+' · '+d.title,box)
    el('span','Наблюдений: '+(d.observations?.length||Number(d.step)||0)+'. Повторный запуск с начала.',box)
-   link('Вернуться к задаче',lesson(find(d.instrument),d.lesson,d.variant),box)
+   link('Вернуться к задаче',lesson(find(d.instrument),d.lesson,d.variant,d.mode==='exam'||d.independent),box)
   }
  }
  window.geoDataTools=home

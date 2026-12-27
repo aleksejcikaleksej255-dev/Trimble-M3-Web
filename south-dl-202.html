@@ -135,7 +135,73 @@
  const legacy=localStorage.getItem('m3.graphics')
  if(!Object.hasOwn(stored,'quality')&&['0','1','2'].includes(legacy))s.quality=legacy
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)')
+  // Old links keep their original seed, including leading zeroes on Nikon and FOCUS.
+ const shortVariant=v=>/^(?:[1-9][0-9]?|100)$/.test(v)
+ function validVariant(v,station=false){
+  return shortVariant(v)||(station?/^\d{6}$/:/^[1-9]\d{5}$/).test(v)
+ }
+ function rollVariant(previous){
+  const n=1+Math.floor(Math.random()*(shortVariant(previous)?99:100))
+  return n>=Number(previous)&&shortVariant(previous)?n+1:n
+ }
+ function variantSeed(v){
+  return shortVariant(v)?100000+Number(v)*7919:Number(v)
+ }
+ function variantHint(n,south=false){
+  if(south){
+   if(n===7)return 'Створ фиксирован — 48 м. Вариант не требуется.'
+   if(n===9)return 'Номер задаёт высоту и положение подвесной рейки.'
+   if(n===10)return 'От номера зависят направления на рейки A и B и угол между ними.'
+   if(n===11)return 'От номера зависит дальность до рейки и разность отсчётов по нитям.'
+   if(n===4||n===8)return 'Номер задаёт исходные расстояния до реек.'
+   return 'Номер задаёт расположение реек и их исходные отметки.'
+  }
+  return [
+   'По проекту между стойками 8 м. Вариант меняет фактическое расстояние. Измерьте его и сравните с проектом.',
+   'Номер задаёт расстояние до башни и высоту верхней марки.',
+   'Меняются длина оси AB и положение точки P относительно неё.',
+   'Меняются расстояние до фасада и высота марки P.',
+   'Меняются границы участка, его площадь и периметр.',
+   'Меняются координаты опорных пунктов A и B.',
+   'Меняется расстояние до ориентира A.',
+   'Меняется положение репера относительно прибора.',
+   'Меняются плановые координаты пикета P.',
+   'Меняются проектные координаты точки P для выноса.',
+   'Меняется положение угла стены относительно прибора.',
+   'Меняются координаты марок, задающих плоскость.',
+   'Меняется положение стен относительно прибора.',
+   'Меняется расстояние до опоры.'
+  ][n-1]
+ }
+ function variantPicker(host,id,n,initial,south=false){
+  const wrap=document.createElement('div')
+  wrap.className='geoVariant'
+  wrap.innerHTML='<label>Вариант (1–100) <input required inputmode="numeric" pattern="[1-9][0-9]?|100" title="Введите целое число от 1 до 100"></label><button type="button">Другой вариант</button><small></small>'
+  const input=wrap.querySelector('input'),shuffle=wrap.querySelector('button'),note=wrap.querySelector('small')
+  input.id=id
+  shuffle.id=id==='codeM3'?'shuffleM3':id.replace('Variant','Shuffle')
+  note.id=id+'Hint';input.setAttribute('aria-describedby',note.id)
+  note.textContent=variantHint(n,south)+' Номер не меняет допуск.'
+  const legacy=validVariant(initial,true)&&!shortVariant(initial)
+  input.value=legacy||shortVariant(initial)?initial:1
+  if(legacy){
+   input.parentNode.firstChild.data='Вариант по старой ссылке '
+   input.pattern='[0-9]{6}'
+  }
+  input.readOnly=P.lock||legacy
+  shuffle.hidden=P.lock
+  shuffle.onclick=()=>{
+   input.readOnly=false;input.pattern='[1-9][0-9]?|100'
+   input.parentNode.firstChild.data='Вариант (1–100) '
+   input.value=rollVariant(input.value)
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  host.append(wrap)
+  return {input,wrap,show(on){wrap.hidden=!on;input.disabled=!on}}
+ }
+
  const P=window.GeoPrefs={
+  shortVariant,validVariant,rollVariant,variantSeed,variantHint,variantPicker,
   s,volume(channel){return s.volume*(channel?s[channel]/100:1)},get q(){return s.eco?0:s.quality==='auto'?((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2?0:(navigator.deviceMemory||8)<=4?1:2):+s.quality},
   get shadows(){return !s.eco&&(s.shadows==='auto'?P.q>0:s.shadows!=='off')},
   get shadowSize(){return s.shadows==='high'?2048:s.shadows==='low'?512:[512,1024,2048,2048][P.q]},
@@ -146,7 +212,7 @@
   get demo(){return s.demo&&!P.reduced&&!P.exam},
   get exam(){return s.teacher||s.level==='pro'},get lock(){return s.teacher&&s.lock},
   get tolerance(){return s.teacher?s.tolerance:0},get random(){return s.random||s.teacher&&s.individual},
-  variant(){return P.random?100000+Math.floor(Math.random()*900000):123456},
+  variant(){return P.random?rollVariant():1},
   save(){window.geoWriteBlocked=!geoSave(key,s);apply()},
   accept:v=>schema.every(row=>(row[0]==='theme'&&v?.theme==='default') || valid(row,v?.[row[0]]) || (row[0] in audioFlags && !Object.hasOwn(v||{},row[0])))
  }
@@ -413,6 +479,11 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
  #geoPreferences label{padding-block:5px}
  #geoPreferences select{padding-inline:6px}
 }
+.geoVariant[hidden],.geoVariant button[hidden]{display:none!important}
+.geoVariant{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid #8199a55c;border-radius:14px;background:#7796a414}
+.geoVariant label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+html body .geoVariant input{width:9ch;min-height:44px;box-sizing:border-box;font:600 16px system-ui;text-align:center;border-radius:9px;border:1px solid #78909c;background:var(--gl-card,#fff);color:var(--gl-text,#14212c)}
+html body .geoVariant small{position:static;display:block;flex-basis:100%;text-align:left;color:inherit;font:400 14px/1.45 system-ui}
 `
  document.head.append(style)
  document.addEventListener('DOMContentLoaded',()=>{
@@ -1371,14 +1442,15 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
   function routeLesson(){
   const p=new URLSearchParams(location.search)
   if(!p.has('lesson'))return
-  const n=Number(p.get('lesson')),variant=p.get('individual')==='1'?String(100000+Math.floor(Math.random()*900000)):p.get('variant')||''
-  const valid=Number.isInteger(n)&&n>=1&&n<=item.tasks&&(!variant||(/^(focus|nikon)$/.test(item.id)?/^\d{6}$/:/^[1-9]\d{5}$/).test(variant))&&(!p.has('rev')||p.get('rev')==='1')
+  const n=Number(p.get('lesson')),variant=p.get('individual')==='1'?String(GeoPrefs.rollVariant()):p.get('variant')||''
+  const valid=Number.isInteger(n)&&n>=1&&n<=item.tasks&&(!variant||GeoPrefs.validVariant(variant,/^(focus|nikon)$/.test(item.id)))&&(!p.has('rev')||p.get('rev')==='1')
   close()
   if(!valid){activate('tasks');geoWarn('Задание или вариант недоступны. Выберите занятие из списка.');return}
+  const exam=p.get('exam')==='1'
   try{
-   if(item.id==='south'){activate('tasks');window.geoOpenLesson(n,Number(variant))}
-   else if(item.id==='m3')window.geoOpenLesson(n,{variant:Number(variant)||undefined,exam:p.get('exam')==='1'})
-   else window.openStationLesson(n,variant)
+   if(item.id==='south'){activate('tasks');window.geoOpenLesson(n,Number(variant),exam)}
+   else if(item.id==='m3')window.geoOpenLesson(n,{variant:Number(variant)||undefined,exam})
+   else window.openStationLesson(n,variant,exam)
   }catch{open();geoWarn('Не удалось открыть условие. Перейдите в раздел «Задачи».')}
  }
 
@@ -3547,7 +3619,7 @@ function createSite(site){
    if(mode===9){place(targets[0],-5,-14,102.75,true);targets[1].group.visible=targets[2].group.visible=false}
    if(mode===4){place(targets[1],0,-22.5,100);az=-.12}
    if(variant){
-    let seed=variant
+    let seed=GeoPrefs.variantSeed(variant)
     const between=(a,b)=>{
      seed=(Math.imul(seed,1664525)+1013904223)>>>0
      return a+(b-a)*seed/4294967296
@@ -3934,13 +4006,13 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   let variant=0, independent=false, assistance=false, diagnosis=null, initialLayout=[]
   const dlEvent=(type,detail)=>window.dispatchEvent(new CustomEvent('geo:'+type,{detail}))
   function lessonEvent(step='Начало'){
-   if(mode&&!passed)dlEvent('lesson',{lesson:mode,title:course[mode][0],variant,step,observations:log.map(row=>({...row})),result:outcome,help:assistance})
+   if(mode&&!passed)dlEvent('lesson',{lesson:mode,mode:independent?'exam':'practice',title:course[mode][0],variant,step,observations:log.map(row=>({...row})),result:outcome,help:assistance})
   }
   function attempt(result,success=false){
    if(!mode)return
    const observations=log.map(r=>({target:r.target,reading:r.only?null:r.rod,distance:r.dist,edges:r.count}))
    const text=observations.map(r=>r.target+' · '+(r.reading==null?'':num(r.reading,4)+' м, ')+'D '+num(r.distance)+' м').join(' / ')
-   dlEvent('attempt',{lesson:mode,title:course[mode][0],version:'DL-202.2',variant,observations,geometry:initialLayout,
+   dlEvent('attempt',{lesson:mode,mode:independent?'exam':'practice',title:course[mode][0],version:'DL-202.2',variant,observations,geometry:initialLayout,
     result:[result,text].filter(Boolean).join(' — '),success,help:assistance,independent})
   }
   function reveal(){
@@ -3981,10 +4053,10 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    fig.innerHTML='<svg viewBox="0 0 310 126" role="img" aria-label="Нивелир между двумя рейками. Горизонтальная нить пересекает рейку на высоте отсчёта. Справа вид в окуляре."><g stroke="#225866" stroke-width="2" fill="none"><path d="M8 106h148V88h47M28 105V18m142 69V18M74 105l20-61 20 61m-20 0V44"/><path d="M16 45H192" stroke-dasharray="4 3"/><path d="M42 49v54m-4-48 4-6 4 6m-8 42 4 6 4-6" stroke="#ad481d"/><circle cx="256" cy="58" r="45" fill="white"/></g><g fill="#183d4b"><rect x="76" y="35" width="36" height="16" rx="4"/><path d="M240 21h32v3h-32zm0 6h32v7h-32zm0 10h32v3h-32zm0 7h32v10h-32zm0 18h32v4h-32zm0 10h32v9h-32zm0 13h32v3h-32zm0 7h32v4h-32z"/><path d="M211 58h90M256 13v90" stroke="#b53a12" stroke-width="1.5"/><g text-anchor="middle" font-size="12"><text x="28" y="14">A</text><text x="170" y="14">B</text><text x="93" y="121">Расстояние до рейки</text><text x="258" y="121">Окуляр</text><text x="50" y="65" text-anchor="start">a</text></g></g></svg>'
    el('figcaption','Отсчёт a — высота горизонтальной нити над нулём рейки A. Расстояние D — длина от прибора до рейки. Для превышения нужны отсчёты, а не D.',fig)
   }
-  window.geoOpenLesson=(number,code=0)=>{
+  window.geoOpenLesson=(number,code=0,exam=false)=>{
    const n=Number(number),v=Number(code)
    if(!Number.isInteger(n)||n<1||n>=course.length)return library()
-   details(n,n===7?0:Number.isInteger(v)&&v>=0&&v<=2147483647?v:0)
+   details(n,n===7?0:Number.isInteger(v)&&v>=0&&GeoPrefs.validVariant(v)?v:0,exam)
   }
   $('Diagnosis').onclick=errorHelp
   $('Coach').onclick=()=>{reveal();update()}
@@ -4002,18 +4074,36 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     returningToTasks=false;book.close();open(true);GeoPrefs.start();$('Task').value=i;reset(code,false,exam);panel.scrollTop=0;if(!exam)runFly(true)
    })
   }
-  function details(i,code=i===7||!GeoPrefs.random?0:GeoPrefs.variant()){
+  function details(i,code=i===7||!GeoPrefs.random?0:GeoPrefs.variant(),exam=false){
    if(i===mode&&enabled&&independent&&!passed&&!returningToTasks)reveal()
    const [title,type,why,...steps]=course[i]
-   page(title);if(i===1)introDiagram();if(i)el('p','Вариант '+code);el('p',brief[i]);el('h3',sites[i][0]+' · '+type);el('p',why)
+   page(title);if(i===1)introDiagram();el('p',brief[i]);el('h3',sites[i][0]+' · '+type);el('p',why)
    const list=el('ol','');list.hidden=GeoPrefs.lock;steps.forEach(x=>el('li',stepText(x),list))
    el('p','На полигоне перетаскивайте обзор для поворота, а изображение в окуляре — для тонкой наводки. Исходные значения даны в метрах. Единица ввода на приборе — '+db.unit+'.')
    book.dataset.detail=String(i)
    const canResume=i===mode&&enabled&&code===variant
    if(canResume)btn('Продолжить',()=>{returningToTasks=false;book.close();open(true)},body,'start')
    if(!GeoPrefs.exam)btn(canResume?'Начать заново':'Перейти на полигон',()=>launch(i,code),body,'start')
-   if(i)btn('Зачёт без подсказок',()=>launch(i,code,true),body,'muted')
-   if(i!==7&&!GeoPrefs.lock)btn('Другой вариант',()=>launch(i,100000+Math.floor(Math.random()*900000)),body,'muted')
+   if(i){
+    const picker=i===7?null:GeoPrefs.variantPicker(body,'dlVariant',i,code||GeoPrefs.variant(),true)
+    const test=btn('Зачёт без подсказок',()=>{
+     if(picker?.wrap.hidden){
+      revealPicker()
+      picker.wrap.scrollIntoView({block:'nearest'})
+      picker.input.focus({preventScroll:true})
+      return
+     }
+     if(!picker||picker.input.reportValidity())launch(i,picker?Number(picker.input.value):0,true)
+    },body,'muted')
+    function revealPicker(){
+     picker.show(true)
+     test.textContent='Начать зачёт'
+    }
+    if(picker){
+     picker.show(false)
+     if(exam||GeoPrefs.exam)revealPicker()
+    }else el('p',GeoPrefs.variantHint(i,true))
+   }
    btn('Все задачи',library,body,'muted')
   }
 
@@ -4025,7 +4115,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   function resetCourse(){
    legs=null;optical=null;log=[];passed=false;outcome='';solution=submitted=null;savedMark=angleDone=false
    record.classList.remove('finished');record.textContent='Итоги'
-   $('TopTask').replaceChildren();el('span',mode?String(mode).padStart(2,'0')+' / 11':'DL-202',$('TopTask'));$('TopTask').append(course[mode][0]+(mode?' · Вариант '+variant:''))
+   $('TopTask').replaceChildren();el('span',mode?String(mode).padStart(2,'0')+' / 11':'DL-202',$('TopTask'));$('TopTask').append(course[mode][0]+(independent&&variant?' · Вариант '+variant:''))
   }
   function decimalAnswer(value){
    const text=value.trim().replace('−','-').replace(',','.')
@@ -4033,7 +4123,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   }
   function report(){
    page(course[mode][0])
-   if(mode)el('p','Вариант '+variant+(assistance?' · С помощью':independent?' · Зачёт':' · Тренировка'))
+   if(mode)el('p',(independent?'Зачёт'+(variant?' · Вариант '+variant:''):'Тренировка')+(assistance?' · С помощью':''))
    el('p',independent&&!passed?(outcome?'Задание пока не зачтено.':'Выполните измерения.') : outcome||(mode?'Задание ещё не завершено. '+taskHint(mode):'Замеры этого сеанса остаются здесь до перезапуска.'),body,'dlResult'+(passed?' pass':''))
    if(mode===11){
     if(optical){
@@ -4072,7 +4162,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     btn(passed?'Сбросить упражнение':'Повторить поверку',()=>{book.close();reset(variant,false,independent)},body,'muted')
    }
    if(passed&&mode<11)btn('Следующая задача',()=>details(mode+1),body,'start')
-   if(mode)btn('Повторить без подсказок',()=>launch(mode,variant,true),body,'muted')
+   if(mode)btn('Повторить без подсказок',()=>details(mode,variant,true),body,'muted')
    btn('На полигон',()=>book.close(),body,'start');btn('Порядок работы',()=>details(mode,variant),body,'muted')
   }  function opticalForm(){
    el('h3','Дальность по нитям')
