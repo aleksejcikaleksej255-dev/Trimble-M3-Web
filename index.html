@@ -884,27 +884,24 @@ footer svg{width:25px;height:25px}
 #hero .belt-hit{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
 #belt{cursor:grab}
 #belt:active{cursor:grabbing}
-#features{--fg:#f5fafc;--soft:#bed0da;--ink:#87ded1;--rule:#ffffff24;--well:#192e3d;--grid:#afdeda0c;background:#101b25;color:var(--fg);padding:clamp(34px,5vw,76px) 0}
+#features{--fg:#f5fafc;--soft:#bed0da;--ink:#87ded1;--rule:#ffffff24;--well:#192e3d;--grid:#afdeda0c;background:#101b25;color:var(--fg);padding:clamp(26px,3vw,54px) 0}
 html[data-geo-theme=light] #features{--fg:#152f40;--soft:#3b5969;--ink:#056b65;--rule:#0c435329;--well:#e1edef;--grid:#0f565810}
 #features .cat-wrap{max-width:1390px}
-.feature-head{display:flex;align-items:center;justify-content:space-between;gap:22px;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+.feature-head{display:flex;align-items:center;justify-content:space-between;gap:22px;padding-bottom:0;border-bottom:1px solid var(--rule)}
 #featureTitle{font-size:clamp(25px,3vw,42px)}
-.feature-picker{display:block;position:relative;max-width:100%}
-.feature-picker:after{content:'';position:absolute;right:20px;top:37%;width:8px;height:8px;transform:rotate(45deg);border:solid var(--ink);border-width:0 2px 2px 0;pointer-events:none}
-#featureModel{appearance:none;width:100%;min-height:48px;cursor:pointer;color:var(--fg);background:var(--well);border:1px solid var(--rule);border-radius:11px;line-height:1.2;font-family:inherit;font-weight:600;font-size:17px;padding:8px 48px 8px 16px}
-.feature-profile{display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:6%;align-items:start;padding-top:clamp(30px,4vw,62px)}
+.feature-profile{display:grid;grid-template-columns:43% minmax(0,1fr);column-gap:5%;align-items:start;padding-top:clamp(28px,3vw,44px)}
 .feature-visual{position:sticky;top:110px;grid-row:1/3;min-width:0}
-.feature-stage{height:clamp(300px,37vw,535px);max-height:calc(100svh - 206px);position:relative;isolation:isolate;display:grid;place-items:center}
+.feature-stage{height:clamp(300px,34vw,480px);max-height:calc(100svh - 206px);position:relative;container-type:size;isolation:isolate;display:grid;place-items:center}
 .feature-stage:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#87c9de28,transparent 71%),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;mask-image:radial-gradient(ellipse,#000 38%,transparent 80%)}
 .feature-stage:after{content:'';position:absolute;bottom:6%;width:76%;height:9%;z-index:-1;background:radial-gradient(ellipse,#0005,transparent 67%)}
 #featurePhoto{position:absolute;width:84%;height:100%;object-fit:contain;inset:0 8%}
-#featureSize{position:absolute;left:2%;top:12%;bottom:12%;display:flex;align-items:center;gap:10px;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+#featureSize{position:absolute;left:2%;height:90%;height:min(90cqh,75.6cqw);display:flex;align-items:center;gap:10px;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
 #featureSize:before,#featureSize:after{content:'';width:11px;flex:1;background:linear-gradient(var(--soft),var(--soft)) center/1px 100% no-repeat;border-top:1px solid var(--soft);opacity:.55}
 #featureSize:after{transform:rotate(180deg)}
-.feature-angles:not([hidden]){display:flex;justify-content:center;margin:10px auto 0;width:fit-content;padding:4px;background:var(--well);border-radius:14px}
+.feature-angles:not([hidden]){display:flex;justify-content:center;margin:0 auto 18px;width:fit-content;padding:4px;background:var(--well);border-radius:14px}
 .feature-angles button{min-height:42px;padding:0 18px;font:600 15px Arial;border:0;border-radius:10px;background:transparent}
-#features button[aria-pressed=true],#features #featureOpen{background:#c9eee9;color:#102624}
-html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen){background:#126660;color:white}
+#features .feature-angles button[aria-pressed=true],#features #featureOpen{background:#c9eee9;color:#102624}
+html[data-geo-theme=light] #features :is(.feature-angles button[aria-pressed=true],#featureOpen){background:#126660;color:white}
 #features :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 #featureKind{color:var(--ink);font-weight:600;font-size:15px}
 #featureName{font-size:clamp(32px,3.8vw,54px);font-weight:600;letter-spacing:-.05em;line-height:1.04;margin:10px 0 15px;text-wrap:balance}
@@ -920,8 +917,6 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
 .feature-profile summary:after{content:'';width:16px;flex:none;height:16px;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat}
 .feature-profile details[open]>summary:after{background-size:100% 2px,0 0}
 .feature-profile details[open]>summary,.feature-profile summary:hover{color:var(--ink)}
-.feature-detail{display:flex;align-items:center;gap:18px;padding:0 0 22px}
-.feature-figure{display:block;flex:none;width:39%;max-height:148px;background:var(--well);color:var(--soft);border-radius:12px}
 .feature-figure .ink{stroke:var(--ink);stroke-width:2.4}
 .feature-figure .spot{stroke:none;fill:var(--ink)}
 .feature-figure text{font:600 16px Arial;fill:var(--fg);text-anchor:middle;stroke:none}
@@ -933,27 +928,65 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
 #featureSpecs p{font-size:14px;margin:10px 0 20px}
 #featureOpen{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 19px;border-radius:12px;font-size:16px;font-weight:600}
 #featureOpen:hover{filter:brightness(1.06)}
-@media(max-width:1120px){
- .feature-detail{display:block}
- .feature-figure{width:100%;margin-bottom:13px}
+
+#features{--panel:#172733;--paper:#eef3f6;--print:#172f40;--accent:#08786e}
+html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
+#features button{color:inherit;-webkit-tap-highlight-color:transparent}
+#featureModel{display:flex;gap:clamp(14px,2vw,32px)}
+#featureModel button{display:flex;align-items:center;gap:6px;border:0;border-bottom:3px solid transparent;background:none;font-family:inherit;font-weight:600;font-size:16px;min-height:84px;padding:0 2px;color:var(--soft)}
+#featureModel button:before{content:'';display:block;width:44px;height:60px;background:var(--mini) center/contain no-repeat}
+#featureModel button:is(:hover,[aria-pressed=true]){color:var(--fg);border-color:var(--ink)}
+.feature-visual{border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,white,#e3ebef);color:var(--print);--soft:#445d69;--well:#d5e0e6;--grid:#24577b13}
+#features .feature-angles button[aria-pressed=true]{background:#192d3e;color:white}
+.feature-stage:before{opacity:.65}
+#featureMetrics>div+div{padding-left:clamp(10px,1.3vw,20px);border-left:1px solid var(--rule)}
+.feature-bar{display:flex;align-items:center;gap:8px;padding:14px 0;border-top:1px solid var(--rule)}
+.feature-bar button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--panel)}
+.feature-bar button:hover{background:var(--well)}
+.feature-bar svg{width:20px;fill:none;stroke:currentColor;stroke-width:2}
+.feature-bar label{position:relative;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;min-height:44px}
+.feature-bar label:after{content:'';width:7px;height:7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#featureTopic{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.feature-bar label:focus-within{outline:2px solid var(--ink)}
+#featureIndex{margin-left:auto;margin-right:6px;font-size:15px;font-variant-numeric:tabular-nums;color:var(--soft)}
+#featureStory{border-radius:18px;background:var(--panel);padding:clamp(18px,2vw,30px);margin-bottom:22px}
+#featureStory h4{margin:0;font-size:clamp(22px,1.9vw,30px);line-height:1.13;text-wrap:balance}
+.feature-figure{display:block;width:100%;height:auto;max-height:174px;margin:17px auto;background:var(--paper);color:#365563;--fg:var(--print);--ink:var(--accent);border-radius:12px}
+#featureSpecs th[colspan]{font-weight:600;color:var(--ink);padding-top:24px}
+@media(min-width:761px) and (max-width:1120px){
+ .feature-head{display:block}
+ #featureModel{justify-content:space-between}
  #featureMetrics{grid-template-columns:1fr 1fr;row-gap:16px}
 }
+@media(max-width:1120px){
+ #featureMetrics>div:nth-child(3){border:0;padding:0}
+}
 @media(max-width:760px){
- #features .cat-wrap{padding-inline:clamp(16px,5vw,32px)}
- .feature-head{display:block;padding-bottom:18px}
- .feature-picker{margin-top:16px}
- .feature-profile{display:flex;flex-direction:column;align-items:stretch;padding-top:20px}
- .feature-copy{order:-1}
- #featureName{margin:7px 0 10px}
- .feature-visual{position:static;margin-top:8px}
- .feature-stage{height:clamp(200px,31svh,310px);max-height:none}
- .feature-angles:not([hidden]){margin-top:2px}
- #featureMetrics{margin:24px 0;column-gap:12px}
- #featureMetrics dd{font-size:27px}
+ #features .cat-wrap{padding-inline:clamp(14px,4vw,28px)}
+ .feature-head{display:block}
+ #featureModel{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px}
+ #featureModel button{flex-direction:column;justify-content:center;gap:0;font-size:clamp(12px,3.55vw,16px);min-height:76px;padding:0 0 7px}
+ #featureModel button:before{height:48px;width:54px}
+ .feature-profile{display:flex;flex-direction:column;align-items:stretch;padding-top:16px}
+ .feature-copy,.feature-content{display:contents}
+ #featureKind,#featureName{order:-2}
+ #featureKind{font-size:14px}
+ #featureName{font-size:clamp(26px,7vw,34px);margin:4px 0 13px}
+ .feature-visual{position:static;border-radius:16px;order:-1}
+ .feature-stage{height:clamp(184px,27svh,290px);max-height:none}
+ .feature-angles:not([hidden]){margin:0 auto 12px}
+ .feature-angles button{min-height:44px}
+ #featureMetrics{order:-1;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+ #featureMetrics dd{font-size:25px}
+ #featureMetrics>div{gap:3px}
+ #featureIntro{margin-bottom:16px}
  .feature-profile summary{padding:16px 0}
  #features #featureOpen{display:flex}
+ .feature-bar{padding:9px 0}
+ #featureStory{padding:16px}
+ .feature-figure{margin:14px 0}
 }
-@media(max-height:500px){.feature-visual{position:static}.feature-stage{max-height:none}}
+@media(max-height:550px){.feature-visual{position:static}.feature-stage{max-height:none}}
 
 #geoTools #progressCopy{padding:0 18px 20px}
 #geoTools:has(#progressCopy:not([hidden])) #toolBody{padding-bottom:0}
@@ -1013,7 +1046,7 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
  <div class="cat-wrap">
   <div class="feature-head">
    <h2 id="featureTitle">Особенности модели</h2>
-   <label class="feature-picker"><select id="featureModel" aria-label="Выбрать модель"></select></label>
+   <div id="featureModel" role="group" aria-label="Выбрать модель"></div>
   </div>
   <article class="feature-profile" aria-labelledby="featureName">
    <div class="feature-visual">
@@ -1032,7 +1065,15 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
    </div>
    <div class="feature-content">
     <dl id="featureMetrics"></dl>
-    <div id="featureList"></div>
+    <section id="featureList" aria-label="Устройство прибора">
+     <div class="feature-bar">
+      <label>Как устроен <select id="featureTopic" aria-label="Выбрать особенность"></select></label>
+      <span id="featureIndex"></span>
+      <button type="button" aria-label="Предыдущая особенность"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" aria-label="Следующая особенность"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+     </div>
+     <div id="featureStory" aria-live="polite"></div>
+    </section>
     <h4>Применение</h4>
     <p id="featureUses"></p>
     <details id="featureSpecs"><summary>Технические характеристики</summary>
@@ -1546,10 +1587,10 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
  const cards={
   m3:{
    name:'Trimble M3 DR 3″',height:347,side:'a',
-   intro:'Тахеометр с классическими закрепительными винтами. Самая высокая угловая точность среди трёх моделей в каталоге.',
+   intro:'Тахеометр с классическими закрепительными винтами. Самая высокая угловая точность среди тахеометров каталога.',
    metrics:[['3″','Точность угла'],['33×','Увеличение'],['3 км','С призмой'],['5 кг','С трегером']],
    features:[
-    ['Что дают 3″ на местности','angle','На расстоянии 100 м углу 3″ соответствует поперечное смещение около 1,5 мм. Это вклад угла в положение точки. Итог зависит также от центрирования и измерения длины.'],
+    ['Что дают 3″ на местности','angle','Угол на схеме показан увеличенным. На расстоянии 100 м углу 3″ соответствует поперечное смещение около 1,5 мм. Это вклад угла в положение точки. Итог зависит также от центрирования и измерения длины.'],
     ['Наведение с закреплением','limit','Сначала наведите трубу примерно и затяните закрепительный винт. Затем совместите перекрестие с целью наводящим винтом. Его ход ограничен ±3,5°.'],
     ['Цилиндрический уровень','bubble','Разверните уровень вдоль двух подъёмных винтов. Вращайте их в противоположные стороны, пока пузырёк не окажется между рисками. Цена деления — 30″ на 2 мм.'],
     ['Инициализация вертикального круга','arc','В M3 стоят инкрементные датчики. После включения наклоните трубу по подсказке прибора, чтобы задать начало отсчёта вертикального угла.'],
@@ -1627,7 +1668,7 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
   const staff=(x,y)=>box(x,y,16,87)+repeat(13,i=>line('M'+(x+2)+' '+(y+6+i*6)+'h'+(i%3?7:12)))
   const result=(()=>{
    switch(key){
-    case 'angle':return line('M32 86H253V42M32 86L253 42',true)+dot(32,86)+line('M119 69Q122 77 120 86M32 98v10m0 -5h221m0 -5v10')+label(141,120,'100 м')+label(145,66,'3″')+label(230,28,'≈ 1,5 мм')
+    case 'angle':return line('M32 86H253V42M32 86L253 42',true)+dot(32,86)+line('M119 69Q122 77 120 86M32 98v10m0 -5h221m0 -5v10')+label(141,120,'100 м')+label(140,50,'3″')+label(230,28,'≈ 1,5 мм')
     case 'limit':case 'screw':return wheel+line('M89 36Q150 3 211 36l-11 1m11 -1l-5 -10M89 36l11 1m-11 -1l5 -10',true)+label(150,112,key==='limit'?'−3,5°          0          +3,5°':'Непрерывный ход')
     case 'bubble':return box(45,34,210,41)+line('M116 34v41m68 -41v41M107 34v41m86 -41v41')+'<ellipse class="ink" cx="150" cy="54" rx="26" ry="15"/>'+line('M49 85h202M79 85v19m142 -19v19M55 108h48m-8 -7l8 7 -8 7m150 -7h-48m8 -7l-8 7 8 7',true)
     case 'arc':return line('M65 70h170M109 117h82M127 86v31m46 -31v31')+'<g transform="rotate(-31 150 70)">'+box(79,54,142,32)+line('M93 54v32m110 -32v32')+'</g>'+dot(150,70)+line('M222 71A72 72 0 0 0 210 30l-1 12m1 -12l11 5',true)
@@ -1653,10 +1694,32 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
 
  const selector=$('#featureModel'),photo=$('#featurePhoto'),list=$('#featureList'),link=$('#featureOpen')
  const models=new Map(items.map(m=>[m.id,m]))
- for(const id of menuOrder)selector.add(new Option(name(models.get(id)),id))
+ const short={m3:'M3',focus:'FOCUS 6+',nikon:'Nivo 5.M+',south:'DL-202'}
+ const topic=$('#featureTopic')
+ let current=menuOrder[0]
+ for(const id of menuOrder){
+  const button=document.createElement('button')
+  button.type='button'
+  button.dataset.model=id
+  button.setAttribute('aria-label',cards[id].name)
+  button.style.setProperty('--mini','url("geo/'+id+'-stage-'+cards[id].side+'.webp")')
+  button.textContent=short[id]
+  button.onclick=()=>{if(current!==id){current=id;showFeatures()}}
+  selector.append(button)
+ }
+ function showTopic(index){
+  const parts=cards[current].features
+  const i=(index+parts.length)%parts.length
+  topic.selectedIndex=i
+  const [title,key,copy]=parts[i]
+  $('#featureIndex').textContent=(i+1)+' / '+parts.length
+  $('#featureStory').innerHTML='<h4>'+title+'</h4>'+diagram(key)+'<p>'+copy+'</p>'
+ }
+ topic.onchange=()=>showTopic(topic.selectedIndex)
+ list.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>showTopic(topic.selectedIndex+(i?1:-1)))
  const visual=$('.feature-visual'),sides=visual.querySelectorAll('button')
  function angle(i){
-  const id=selector.value,c=cards[id]
+  const id=current,c=cards[id]
   const side=i===0?c.side:c.side==='a'?'b':'a'
   sides.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
   photo.alt=c.name+' со стороны '+(i?'окуляра':'объектива')
@@ -1670,7 +1733,7 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
  }
  sides.forEach((b,i)=>b.onclick=()=>angle(i))
  function showFeatures(){
-  const m=models.get(selector.value),c=cards[m.id]
+  const m=models.get(current),c=cards[m.id]
   sides[1].parentNode.hidden=false
   angle(0)
   $('#featureName').textContent=c.name
@@ -1678,16 +1741,22 @@ html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen)
   $('#featureKind').textContent=m.type
   $('#featureSize').textContent=c.height+' мм'
   $('#featureMetrics').innerHTML=c.metrics.map(([v,k])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
-  list.innerHTML=c.features.map(([title,key,copy],i)=>'<details name="featurePart" '+(!i?'open':'')+'><summary>'+title+'</summary><div class="feature-detail">'+diagram(key)+'<p>'+copy+'</p></div></details>').join('')
+  for(const b of selector.children)b.setAttribute('aria-pressed',String(b.dataset.model===current))
+  topic.replaceChildren(...c.features.map(([title],i)=>new Option(title,i)))
+  showTopic(0)
   $('#featureUses').textContent=c.uses
   const spec=$('#featureSpecs')
   spec.open=false
   const rows=[...c.metrics.filter((_,i)=>m.id==='south'?i===1||i===3:i<3||m.id==='m3').map(([v,k])=>[k==='С трегером'?'Масса с трегером':k,v]),...c.specs,['Рабочая температура','От −20 до +50 °C']]
-  spec.querySelector('tbody').innerHTML=rows.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+v+'</td></tr>').join('')
+  const groups=['Оптика и измерения','Устройство и условия работы','Питание и данные']
+  spec.querySelector('tbody').innerHTML=groups.map((title,i)=>{
+   const cells=rows.filter(([k])=>i===(/Связь|Память|Аккумулятор|Передача|Время работы/.test(k)?2:/Защита|Габариты|Масса|уровень|компенса|Компенсатор|Трегер|Экран|температура|центрир/.test(k)?1:0))
+   return '<tr><th colspan="2">'+title+'</th></tr>'+cells.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+v+'</td></tr>').join('')
+  }).join('')
   spec.querySelector('p').textContent=(m.id==='south'?'':stationNote+' ')+'Источник — руководство пользователя '+c.ref+'.'
   link.href=m.link;link.setAttribute('aria-label','Открыть тренажёр '+name(m))
  }
- selector.onchange=showFeatures
+
  showFeatures()
 
  if(location.hash==='#compare')$('#features').scrollIntoView({behavior:'instant'})
