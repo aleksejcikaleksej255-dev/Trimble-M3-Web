@@ -639,6 +639,14 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
   return {...d,...extra}
  }
  // Practice setup is independent of the instrument firmware.
+ // Register before the instrument handlers. Only the top dialog consumes Back.
+ addEventListener('popstate',event=>{
+  const modal=document.querySelector('#gpSetup[open],#gpLimit[open]')
+  if(!modal)return
+  event.stopImmediatePropagation()
+  if(modal.geoOwner)history.pushState(modal.geoOwner,'')
+  modal.querySelector('button').click()
+ },true)
  P.prepare=(begin,cancel)=>{
   if(!s.setup&&s.bias==='0')return begin()
   const modal=document.createElement('dialog');modal.id='gpSetup'
@@ -664,6 +672,7 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
   function close(){modal.close();modal.remove()}
   go.onclick=()=>{close();begin()};back.onclick=()=>{close();cancel?.()}
   modal.oncancel=e=>{e.preventDefault();back.click()}
+  modal.geoOwner=history.state
   document.body.append(modal);redraw();modal.showModal()
  }
 
@@ -1097,6 +1106,7 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
   background.forEach(el=>{el.inert=false});background.clear()
  }
  function open(){
+  listReturn=null
   GeoPrefs.end()
   document.documentElement.classList.add('gl-active')
   hub.hidden=false;progress()
@@ -1131,7 +1141,29 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
  }
  // Apply a common layout to the native lists. The original handlers remain
 // responsible for each device's lessons, history, grading and panel state.
+let listReturn=null
+const trackedLists=new WeakSet()
 function catalog(node,kind,header,rows,labels){
+ node.dataset.bookKind=kind
+ if(!trackedLists.has(node)){
+  trackedLists.add(node)
+  node.addEventListener('click',event=>{
+   const row=event.target.closest('.gl-choice')
+   if(!row||!node.classList.contains('gl-book'))return
+   const filter=node.querySelector('.filters96 [aria-pressed=true]')
+   listReturn={kind:node.dataset.bookKind,filter:filter?.textContent,
+    index:Array.from(node.querySelectorAll('.gl-choice')).indexOf(row)}
+  },true)
+ }
+ if(listReturn?.kind===kind){
+  const saved=listReturn;listReturn=null
+  queueMicrotask(()=>{
+   if(!node.classList.contains('gl-book'))return
+   if(saved.filter)Array.from(node.querySelectorAll('.filters96 button')).find(b=>b.textContent===saved.filter)?.click()
+   const row=node.querySelectorAll('.gl-choice')[saved.index]
+   if(row&&!row.hidden){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
+  })
+ }
  const tasks=kind==='tasks'
  node.style.setProperty('--gl-tone',getComputedStyle(hub).getPropertyValue('--gl-fill'))
  node.classList.add('gl-book')
@@ -12913,6 +12945,14 @@ function list(n){
  }
  revealCourse()
 }
+window.backCourseM3=()=>{
+ if(section<0||index<0||!course.childElementCount)return false
+ if(course.querySelector('.hand18')?.backToDemo){course.querySelector('.hand18').backToDemo();return true}
+ if(started){GeoPrefs.end();started=false;solo=GeoPrefs.exam;guide();revealCourse();return true}
+ const row=index
+ list(section);course.querySelectorAll('.lesson')[row]?.focus()
+ return true
+}
 window.showCourse=list;nav[2].onclick=()=>catalogProxy37();function catalogProxy37(){window.openCatalog37()}
 function guide(){mode98();$('backGuide')?.remove();right.classList.remove('tools');
  course.classList.remove("gl-book");course.replaceChildren();let [name,id,desc,steps,task]=catalog[section][index];
@@ -13541,6 +13581,7 @@ function leave(){
 }
 tabs.forEach((b,j)=>b.onclick=()=>{leave();choose(j)})
 exit.onclick=()=>tabs[0].click()
+box.backToDemo=()=>exit.click()
 if(stationCheck)stationCheck.bind({move,press,init,paint,live,manual,check,reset,exit})
 
 }
@@ -15646,7 +15687,7 @@ menu37.id='lessons37'
 document.body.append(menu37)
 menu37.innerHTML='<header><strong>Задачи на полигоне</strong><button aria-label="Главное меню">Меню</button></header><section></section><footer><button>Поверки</button><button>Прибор</button></footer>'
 menu37.querySelector('header button').onclick=home39
-menu37.addEventListener('cancel',e=>{if(window.geoHub){e.preventDefault();home39()}})
+menu37.addEventListener('cancel',e=>{if(window.geoHub){e.preventDefault();menu37.close();if(root.hidden)home39()}})
 menu37.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>{menu37.close();close();window.showCourse(i?-1:0)})
 function choose37(i,{variant=codeM3(),exam=false}={}){
  if(!window.drawRange21)return noRangeM3()
@@ -15698,7 +15739,7 @@ function tour37(explicit=false){
  if(native41)M3Export.wide(true)
  if(full41)root.requestFullscreen().then(()=>{if(!overlay.isConnected&&document.fullscreenElement===root)document.exitFullscreen()}).catch(()=>{})
  const back41=window.m3AndroidBack
- window.m3AndroidBack=()=>{stop();return back41()}
+ window.m3AndroidBack=()=>{stop();go(3);return true}
  let durations=[title+' '+why,'Куда наводить трубу '+steps,'У прибора '+meaning].map(t=>0.6375*Math.max(9000,3000+t.length*115))
  let start=0,phase=-1,elapsed=0,paused=false
  let pause=document.createElement('button');pause.id='pause43';pause.textContent='Ⅱ Пауза';overlay.append(pause)
@@ -15718,7 +15759,7 @@ function tour37(explicit=false){
  overlay.remove();host.classList.remove('drone37','showPath38');document.removeEventListener('keydown',key37)
  if(!root.hidden&&tab===3){started35=true;go(5);hint26();redraw();requestAnimationFrame(()=>root.scrollIntoView({block:'start'}))}
  }
- function key37(e){if(e.key==='Escape'){e.preventDefault();stop()}}
+ function key37(e){if(e.key==='Escape'){e.preventDefault();window.m3AndroidBack()}}
  document.addEventListener('keydown',key37)
  overlay.querySelector('button').onclick=stop
  function tick(now){
@@ -16360,8 +16401,24 @@ window.m3AndroidBack=()=>{
  if(document.getElementById('settings99')?.open){document.getElementById('settings99').close();return true}
  if(document.getElementById('m3Keys')?.open){document.getElementById('m3Keys').close();return true}
  if(hub39.open||window.geoHub?.visible)return false
- document.querySelectorAll('dialog[open]').forEach(d=>d.close())
- if(!root.hidden)close()
+ const layer=Array.from(document.querySelectorAll('dialog[open]')).at(-1)
+ if(layer){
+  if(layer===menu37){
+   menu37.close()
+   if(root.hidden)home39()
+  }else if(layer.id!=='gpLimit')layer.close()
+  return true
+ }
+ if(!root.hidden){
+  if(root.classList.contains('options32')){menu32(false);return true}
+  if(free39&&tab!==3){go(3);return true}
+  if(backup40){picker40(false);return true}
+  if(!free39){
+   if(tab!==3){prep35=false;go(3);return true}
+   GeoPrefs.end();close();catalog37();return true
+  }
+  close()
+ }else if(window.backCourseM3?.()||window.backDeviceM3?.())return true
  home39()
  return true
 }
@@ -16373,7 +16430,7 @@ if(!window.M3Export){
    if($('m3Keys')?.open)$('m3Keys').close()
    return
   }
-  if(window.m3AndroidBack()&&!window.geoHub?.visible)guard98()
+  if(window.m3AndroidBack()&&!window.geoHub?.visible&&!history.state?.m3menu98)guard98()
  })
 }
 
@@ -17180,6 +17237,10 @@ body main.compact.deviceOnly99:not(.rangeOpen){
    const settings=control('Настройки графики',()=>byId('hd61').click())
    settings.className='wide93'
    byId('mech93').append(settings)
+ }
+ window.backDeviceM3=()=>{
+   if(!main.classList.contains('deviceOnly99')||(!panel()&&main.dataset.view==='overview'))return false
+   overview();return true
  }
  byId('m3Home').onclick=()=>window.home39()
  partsTab.onclick=()=>{

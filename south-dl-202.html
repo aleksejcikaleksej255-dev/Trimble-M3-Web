@@ -639,6 +639,14 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
   return {...d,...extra}
  }
  // Practice setup is independent of the instrument firmware.
+ // Register before the instrument handlers. Only the top dialog consumes Back.
+ addEventListener('popstate',event=>{
+  const modal=document.querySelector('#gpSetup[open],#gpLimit[open]')
+  if(!modal)return
+  event.stopImmediatePropagation()
+  if(modal.geoOwner)history.pushState(modal.geoOwner,'')
+  modal.querySelector('button').click()
+ },true)
  P.prepare=(begin,cancel)=>{
   if(!s.setup&&s.bias==='0')return begin()
   const modal=document.createElement('dialog');modal.id='gpSetup'
@@ -664,6 +672,7 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
   function close(){modal.close();modal.remove()}
   go.onclick=()=>{close();begin()};back.onclick=()=>{close();cancel?.()}
   modal.oncancel=e=>{e.preventDefault();back.click()}
+  modal.geoOwner=history.state
   document.body.append(modal);redraw();modal.showModal()
  }
 
@@ -1232,6 +1241,7 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
   background.forEach(el=>{el.inert=false});background.clear()
  }
  function open(){
+  listReturn=null
   GeoPrefs.end()
   document.documentElement.classList.add('gl-active')
   hub.hidden=false;progress()
@@ -1266,7 +1276,29 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
  }
  // Apply a common layout to the native lists. The original handlers remain
 // responsible for each device's lessons, history, grading and panel state.
+let listReturn=null
+const trackedLists=new WeakSet()
 function catalog(node,kind,header,rows,labels){
+ node.dataset.bookKind=kind
+ if(!trackedLists.has(node)){
+  trackedLists.add(node)
+  node.addEventListener('click',event=>{
+   const row=event.target.closest('.gl-choice')
+   if(!row||!node.classList.contains('gl-book'))return
+   const filter=node.querySelector('.filters96 [aria-pressed=true]')
+   listReturn={kind:node.dataset.bookKind,filter:filter?.textContent,
+    index:Array.from(node.querySelectorAll('.gl-choice')).indexOf(row)}
+  },true)
+ }
+ if(listReturn?.kind===kind){
+  const saved=listReturn;listReturn=null
+  queueMicrotask(()=>{
+   if(!node.classList.contains('gl-book'))return
+   if(saved.filter)Array.from(node.querySelectorAll('.filters96 button')).find(b=>b.textContent===saved.filter)?.click()
+   const row=node.querySelectorAll('.gl-choice')[saved.index]
+   if(row&&!row.hidden){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
+  })
+ }
  const tasks=kind==='tasks'
  node.style.setProperty('--gl-tone',getComputedStyle(hub).getPropertyValue('--gl-fill'))
  node.classList.add('gl-book')
@@ -3501,6 +3533,7 @@ function createSite(site){
   }
   function btn(label,action,parent=body,cls=''){const b=el('button',label,parent,cls);b.onclick=action;return b}
   function page(title){
+   delete book.dataset.detail
    book.classList.remove('gl-book');book.querySelector('.filters96')?.remove()
    book.querySelector('.courseTop').classList.remove('gl-head')
    book.querySelector('.courseTop strong').textContent='SOUTH DL-202'
@@ -3846,17 +3879,18 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   function launch(i,code=0,exam=false){
    GeoPrefs.prepare(()=>{
     exam=exam||GeoPrefs.exam
-    book.close();open(true);GeoPrefs.start();$('Task').value=i;reset(code,false,exam);panel.scrollTop=0;if(!exam)runFly(true)
+    returningToTasks=false;book.close();open(true);GeoPrefs.start();$('Task').value=i;reset(code,false,exam);panel.scrollTop=0;if(!exam)runFly(true)
    })
   }
   function details(i,code=i===7||!GeoPrefs.random?0:GeoPrefs.variant()){
-   if(i===mode&&enabled&&independent&&!passed)reveal()
+   if(i===mode&&enabled&&independent&&!passed&&!returningToTasks)reveal()
    const [title,type,why,...steps]=course[i]
    page(title);if(i===1)introDiagram();if(i)el('p','Вариант '+code);el('p',brief[i]);el('h3',sites[i][0]+' · '+type);el('p',why)
    const list=el('ol','');list.hidden=GeoPrefs.lock;steps.forEach(x=>el('li',stepText(x),list))
    el('p','На полигоне перетаскивайте обзор для поворота, а изображение в окуляре — для тонкой наводки. Исходные значения даны в метрах. Единица ввода на приборе — '+db.unit+'.')
+   book.dataset.detail=String(i)
    const canResume=i===mode&&enabled&&code===variant
-   if(canResume)btn('Продолжить',()=>{book.close();open(true)},body,'start')
+   if(canResume)btn('Продолжить',()=>{returningToTasks=false;book.close();open(true)},body,'start')
    if(!GeoPrefs.exam)btn(canResume?'Начать заново':'Перейти на полигон',()=>launch(i,code),body,'start')
    if(i)btn('Зачёт без подсказок',()=>launch(i,code,true),body,'muted')
    if(i!==7&&!GeoPrefs.lock)btn('Другой вариант',()=>launch(i,100000+Math.floor(Math.random()*900000)),body,'muted')
@@ -3998,7 +4032,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   $('TopTask').onclick=()=>details(mode,variant)
   $('Pick').onclick=()=>{open(true);library()}
 
-  return {get exam(){return enabled&&independent},inspectFailure,launch,library,get completed(){return course.slice(1).filter((_,i)=>marks[i+1]).length},stopFly,get flying(){return !!flight},capture,recordScan,checkStake,checkLevel,adjusted,enter,startExercise,get opticalLocked(){return mode===11&&!optical},update,check,setTarget,get on(){return enabled},get mode(){return mode},get bs(){return mobilePoint||targets[0]},
+  return {get exam(){return enabled&&independent},inspectFailure,launch,library,brief:()=>details(mode,variant),get completed(){return course.slice(1).filter((_,i)=>marks[i+1]).length},stopFly,get flying(){return !!flight},capture,recordScan,checkStake,checkLevel,adjusted,enter,startExercise,get opticalLocked(){return mode===11&&!optical},update,check,setTarget,get on(){return enabled},get mode(){return mode},get bs(){return mobilePoint||targets[0]},
    next(t){if(enabled&&mode===5){transfer=targets.find(a=>a.name===t);$('Shift').hidden=false}},
    relocate(){if(enabled&&mode===7){$('Shift').hidden=false;$('Goal').textContent='Нажмите «Сменить станцию», затем ENT.'}},
    get shifted(){return shifted},get transfer(){return transfer},get correction(){return exerciseCorr},setCorrection(v){exerciseCorr=v}}
@@ -4483,21 +4517,45 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   panel.showModal();panel.scrollTop=0
   if(lastMode!==range){clearTimeout(timer);repeat=false;lastMode=range;field.enter(range)}
   paint();$('Return').textContent=window.geoHub&&dlFromHub?'← Меню':'← К прибору';$('Return').blur()
-  try{if(history.state?.dlProof||history.state?.dlTasks)history.replaceState({dlPanel:true},'');else history.pushState({dlPanel:true},'')}catch{}
+  try{if(history.state?.dlTasks)history.replaceState({dlPanel:true},'');else history.pushState({dlPanel:true},'')}catch{}
  }
  function close(){setZoom(false);if(panel.open){panel.close();if(history.state?.dlPanel)history.back()}}
- window.addEventListener('popstate',()=>{
+ let returningToTasks=false
+ function backPanel(){
+  const book=$('Course')
+  if(book.open){
+   if(returningToTasks&&book.dataset.detail!==undefined){field.library();return true}
+   if(!returningToTasks&&book.dataset.detail!==undefined&&Number(book.dataset.detail)!==field.mode){field.library();return true}
+   if(!returningToTasks){book.close();return true}
+   book.close();returningToTasks=false;return false
+  }
+  returningToTasks=false
+  if(!bigLcd.hidden){setZoom(false);return true}
+  if(panel.classList.contains('dlLargeKeys')){$('Keys').click();return true}
+  if(field.flying)field.stopFly()
+  if(field.on&&field.mode>0&&dlFromHub&&!$('Proof').open){
+   returningToTasks=true;field.brief();return true
+  }
+  return false
+ }
+ window.addEventListener('popstate',e=>{
   if(!panel.open)return
-  if($('Course').open||!bigLcd.hidden||field.flying){
-   if($('Course').open)$('Course').close()
-   else if(!bigLcd.hidden)setZoom(false)
-   else field.stopFly()
-   if(!history.state?.dlPanel)try{history.pushState({dlPanel:true},'')}catch{}
-  }else panel.close()
+  if(backPanel()){
+   e.stopImmediatePropagation()
+   if(!history.state?.dlPanel)history.pushState({dlPanel:true},'')
+  }else{
+   if($('Proof').open)e.stopImmediatePropagation()
+   panel.close()
+  }
  })
- panel.onclose=()=>{if(panel.open)return;$('Course').close();setZoom(false);field.stopFly();if(field.on&&repeat){clearTimeout(timer);repeat=false;main()}redraw()}
- panel.oncancel=e=>{e.preventDefault();if(!bigLcd.hidden)setZoom(false);else if(field.flying)field.stopFly();else key('ESC')}
- $('Return').onclick=close
+ panel.onclose=()=>{if(panel.open)return;returningToTasks=false;$('Course').close();setZoom(false);field.stopFly();if(field.on&&repeat){clearTimeout(timer);repeat=false;main()}redraw()}
+ panel.oncancel=e=>{e.preventDefault();if(!backPanel())close()}
+ $('Return').onclick=()=>{
+  if($('Proof').open&&dlFromHub){
+   panel.close();$('Proof').close();GeoPrefs.end();history.go(-2);return
+  }
+  close()
+ }
  const fire=$('Fire');let held=false,hold
  // The pointer handler already measures. Suppress the synthetic click after the panel reflows.
  fire.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false})
@@ -5514,12 +5572,17 @@ if(GeoPrefs.q===3&&!hd)document.getElementById('quality').click()
   dlg.scrollTop=0
  }
  entry.onclick=()=>{if(batteryMoving)return;list();dlg.showModal();try{history.pushState({dlProof:true},'')}catch{}}
- window.addEventListener('popstate',()=>{
+ function backCheck(){
+  if(mode!==0&&!GeoPrefs.lock&&!GeoPrefs.exam){GeoPrefs.end();select(0);dlg.scrollTop=0}
+  else list()
+ }
+ window.addEventListener('popstate',e=>{
   if(!dlg.open)return
   if(lesson<0){exit(true);return}
-  list();try{history.pushState({dlProof:true},'')}catch{}
+  e.stopImmediatePropagation()
+  backCheck();try{history.pushState({dlProof:true},'')}catch{}
  })
- dlg.oncancel=e=>{e.preventDefault();lesson<0?exit():list()}
+ dlg.oncancel=e=>{e.preventDefault();lesson<0?exit():backCheck()}
  dlg.addEventListener('close',restore)
  function comparison(axis){
   const figure=document.createElement('figure')
@@ -5568,7 +5631,7 @@ if(GeoPrefs.q===3&&!hd)document.getElementById('quality').click()
     q('.strip').textContent='Практика · створ 48 м'
     q('.caption').textContent=solo?'Выполните поверку в программе Adjust.':'Включите прибор. Измерьте a, затем b. После переноса повторите в том же порядке. Каждый отсчёт подтверждайте ENT.'
     q('.play').innerHTML='<button class="next">На полигон →</button>'
-    q('.next').onclick=()=>{exit(true);dl.checkAxis()}
+    q('.next').onclick=()=>dl.checkAxis()
     q('small').textContent='Создаётся новое упражнение Adjust на полигоне.'
    }else{pose([1.2,-1.2,0],0,err);practice()}
    return
@@ -5741,7 +5804,12 @@ capMesh.visible=pack.visible=cavity.visible=true;bootButtons.forEach(b=>b.disabl
   }
  }
  dismiss.onclick=dismissCourse
- book.oncancel=e=>{e.preventDefault();dismissCourse()}
+ book.oncancel=e=>{
+  e.preventDefault()
+  if(panel.open){history.back();return}
+  if(!book.querySelector('.dlList'))dl.library()
+  else dismissCourse()
+ }
  book.addEventListener('close',()=>{if(!book.open)dismiss.textContent='Закрыть'})
  window.addEventListener('popstate',()=>{
   if(document.getElementById('dlQuality')?.open){document.getElementById('dlQuality').close();return}

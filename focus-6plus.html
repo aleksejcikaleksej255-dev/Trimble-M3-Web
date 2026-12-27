@@ -639,6 +639,14 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
   return {...d,...extra}
  }
  // Practice setup is independent of the instrument firmware.
+ // Register before the instrument handlers. Only the top dialog consumes Back.
+ addEventListener('popstate',event=>{
+  const modal=document.querySelector('#gpSetup[open],#gpLimit[open]')
+  if(!modal)return
+  event.stopImmediatePropagation()
+  if(modal.geoOwner)history.pushState(modal.geoOwner,'')
+  modal.querySelector('button').click()
+ },true)
  P.prepare=(begin,cancel)=>{
   if(!s.setup&&s.bias==='0')return begin()
   const modal=document.createElement('dialog');modal.id='gpSetup'
@@ -664,6 +672,7 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
   function close(){modal.close();modal.remove()}
   go.onclick=()=>{close();begin()};back.onclick=()=>{close();cancel?.()}
   modal.oncancel=e=>{e.preventDefault();back.click()}
+  modal.geoOwner=history.state
   document.body.append(modal);redraw();modal.showModal()
  }
 
@@ -1103,6 +1112,7 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
   background.forEach(el=>{el.inert=false});background.clear()
  }
  function open(){
+  listReturn=null
   GeoPrefs.end()
   document.documentElement.classList.add('gl-active')
   hub.hidden=false;progress()
@@ -1137,7 +1147,29 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
  }
  // Apply a common layout to the native lists. The original handlers remain
 // responsible for each device's lessons, history, grading and panel state.
+let listReturn=null
+const trackedLists=new WeakSet()
 function catalog(node,kind,header,rows,labels){
+ node.dataset.bookKind=kind
+ if(!trackedLists.has(node)){
+  trackedLists.add(node)
+  node.addEventListener('click',event=>{
+   const row=event.target.closest('.gl-choice')
+   if(!row||!node.classList.contains('gl-book'))return
+   const filter=node.querySelector('.filters96 [aria-pressed=true]')
+   listReturn={kind:node.dataset.bookKind,filter:filter?.textContent,
+    index:Array.from(node.querySelectorAll('.gl-choice')).indexOf(row)}
+  },true)
+ }
+ if(listReturn?.kind===kind){
+  const saved=listReturn;listReturn=null
+  queueMicrotask(()=>{
+   if(!node.classList.contains('gl-book'))return
+   if(saved.filter)Array.from(node.querySelectorAll('.filters96 button')).find(b=>b.textContent===saved.filter)?.click()
+   const row=node.querySelectorAll('.gl-choice')[saved.index]
+   if(row&&!row.hidden){row.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
+  })
+ }
  const tasks=kind==='tasks'
  node.style.setProperty('--gl-tone',getComputedStyle(hub).getPropertyValue('--gl-fill'))
  node.classList.add('gl-book')
@@ -5506,6 +5538,7 @@ function leave(){
 }
 tabs.forEach((b,j)=>b.onclick=()=>{leave();choose(j)})
 exit.onclick=()=>tabs[0].click()
+box.backToDemo=()=>exit.click()
 if(stationCheck)stationCheck.bind({move,press,init,paint,live,manual,check,reset,exit})
 
 }
@@ -6303,6 +6336,7 @@ function makeProofScene(code){
  }
  function page(title,body,back,label='Меню'){
   catalog.classList.remove("gl-book","gl-options")
+  delete catalog.dataset.returnBrief
   delete catalog.dataset.lesson
   catalog.innerHTML='<header><b id="nfHeading">'+title+'</b><button>'+label+'</button></header>'+body
   catalog.querySelector('header button').onclick=back
@@ -6380,7 +6414,7 @@ function makeProofScene(code){
   catalog.dataset.lesson=n
   if(review){
    if(course.exam&&!course.help)id('Route').remove()
-   id('Begin').onclick=()=>{catalog.close();if(dlg.open)board.focus({preventScroll:true})}
+   id('Begin').onclick=()=>{delete catalog.dataset.returnBrief;catalog.close();if(dlg.open)board.focus({preventScroll:true})}
    return
   }
   if(GeoPrefs.lock)id('Route')?.remove()
@@ -6529,7 +6563,25 @@ function makeProofScene(code){
   const tolerance=Math.atan(([5,8,9,13].includes(course.n)?.017:.135)/t.d)/deg
   return {...t,dx,dy,hit:Math.abs(dx)<tolerance&&Math.abs(dy)<tolerance}
  }
+ function backPanel(){
+  if(!id('Pop').hidden)return toggle(false)
+  if(dlg.classList.contains('zoom'))return id('Zoom').click()
+  if(course?.n>=0){
+   if(dlg.classList.contains('flying'))id('Skip').click()
+   detail(course.n,true)
+   catalog.dataset.returnBrief='1'
+   catalog.querySelector('header button').textContent='К задачам'
+   catalog.querySelector('header button').onclick=backCatalog
+   return
+  }
+  close()
+ }
  function backCatalog(){
+  if(catalog.querySelector('#nfRoute[open]')){id('Route').open=false;return}
+  if(catalog.dataset.returnBrief){
+   delete catalog.dataset.returnBrief
+   catalog.close();leaveCourse();return
+  }
   if(backProofLayer())return
   if(course){catalog.close();if(dlg.open)board.focus({preventScroll:true});return}
   // A task brief goes back to its list. Preparation and graphics go home.
@@ -6563,9 +6615,7 @@ function makeProofScene(code){
   window.addEventListener('popstate',()=>{
    if(catalog.open)backCatalog()
    else if(id('Guide').open){id('Guide').close();board.focus({preventScroll:true})}
-   else if(dlg.open&&!id('Pop').hidden)toggle(false)
-   else if(dlg.open&&dlg.classList.contains('flying'))id('Skip').click()
-   else if(dlg.open)close()
+   else if(dlg.open)backPanel()
    else if(!window.geoHub.visible)menuHome()
    if(!window.geoHub.visible||catalog.open)guard()
   })
@@ -8295,7 +8345,7 @@ function makeProofScene(code){
   id('Pop').onclick=()=>toggle(false)
   id('Help').onclick=contextualHelp
   id('Done').onclick=()=>id('Guide').close()
-  dlg.oncancel=e=>{e.preventDefault();if(!id('Pop').hidden)toggle(false);else close()}
+  dlg.oncancel=e=>{e.preventDefault();backPanel()}
   board.classList.toggle('spectra',!nikon)
   for(const left of [1.65,95.05]){
    const bolt=document.createElement('span');bolt.className='nfBolt';bolt.style.left=left+'%';id('Case').append(bolt)
