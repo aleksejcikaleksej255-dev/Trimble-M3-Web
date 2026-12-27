@@ -3,7 +3,26 @@ const base=new URL(self.registration.scope)
 const prefix='geolab-pack:'+base.pathname+':'
 const marker=new URL('.geo-ready',base).href
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
+// Replace the obsolete catalog only in previously installed offline packages.
+async function updateCatalog(){
+ const page=new URL('index.html',base).href
+ let fresh
+ for(const name of await caches.keys()){
+  if(!name.startsWith(prefix)||!await caches.match(marker,{cacheName:name}))continue
+  const saved=await caches.match(page,{cacheName:name})
+  if(!saved||!(await saved.text()).includes('cat-overview'))continue
+  if(!fresh){
+   fresh=await fetch(page,{cache:'no-cache',redirect:'error'})
+   if(fresh.status!==200)return
+   const html=await fresh.clone().text()
+   if(!html.includes('<title>GeoLab')||!html.includes('cat-card-launch')||html.includes('cat-overview'))return
+  }
+  if(await caches.has(name))await (await caches.open(name)).put(page,fresh.clone())
+ }
+}
+self.addEventListener('activate',event=>event.waitUntil(Promise.all([
+ self.clients.claim(),updateCatalog().catch(()=>{})
+])))
 
 async function fallback(url,navigation){
  // The query identifies the lesson or the variant. The HTML for each
@@ -27,7 +46,8 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   let response
   try{
-   response=await fetch(request)
+   const catalog=request.mode==='navigate'&&(!file||file==='index.html')
+   response=catalog?await fetch(request,{cache:'no-cache'}):await fetch(request)
    if(response.status<500)return response
   }catch{}
   const saved=await fallback(url,request.mode==='navigate')
