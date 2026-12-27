@@ -3,7 +3,7 @@
 ;(()=>{
  const root=new URL('./',location.href)
  const prefix='geolab-pack:'+root.pathname+':'
- const sizes={m3:21.8,south:16.7,focus:10.8,nikon:10.8}
+ const sizes={m3:22.1,south:17.0,focus:11.1,nikon:11.1}
  const mb=n=>(n/1e6).toFixed(1).replace('.',',')+' МБ'
  const pending=new Map()
  const absolute=file=>new URL(file,root).href
@@ -19,7 +19,8 @@
   const page=item.link.split('?')[0]
   const files=['index.html','app.webmanifest','offline.js','geo-qr.js','geo/m3.webp',
    ...[0,1,2,3].map(n=>'geo/studio/'+n+'.webp'),
-   ...Object.keys(sizes).map(id=>'geo/'+id+'-stage-a.webp'),page]
+   ...Object.keys(sizes).map(id=>'geo/'+id+'-stage-a.webp'),
+   ...Object.keys(sizes).map(id=>'geo/'+id+'-stage-b.webp'),page]
   if(item.id==='focus'||item.id==='nikon')files.push(page.replace('.html','.webp'))
   const cache=await caches.open(name)
   let bytes=0
@@ -115,4 +116,3 @@
   }
  }
 })()
-

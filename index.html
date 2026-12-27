@@ -884,29 +884,77 @@ footer svg{width:25px;height:25px}
 #hero .belt-hit{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
 #belt{cursor:grab}
 #belt:active{cursor:grabbing}
-#features{background:#101b25;color:#f7fbff;padding:clamp(34px,5vw,76px) 0}
-#features .cat-wrap{max-width:1220px}
-.feature-head,.feature-profile{display:flex;align-items:center;justify-content:space-between;gap:24px}
-#featureTitle{font-size:clamp(28px,4vw,54px);text-wrap:balance}
+#features{--fg:#f5fafc;--soft:#bed0da;--ink:#87ded1;--rule:#ffffff24;--well:#192e3d;--grid:#afdeda0c;background:#101b25;color:var(--fg);padding:clamp(34px,5vw,76px) 0}
+html[data-geo-theme=light] #features{--fg:#152f40;--soft:#3b5969;--ink:#056b65;--rule:#0c435329;--well:#e1edef;--grid:#0f565810}
+#features .cat-wrap{max-width:1390px}
+.feature-head{display:flex;align-items:center;justify-content:space-between;gap:22px;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+#featureTitle{font-size:clamp(25px,3vw,42px)}
 .feature-picker{display:block;position:relative;max-width:100%}
-.feature-picker:after{content:'';position:absolute;right:20px;top:38%;width:8px;height:8px;transform:rotate(45deg);border:solid #abe5df;border-width:0 2px 2px 0;pointer-events:none}
-#featureModel{appearance:none;width:100%;min-height:50px;cursor:pointer;color:inherit;background:#1a303f;border:1px solid #587482;border-radius:12px;font:600 clamp(17px,1.55vw,21px)/1.2 Arial,sans-serif;letter-spacing:-.02em;padding:8px 52px 8px 17px}
-.feature-profile{margin-top:clamp(22px,3vw,42px);border-top:1px solid #ffffff30;padding-top:clamp(22px,3vw,42px);gap:5%}
-#featurePhoto{width:39%;height:clamp(300px,36vw,460px);object-fit:contain}
-.feature-profile>div{flex:1;min-width:0}
-#featureList{margin:0}
-#featureList dt{color:#bcebe6;font-size:clamp(18px,1.65vw,23px);font-weight:600;letter-spacing:-.025em;line-height:1.2}
-#featureList dd{margin:7px 0 22px;color:#e0e9ef;font-size:clamp(15px,1.25vw,18px);line-height:1.47;text-wrap:pretty}
-#featureOpen{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 18px;background:#d2edea;color:#102624;border-radius:12px;font-size:16px}
-#featureOpen:hover{background:#fff}
-@media(max-width:740px){
- .feature-head,.feature-profile{display:block}
- #features .cat-wrap{padding-inline:clamp(16px,5vw,32px)}
- .feature-picker{margin-top:18px}
- .feature-profile{margin:0;padding:0;border:none}
- #featurePhoto{display:block;width:100%;height:clamp(168px,26svh,255px);margin:18px auto 24px}
- #featureOpen{display:flex}
+.feature-picker:after{content:'';position:absolute;right:20px;top:37%;width:8px;height:8px;transform:rotate(45deg);border:solid var(--ink);border-width:0 2px 2px 0;pointer-events:none}
+#featureModel{appearance:none;width:100%;min-height:48px;cursor:pointer;color:var(--fg);background:var(--well);border:1px solid var(--rule);border-radius:11px;line-height:1.2;font-family:inherit;font-weight:600;font-size:17px;padding:8px 48px 8px 16px}
+.feature-profile{display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:6%;align-items:start;padding-top:clamp(30px,4vw,62px)}
+.feature-visual{position:sticky;top:110px;grid-row:1/3;min-width:0}
+.feature-stage{height:clamp(300px,37vw,535px);max-height:calc(100svh - 206px);position:relative;isolation:isolate;display:grid;place-items:center}
+.feature-stage:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#87c9de28,transparent 71%),linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;mask-image:radial-gradient(ellipse,#000 38%,transparent 80%)}
+.feature-stage:after{content:'';position:absolute;bottom:6%;width:76%;height:9%;z-index:-1;background:radial-gradient(ellipse,#0005,transparent 67%)}
+#featurePhoto{position:absolute;width:84%;height:100%;object-fit:contain;inset:0 8%}
+#featureSize{position:absolute;left:2%;top:12%;bottom:12%;display:flex;align-items:center;gap:10px;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+#featureSize:before,#featureSize:after{content:'';width:11px;flex:1;background:linear-gradient(var(--soft),var(--soft)) center/1px 100% no-repeat;border-top:1px solid var(--soft);opacity:.55}
+#featureSize:after{transform:rotate(180deg)}
+.feature-angles:not([hidden]){display:flex;justify-content:center;margin:10px auto 0;width:fit-content;padding:4px;background:var(--well);border-radius:14px}
+.feature-angles button{min-height:42px;padding:0 18px;font:600 15px Arial;border:0;border-radius:10px;background:transparent}
+#features button[aria-pressed=true],#features #featureOpen{background:#c9eee9;color:#102624}
+html[data-geo-theme=light] #features :is(button[aria-pressed=true],#featureOpen){background:#126660;color:white}
+#features :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#featureKind{color:var(--ink);font-weight:600;font-size:15px}
+#featureName{font-size:clamp(32px,3.8vw,54px);font-weight:600;letter-spacing:-.05em;line-height:1.04;margin:10px 0 15px;text-wrap:balance}
+.feature-profile p{margin:0;color:var(--soft);font-size:calc(16px * var(--gp-text,1));line-height:1.5;text-wrap:pretty}
+#featureMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 30px}
+#featureMetrics>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px}
+#featureMetrics dd{font-weight:600;font-size:clamp(21px,2.1vw,34px);line-height:1.1;letter-spacing:-.04em;margin:0;font-variant-numeric:tabular-nums}
+#featureMetrics dt{font-size:14px;color:var(--soft);line-height:1.25}
+.feature-profile details{border-top:1px solid var(--rule)}
+#featureList,#featureSpecs{border-bottom:1px solid var(--rule)}
+.feature-profile summary{display:flex;gap:14px;align-items:center;justify-content:space-between;list-style:none;padding:17px 0;font-weight:600;font-size:calc(17px * var(--gp-text,1));line-height:1.25;cursor:pointer}
+.feature-profile summary::-webkit-details-marker{display:none}
+.feature-profile summary:after{content:'';width:16px;flex:none;height:16px;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat}
+.feature-profile details[open]>summary:after{background-size:100% 2px,0 0}
+.feature-profile details[open]>summary,.feature-profile summary:hover{color:var(--ink)}
+.feature-detail{display:flex;align-items:center;gap:18px;padding:0 0 22px}
+.feature-figure{display:block;flex:none;width:39%;max-height:148px;background:var(--well);color:var(--soft);border-radius:12px}
+.feature-figure .ink{stroke:var(--ink);stroke-width:2.4}
+.feature-figure .spot{stroke:none;fill:var(--ink)}
+.feature-figure text{font:600 16px Arial;fill:var(--fg);text-anchor:middle;stroke:none}
+.feature-profile h4{font-size:19px;letter-spacing:-.02em;margin:26px 0 8px}
+#featureSpecs{margin:24px 0}
+#featureSpecs table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:calc(15px * var(--gp-text,1));line-height:1.38;text-align:left}
+#featureSpecs :is(th,td){border-top:1px solid var(--rule);vertical-align:top;padding:12px 0;overflow-wrap:anywhere}
+#featureSpecs th{width:45%;padding-right:14px;font-weight:400;color:var(--soft)}
+#featureSpecs p{font-size:14px;margin:10px 0 20px}
+#featureOpen{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 19px;border-radius:12px;font-size:16px;font-weight:600}
+#featureOpen:hover{filter:brightness(1.06)}
+@media(max-width:1120px){
+ .feature-detail{display:block}
+ .feature-figure{width:100%;margin-bottom:13px}
+ #featureMetrics{grid-template-columns:1fr 1fr;row-gap:16px}
 }
+@media(max-width:760px){
+ #features .cat-wrap{padding-inline:clamp(16px,5vw,32px)}
+ .feature-head{display:block;padding-bottom:18px}
+ .feature-picker{margin-top:16px}
+ .feature-profile{display:flex;flex-direction:column;align-items:stretch;padding-top:20px}
+ .feature-copy{order:-1}
+ #featureName{margin:7px 0 10px}
+ .feature-visual{position:static;margin-top:8px}
+ .feature-stage{height:clamp(200px,31svh,310px);max-height:none}
+ .feature-angles:not([hidden]){margin-top:2px}
+ #featureMetrics{margin:24px 0;column-gap:12px}
+ #featureMetrics dd{font-size:27px}
+ .feature-profile summary{padding:16px 0}
+ #features #featureOpen{display:flex}
+}
+@media(max-height:500px){.feature-visual{position:static}.feature-stage{max-height:none}}
+
 #geoTools #progressCopy{padding:0 18px 20px}
 #geoTools:has(#progressCopy:not([hidden])) #toolBody{padding-bottom:0}
 #geoTools #backupFile[hidden]{display:none}
@@ -967,10 +1015,29 @@ footer svg{width:25px;height:25px}
    <h2 id="featureTitle">Особенности модели</h2>
    <label class="feature-picker"><select id="featureModel" aria-label="Выбрать модель"></select></label>
   </div>
-  <article class="feature-profile">
-   <img id="featurePhoto" alt="">
-   <div>
-    <dl id="featureList" aria-live="polite" aria-atomic="true"></dl>
+  <article class="feature-profile" aria-labelledby="featureName">
+   <div class="feature-visual">
+    <div class="feature-stage">
+     <img id="featurePhoto" alt="">
+     <span id="featureSize"></span>
+    </div>
+    <div class="feature-angles" role="group" aria-label="Ракурс прибора">
+     <button type="button">Объектив</button><button type="button">Окуляр</button>
+    </div>
+   </div>
+   <div class="feature-copy">
+    <span id="featureKind"></span>
+    <h3 id="featureName" aria-live="polite"></h3>
+    <p id="featureIntro"></p>
+   </div>
+   <div class="feature-content">
+    <dl id="featureMetrics"></dl>
+    <div id="featureList"></div>
+    <h4>Применение</h4>
+    <p id="featureUses"></p>
+    <details id="featureSpecs"><summary>Технические характеристики</summary>
+     <table aria-label="Паспортные данные"><tbody></tbody></table><p></p>
+    </details>
     <a id="featureOpen">Открыть тренажёр <svg width="16" height="16" aria-hidden="true"><use href="#gl-diagonal"/></svg></a>
    </div>
   </article>
@@ -1454,47 +1521,175 @@ footer svg{width:25px;height:25px}
  }
  const footLogo=$('footer span')
  if(footLogo)footLogo.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="#gl-logo"/></svg>')
- const details={
-  m3:[
-   ['Угловая точность 3″','У FOCUS и Nikon в каталоге — 5″. На дистанции 100 м это соответствует смещению поперёк линии визирования на 2,4 мм против 1,5 мм у M3.'],
-   ['Одна клавиша MEAS / ENT','В режиме измерений она запускает замер, в меню подтверждает выбор. На FOCUS и Nikon за замер отвечают отдельные клавиши MSR1 и MSR2.'],
-   ['Кабель вместо флешки','На модели M3 под крышкой расположен круглый шестиконтактный разъём Hirose. На FOCUS и Nikon в этом упражнении подключают USB-накопитель.']
-  ],
-  focus:[
-   ['Имена точек до 20 символов','При переносе списка из тренажёра FOCUS в Nikon сократите длинные имена до 16 символов. Проверьте, что после сокращения имена остались уникальными.'],
-   ['Предупреждение «ЧРЕЗМ»','Так FOCUS в тренажёре сообщает о выходе за диапазон компенсатора. Nikon в той же ситуации показывает OVER. Верните пузырёк в центр подъёмными винтами.'],
-   ['Два профиля измерений','Как и на Nikon, клавиши MSR1 и MSR2 позволяют хранить разные настройки для призмы и безотражательного режима. У Trimble M3 одна клавиша запуска замера.']
-  ],
-  nikon:[
-   ['Имена точек до 16 символов','В тренажёре Nikon импорт остановится на первом слишком длинном имени. На FOCUS допустимы ещё четыре символа, поэтому один и тот же файл может открыться только на FOCUS.'],
-   ['Предупреждение OVER','Это выход за диапазон компенсатора. В тренажёре FOCUS этому соответствует «ЧРЕЗМ». Проверьте горизонтирование прибора перед повторным замером.'],
-   ['Измерение и запись разделены','На Nikon и FOCUS замер запускают клавишей MSR1 или MSR2, а результат записывают через REC / ENT. На Trimble M3 измерение и подтверждение выбора совмещены на MEAS / ENT.']
-  ],
-  south:[
-   ['Высота по разности отсчётов','Три тахеометра вычисляют превышение по наклонному расстоянию и вертикальному углу. DL-202 определяет его по двум рейкам. Обычно из заднего отсчёта вычитают передний.'],
-   ['Штрихкод вместо призмы','Для автоматического отсчёта в окуляре должен быть резкий участок кода. Если рейку держат нулём вверх, перед замером включите инверсию клавишей «−».'],
-   ['Проверка визирной оси','В задании Adjust рейки стоят в 48 м друг от друга. Измерения с двух станций выявляют наклон визирной оси. На тахеометрах для проверки места нуля наблюдают цель при двух положениях круга.']
-  ]
+ // Specifications refer to the instrument variants shown in the lab.
+ const optical=[
+  ['Поле зрения','1°20′ · 2,3 м на 100 м'],['Разрешающая способность','3″'],
+ ]
+ const station=[
+  ['Диаметр объектива','45 мм'],...optical,
+  ['Минимальная дальность измерения','1,5 м'],
+  ['Без отражателя','300 м по белой эталонной цели, максимум 500 м при благоприятных условиях'],
+  ['Точность по призме','±(2 мм + 2 ppm)'],['Точность без отражателя','±(3 мм + 2 ppm)'],
+  ['Интервал измерений по призме','0,8 с в обычном режиме, 1,5 с в точном'],
+  ['Диапазон компенсации','±3′'],['Оптический центрир','3×, фокусировка от 0,5 м'],
+  ['Круглый уровень','10′ на 2 мм'],['Трегер','Съёмный'],['Экран и клавиатура','128 × 64 пикселя, 25 клавиш']
+ ]
+ const modern=[
+  ...station,['Отражательная марка 5 × 5 см','До 300 м'],['Наведение','Фрикционные муфты, бесконечные винты'],
+  ['Связь','USB Host, Bluetooth 2.0, RS-232C'],['Защита корпуса','IP66'],
+  ['Время работы при непрерывных измерениях','До 10 ч при +25 °C'],['Масса без аккумуляторов','Около 3,5 кг']
+ ]
+ const stationNote='Дальности указаны для хорошей видимости. Точность дальномера приведена для точного режима при температуре от −10 до +40 °C. Каждая единица ppm добавляет 1 мм на километр.'
+ const fine=['Бесконечные наводящие винты','screw','Поверните трубу рукой в сторону цели. Для точного совмещения сетки с маркой вращайте наводящий винт. Фрикционная муфта позволяет менять направление без отдельного зажима.']
+ const profiles=['Два режима измерения','keys','На MSR1 можно задать измерение по призме, на MSR2 — по поверхности. Это удобно, когда на одной станции нужно снять и веху, и недоступный угол здания.']
+ const dim=(h)=>['Габариты (Ш × Г × В)','149 × 145 × '+h+' мм']
+ const cards={
+  m3:{
+   name:'Trimble M3 DR 3″',height:347,side:'a',
+   intro:'Тахеометр с классическими закрепительными винтами. Самая высокая угловая точность среди трёх моделей в каталоге.',
+   metrics:[['3″','Точность угла'],['33×','Увеличение'],['3 км','С призмой'],['5 кг','С трегером']],
+   features:[
+    ['Что дают 3″ на местности','angle','На расстоянии 100 м углу 3″ соответствует поперечное смещение около 1,5 мм. Это вклад угла в положение точки. Итог зависит также от центрирования и измерения длины.'],
+    ['Наведение с закреплением','limit','Сначала наведите трубу примерно и затяните закрепительный винт. Затем совместите перекрестие с целью наводящим винтом. Его ход ограничен ±3,5°.'],
+    ['Цилиндрический уровень','bubble','Разверните уровень вдоль двух подъёмных винтов. Вращайте их в противоположные стороны, пока пузырёк не окажется между рисками. Цена деления — 30″ на 2 мм.'],
+    ['Инициализация вертикального круга','arc','В M3 стоят инкрементные датчики. После включения наклоните трубу по подсказке прибора, чтобы задать начало отсчёта вертикального угла.'],
+    ['Одна клавиша MEAS/ENT','enter','В режиме наблюдения эта клавиша запускает измерение. В меню она подтверждает значение или выбранную команду.'],
+    ['Передача данных по кабелю','cable','У этой модификации M3 данные передаются через последовательный порт RS-232C. Для выгрузки на компьютер нужен совместимый кабель.']
+   ],
+   uses:'Разбивка осей здания, контроль положения колонн и топографическая съёмка. На занятиях удобно отрабатывать закрепление и точное наведение при двух положениях круга.',
+   specs:[...station,['Отражательная марка 5 × 5 см','До 270 м'],['Датчики угла','Фотоэлектрические инкрементные'],['Цилиндрический уровень','30″ на 2 мм'],['Аккумулятор','BC-65, 7,2 В'],['Время работы при непрерывных измерениях','До 8 ч при +25 °C'],['Передача данных','RS-232C'],['Габариты (Ш × Г × В)','168 × 173 × 347 мм']],
+   ref:'Trimble M3, приложение C, с. 140–143'
+  },
+  focus:{
+   name:'Spectra Precision FOCUS 6+',height:306,side:'b',
+   intro:'Тахеометр для частой смены целей. Можно быстро развернуть трубу рукой и сразу перейти к точному наведению.',
+   metrics:[['5″','Точность угла'],['30×','Увеличение'],['5 км','С призмой'],['IP66','Защита']],
+   features:[
+    ['Две точки считывания на круге','dual','На горизонтальном и вертикальном кругах отсчёты берутся с противоположных сторон. Такое считывание помогает уменьшить влияние смещения центра круга относительно оси вращения.'],
+    fine,
+    ['Электронный уровень','tilt','Наклон по двум осям виден на дисплее. Подъёмными винтами приведите указатель к центру. Рабочий диапазон компенсатора — ±3′.'],
+    profiles,
+    ['Обмен данными через USB','usb','Встроенный USB Host позволяет перенести проект на флешке. Например, загрузить координаты разбивочных точек перед выездом на площадку.'],
+    ['Работа в пыли и под дождём','seal','Первая шестёрка в IP66 означает пыленепроницаемость, вторая — защиту от сильных струй воды. Перед работой проверьте, закрыты ли крышки портов.']
+   ],
+   uses:'Съёмка протяжённых участков, вынос проектных точек и контроль строительных конструкций. По одной призме можно измерять до 5 км при хорошей видимости.',
+   specs:[...modern,['Считывание ГК и ВК','Абсолютное, диаметральное'],dim(306)],
+   ref:'Spectra Precision FOCUS 6+ 5″, раздел 7, с. 172–176'
+  },
+  nikon:{
+   name:'Nikon Nivo 5.M+',height:303,side:'a',
+   intro:'Компактный тахеометр с оптикой Nikon и двумя аккумуляторными отсеками. По управлению близок к FOCUS 6+.',
+   metrics:[['5″','Точность угла'],['30×','Увеличение'],['5 км','С призмой'],['3,5 кг','Без батарей']],
+   features:[
+    ['Оптика и фокусировка','optic','На дистанции 100 м в поле зрения помещается участок шириной около 2,3 м. Настройте резкость сетки окуляром, затем сфокусируйте трубу на марке.'],
+    ['Одинарное считывание кругов','single','У модификации 5.M+ абсолютный датчик считывает каждый круг в одном месте. У FOCUS 6+ считывание диаметральное. У обоих приборов паспортная угловая точность 5″.'],
+    fine,
+    ['Два аккумуляторных отсека','battery','Съёмные аккумуляторы расположены по сторонам корпуса. При измерениях каждые 30 секунд заявленное время работы достигает 16 часов при +25 °C.'],
+    ['Измерение и запись точки','record','MSR1 и MSR2 запускают измерения с разными настройками. Для ручной записи наблюдения используйте REC/ENT. Похожая последовательность действует на FOCUS.'],
+    ['Три способа передачи данных','connect','Подключите флешку через USB Host, полевой контроллер через Bluetooth или компьютер через кабель RS-232C.']
+   ],
+   uses:'Съёмка с частыми переходами между станциями, определение высоты недоступных объектов и измерения со смещением, когда веху нельзя поставить на саму точку.',
+   specs:[...modern,['Считывание ГК и ВК','Абсолютное, одинарное'],['Фокусировка трубы','От 1,5 м до бесконечности'],dim(303)],
+   ref:'Nikon Nivo 5.M+, раздел 7, с. 158–162'
+  },
+  south:{
+   name:'SOUTH DL-202',height:210,side:'a',
+   intro:'Цифровой нивелир определяет превышение по разности отсчётов. Для автоматического измерения нужна штрихкодовая рейка.',
+   metrics:[['1,5 мм','На 1 км хода'],['32×','Увеличение'],['100 м','До рейки'],['2,5 кг','Масса']],
+   features:[
+    ['Как прибор читает рейку','barcode','Совместите вертикальную нить с серединой рейки и добейтесь резкого изображения штрихкода. За одно измерение прибор определит отсчёт и расстояние до рейки.'],
+    ['Как получить превышение','height','Вычтите передний отсчёт из заднего. Если сзади получили 1,420 м, а впереди 0,950 м, то передняя точка выше задней на 0,470 м.'],
+    ['Компенсатор и магнитное демпфирование','pendulum','После грубой установки компенсатор выравнивает визирную линию. Магнитное демпфирование помогает погасить колебания. Перед измерением дождитесь успокоения системы.'],
+    ['Круглый уровень и зеркало','mirror','Откиньте зеркало, чтобы видеть пузырёк с рабочего места. Подъёмными винтами выведите его в центр круга до начала измерений.'],
+    ['Обычная и перевёрнутая рейка','inverse','Для отметки низа перекрытия приложите к нему нуль рейки. Клавишей «−» включите инверсию и проверьте режим на дисплее.'],
+    ['Поверка визирной оси в Adjust','adjust','Сначала выполните отсчёты с равными плечами, затем перенесите прибор ближе к одной рейке и повторите наблюдения. Разность двух превышений помогает выявить наклон визирной оси.']
+   ],
+   uses:'Передача отметок от репера, прокладка нивелирных ходов, вынос проектной высоты и контроль уровня пола, фундамента или перекрытия.',
+   specs:[['Высотная точность на 1 км','1,5 мм в цифровом режиме, 2 мм в оптическом'],...optical,['Цифровое измерение','От 1,5 до 100 м'],['Время измерения','До 3 с'],['Шаг отсчёта по высоте','0,5 или 1 мм'],['Компенсатор','Магнитное демпфирование, диапазон более ±12′'],['Круглый уровень','8′ на 2 мм'],['Цена деления лимба','1°'],['Память','16 МБ'],['Передача данных','USB Mini-B'],['Габариты (Д × Ш × В)','230 × 150 × 210 мм']],
+   ref:'SOUTH DL-202, раздел 13, с. 30'
+  }
  }
+
+ // Small section drawings in a common 300 × 132 instrument coordinate system.
+ function diagram(key){
+  const line=(d,accent=false)=>'<path d="'+d+'"'+(accent?' class="ink"':'')+'/>'
+  const dot=(x,y,r=4)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="spot"/>'
+  const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>'
+  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+  const ring=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>'
+  const box=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="5"/>'
+  const cross=(x,y,r)=>line('M'+(x-r)+' '+y+'h'+2*r+'M'+x+' '+(y-r)+'v'+2*r)
+  const target=ring(150,64,42)+cross(150,64,53)
+  const wheel=box(103,46,94,42)+repeat(14,i=>line('M'+(111+6*i)+' 50v33'))+line('M52 56h51m94 0h51M52 77h51m94 0h51')
+  const board=(x,y,text)=>box(x,y,82,34)+label(x+41,y+22,text)
+  const arrow=(x,y)=>line('M'+x+' '+y+'h32m-6 -6l6 6 -6 6',true)
+  const legs=x=>line('M'+x+' 67l-21 39m21 -39v39m0 -39l21 39m-42 -39h42')+box(x-12,44,24,20)+dot(x,54,3)
+  const staff=(x,y)=>box(x,y,16,87)+repeat(13,i=>line('M'+(x+2)+' '+(y+6+i*6)+'h'+(i%3?7:12)))
+  const result=(()=>{
+   switch(key){
+    case 'angle':return line('M32 86H253V42M32 86L253 42',true)+dot(32,86)+line('M119 69Q122 77 120 86M32 98v10m0 -5h221m0 -5v10')+label(141,120,'100 м')+label(145,66,'3″')+label(230,28,'≈ 1,5 мм')
+    case 'limit':case 'screw':return wheel+line('M89 36Q150 3 211 36l-11 1m11 -1l-5 -10M89 36l11 1m-11 -1l5 -10',true)+label(150,112,key==='limit'?'−3,5°          0          +3,5°':'Непрерывный ход')
+    case 'bubble':return box(45,34,210,41)+line('M116 34v41m68 -41v41M107 34v41m86 -41v41')+'<ellipse class="ink" cx="150" cy="54" rx="26" ry="15"/>'+line('M49 85h202M79 85v19m142 -19v19M55 108h48m-8 -7l8 7 -8 7m150 -7h-48m8 -7l-8 7 8 7',true)
+    case 'arc':return line('M65 70h170M109 117h82M127 86v31m46 -31v31')+'<g transform="rotate(-31 150 70)">'+box(79,54,142,32)+line('M93 54v32m110 -32v32')+'</g>'+dot(150,70)+line('M222 71A72 72 0 0 0 210 30l-1 12m1 -12l11 5',true)
+    case 'enter':return board(109,49,'MEAS/ENT')+line('M109 66H65V42m126 24h44v24',true)+label(65,30,'Измерить')+label(230,108,'Подтвердить')
+    case 'cable':return ring(75,63,38)+ring(75,63,30)+repeat(6,i=>dot(75+18*Math.cos(i*Math.PI/3),63+18*Math.sin(i*Math.PI/3),3))+line('M113 63h42q18 0 18 18v6q0 17 17 17h45V86',true)+box(207,45,56,41)+line('M216 48v35m38 -35v35')+label(233,32,'RS-232C')
+    case 'single':case 'dual':return ring(95,65,46)+ring(95,65,29)+repeat(36,i=>'<path transform="rotate('+i*10+' 95 65)" d="M95 24v'+(i%3?4:8)+'"/>')+dot(95,65,3)+dot(95,27,6)+(key==='dual'?dot(95,103,6)+line('M95 103H221V85',true):'')+line('M95 27H221V45',true)+box(183,45,76,40)+label(221,70,key==='dual'?'2 точки':'1 точка')
+    case 'tilt':case 'mirror':return target+ring(150,64,18)+dot(171,43,9)+line('M165 49l-15 15m0 -10v10h10',true)+(key==='mirror'?line('M84 101L62 43l9 -3 22 58zM44 69l28 3 37 25'):'')
+    case 'keys':case 'record':return board(27,22,'MSR1')+board(27,76,'MSR2')+(key==='keys'?arrow(125,39)+arrow(125,93)+label(215,44,'Призма')+label(215,98,'Поверхность'):line('M109 39h35v54h-35m35 -27h39l-6 -6m6 6l-6 6',true)+board(183,49,'REC/ENT'))
+    case 'usb':return box(37,44,91,44)+line('M128 50h33v32h-33M140 57v5m0 8v5')+label(82,71,'USB')+arrow(172,66)+box(219,26,47,80)+box(231,39,23,54)+line('M246 46v40',true)
+    case 'seal':return box(108,43,84,45)+label(150,72,'IP66')+repeat(14,i=>dot(45+(i*17)%47,33+(i*31)%68,1.8))+repeat(5,i=>line('M255 '+(28+i*19)+'l-46 '+(17-i*8),true))+label(69,118,'Пыль')+label(232,118,'Струи воды')
+    case 'optic':return target+box(138,52,24,24)+dot(150,64,3)+line('M108 64h-60m144 0h60M48 54v20m204 -20v20',true)+label(150,125,'2,3 м на 100 м')
+    case 'battery':return box(102,18,96,96)+ring(150,55,26)+ring(150,55,17)+box(31,35,34,63)+box(235,35,34,63)+line('M40 48h16m-8 -8v16m196 -8h16m-8 -8v16M74 66h19l-6 -6m6 6l-6 6m139 -6h-19l6 -6m-6 6l6 6',true)
+    case 'connect':return box(36,38,64,58)+ring(68,59,13)+line('M49 85h38')+line('M100 67h42V27h37m-37 40h37m-37 0v40h37',true)+label(225,32,'USB Host')+label(225,72,'Bluetooth')+label(225,112,'RS-232C')
+    case 'barcode':return box(122,9,56,112)+repeat(22,i=>'<path stroke-width="'+[1,3,2,1,1,4,2][i%7]+'" d="M127 '+(14+i*4.8)+'h46"/>')+ring(150,65,53)+line('M61 65h178M150 6v118',true)
+    case 'height':return staff(37,30)+staff(247,10)+legs(150)+line('M37 54h226',true)+line('M18 117h54m153 -20h53')+label(88,44,'1,420')+label(209,44,'0,950')+label(150,126,'+0,470 м')
+    case 'pendulum':return line('M50 54l200 26M150 23v75M123 89v20h54V89')+dot(150,23)+line('M150 23l24 60m-54 -1q30 16 60 0M50 66h200',true)+dot(150,93,7)
+    case 'inverse':return staff(77,23)+staff(207,23)+line('M53 110h64M183 23h64')+label(58,107,'0')+label(241,32,'0')+line('M150 38v56m-6 -6l6 6 6 -6',true)+label(215,126,'Инверсия')
+    case 'adjust':return staff(24,18)+staff(260,18)+legs(150)+legs(79)+line('M32 54h236',true)+label(79,122,'II')+label(150,122,'I')+label(32,13,'A')+label(268,13,'B')
+   }
+  })()
+  return '<svg class="feature-figure" viewBox="0 0 300 132" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+result+'</svg>'
+ }
+
  const selector=$('#featureModel'),photo=$('#featurePhoto'),list=$('#featureList'),link=$('#featureOpen')
  const models=new Map(items.map(m=>[m.id,m]))
  for(const id of menuOrder)selector.add(new Option(name(models.get(id)),id))
- function showFeatures(){
-  const m=models.get(selector.value)
-  photo.alt=name(m)
-  photo.onerror=()=>{photo.onerror=null;photo.src=document.querySelector('#stage [data-id="'+m.id+'"] img').src}
-  photo.src=m.id==='m3'?document.querySelector('#stage [data-id=m3] img').src:'geo/'+m.id+'-stage-a.webp'
-  const fragment=document.createDocumentFragment()
-  for(const [title,body] of details[m.id]){
-   const term=document.createElement('dt'),text=document.createElement('dd')
-   term.textContent=title;text.textContent=body
-   fragment.append(term,text)
+ const visual=$('.feature-visual'),sides=visual.querySelectorAll('button')
+ function angle(i){
+  const id=selector.value,c=cards[id]
+  const side=i===0?c.side:c.side==='a'?'b':'a'
+  sides.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  photo.alt=c.name+' со стороны '+(i?'окуляра':'объектива')
+  photo.onerror=()=>{
+   photo.onerror=null
+   sides[1].parentNode.hidden=true
+   photo.alt=c.name
+   photo.src=document.querySelector('#stage [data-id="'+id+'"] img').src
   }
-  list.replaceChildren(fragment)
+  photo.src='geo/'+id+'-stage-'+side+'.webp'
+ }
+ sides.forEach((b,i)=>b.onclick=()=>angle(i))
+ function showFeatures(){
+  const m=models.get(selector.value),c=cards[m.id]
+  sides[1].parentNode.hidden=false
+  angle(0)
+  $('#featureName').textContent=c.name
+  $('#featureIntro').textContent=c.intro
+  $('#featureKind').textContent=m.type
+  $('#featureSize').textContent=c.height+' мм'
+  $('#featureMetrics').innerHTML=c.metrics.map(([v,k])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')
+  list.innerHTML=c.features.map(([title,key,copy],i)=>'<details name="featurePart" '+(!i?'open':'')+'><summary>'+title+'</summary><div class="feature-detail">'+diagram(key)+'<p>'+copy+'</p></div></details>').join('')
+  $('#featureUses').textContent=c.uses
+  const spec=$('#featureSpecs')
+  spec.open=false
+  const rows=[...c.metrics.filter((_,i)=>m.id==='south'?i===1||i===3:i<3||m.id==='m3').map(([v,k])=>[k==='С трегером'?'Масса с трегером':k,v]),...c.specs,['Рабочая температура','От −20 до +50 °C']]
+  spec.querySelector('tbody').innerHTML=rows.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+v+'</td></tr>').join('')
+  spec.querySelector('p').textContent=(m.id==='south'?'':stationNote+' ')+'Источник — руководство пользователя '+c.ref+'.'
   link.href=m.link;link.setAttribute('aria-label','Открыть тренажёр '+name(m))
  }
  selector.onchange=showFeatures
  showFeatures()
+
  if(location.hash==='#compare')$('#features').scrollIntoView({behavior:'instant'})
 })()
 </script>
