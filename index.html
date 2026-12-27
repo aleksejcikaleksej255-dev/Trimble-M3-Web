@@ -170,19 +170,19 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#hero *{transition:none!important}}
 
 /* Catalogue and comparison */
-.cat-root,#compare,footer{font-family:"Helvetica Neue",Arial,sans-serif}
-:where(.cat-root,#compare,footer) :is(a,button){color:inherit;text-decoration:none;cursor:pointer}
+.cat-root,#features,footer{font-family:"Helvetica Neue",Arial,sans-serif}
+:where(.cat-root,#features,footer) :is(a,button){color:inherit;text-decoration:none;cursor:pointer}
 :is(.cat-root) button{font:inherit;background:none;border:0;padding:0}
-:is(.cat-root,#compare,footer) :focus-visible{outline:3px solid #3378ee;outline-offset:3px}
+:is(.cat-root,#features,footer) :focus-visible{outline:3px solid #3378ee;outline-offset:3px}
 .cat-root{background:#f7f7f9;color:#171719}
 .cat-wrap,footer{margin-inline:auto;max-width:1850px;padding-inline:var(--gutter)}
 .cat-root .cat-wrap{padding-block:clamp(50px,7vw,128px)}
 .cat-head,.filters,footer{display:flex;align-items:center;flex-wrap:wrap}
 .cat-head,footer{justify-content:space-between;gap:22px}
 .cat-head{margin-bottom:clamp(22px,3vw,54px)}
-.cat-head h2,#compareTitle{margin:0;letter-spacing:-.058em;line-height:1.06;font-weight:600}
+.cat-head h2,#featureTitle{margin:0;letter-spacing:-.058em;line-height:1.06;font-weight:600}
 .cat-head h2{font-size:clamp(40px,5vw,86px)}
-.cat-head p,#compare caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.cat-head p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 .filters{gap:7px}
 .cat-root [hidden]{display:none!important}
 .cat-root .filters button{min-height:44px;padding:7px 17px;border-radius:24px;border:1px solid #dadade;font-size:clamp(13px,1vw,17px);letter-spacing:-.015em;transition:background .25s}
@@ -237,8 +237,8 @@ footer svg{width:25px;height:25px}
  .cat-root .cat-pin{top:0;right:0}
  .cat-pin svg{height:29px;width:29px;padding:6px}
 }
-@media(max-width:360px){.cat-root .filters button{padding-inline:8px}.cat-card-launch{font-size:12px}#compare .cat-wrap{padding-inline:10px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cat-animate .cat-card{opacity:1;transform:none}.cat-root *,#compare *{transition:none!important}}
+@media(max-width:360px){.cat-root .filters button{padding-inline:8px}.cat-card-launch{font-size:12px}#features .cat-wrap{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cat-animate .cat-card{opacity:1;transform:none}.cat-root *,#features *{transition:none!important}}
 
 .cat-root .cat-wrap{padding-top:clamp(18px,3.8svh,54px)}
 .cat-head{gap:12px;margin-bottom:clamp(14px,2.6svh,34px)}
@@ -270,34 +270,29 @@ footer svg{width:25px;height:25px}
 #hero .belt-hit{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
 #belt{cursor:grab}
 #belt:active{cursor:grabbing}
-#compare{background:#101b25;color:#f7fbff;padding:clamp(34px,5vw,76px) 0}
-#compare .cat-wrap{max-width:1120px}
-#compareTitle{font-size:clamp(28px,4.2vw,58px)}
-#pairNote{color:#c1d3df;max-width:64ch;font-size:clamp(15px,1.3vw,19px);line-height:1.45;margin:14px 0 26px}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(10px,2vw,28px)}
-.pair article{display:grid;grid-template-rows:subgrid;grid-row:span 9;min-width:0;background:#1a2936;padding:clamp(12px,2.4vw,32px);border-radius:20px;overflow-wrap:anywhere}
-.pair-name{position:relative;border-bottom:1px solid #ffffff3d}
-.pair-name:after{content:'';position:absolute;right:5px;top:38%;width:7px;height:7px;transform:rotate(45deg);border:solid #abe5df;border-width:0 2px 2px 0;pointer-events:none}
-.pair select{appearance:none;width:100%;min-height:48px;cursor:pointer;color:inherit;background:transparent;border:none;font:600 clamp(14px,2.3vw,28px)/1.2 Arial,sans-serif;letter-spacing:-.03em;padding:0 20px 0 0}
-.pair option{background:#1a2936}
-.pair img{display:block;width:100%;height:clamp(145px,22vw,265px);object-fit:contain;margin:14px auto}
-.pair small{color:#a7ded9;font-size:clamp(13px,1.25vw,16px)}
-.pair h3,.pair strong{margin:7px 0 0;font:600 clamp(17px,2vw,26px)/1.16 Arial,sans-serif;letter-spacing:-.03em}
-.pair strong{font-size:clamp(15px,1.6vw,20px)}
-.pair p{margin:8px 0 15px;color:#d4e0ea;font-size:clamp(14px,1.25vw,17px);line-height:1.42}
-.pair .ident{border-top:1px solid #ffffff26;padding-top:14px;color:#b9cddc}
-.pair a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#d2edea;color:#102624;border-radius:12px;font-size:15px}
-.pair a:hover{background:#fff}
-@media(max-width:600px){
- #compare .cat-wrap{padding-inline:10px}
- .pair article{border-radius:13px;padding:10px}
- .pair select{font-size:clamp(12px,3.55vw,18px);padding-right:14px}
- .pair-name:after{right:2px;width:5px;height:5px}
- .pair img{margin:8px auto}
- .pair h3{font-size:clamp(15px,4.2vw,20px)}
- .pair p{font-size:14px}
+#features{background:#101b25;color:#f7fbff;padding:clamp(34px,5vw,76px) 0}
+#features .cat-wrap{max-width:1220px}
+.feature-head,.feature-profile{display:flex;align-items:center;justify-content:space-between;gap:24px}
+#featureTitle{font-size:clamp(28px,4vw,54px);text-wrap:balance}
+.feature-picker{display:block;position:relative;max-width:100%}
+.feature-picker:after{content:'';position:absolute;right:20px;top:38%;width:8px;height:8px;transform:rotate(45deg);border:solid #abe5df;border-width:0 2px 2px 0;pointer-events:none}
+#featureModel{appearance:none;width:100%;min-height:50px;cursor:pointer;color:inherit;background:#1a303f;border:1px solid #587482;border-radius:12px;font:600 clamp(17px,1.55vw,21px)/1.2 Arial,sans-serif;letter-spacing:-.02em;padding:8px 52px 8px 17px}
+.feature-profile{margin-top:clamp(22px,3vw,42px);border-top:1px solid #ffffff30;padding-top:clamp(22px,3vw,42px);gap:5%}
+#featurePhoto{width:39%;height:clamp(300px,36vw,460px);object-fit:contain}
+.feature-profile>div{flex:1;min-width:0}
+#featureList{margin:0}
+#featureList dt{color:#bcebe6;font-size:clamp(18px,1.65vw,23px);font-weight:600;letter-spacing:-.025em;line-height:1.2}
+#featureList dd{margin:7px 0 22px;color:#e0e9ef;font-size:clamp(15px,1.25vw,18px);line-height:1.47;text-wrap:pretty}
+#featureOpen{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 18px;background:#d2edea;color:#102624;border-radius:12px;font-size:16px}
+#featureOpen:hover{background:#fff}
+@media(max-width:740px){
+ .feature-head,.feature-profile{display:block}
+ #features .cat-wrap{padding-inline:clamp(16px,5vw,32px)}
+ .feature-picker{margin-top:18px}
+ .feature-profile{margin:0;padding:0;border:none}
+ #featurePhoto{display:block;width:100%;height:clamp(168px,26svh,255px);margin:18px auto 24px}
+ #featureOpen{display:flex}
 }
-
 #geoTools #progressCopy{padding:0 18px 20px}
 #geoTools:has(#progressCopy:not([hidden])) #toolBody{padding-bottom:0}
 #geoTools #backupFile[hidden]{display:none}
@@ -315,7 +310,7 @@ footer svg{width:25px;height:25px}
     <a class="site-logo" href="#hero" aria-label="GeoLab, в начало"><svg aria-hidden="true"><use href="#gl-logo"></use></svg>GeoLab</a>
     <nav class="model-nav" aria-label="Выбрать прибор"></nav>
     <nav class="hero-nav" aria-label="Разделы">
-      <a href="#compare" aria-label="Сравнить приборы" title="Сравнить приборы"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 3v18"/></svg></a>
+      <a href="#features" aria-label="Особенности модели" title="Особенности модели"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 10v5M12 8v.2"/></svg></a>
       <button id="toolMenu" type="button" aria-label="Меню инструментов и настроек" aria-haspopup="dialog" aria-controls="geoTools">Меню</button><a href="#collection" aria-label="Все приборы" title="Все приборы"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></a>
     </nav>
   </header>
@@ -352,11 +347,19 @@ footer svg{width:25px;height:25px}
     <div class="cat-cardgrid"><a href="trimble-m3.html?v=lab5">Trimble M3</a><a href="south-dl-202.html?v=lab5">SOUTH DL-202</a><a href="focus-6plus.html?v=lab5">FOCUS 6+</a><a href="nikon-nivo-5mplus.html?v=lab5">Nikon Nivo 5.M+</a></div>
   </div>
 </section>
-<section id="compare" aria-labelledby="compareTitle">
+<section id="features" aria-labelledby="featureTitle">
  <div class="cat-wrap">
-  <h2 id="compareTitle">Сравнить приборы</h2>
-  <p id="pairNote" aria-live="polite"></p>
-  <div class="pair"></div>
+  <div class="feature-head">
+   <h2 id="featureTitle">Особенности модели</h2>
+   <label class="feature-picker"><select id="featureModel" aria-label="Выбрать модель"></select></label>
+  </div>
+  <article class="feature-profile">
+   <img id="featurePhoto" alt="">
+   <div>
+    <dl id="featureList" aria-live="polite" aria-atomic="true"></dl>
+    <a id="featureOpen">Открыть тренажёр <svg width="16" height="16" aria-hidden="true"><use href="#gl-diagonal"/></svg></a>
+   </div>
+  </article>
  </div>
 </section>
 
@@ -718,50 +721,48 @@ footer svg{width:25px;height:25px}
  }
  const footLogo=$('footer span')
  if(footLogo)footLogo.insertAdjacentHTML('afterbegin','<svg aria-hidden="true"><use href="#gl-logo"/></svg>')
- const order=menuOrder.map(id=>items.findIndex(m=>m.id===id))
- const pair=$('.pair'),note=$('#pairNote')
- const selected=[order[0],order[3]]
  const details={
-  m3:['Углы и координаты','Наведитесь на призму или поверхность. Измерьте расстояние и вынесите точку по координатам.','MEAS / ENT','Измерение и подтверждение выполняются одной клавишей.','Жёлтый корпус, угловая точность 3″.'],
-  focus:['Пример разбивки','Наведитесь на призму. Проверьте, на сколько нужно сместить её до проектной точки.','MSR1 / MSR2','Выберите один из двух наборов настроек измерения. Для записи нажмите REC / ENT.','Синие боковые панели, угловая точность 5″.'],
-  nikon:['Пример съёмки','Установите станцию и наведитесь на призму. Запишите координаты точек в проект.','MSR1 / MSR2','Две клавиши запускают измерения с разными настройками. REC / ENT сохраняет точку.','Бирюзовые боковые панели, угловая точность 5″.'],
-  south:['Разность высот','Наведитесь на две штрихкодовые рейки. Разность заднего и переднего отсчётов даст превышение.','POW / MEAS','Прибор считывает штрихкод рейки. Клавиша DIST измеряет только расстояние.','Горизонтальная труба и клавиши вокруг окуляра.']
+  m3:[
+   ['Угловая точность 3″','У FOCUS и Nikon в каталоге — 5″. На дистанции 100 м это соответствует смещению поперёк линии визирования на 2,4 мм против 1,5 мм у M3.'],
+   ['Одна клавиша MEAS / ENT','В режиме измерений она запускает замер, в меню подтверждает выбор. На FOCUS и Nikon за замер отвечают отдельные клавиши MSR1 и MSR2.'],
+   ['Кабель вместо флешки','На модели M3 под крышкой расположен круглый шестиконтактный разъём Hirose. На FOCUS и Nikon в этом упражнении подключают USB-накопитель.']
+  ],
+  focus:[
+   ['Имена точек до 20 символов','При переносе списка из тренажёра FOCUS в Nikon сократите длинные имена до 16 символов. Проверьте, что после сокращения имена остались уникальными.'],
+   ['Предупреждение «ЧРЕЗМ»','Так FOCUS в тренажёре сообщает о выходе за диапазон компенсатора. Nikon в той же ситуации показывает OVER. Верните пузырёк в центр подъёмными винтами.'],
+   ['Два профиля измерений','Как и на Nikon, клавиши MSR1 и MSR2 позволяют хранить разные настройки для призмы и безотражательного режима. У Trimble M3 одна клавиша запуска замера.']
+  ],
+  nikon:[
+   ['Имена точек до 16 символов','В тренажёре Nikon импорт остановится на первом слишком длинном имени. На FOCUS допустимы ещё четыре символа, поэтому один и тот же файл может открыться только на FOCUS.'],
+   ['Предупреждение OVER','Это выход за диапазон компенсатора. В тренажёре FOCUS этому соответствует «ЧРЕЗМ». Проверьте горизонтирование прибора перед повторным замером.'],
+   ['Измерение и запись разделены','На Nikon и FOCUS замер запускают клавишей MSR1 или MSR2, а результат записывают через REC / ENT. На Trimble M3 измерение и подтверждение выбора совмещены на MEAS / ENT.']
+  ],
+  south:[
+   ['Высота по разности отсчётов','Три тахеометра вычисляют превышение по наклонному расстоянию и вертикальному углу. DL-202 определяет его по двум рейкам. Обычно из заднего отсчёта вычитают передний.'],
+   ['Штрихкод вместо призмы','Для автоматического отсчёта в окуляре должен быть резкий участок кода. Если рейку держат нулём вверх, перед замером включите инверсию клавишей «−».'],
+   ['Проверка визирной оси','В задании Adjust рейки стоят в 48 м друг от друга. Измерения с двух станций выявляют наклон визирной оси. На тахеометрах для проверки места нуля наблюдают цель при двух положениях круга.']
+  ]
  }
- const views=selected.map((_,i)=>{
-  const slot=document.createElement('article')
-  slot.innerHTML='<div class="pair-name"><select></select></div><img loading="lazy" decoding="async"><small></small><h3></h3><p></p><strong></strong><p></p><p class="ident"></p><a>Открыть <svg width="16" height="16" aria-hidden="true"><use href="#gl-diagonal"/></svg></a>'
-  const select=slot.querySelector('select')
-  select.setAttribute('aria-label',i?'Второй прибор':'Первый прибор')
-  for(const idx of order)select.add(new Option(name(items[idx]),idx))
-  select.onchange=()=>{
-   const value=Number(select.value)
-   if(selected[1-i]===value)selected[1-i]=selected[i]
-   selected[i]=value;render()
+ const selector=$('#featureModel'),photo=$('#featurePhoto'),list=$('#featureList'),link=$('#featureOpen')
+ const models=new Map(items.map(m=>[m.id,m]))
+ for(const id of menuOrder)selector.add(new Option(name(models.get(id)),id))
+ function showFeatures(){
+  const m=models.get(selector.value)
+  photo.alt=name(m)
+  photo.onerror=()=>{photo.onerror=null;photo.src=document.querySelector('#stage [data-id="'+m.id+'"] img').src}
+  photo.src=m.id==='m3'?document.querySelector('#stage [data-id=m3] img').src:'geo/'+m.id+'-stage-a.webp'
+  const fragment=document.createDocumentFragment()
+  for(const [title,body] of details[m.id]){
+   const term=document.createElement('dt'),text=document.createElement('dd')
+   term.textContent=title;text.textContent=body
+   fragment.append(term,text)
   }
-  pair.append(slot)
-  return slot
- })
- function render(){
-  const both=selected.map(i=>items[i])
-  note.textContent=both.some(m=>m.id==='south')
-   ?'Для съёмки точек и разбивки выберите тахеометр. Для переноса отметок по рейке — нивелир.'
-   :both.some(m=>m.id==='m3')
-    ?'У обоих тахеометров 14 общих задач. Главное отличие — как запустить измерение и записать точку.'
-    :'У FOCUS и Nikon одинаковые задачи и управление панелью. Выберите модель, на которой будете работать в поле.'
-  both.forEach((m,i)=>{
-   const [picker,img,kind,heading,example,keys,controls,ident,link]=views[i].children
-   picker.firstElementChild.value=selected[i]
-   img.alt=name(m)
-   img.onerror=()=>{img.onerror=null;img.src=document.querySelector('#stage [data-id="'+m.id+'"] img').src}
-   img.src='geo/'+m.id+'-stage-a.webp'
-   kind.textContent=m.id==='south'?'Цифровой нивелир':'Тахеометр'
-   const [title,task,buttons,hint,feature]=details[m.id]
-   heading.textContent=title;example.textContent=task;keys.textContent=buttons
-   controls.textContent=hint;ident.textContent=feature
-   link.href=m.link;link.setAttribute('aria-label','Открыть '+name(m))
-  })
+  list.replaceChildren(fragment)
+  link.href=m.link;link.setAttribute('aria-label','Открыть тренажёр '+name(m))
  }
- render()
+ selector.onchange=showFeatures
+ showFeatures()
+ if(location.hash==='#compare')$('#features').scrollIntoView({behavior:'instant'})
 })()
 </script>
 <script>(()=>{
@@ -931,7 +932,7 @@ footer svg{width:25px;height:25px}
   el('h3','Превышения и отметки')
   el('p','Цифровой нивелир считывает штрихкодовую рейку. В первом задании вы научитесь наводиться и получать отсчёт.')
   link(name(find('south')),find('south').link)
-  button('Сравнить все приборы',()=>jump('compare'))
+  button('Особенности моделей',()=>jump('features'))
  }
  function share(){
   show('Ссылка на задание')
