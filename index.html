@@ -1045,15 +1045,6 @@ footer svg{width:25px;height:25px}
   }
   motion=requestAnimationFrame(tick)
  }
- function brake(){
-  clearTimeout(timer)
-  if(film.paused)return
-  const speed=film.playbackRate
-  glide(420/Math.max(1,speed),t=>{
-   film.playbackRate=Math.max(.125,speed*(1-t))
-   show(Math.round(film.currentTime/period))
-  },()=>film.pause())
- }
  function play(){
   clearTimeout(timer)
   if(hold>performance.now()){timer=setTimeout(play,hold-performance.now()+10);return}
@@ -1094,19 +1085,25 @@ footer svg{width:25px;height:25px}
   else if(navigator.onLine!==false&&!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData)preload()
   play()
  }
- film.onloadedmetadata=()=>{film.currentTime=active*period}
+ film.onloadedmetadata=()=>{
+  if(pending!==null)seek(pending)
+  else film.currentTime=active*period
+ }
  window.selectInstrument=index=>{const n=order.indexOf(items[index]?.id);if(n>=0)choose(n)}
  // Collapse pointer events while the decoder is busy, preserving the last position.
  let pending=null
  function seek(time){
   const cycle=period*4
   pending=(time%cycle+cycle)%cycle
-  if(film.seeking)return
+  if(film.seeking||film.readyState<1)return
   const t=pending;pending=null
   film.currentTime=t
   show(Math.round(t/period))
  }
- film.addEventListener('seeked',()=>{if(pending!==null)seek(pending)})
+ film.addEventListener('seeked',()=>{
+  if(pending!==null)seek(pending)
+  else if(!window.geoStatic&&!reduced.matches&&film.paused&&film.playbackRate===.125)hero.classList.add('running')
+ })
  function spin(speed){
   const start=performance.now(),from=pending??film.currentTime
   const ms=1900+Math.abs(speed)*240
@@ -1130,47 +1127,48 @@ footer svg{width:25px;height:25px}
   }
   motion=requestAnimationFrame(frame)
  }
+ // The studio render spaces model centres 480 pixels apart in a 1440 × 640 frame.
+ function secondsPerPixel(){
+  const {width,height}=film.getBoundingClientRect()
+  const fit=getComputedStyle(film).objectFit==='cover'?Math.max:Math.min
+  return period/(480*fit(width/1440,height/640))
+ }
  belt.onpointerdown=e=>{
   if(e.button!==0||drag)return
   clearTimeout(timer)
   cancelMotion()
   hold=0
+  film.pause()
+  const live=!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData&&navigator.onLine!==false&&!film.error
+  const running=hero.classList.contains('running')
   drag={x:e.clientX,last:e.clientX,id:e.pointerId,time:e.timeStamp,v:0,
-   scale:period/(belt.clientWidth*.59),live:hero.classList.contains('running')&&film.readyState>=1}
+   pos:running?film.currentTime:active*period,scale:secondsPerPixel(),live}
+  if(live){
+   film.playbackRate=.125
+   if(!running)preload()
+   show(Math.round(drag.pos/period))
+  }
   belt.setPointerCapture(e.pointerId)
-  brake()
  }
- function move(e){
+ function move(x,time){
   const d=drag
-  if(!d||d.id!==e.pointerId||!d.live)return
-  if(!d.moved){
-   if(Math.abs(e.clientX-d.x)<4)return
-   cancelMotion();film.pause();film.playbackRate=.125
-   d.pos=film.currentTime;d.moved=true
-  }
-  const dt=Math.max(1,e.timeStamp-d.time)
-  const delta=(d.last-e.clientX)*d.scale
+  if(!d?.live||x===d.last)return
+  const dt=Math.max(1,time-d.time)
+  const delta=(d.last-x)*d.scale
   d.v+=(delta*1000/dt-d.v)*(1-Math.exp(-dt/42))
-  d.time=e.timeStamp;d.last=e.clientX
-  seek(d.pos+(d.x-e.clientX)*d.scale)
+  d.time=time;d.last=x
+  seek(d.pos+(d.x-x)*d.scale)
  }
- belt.onpointermove=move
+ belt.onpointermove=e=>{if(drag?.id===e.pointerId)move(e.clientX,e.timeStamp)}
  belt.onpointerup=e=>{
-  if(drag?.id!==e.pointerId)return
-  move(e)
-  const d=drag,dx=e.clientX-d.x,rect=belt.getBoundingClientRect()
+  const d=drag
+  if(d?.id!==e.pointerId)return
+  move(e.clientX,e.timeStamp)
   drag=null
-  if(d.moved&&Math.abs(d.v)>2.8)spin(Math.max(-12,Math.min(12,d.v)))
-  else if(d.moved){
-   hold=performance.now()+5000
-   if(Math.abs(d.v)>.2){
-    const from=pending??film.currentTime
-    glide(220,t=>seek(from+d.v*.085*t),play)
-   }else play()
-  }
-  else if(Math.abs(dx)>24)choose(active-Math.sign(dx))
-  else if(e.clientX-rect.left<rect.width*.23)choose(active-1)
-  else if(e.clientX-rect.left>rect.width*.77)choose(active+1)
+  const dx=e.clientX-d.x
+  const v=d.v*Math.exp(-Math.max(0,e.timeStamp-d.time)/42)
+  if(!d.live&&Math.abs(dx)>24)choose(active-Math.sign(dx))
+  else if(Math.abs(dx)>22&&Math.abs(v)>2.8)spin(Math.max(-12,Math.min(12,v)))
   else {hold=performance.now()+5000;play()}
  }
  belt.onpointercancel=belt.onlostpointercapture=e=>{
