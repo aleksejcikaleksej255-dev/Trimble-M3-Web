@@ -100,7 +100,7 @@
   ['windVolume','Ветер на полигоне',0,0,100,5,'%'],['keySound','Клавиши',true],['measureSound','Измерения',true],['ambient','Фоновый шум ветра на полигоне',false]
  ],'Для запуска звука браузеру требуется нажатие.'],
  ['Интерфейс',[
-  ['theme','Оформление','dark',{default:'GeoLab',light:'Светлое',dark:'Тёмное',system:'Как в системе'}],
+  ['theme','Оформление','dark',{dark:'GeoLab',light:'Светлое',system:'Как в системе'}],
   ['text','Размер текста',100,90,135,5,'%'],['panel','Масштаб панели',100,85,135,5,'%'],
   ['reduce','Уменьшить движение',false],['carousel','Автопрокрутка витрины',!window.geoStatic]
  ],'Цвета дисплеев и надписей на корпусах соответствуют приборам.'],
@@ -148,7 +148,7 @@
   get tolerance(){return s.teacher?s.tolerance:0},get random(){return s.random||s.teacher&&s.individual},
   variant(){return P.random?100000+Math.floor(Math.random()*900000):123456},
   save(){window.geoWriteBlocked=!geoSave(key,s);apply()},
-  accept:v=>schema.every(row=>valid(row,v?.[row[0]]) || (row[0] in audioFlags && !Object.hasOwn(v||{},row[0])))
+  accept:v=>schema.every(row=>(row[0]==='theme'&&v?.theme==='default') || valid(row,v?.[row[0]]) || (row[0] in audioFlags && !Object.hasOwn(v||{},row[0])))
  }
  function apply(){
   root.classList.toggle('gp-lock',P.lock)
@@ -174,20 +174,37 @@
  style.textContent=`#gp-launch{display:grid;place-items:center;min-height:44px;width:40px;padding:0;cursor:pointer;background:none;color:inherit;border:0}
 @media(max-width:370px){.hero-nav a[href="#features"]{display:none}}
 #geoPreferences,#gpSetup,#gpLimit{--gp-ink:#183247;--gp-sheet:#fff;--gp-border:#dfe7ea;--gp-muted:#415e70;--gp-fill:#eef4f7;--gp-accent:#086a67;box-sizing:border-box;position:fixed;inset:0;margin:auto;background:var(--gp-sheet);color:var(--gp-ink);padding:0;width:min(94vw,540px);max-width:94vw;max-height:90dvh;border:0;border-radius:20px;box-shadow:0 12px 55px #071e2b40;font:400 calc(16px * var(--gp-text,1))/1.4 Arial,sans-serif;overflow:auto;text-align:left;overscroll-behavior:contain}
+#geoPreferences{
+ --gp-edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --gp-gap:max(14px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+ width:min(480px,calc(100vw - 2 * var(--gp-edge)));max-height:min(86dvh,calc(100dvh - 2 * var(--gp-gap)));
+ border:1px solid var(--gp-border);border-radius:24px;overflow:hidden;
+ box-shadow:0 24px 80px #020e1a66,0 4px 16px #020e1a26
+}
 #geoPreferences[open]{display:flex;flex-direction:column}
+#geoPreferences::backdrop{background:rgb(3 12 21 / 62%)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.gp-quiet) #geoPreferences[open]{animation:gp-open .32s cubic-bezier(.2,.8,.2,1) backwards}
+ html:not(.gp-quiet) #geoPreferences[open]::backdrop{animation:gp-shade .24s ease-out backwards}
+}
+@keyframes gp-open{
+ from{opacity:0;transform:translate(var(--gp-from,6%),-7%) scale(.91)}
+ to{opacity:1;transform:none}
+}
+@keyframes gp-shade{from{opacity:0}}
 :is(#geoPreferences,#gpSetup,#gpLimit)::backdrop{background:#071622a1}
 #geoPreferences *{box-sizing:border-box;letter-spacing:normal}
 #geoPreferences [hidden]{display:none!important}
-#geoPreferences header,#geoPreferences footer{position:static;display:flex;align-items:center;width:auto;height:auto;min-height:0;margin:0;padding:10px 16px;flex:none;color:inherit;background:inherit;gap:8px}
-#geoPreferences header{border-bottom:1px solid var(--gp-border)}
+#geoPreferences header,#geoPreferences footer{position:static;display:flex;align-items:center;width:auto;height:auto;min-height:0;margin:0;padding:10px 16px;flex:none;color:inherit;background:inherit;gap:8px;font:inherit;border:0;box-shadow:none}
+#geoPreferences header{padding:14px 18px 0 22px}
 #geoPreferences h2{flex:1;font-size:1.26em;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1;overflow-wrap:anywhere;color:inherit}
-#geoPreferences section{display:block;min-height:0;overflow:auto;padding:12px 20px;width:auto;text-align:left;background:inherit}
+#geoPreferences section{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 20px;width:auto;text-align:left;background:inherit}
 #geoPreferences footer{display:block;border-top:1px solid var(--gp-border);font-size:.86em;color:var(--gp-muted);text-align:center}
 #geoPreferences :is(p,h4,h3){font:inherit;margin:10px 0;color:var(--gp-muted);line-height:1.48}
 #geoPreferences :is(h3,h4){margin-top:18px;color:inherit;font-weight:bold}
 #geoPreferences a{display:block;padding:11px 0;color:var(--gp-accent);text-decoration:underline}
 :is(#geoPreferences,#gpSetup,#gpLimit) button,#geoPreferences select{box-sizing:border-box;position:static;display:block;min-height:44px;color:inherit;background:var(--gp-fill);font:inherit;line-height:1.23;border:1px solid transparent;box-shadow:none;padding:10px 12px;border-radius:11px;margin:0;cursor:pointer;text-align:left;white-space:normal;width:auto;touch-action:manipulation}
-#geoPreferences header button{font-size:24px;padding:0;width:44px;text-align:center}
+#geoPreferences header button{border-radius:50%;font-size:24px;padding:0;width:44px;text-align:center}
 #geoPreferences button[aria-pressed=true],#gpSetup .gp-go{color:white;background:#096c68}
 #geoPreferences .gp-row{display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:0;border:0;border-top:1px solid var(--gp-border);padding:13px 0;background:none}
 #geoPreferences .gp-row:after{content:'›';font-size:21px;color:var(--gp-muted)}
@@ -196,6 +213,30 @@
 #geoPreferences select{font-size:1em;max-width:58%;border-color:var(--gp-border)}
 #geoPreferences input{display:block;accent-color:#10847a;flex:none;margin:0;position:static}
 #geoPreferences input[type=checkbox]{width:24px;height:24px}
+@media(forced-colors:none){
+ #geoPreferences input[type=checkbox]{
+  appearance:none;width:42px;height:24px;padding:3px;border:0;border-radius:20px;cursor:pointer;
+  background:var(--gp-border);box-shadow:inset 0 0 0 1px #52687b33
+ }
+ #geoPreferences input[type=checkbox]::before{
+  content:'';display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #001c3040
+ }
+ #geoPreferences input[type=checkbox]:checked{background:#10847a}
+ #geoPreferences input[type=checkbox]:checked::before{transform:translateX(18px)}
+ #geoPreferences input[type=range]{
+  appearance:none;cursor:pointer;border:none;background:transparent;
+  --gp-track:linear-gradient(to right,var(--gp-accent) var(--progress),var(--gp-border) var(--progress))
+ }
+ #geoPreferences input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:var(--gp-track)}
+ #geoPreferences input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--gp-track)}
+ #geoPreferences input[type=range]::-webkit-slider-thumb{
+  appearance:none;margin-top:-6px;background:var(--gp-accent);border-radius:50%;width:17px;height:17px;box-shadow:0 1px 4px #04142244
+ }
+ #geoPreferences input[type=range]::-moz-range-thumb{background:var(--gp-accent);border:0;border-radius:50%;width:17px;height:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.gp-quiet) #geoPreferences input[type=checkbox]::before{transition:transform .18s ease-out}
+}
 #geoPreferences .gp-slider{display:grid;grid-template-columns:1fr auto}
 #geoPreferences output{grid-area:1/2;font-variant-numeric:tabular-nums;color:var(--gp-accent)}
 #geoPreferences input[type=range]{width:100%;grid-column:1/3;height:26px}
@@ -207,11 +248,80 @@
 #gpSetup div{display:flex;gap:14px;justify-content:space-between;margin-top:12px}
 #gpSetup button:disabled{opacity:.5}
 #gpClock{position:fixed;z-index:2147483645;inset:auto 10px 6px auto;pointer-events:none;background:#102e40eb;color:#fff;padding:3px 8px;border-radius:6px;font:600 13px/1.35 monospace}
-html[data-geo-theme=dark] :is(#geoPreferences,#gpLimit,#gpSetup){--gp-ink:#effafa;--gp-sheet:#122432;--gp-border:#375365;--gp-muted:#bcd1dd;--gp-fill:#243c4c;--gp-accent:#80e6d6;color-scheme:dark}
-html[data-geo-theme=dark] :is(.cat-root,#geoHub,#geoHub .gl-practice,#geoTools,#geoTools header,.gl-book,#nfCatalog,#dlCourse){background:#112330!important;color:#eef6fa!important;--ink:#eef6fa}
-html[data-geo-theme=dark] :is(.cat-root .filters button,.cat-card,#geoTools :is(button,input,select,textarea,a),#geoHub .gl-actions button,.gl-book .gl-choice,#nfCatalog button,#dlCourse button){background:#223c4e!important;color:#f5fbff!important;border-color:#516878!important}
-html[data-geo-theme=dark] :is(.cat-root .choose-help,.cat-card a,.cat-card h3,#geoTools p,#geoHub .gl-detail,#geoHub .gl-title,#geoHub .gl-caption,.gl-book small){color:#d0edea!important}
-html[data-geo-theme=dark] .filters button[aria-pressed=true]{background:#126e69!important}
+html[data-geo-theme=dark]{
+ --gl-night:#0e1720;--gl-sheet:#112330;--gl-card:#1c3445;--gl-line:#395566;
+ --gl-text:#eff7fa;--gl-soft:#bdd0db;--gl-mint:#9de3d8;--gl-active:#126e69;
+ --gl-blend:linear-gradient(var(--gl-night),#0f1a24 25%,#101f2a 65%,var(--gl-sheet)) 0 0/100% clamp(60px,10svh,120px) no-repeat var(--gl-sheet)
+}
+html[data-geo-theme=dark] :is(#geoPreferences,#gpLimit,#gpSetup){
+ --gp-ink:var(--gl-text);--gp-sheet:var(--gl-sheet);--gp-border:var(--gl-line);
+ --gp-muted:var(--gl-soft);--gp-fill:var(--gl-card);--gp-accent:var(--gl-mint);color-scheme:dark
+}
+/* Keep the instrument LCD, sight and keypad independent of the menu palette. */
+html[data-geo-theme=dark] :is(.cat-root,#geoHub,#features,#geoTools,.gl-book,.gl-options,#settings99,#nfCatalog,#nfGuide,#dlCourse,dialog.explain81,#geoResume:not([hidden])){
+ background:var(--gl-sheet)!important;color:var(--gl-text)!important;--ink:var(--gl-text);color-scheme:dark
+}
+html[data-geo-theme=dark] #features{--ink:var(--gl-mint);--panel:var(--gl-card)}
+html[data-geo-theme=dark] :is(.cat-root,#geoHub .gl-practice){
+ background:var(--gl-blend)!important;color:var(--gl-text)
+}
+@media(min-aspect-ratio:1.001/1) and (max-height:525px){
+ html[data-geo-theme=dark] #geoHub .gl-practice{background:linear-gradient(to right,var(--gl-night),var(--gl-sheet) 20%)!important}
+}
+html[data-geo-theme=dark] :is(#geoTools header,.gl-head,.filters96,.gl-book>footer,.gl-options>header,#settings99>header,body>footer,dialog.explain81 header,#dlCourse>header,#nfCatalog>header){
+ background:var(--gl-night)!important;color:var(--gl-text)!important;border-color:var(--gl-line)!important
+}
+html[data-geo-theme=dark] :is(.cat-root .filters button,.cat-card,#geoTools :is(button,input,select,textarea,a),#geoHub .gl-actions button,.gl-book button,.gl-options button,#settings99 button,#nfCatalog button,#dlCourse button,#nfGuide button,dialog.explain81 button){
+ background:var(--gl-card)!important;color:var(--gl-text)!important;border-color:var(--gl-line)!important
+}
+html[data-geo-theme=dark] :is(.cat-card-type,#geoTools p,#geoHub .gl-description,#geoHub .gl-detail,.gl-book small,.gl-choice :is(i,em),#dlCourse h3){
+ color:var(--gl-soft)!important
+}
+html[data-geo-theme=dark] :is(.cat-root .choose-help,.cat-card-launch,#geoHub .gl-arr){color:var(--gl-mint)!important;border-color:var(--gl-line)}
+html[data-geo-theme=dark] .gl-choice:after{color:var(--gl-mint)!important}
+html[data-geo-theme=dark] :is(.cat-pin svg,#geoHub .gl-icon,.gl-choice>b){background:#254758!important;color:var(--gl-mint)!important}
+html[data-geo-theme=dark] .cat-card-art{background:radial-gradient(ellipse at 50% 44%,#405868,#243e50 65%,var(--gl-card))}
+html[data-geo-theme=dark] .cat-card h3{color:var(--gl-text)}
+html[data-geo-theme=dark] :is(#m3Bar,#m3Views,#mech93,main.compact #controls,main.compact #ex,header:has(>#nfHome,>#dlHome),body>nav[aria-label="Ракурсы и масштаб"],#tools,#hint,.nfBar,.dlTop,#nfLesson,.dlCtl,body>.tools){
+ background:var(--gl-sheet)!important;color:var(--gl-text)!important;border-color:var(--gl-line)!important
+}
+html[data-geo-theme=dark] :is(#nfHome,#dlHome,#m3Home,#m3Bar strong,.nfBar strong,header:has(>#nfHome,>#dlHome) :is(b,h1,small,span)){color:var(--gl-text)!important}
+html[data-geo-theme=dark] :is(#m3Bar,#m3Views,#mech93,main.compact #controls,header:has(>#nfHome,>#dlHome),body>nav[aria-label="Ракурсы и масштаб"],#tools,.nfBar,.dlTop,#nfLesson,.dlCtl,body>.tools) button{
+ background:var(--gl-card)!important;color:var(--gl-text)!important;border-color:var(--gl-line)!important
+}
+html[data-geo-theme=dark] body :is(.filters,.gl-book,.gl-options,#m3Views,#controls,#tools,body>nav) button[aria-pressed=true],
+html[data-geo-theme=dark] body #dlCourse .start{
+ background:var(--gl-active)!important;color:white!important
+}
+@media(hover:hover){
+ html[data-geo-theme=dark] body :is(.cat-card,.gl-choice,#geoHub .gl-actions button,#geoTools button):hover{border-color:var(--gl-mint)!important}
+}
+/* Briefings, results and answer forms. */
+html[data-geo-theme=dark] :is(#dlCourse .courseTop,#dlProof .bar,#rg .explain81 footer,#nfGuide header){
+ background:var(--gl-night)!important;color:var(--gl-text)!important
+}
+html[data-geo-theme=dark] :is(#dlContents .dlPrimer,#nfGuide .nfContext,#nfCatalog article,#nfCatalog .nfSetup,#nfCatalog .nfNote){
+ color:var(--gl-soft)!important
+}
+html[data-geo-theme=dark] :is(#nfCatalog article strong,#nfRoute summary,#nfGuide .nfContext p:first-of-type,#rg .explain81 h3,#rg .summary81 strong,#dlAim.good){
+ color:var(--gl-mint)!important
+}
+html[data-geo-theme=dark] :is(#dlAim,#dlCourse .dlResult,#rg .summary81,#nfCatalog input,#dlCourse input,#rg .explain81 input,.dlCtl select){
+ background:var(--gl-card)!important;color:var(--gl-text)!important
+}
+html[data-geo-theme=dark] #dlCourse .dlResult.pass{border-color:var(--gl-mint)}
+html[data-geo-theme=dark] :is(#nfDeltaNote,#dlCourse [role=alert],#gateM3 [role=status]){color:#ffa99f!important}
+html[data-geo-theme=dark] body #nfCatalog :is(#nfBegin,#nfConfirmDelta){background:var(--gl-active)!important}
+html[data-geo-theme=dark] body:has(>#geoHub),
+html[data-geo-theme=dark] body main.compact.deviceOnly99:not(.rangeOpen){background:var(--gl-night)!important}
+html[data-geo-theme=dark] main.compact.deviceOnly99:not(.rangeOpen) :is(.stage.precise .tip,#ex,.stage.photoMode .camtools,#mech93){
+ background:var(--gl-sheet)!important;color:var(--gl-text)!important
+}
+html[data-geo-theme=dark] main.compact.deviceOnly99 :is(#m3Bar,#m3Views,#controls,#mech93) button:is([aria-pressed=true],[aria-expanded=true],:active),
+html[data-geo-theme=dark] body :is(#m3Bar,header) :is(#m3Measure,#nfOpen,#dlGo){
+ background:var(--gl-active)!important;color:white!important
+}
+
 html[data-geo-theme=light] #features{background:#eff6f7;color:#152f40}
 html[data-geo-theme=light] #featureList :is(dt,dd){color:#193848}
 html[data-geo-theme=light] :is(#geoHub .gl-practice,.cat-root){background:#fff!important}
@@ -228,7 +338,7 @@ html.gp-noerrors :is(#dlDiagnosis,#nfHelp,#dlAdvice){display:none!important}
 html.gp-hideparts :is(.nfPartTip,#partTip,.glowPin){visibility:hidden!important}
 html:not([data-gp-size=normal]) :is(#geoHub .gl-detail,#geoHub .gl-title,#geoTools,#nfInstruction,#dlHelp,#dlAim,#tip26,.gl-choice,#featureList dd,.cat-card h3,#dlContents p,#nfCatalog p,#course p,#geoHub .gl-caption,#dlProof p,#nfProof p){zoom:var(--gp-text,1)}
 html:not([data-gp-panel=normal]) :is(#dlFace,#nfBoard,#replica,.nfBoard,#dlBigLcd){zoom:var(--gp-panel,1)}
-@media(max-width:400px){#geoPreferences section{padding:8px 14px}#geoPreferences label:has(select){flex-wrap:wrap}#geoPreferences select{max-width:100%}#geoPreferences h2{font-size:1.06em}}
+@media(max-width:400px){#geoPreferences section{padding:8px 14px}#geoPreferences label:has(select){flex-wrap:wrap}#geoPreferences select{max-width:100%}#geoPreferences h2{font-size:1.2em}}
 
 #gpSetup canvas{min-height:0!important;max-height:none!important;margin:6px auto;cursor:grab}
 #gpSetup h2{margin:0 0 8px;font-size:1.28em}
@@ -237,7 +347,6 @@ html:not([data-gp-panel=normal]) :is(#dlFace,#nfBoard,#replica,.nfBoard,#dlBigLc
 #gpSetup label{display:grid;grid-template-columns:minmax(85px,30%) 1fr;gap:6px;align-items:center;min-height:42px}
 #geoPreferences section>h4:first-child{margin:0 0 7px;font-size:.92em}
 #geoPreferences select{min-width:78px}
-#geoPreferences input[type=checkbox]{appearance:auto}
 @media(min-width:761px) and (orientation:landscape){
  html.gp-left #nf .nfDesk{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
  html.gp-left #nf .nfDevice{grid-area:1/1}
@@ -257,7 +366,7 @@ html.gp-quiet :is(#nfScene,#dlOverview,#range21)::after,html.gp-quiet #dlOvervie
 html.gp-hidekeys .nfKey.suggested:after{display:none!important}
 
 /* Preferences shared by the catalog and all simulators. */
-#geoPreferences .gp-tabs{display:grid;grid-template-columns:1fr 1.15fr;gap:4px;padding:4px;background:var(--gp-fill);margin:12px 16px 2px;border-radius:14px}
+#geoPreferences .gp-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px;padding:4px;background:var(--gp-fill);margin:12px 16px 2px;border-radius:14px}
 #geoPreferences .gp-tabs button{font-weight:600;text-align:center;font-size:.94em;padding:8px 4px;overflow-wrap:anywhere}
 #geoPreferences .gp-tabs button[aria-pressed=true]{box-shadow:0 2px 6px #002d301c}
 #geoPreferences .gp-row span{min-width:0}
@@ -278,14 +387,17 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
 #geoPreferences .gp-reset{color:#ae3c30}
 html[data-geo-theme=dark] #geoPreferences .gp-reset{color:#ffa99f}
 @media(max-width:540px){
- #geoPreferences{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+ #geoPreferences{border-radius:21px}
  #geoPreferences .gp-tabs{margin:6px 12px}
- #geoPreferences header{padding:5px 12px}
- #geoPreferences section{padding:6px 16px 16px}
- #geoPreferences footer{padding:8px}
+ #geoPreferences header{padding:10px 12px 2px 16px}
+ #geoPreferences section{padding:4px 16px 12px}
+ #geoPreferences .gp-tabs button{font-size:.87em}
+ #geoPreferences .gp-slider{padding-top:2px}
+ #geoPreferences .gp-slider input{height:30px}
+ #geoPreferences footer{padding:8px;font-size:.78em}
 }
 @media(max-height:500px){
- #geoPreferences{max-height:100dvh}
+ #geoPreferences{max-height:calc(100dvh - 2 * var(--gp-gap));border-radius:18px}
  #geoPreferences header,#geoPreferences footer{padding-block:3px}
  #geoPreferences .gp-tabs{margin-block:2px}
 }
@@ -354,6 +466,7 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
      row.className='gp-slider';control.type='range';control.min=opts;control.max=max;control.step=step;control.value=s[k]
      const out=el('output',s[k]+suffix,row)
      const update=()=>{
+      control.style.setProperty('--progress',100*(control.valueAsNumber-opts)/(max-opts)+'%')
       const empty={minutes:'Без ограничения',tolerance:'По заданию',volume:'Выкл.',keyVolume:'Выкл.',measureVolume:'Выкл.',windVolume:'Выкл.'}
       out.textContent=control.value==='0' && empty[k]?empty[k]:control.value+suffix
       control.setAttribute('aria-valuetext',out.textContent)
@@ -443,6 +556,8 @@ html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
    original=sceneState();note()
    history.pushState({...history.state,gpPreferences:true},'')
    if(section==='privacy')policy();else home()
+   const trigger=document.querySelector('#geoHub:not([hidden]) .gl-settings')||document.getElementById('gp-launch')
+   dialog.style.setProperty('--gp-from',trigger&&trigger.getBoundingClientRect().left<innerWidth/2?'-6%':'6%')
    dialog.showModal();(backTo?q('.gp-back'):basicTab).focus({preventScroll:true})
   }
   basicTab.onclick=home;extraTab.onclick=advanced
@@ -739,9 +854,12 @@ html.gl-active #m3Wait{display:none!important}
 #geoHub .gl-type:before{content:'';width:30px;height:2px;background:currentColor}
 #geoHub .gl-name{font-size:min(5.35vw,10svh);font-weight:600;line-height:1.04;letter-spacing:-.061em;margin:.31em 0 .24em;white-space:nowrap}
 #geoHub .gl-tip{color:#bdc9d4;font-size:clamp(14px,1.18vw,22px);max-width:36ch;line-height:1.45}
-#geoHub [data-action=device]{gap:10px;font-weight:500;font-size:clamp(15px,1.12vw,18px);letter-spacing:-.01em;background:#d2edea;color:#102624;padding:0 22px;height:clamp(46px,6svh,60px);border-radius:13px;margin-top:clamp(17px,3.3svh,44px)}
+#geoHub [data-action=device]{display:inline-flex;justify-content:center;gap:14px;font-weight:600;font-size:clamp(15px,1.12vw,18px);letter-spacing:-.015em;
+ background:linear-gradient(110deg,#c1f2e9,#89ded1);color:#082e30;padding:0 22px;box-shadow:inset 0 1px #fff6,0 5px 16px #04191f36;
+ height:clamp(46px,6svh,60px);border-radius:999px;margin-top:clamp(17px,3.3svh,44px)}
 #geoHub .gl-visual{position:relative;height:100%;width:100%;min-height:0;cursor:pointer;display:grid;place-items:center}
 #geoHub .gl-visual img{position:absolute;inset:2% 0 auto;margin:auto;width:100%;height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 10px #0003)}
+#geoHub .gl-forward{order:1;width:20px;height:20px;stroke-width:2}
 #geoHub .gl-dial{position:absolute;width:min(95%,58svh);aspect-ratio:1;top:90%;transform:translateY(-50%) scaleY(.145);border-radius:50%;border:1px solid #c8efff38;background:radial-gradient(#000a,transparent 50%),repeating-radial-gradient(circle,transparent 0 42%,#c8efff47 42.2%,transparent 42.7% 48%)}
 #geoHub .gl-dial:after{content:'';position:absolute;inset:0;border-radius:inherit;background:repeating-conic-gradient(#aadadf77 0 .26deg,transparent .3deg 3deg);mask-image:radial-gradient(closest-side,transparent 90%,black 91% 96%,transparent 97%)}
 #geoHub .gl-practice{color:var(--ink);padding-block:clamp(16px,3.4svh,54px) max(10px,env(safe-area-inset-bottom))}
@@ -826,13 +944,15 @@ html.gl-active #m3Wait{display:none!important}
  #geoHub .gl-actions button:nth-child(2){animation-delay:.045s}
  #geoHub .gl-actions button:nth-child(3){animation-delay:.09s}
  #geoHub button{transition:background .18s,border-color .18s,transform .18s}
+ html:not(.gp-quiet) #geoHub .gl-forward{transition:transform .22s ease-out}
  #geoHub button:active{transform:scale(.985)}
  @keyframes gl-camera{from{opacity:0;transform:translateY(8px) scale(.96)}}
  @keyframes gl-row{from{opacity:0;transform:translateY(7px)}}
 }
 @media(hover:hover){
  #geoHub .gl-actions button:hover{border-color:#87bcb7;background:#faffff;transform:translateY(-2px)}
- #geoHub [data-action=device]:hover{background:#e6faf6}
+ #geoHub [data-action=device]:hover{background:#c1f2e9}
+ #geoHub [data-action=device]:hover .gl-forward{transform:translateX(3px)}
  #geoHub .gl-top a:hover{color:white}
 }
 @media(min-aspect-ratio:1.001/1) and (min-height:526px) and (max-width:980px){
@@ -1057,7 +1177,7 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
  photo.src=setup.content.querySelector('img').src
  q('.gl-brand').href='index.html?v=lab6&show='+item.id
  const modes=[
-  ['device','Изучить прибор','','M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10'],
+  ['device','Изучить прибор','','M4 12h16m-7-7 7 7-7 7'],
   ['tasks','Задачи','Пройти упражнение с подсказками','M7 4H4v17h16V4h-3M8 3h8v4H8zM7 12l1.5 1.5L11 11m2 2h4M7 17h10'],
   ['checks','Поверки','Проверить точность прибора','M12 2v5m0 10v5M2 12h5m10 0h5M9 12l2 2 4-4M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0'],
   ['field','Свободный полигон',item.id==='south'?'Навестись на рейку и взять отсчёт':'Расставить вехи и измерить точки','M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15']
@@ -1073,7 +1193,7 @@ html body:has(>#geoHub) #settings99 .ok99{background:#1b1c1f;color:white;border:
  const buttons=modes.map(([action,title,subtitle,path],i)=>{
   const button=document.createElement('button')
   button.type='button';button.disabled=true;button.dataset.entry=i;button.dataset.action=action
-  const icon='<svg class="gl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+  const icon='<svg class="'+(i?'gl-icon':'gl-forward')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
   button.innerHTML=icon+'<span class="gl-title">'+title+'</span>'
   if(i)button.insertAdjacentHTML('beforeend','<span class="gl-description">'+subtitle+'</span><svg class="gl-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>')
   if(i===1||i===2)button.insertAdjacentHTML('beforeend','<span class="gl-detail"></span>')
