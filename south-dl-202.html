@@ -3907,6 +3907,10 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    record.classList.remove('finished');record.textContent='Итоги'
    $('TopTask').replaceChildren();el('span',mode?String(mode).padStart(2,'0')+' / 11':'DL-202',$('TopTask'));$('TopTask').append(course[mode][0]+(mode?' · Вариант '+variant:''))
   }
+  function decimalAnswer(value){
+   const text=value.trim().replace('−','-').replace(',','.')
+   return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)?Number(text):NaN
+  }
   function report(){
    page(course[mode][0])
    if(mode)el('p','Вариант '+variant+(assistance?' · С помощью':independent?' · Зачёт':' · Тренировка'))
@@ -3921,12 +3925,14 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     const box=el('input','');box.type='text';box.inputMode='decimal';box.placeholder='Ваш ответ';box.value=submitted??'';box.setAttribute('aria-label','Ваш ответ')
     const msg=el('span','')
     const ok=btn('Проверить',()=>{
-     const x=Number(box.value.replace(',','.'))
-     if(!box.value.trim()||!Number.isFinite(x)){msg.textContent=' Введите число. ';return}
-     submitted=x
-     if(mode===10&&savedMark&&check().t.name==='B'&&!check().error)solution=((az-zero)/rad%360+360)%360
+     const x=decimalAnswer(box.value)
+     if(!Number.isFinite(x)){msg.textContent=' Введите число. ';return}
+     if(mode===10){
+      const sight=check()
+      solution=savedMark&&!sight.error&&sight.t.name==='B'?((az-zero)/rad%360+360)%360:null
+     }
      if(solution===null){msg.textContent=' Сначала выполните наведение и измерения. ';return}
-     verify();report()
+     submitted=x;verify();report()
     },body,'start')
     box.onkeydown=e=>{if(e.key==='Enter')ok.click()}
    }
@@ -3959,7 +3965,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    const msg=el('p','')
    msg.setAttribute('role','alert')
    const ok=btn('Зафиксировать отсчёты',()=>{
-    const [upper,lower,d]=inputs.map(i=>i.value.trim()?Number(i.value.replace(',','.')):NaN)
+    const [upper,lower,d]=inputs.map(i=>decimalAnswer(i.value))
     const sight=check()
     if(sight.error||sight.t.name!=='A'){msg.textContent='Сначала наведитесь на A и настройте резкость.';return}
     if(![upper,lower,d].every(Number.isFinite)||upper>3||lower<0||upper<=lower||d<=0){
@@ -3979,14 +3985,17 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    inputs.forEach(box=>box.onkeydown=e=>{if(e.key==='Enter')ok.click()})
   }
 
+  // Include the tolerance boundary despite floating-point subtraction.
+  const withinTolerance=(delta,limit)=>Math.abs(delta)<=limit+1e-10
   function verify(){
    if(submitted===null||solution===null||mode===11&&!optical)return
    const tol=mode===1&&GeoPrefs.tolerance?GeoPrefs.tolerance/1000:mode===10?.3:mode===11?.5:.002
-   if(mode===11&&Math.abs(submitted-solution)>tol){
+   const outside=!withinTolerance(submitted-solution,tol)
+   if(mode===11&&outside){
     outcome='Расхождение с DIST '+num(submitted-solution)+' м. Повторите оптический отсчёт в новом варианте.';attempt(outcome)
     return
    }
-   if(Math.abs(submitted-solution)>tol){outcome='Проверьте ответ. '+(mode===1?'Вычтите отсчёт B из отсчёта A.':mode===10?'Проверьте ноль лимба на A.':'Разность отсчётов в метрах умножьте на 100.');attempt(outcome);return}
+   if(outside){outcome='Проверьте ответ. '+(mode===1?'Вычтите отсчёт B из отсчёта A.':mode===10?'Проверьте ноль лимба на A.':'Разность отсчётов в метрах умножьте на 100.');attempt(outcome);return}
    finish(mode===1?'Превышение '+num(solution)+' м. При меньшем отсчёте точка выше.':mode===10?'Угол по лимбу '+num(solution,1)+'°.':'DIST = '+num(solution)+' м. Расхождение с оптическим измерением '+num(submitted-solution)+' м.')
   }
   function recordScan(result,only,prev,count){
@@ -4005,7 +4014,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    if(!enabled||mode<2||mode>4)return
    const tol=mode===4?.02:.002
    const correct=mode===4?25:100.2
-   if(Math.abs(base-100)<.0001&&Math.abs(value-correct)<=tol&&Math.abs(delta)<=tol)finish('Проект достигнут. '+(mode===4?'Расстояние ':'Отметка ')+num(value)+' м. Отклонение '+num(delta,4)+' м.')
+   if(Math.abs(base-100)<.0001&&withinTolerance(value-correct,tol)&&withinTolerance(delta,tol))finish('Проект достигнут. '+(mode===4?'Расстояние ':'Отметка ')+num(value)+' м. Отклонение '+num(delta,4)+' м.')
    else outcome='Получено '+num(value)+' м. Проверьте исходные данные и сдвиньте B. Отклонение от проекта '+num(value-correct)+' м.'
   }
   function checkLevel(row){
@@ -4013,7 +4022,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    if(row.balance!=null)legs={...row}
    if(mode===6&&row.kind==='FS'&&Math.abs(row.gh-row.hd-100)<.001)finish('Отметка B '+num(row.gh)+' м. Превышение '+num(row.hd)+' м. Знак плюс означает, что B выше A.')
    if(mode===5&&row.kind==='Int'){savedMark=true;outcome='Промежуточная точка C имеет отметку '+num(row.gh)+' м. Перенесите прибор и замкните ход на A.'}
-   if(mode===5&&mobilePoint&&row.kind==='FS'&&row.target==='A'&&Math.abs(row.gh-100)<=.003&&savedMark)finish('Ход замкнут на A. Невязка '+num(1000*(row.gh-100),1)+' мм. Промежуточный отсчёт в сумму превышений не входит.')
+   if(mode===5&&mobilePoint&&row.kind==='FS'&&row.target==='A'&&withinTolerance(row.gh-100,.003)&&savedMark)finish('Ход замкнут на A. Невязка '+num(1000*(row.gh-100),1)+' мм. Промежуточный отсчёт в сумму превышений не входит.')
   }
   function adjusted(corr,apply,err){
    if(!enabled||mode!==7||!shifted)return
