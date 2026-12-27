@@ -72,18 +72,18 @@
  const groups=[
  ['Графика',[
   ['quality','Качество графики','auto',{auto:'Автоматически',0:'Низкое',1:'Среднее',2:'Высокое',3:'Ультра'}],
-  ['fps','Предел кадров 3D в секунду','0',{0:'По экрану',30:'30',60:'60',120:'120'}],
+  ['fps','Частота кадров','0',{0:'Как у экрана',30:'30 кадров/с',60:'60 кадров/с',120:'120 кадров/с'}],
   ['shadows','Тени','auto',{auto:'По качеству',off:'Выключить',low:'Обычные',high:'Детальные'}],
   ['reflection','Отражения материалов',true],['texture','Чёткость текстур','auto',{auto:'По качеству',1:'Базовая',4:'Повышенная',8:'Высокая'}],
   ['aa','Сглаживание',true],['eco','Экономия заряда',false]
- ],'Экономия ограничивает графику и частоту до 30 кадров/с. Итог зависит от видеочипа и частоты экрана.'],
+ ],'Экономия заряда в основных настройках отключает тени и сглаживание и ограничивает частоту до 30 кадров/с.'],
  ['Управление',[
   ['rotation','Вращение прибора',100,25,200,5,'%'],['fine','Винты и точная наводка',100,25,200,5,'%'],['zoom','Скорость приближения',100,25,200,5,'%'],
-  ['invertX','Инверсия по горизонтали',false],['invertY','Инверсия по вертикали',false],
+  ['invertX','Обратить движение по горизонтали',false],['invertY','Обратить движение по вертикали',false],
   ['left','Управление левой рукой',false],['haptic','Вибрация клавиш',false]
  ],'Вибрация доступна в поддерживаемых браузерах. Расположение клавиш физического прибора сохраняется.'],
  ['Обучение',[
-  ['level','Подготовка','begin',{begin:'Новичок',practice:'Опытный',pro:'Профессионал'}],
+  ['level','Уровень подготовки','begin',{begin:'Новичок',practice:'Опытный',pro:'Профессионал'}],
   ['keys','Подсветка клавиш',true],['parts','Подсветка элементов',true],['errors','Объяснение ошибок',true],
   ['demo','Автопоказ поверок',true],['speed','Скорость показа',100,50,200,25,'%'],['flight','Пролёты над полигоном',true],
   ['random','Новый вариант при запуске',true]
@@ -91,22 +91,24 @@
  ['Полигон',[
   ['time','Освещение','day',{day:'День',early:'Утро',late:'Вечер'}],['weather','Погода','clear',{clear:'Ясно',cloud:'Облачно',mist:'Туман',rain:'Дождь'}],
   ['visibility','Дальность видимости',500,50,500,25,' м'],['noise','Дополнительная погрешность','0',{0:'Нет',1:'До ±1 мм',2:'До ±2 мм'}],
-  ['bias','Начальное отклонение уровня','0',{0:'Нет',1:'Небольшое',2:'Значительное'}],
-  ['setup','Обязательная установка перед задачей',false],['arrows','Указатели целей',true]
- ],'Отклонение задаёт исходный наклон в упражнении установки. Погрешность учебная, добавляется к линейному измерению. Погода влияет на изображение.'],
+  ['bias','Наклон прибора в начале','0',{0:'Нет',1:'Небольшое',2:'Значительное'}],
+  ['setup','Настроить прибор перед задачей',false],['arrows','Указатели целей',true]
+ ],'Погода меняет вид полигона. Погрешность добавляется к измерению расстояния. Начальный наклон используется при установке прибора.'],
  ['Звук',[
-  ['volume','Громкость',60,0,100,5,'%'],['keySound','Клавиши',true],['measureSound','Измерения',true],['ambient','Фоновый шум ветра на полигоне',false]
+  ['volume','Общая громкость',60,0,100,5,'%'],
+  ['keyVolume','Нажатия клавиш',100,0,100,5,'%'],['measureVolume','Сигнал измерения',100,0,100,5,'%'],
+  ['windVolume','Ветер на полигоне',0,0,100,5,'%'],['keySound','Клавиши',true],['measureSound','Измерения',true],['ambient','Фоновый шум ветра на полигоне',false]
  ],'Для запуска звука браузеру требуется нажатие.'],
  ['Интерфейс',[
-  ['theme','Оформление','default',{default:'GeoLab',light:'Светлое',dark:'Тёмное',system:'Как в системе'}],
+  ['theme','Оформление','dark',{default:'GeoLab',light:'Светлое',dark:'Тёмное',system:'Как в системе'}],
   ['text','Размер текста',100,90,135,5,'%'],['panel','Масштаб панели',100,85,135,5,'%'],
   ['reduce','Уменьшить движение',false],['carousel','Автопрокрутка витрины',!window.geoStatic]
  ],'Цвета дисплеев и надписей на корпусах соответствуют приборам.'],
  ['Преподаватель',[
   ['teacher','Проводить зачёт',false],['minutes','Время на задачу',0,0,90,1,' мин'],
-  ['lock','Запрет подсказок',false],['tolerance','Допуск линейного ответа',0,0,10,1,' мм'],
+  ['lock','Отключить подсказки',false],['tolerance','Допуск для ворот и превышения SOUTH',0,0,10,1,' мм'],
   ['individual','Новый вариант каждому студенту',false],['grade','Оценка в протоколе',true]
- ],'Параметры зачёта действуют в этом браузере. Ноль оставляет время без ограничения и штатные допуски. Допуск применяется к ответу по воротам и превышению SOUTH. Для задач по ссылке или QR-коду передаются параметры зачёта. Оценка из 10 баллов. За ошибку снимается один балл, за помощь два. Это учебный режим без защиты от изменения настроек.']
+ ],'Ссылка и QR-код передают настройки зачёта. Из 10 баллов за ошибку снимается один, за помощь — два. Участник может изменить настройки в своём браузере.']
  ]
  const schema=groups.flatMap(g=>g[1]),defaults=Object.fromEntries(schema.map(([k,l,v])=>[k,v]))
  const stored=geoRead(key,{})
@@ -116,6 +118,12 @@
  }
  const s={...defaults}
  for(const row of schema)if(valid(row,stored[row[0]]))s[row[0]]=stored[row[0]]
+ // Preserve on/off choices from older backups without changing their loudness.
+ const audioFlags={keyVolume:'keySound',measureVolume:'measureSound',windVolume:'ambient'}
+ for(const [volume,flag] of Object.entries(audioFlags)){
+  if(!Object.hasOwn(stored,volume))s[volume]=s[flag]?100:0
+  s[flag]=s[volume]>0
+ }
  const assignment=new URLSearchParams(location.search)
  if(assignment.has('lesson')&&assignment.get('class')==='1'&&location.pathname.endsWith('.html')&&!location.pathname.endsWith('index.html')){
   Object.assign(s,{teacher:true,lock:assignment.get('lock')==='1',grade:assignment.get('grade')==='1'})
@@ -128,7 +136,7 @@
  if(!Object.hasOwn(stored,'quality')&&['0','1','2'].includes(legacy))s.quality=legacy
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)')
  const P=window.GeoPrefs={
-  s,get q(){return s.eco?0:s.quality==='auto'?((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2?0:(navigator.deviceMemory||8)<=4?1:2):+s.quality},
+  s,volume(channel){return s.volume*(channel?s[channel]/100:1)},get q(){return s.eco?0:s.quality==='auto'?((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2?0:(navigator.deviceMemory||8)<=4?1:2):+s.quality},
   get shadows(){return !s.eco&&(s.shadows==='auto'?P.q>0:s.shadows!=='off')},
   get shadowSize(){return s.shadows==='high'?2048:s.shadows==='low'?512:[512,1024,2048,2048][P.q]},
   get aa(){return s.aa&&!s.eco},get ratio(){return [.6,.8,1,1.25][P.q]},
@@ -140,7 +148,7 @@
   get tolerance(){return s.teacher?s.tolerance:0},get random(){return s.random||s.teacher&&s.individual},
   variant(){return P.random?100000+Math.floor(Math.random()*900000):123456},
   save(){window.geoWriteBlocked=!geoSave(key,s);apply()},
-  accept:v=>schema.every(row=>valid(row,v?.[row[0]]))
+  accept:v=>schema.every(row=>valid(row,v?.[row[0]]) || (row[0] in audioFlags && !Object.hasOwn(v||{},row[0])))
  }
  function apply(){
   root.classList.toggle('gp-lock',P.lock)
@@ -259,12 +267,58 @@ html.gp-quiet :is(#nfScene,#dlOverview,#range21)::after,html.gp-quiet #dlOvervie
 
 html.gp-hidekeys .nfKey.suggested:after{display:none!important}
 
+/* Preferences shared by the catalog and all simulators. */
+#geoPreferences .gp-tabs{display:grid;grid-template-columns:1fr 1.15fr;gap:4px;padding:4px;background:var(--gp-fill);margin:12px 16px 2px;border-radius:14px}
+#geoPreferences .gp-tabs button{font-weight:600;text-align:center;font-size:.94em;padding:8px 4px;overflow-wrap:anywhere}
+#geoPreferences .gp-tabs button[aria-pressed=true]{box-shadow:0 2px 6px #002d301c}
+#geoPreferences .gp-row span{min-width:0}
+#geoPreferences .gp-row small{position:static;display:block;color:var(--gp-muted);text-align:left;font:400 .9em/1.35 Arial,sans-serif;margin:4px 10px 0 0}
+#geoPreferences .gp-row:hover{color:var(--gp-accent)}
+#geoPreferences .gp-section{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#geoPreferences .gp-section h3{margin:0}
+#geoPreferences .gp-listen{color:var(--gp-accent);font-weight:bold;font-size:.86em;padding:8px 12px}
+#geoPreferences .gp-slider{grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:6px 0 2px;min-height:0;border-bottom:0}
+#geoPreferences .gp-slider input{height:34px;cursor:pointer;margin:0;padding:0;min-width:0}
+#geoPreferences .gp-slider output{font-weight:600;font-size:.93em}
+#geoPreferences section>h3{margin:8px 0 0;border-top:1px solid var(--gp-border);padding-top:12px}
+#geoPreferences label{padding:8px 0;border:0}
+#geoPreferences label+label:not(.gp-slider){border-top:1px solid var(--gp-border)}
+#geoPreferences label:has(select){flex-wrap:wrap}
+#geoPreferences select{min-width:0;max-width:100%;padding:8px}
+#geoPreferences section>p:first-child{margin:0 0 8px;background:var(--gp-fill);padding:12px;border-radius:10px;font-size:.92em}
+#geoPreferences .gp-reset{color:#ae3c30}
+html[data-geo-theme=dark] #geoPreferences .gp-reset{color:#ffa99f}
+#geoPreferences .gp-profiles button{flex:1 0 auto;text-align:center}
+@media(max-width:540px){
+ #geoPreferences{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+ #geoPreferences .gp-tabs{margin:6px 12px}
+ #geoPreferences header{padding:5px 12px}
+ #geoPreferences section{padding:6px 16px 16px}
+ #geoPreferences footer{padding:8px}
+}
+@media(max-height:500px){
+ #geoPreferences{max-height:100dvh}
+ #geoPreferences header,#geoPreferences footer{padding-block:3px}
+ #geoPreferences .gp-tabs{margin-block:2px}
+}
+
+#geoPreferences .gp-listen:disabled{color:var(--gp-muted);cursor:default}
+#geoPreferences button{-webkit-tap-highlight-color:transparent}
+html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
+#geoPreferences .gp-tabs button:focus-visible{outline-offset:-3px}
+@media(max-height:720px) and (orientation:portrait){
+ #geoPreferences .gp-slider{padding-top:2px}
+ #geoPreferences .gp-slider input{height:28px}
+ #geoPreferences section>h3{margin-top:5px;padding-top:7px}
+ #geoPreferences label{padding-block:5px}
+ #geoPreferences select{padding-inline:6px}
+}
 `
  document.head.append(style)
  document.addEventListener('DOMContentLoaded',()=>{
   const dialog=document.createElement('dialog')
   dialog.id='geoPreferences';dialog.setAttribute('aria-labelledby','gpTitle')
-  dialog.innerHTML='<header><button type="button" class="gp-back" aria-label="Все настройки">‹</button><h2 id="gpTitle">Настройки</h2><button class="gp-close" aria-label="Закрыть настройки">×</button></header><section></section><footer role="status"></footer>'
+  dialog.innerHTML='<header><button type="button" class="gp-back" aria-label="Назад">‹</button><h2 id="gpTitle">Настройки</h2><button class="gp-close" aria-label="Закрыть настройки">×</button></header><div class="gp-tabs" role="group" aria-label="Раздел настроек"><button type="button">Основные</button><button type="button">Дополнительно</button></div><section></section><footer role="status"></footer>'
   document.body.append(dialog)
   const q=sel=>dialog.querySelector(sel),box=q('section')
   function el(tag,text,parent=box){
@@ -273,24 +327,36 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
   function btn(label,fn,parent=box){
    const b=el('button',label,parent);b.type='button';b.onclick=fn;return b
   }
-  function view(title){
-   q('h2').textContent=title;q('.gp-back').hidden=title==='Настройки'
+  const tabs=q('.gp-tabs')
+  const [basicTab,extraTab]=tabs.children
+  let backTo
+  function view(title,back=null){
+   backTo=back
+   tabs.hidden=!!back
+   basicTab.setAttribute('aria-pressed',String(!back && title==='Настройки'))
+   extraTab.setAttribute('aria-pressed',String(!back && title!=='Настройки'))
+   q('h2').textContent=back?title:'Настройки';q('.gp-back').hidden=!back
    box.replaceChildren();box.scrollTop=0
-   if(dialog.open)q('.gp-close').focus({preventScroll:true})
+   if(dialog.open)(back?q('.gp-back'):title==='Настройки'?basicTab:extraTab).focus({preventScroll:true})
   }
   function note(){q('footer').textContent=window.geoTemporary||window.geoWriteBlocked?'Хранилище недоступно':geoGuest?'Изменения действуют в гостевой вкладке':'Сохраняется автоматически на этом устройстве'}
   function storageUnavailable(){return !!(window.geoTemporary||window.geoWriteBlocked)}
   function save(){
    P.save();note()
-   if(!storageUnavailable()&&document.getElementById('glConfig'))q('footer').textContent='Для обновления 3D закройте настройки. Страница прибора перезагрузится.'
+   if(!storageUnavailable()&&original!==sceneState()&&document.getElementById('glConfig'))q('footer').textContent='Для обновления 3D закройте настройки. Страница прибора перезагрузится.'
   }
-  function controls([title,fields,description]){
-   view(title)
+  function updateSoundCheck(){
+   const check=q('.gp-listen')
+   if(!check)return
+   check.disabled=!s.volume
+   check.textContent=s.volume?'Проверить звук':'Звук выключен'
+  }
+  function renderFields(fields){
    for(const field of fields){
     const [k,label,d,opts,max,step,suffix]=field
     const row=el('label');row.htmlFor='gp-'+k
-    el('span',label,row)
-    const control=el(typeof d==='string'?'select':'input',null,row);control.id='gp-'+k
+    const caption=el('span',label,row);caption.id='gp-label-'+k
+    const control=el(typeof d==='string'?'select':'input',null,row);control.id='gp-'+k;control.setAttribute('aria-labelledby',caption.id)
     if(typeof d==='boolean'){control.type='checkbox';control.checked=s[k]}
     else if(typeof d==='string'){
      for(const [v,t] of Object.entries(opts))control.add(new Option(t,v))
@@ -298,21 +364,31 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
     }else{
      row.className='gp-slider';control.type='range';control.min=opts;control.max=max;control.step=step;control.value=s[k]
      const out=el('output',s[k]+suffix,row)
-     control.oninput=()=>out.textContent=control.value+suffix
+     const update=()=>{
+      const empty={minutes:'Без ограничения',tolerance:'По заданию',volume:'Выкл.',keyVolume:'Выкл.',measureVolume:'Выкл.',windVolume:'Выкл.'}
+      out.textContent=control.value==='0' && empty[k]?empty[k]:control.value+suffix
+      control.setAttribute('aria-valuetext',out.textContent)
+     }
+     control.oninput=update;update()
     }
     control.onchange=()=>{
      s[k]=typeof d==='boolean'?control.checked:typeof d==='number'?Number(control.value):control.value
+     if(audioFlags[k])s[audioFlags[k]]=s[k]>0
+     if(k==='volume')updateSoundCheck()
      if(k==='level'){
       const guided=s.level==='begin'
       Object.assign(s,{keys:guided,parts:guided,arrows:guided,errors:s.level!=='pro',demo:guided})
       for(const field of ['keys','parts','errors','demo'])q('#gp-'+field).checked=s[field]
      }
-     if(k==='quality'&&s.eco){s.eco=false;q('#gp-eco').checked=false}
+     if(k==='quality'&&s.eco){s.eco=false;const eco=q('#gp-eco');if(eco)eco.checked=false}
      save()
     }
    }
+  }
+  function controls([title,fields,description]){
+   view(title,advanced)
    el('p',description)
-   if(title==='Звук')btn('Проверить звук',()=>P.tone(830,.13))
+   renderFields(fields)
    if(title==='Интерфейс'){
     const full=btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран',async()=>{
      try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()
@@ -323,7 +399,7 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
    }
   }
   function policy(){
-   view('Конфиденциальность')
+   view('Конфиденциальность',advanced)
    el('h3','Политика конфиденциальности GeoLab')
    el('p','Версия 1.0 · Веб-сайт GeoLab на GitHub Pages')
    for(const [title,copy] of privacy){el('h4',title);el('p',copy)}
@@ -333,6 +409,20 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
   }
   function home(){
    view('Настройки')
+   const sound=el('div');sound.className='gp-section'
+   el('h3','Звук',sound)
+   const check=btn('Проверить звук',()=>P.tone(830,.13),sound)
+   check.className='gp-listen'
+   updateSoundCheck()
+   const fields=keys=>renderFields(keys.map(key=>schema.find(row=>row[0]===key)))
+   fields(['volume','keyVolume','measureVolume','windVolume'])
+   el('h3','Графика')
+   fields(['quality','eco'])
+   el('h3','Интерфейс')
+   fields(['theme'])
+  }
+  function advanced(){
+   view('Дополнительно')
    el('h4','Быстрые профили')
    const grid=el('div');grid.className='gp-profiles'
    for(const [label,values] of Object.entries(profiles)){
@@ -342,21 +432,41 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
     },grid)
     button.setAttribute('aria-pressed',String(Object.entries(values).every(([k,v])=>s[k]===v)))
    }
-   for(const group of groups)btn(group[0]==='Обучение'?'Помощь в обучении':group[0],()=>controls(group)).className='gp-row'
+   const hints={
+    'Графика':'Частота кадров, тени и детализация',
+    'Интерфейс':'Размер текста, масштаб панели и анимация',
+    'Управление':'Скорость, направление и вибрация',
+    'Обучение':'Уровень подготовки, подсказки и показ поверок',
+    'Полигон':'Погода, видимость и установка прибора',
+    'Преподаватель':'Зачёт, время, допуски и оценка'
+   }
+   for(const [title,hint] of Object.entries(hints)){
+    const [,fields,description]=groups.find(group=>group[0]===title)
+    const more=fields.filter(([k])=>!['quality','eco','theme'].includes(k))
+    const button=btn('',()=>controls([title,more,description]))
+    button.className='gp-row'
+    const content=el('span',null,button)
+    el('b',title==='Обучение'?'Помощь в обучении':title,content)
+    el('small',hint,content)
+   }
    btn('Политика конфиденциальности',policy).className='gp-row'
    btn('Сбросить настройки',()=>{
     if(!confirm('Вернуть исходные настройки GeoLab? Проекты и результаты сохранятся.'))return
     Object.assign(s,defaults,{carousel:true});save();home()
    }).className='gp-reset'
   }
+  // Sound and appearance are applied live, without rebuilding a 3D scene.
+  const sceneState=()=>JSON.stringify(s,(key,value)=>
+   ['volume','theme','text','panel',...Object.keys(audioFlags),...Object.values(audioFlags)].includes(key)?undefined:value)
   let original
   window.geoSettings=(section)=>{
-   original=JSON.stringify(s);note()
+   original=sceneState();note()
    history.pushState({...history.state,gpPreferences:true},'')
    if(section==='privacy')policy();else home()
-   dialog.showModal();q('.gp-close').focus()
+   dialog.showModal();(backTo?q('.gp-back'):basicTab).focus({preventScroll:true})
   }
-  q('.gp-back').onclick=home;q('.gp-close').onclick=()=>dialog.close()
+  basicTab.onclick=home;extraTab.onclick=advanced
+  q('.gp-back').onclick=()=>backTo?.();q('.gp-close').onclick=()=>dialog.close()
   let changed=false
   function finish(){
    if(changed){
@@ -375,7 +485,7 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
   },true)
   let returning=false
   dialog.onclose=()=>{
-   if(!storageUnavailable()&&original!==JSON.stringify(s)&&document.getElementById('glConfig')&&window.geoHub?.visible){
+   if(!storageUnavailable()&&original!==sceneState()&&document.getElementById('glConfig')&&window.geoHub?.visible){
     changed=true
    }
    if(history.state?.gpPreferences){returning=true;history.back()}else finish()
@@ -452,12 +562,13 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
  }
  atmosphere()
  let ac,wind
- P.tone=(freq,duration=.035)=>{
-  if(!s.volume)return
+ P.tone=(freq,duration=.035,channel)=>{
+  const volume=P.volume(channel)
+  if(!volume)return
   try{
    ac??=new AudioContext();if(ac.state==='suspended')ac.resume()
    const o=ac.createOscillator(),gain=ac.createGain()
-   o.frequency.value=freq;gain.gain.setValueAtTime(s.volume*.00036,ac.currentTime)
+   o.frequency.value=freq;gain.gain.setValueAtTime(volume*.00036,ac.currentTime)
    gain.gain.exponentialRampToValueAtTime(.00001,ac.currentTime+duration)
    o.connect(gain);gain.connect(ac.destination);o.start();o.stop(ac.currentTime+duration)
   }catch{}
@@ -467,16 +578,17 @@ html.gp-hidekeys .nfKey.suggested:after{display:none!important}
   if(!on||!s.ambient||!s.volume||document.hidden)return
   try{
    ac??=new AudioContext();ac.resume()
+   const volume=P.volume("windVolume")
    const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),samples=buf.getChannelData(0)
    let x=0
-   for(let i=0;i<samples.length;i++){x=.98*x+.02*(2*Math.random()-1);samples[i]=x*s.volume*.002}
+   for(let i=0;i<samples.length;i++){x=.98*x+.02*(2*Math.random()-1);samples[i]=x*volume*.002}
    wind=ac.createBufferSource();wind.buffer=buf;wind.loop=true;wind.connect(ac.destination);wind.start()
   }catch{}
  }
  document.addEventListener('pointerdown',e=>{
   if(!e.target.closest?.('button,[data-key],[data-dlkey],#detailed,#stage canvas'))return
   if(s.haptic&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(12)
-  if(s.keySound&&e.target.closest('[data-dlkey],#dlFire,#dlKeypad button'))P.tone(1380)
+  if(s.keySound&&e.target.closest('[data-dlkey],#dlFire,#dlKeypad button'))P.tone(1380,.035,'keyVolume')
   if(s.ambient&&!wind&&active)ambience(true)
  },true)
  let active=false,started=0,limit=0,alarm,clock,trial,failures=0
@@ -7762,7 +7874,7 @@ function makeProofScene(code){
    const scale=(1+(cfg.offset+(cfg.atmos?atmospherePPM():0))/1e6)*cfg.scale
    const sd=GeoPrefs.noise()+(Math.hypot(goal.d,goal.v)+(p.target==='Призма'?p.constant/1000:0))*scale
    if(!Number.isFinite(sd)||sd<=0){stop();sample=null;return fail('Проверьте SD')}
-   if(!seriesCount&&GeoPrefs.s.measureSound)GeoPrefs.tone(910,.08)
+   if(!seriesCount&&GeoPrefs.s.measureSound)GeoPrefs.tone(910,.08,'measureVolume')
    sum+=sd;seriesCount++
    if(!p.avg||seriesCount===p.avg){
     sample=measurement(p.avg?sum/seriesCount:sd,ha(),va(),goal.id,n,p.avg)
@@ -8733,7 +8845,7 @@ function makeProofScene(code){
   if(GeoPrefs.s.volume&&GeoPrefs.s.keySound&&cfg.sound&&dlg.open&&navigator.userActivation?.isActive){
    try{
     const ac=keySound??=new AudioContext(),o=ac.createOscillator(),gain=ac.createGain()
-    gain.gain.value=.016*GeoPrefs.s.volume/60;o.frequency.value=1520;o.connect(gain);gain.connect(ac.destination);o.start();o.stop(ac.currentTime+.027)
+    gain.gain.value=.016*GeoPrefs.volume('keyVolume')/60;o.frequency.value=1520;o.connect(gain);gain.connect(ac.destination);o.start();o.stop(ac.currentTime+.027)
    }catch{}
   }
   if(k==='PWR'){
