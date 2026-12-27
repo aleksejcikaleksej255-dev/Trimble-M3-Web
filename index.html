@@ -621,10 +621,11 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 .site-header{min-height:clamp(60px,9svh,88px);padding-block:0;background:#0e1720;border-bottom:1px solid #ffffff12}
 .site-header.scrolled::before{background:#0e1720}
 .model-nav button::after{background:#96d7d2;bottom:0}
-#belt{position:absolute;inset:var(--bar) 0 0 38%;touch-action:pan-y;cursor:pointer;overflow:hidden;
+#belt{position:absolute;inset:var(--bar) 0 0 38%;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;overflow:hidden;
  mask-image:linear-gradient(to right,transparent,#000 17%,#000 85%,transparent)}
 #belt :is(video,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
  mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+#belt:active{cursor:grabbing}
 #belt video{opacity:0}
 .running #belt video{opacity:1}
 .running #belt .still{visibility:hidden}
@@ -1031,7 +1032,7 @@ footer svg{width:25px;height:25px}
  // Keep the decoded orbit on screen during braking, holding and acceleration.
  let motion=0
  function cancelMotion(){
-  cancelAnimationFrame(motion);motion=0
+  cancelAnimationFrame(motion);motion=0;pending=null
  }
  function glide(ms,step,done){
   cancelMotion()
@@ -1048,7 +1049,7 @@ footer svg{width:25px;height:25px}
   clearTimeout(timer)
   if(film.paused)return
   const speed=film.playbackRate
-  glide(420,t=>{
+  glide(420/Math.max(1,speed),t=>{
    film.playbackRate=Math.max(.125,speed*(1-t))
    show(Math.round(film.currentTime/period))
   },()=>film.pause())
@@ -1069,6 +1070,7 @@ footer svg{width:25px;height:25px}
   if(!loop)sync()
  })
  function choose(n,wait=5000){
+  drag=null
   cancelMotion()
   clearTimeout(timer)
   film.pause()
@@ -1094,22 +1096,87 @@ footer svg{width:25px;height:25px}
  }
  film.onloadedmetadata=()=>{film.currentTime=active*period}
  window.selectInstrument=index=>{const n=order.indexOf(items[index]?.id);if(n>=0)choose(n)}
+ // Collapse pointer events while the decoder is busy, preserving the last position.
+ let pending=null
+ function seek(time){
+  const cycle=period*4
+  pending=(time%cycle+cycle)%cycle
+  if(film.seeking)return
+  const t=pending;pending=null
+  film.currentTime=t
+  show(Math.round(t/period))
+ }
+ film.addEventListener('seeked',()=>{if(pending!==null)seek(pending)})
+ function spin(speed){
+  const start=performance.now(),from=pending??film.currentTime
+  const ms=1900+Math.abs(speed)*240
+  hold=start+ms
+  function frame(now){
+   const t=Math.max(0,Math.min(1,(now-start)/ms))
+   // Integral of velocity 1 + (speed - 1) * (1 - t)^3.
+   const rate=1+(speed-1)*(1-t)**3
+   if(t>=1||!visible||document.hidden){
+    motion=0;hold=0;film.playbackRate=1;play();return
+   }
+   if(rate<.15){
+    seek(from+ms/1000*(t+(speed-1)*(1-(1-t)**4)/4))
+   }else{
+    if(pending!==null){motion=requestAnimationFrame(frame);return}
+    hold=0
+    film.playbackRate=rate
+    if(film.paused)play()
+   }
+   motion=requestAnimationFrame(frame)
+  }
+  motion=requestAnimationFrame(frame)
+ }
  belt.onpointerdown=e=>{
   if(e.button!==0||drag)return
-  drag={x:e.clientX,id:e.pointerId}
+  clearTimeout(timer)
+  cancelMotion()
+  hold=0
+  drag={x:e.clientX,last:e.clientX,id:e.pointerId,time:e.timeStamp,v:0,
+   scale:period/(belt.clientWidth*.59),live:hero.classList.contains('running')&&film.readyState>=1}
   belt.setPointerCapture(e.pointerId)
   brake()
  }
+ function move(e){
+  const d=drag
+  if(!d||d.id!==e.pointerId||!d.live)return
+  if(!d.moved){
+   if(Math.abs(e.clientX-d.x)<4)return
+   cancelMotion();film.pause();film.playbackRate=.125
+   d.pos=film.currentTime;d.moved=true
+  }
+  const dt=Math.max(1,e.timeStamp-d.time)
+  const delta=(d.last-e.clientX)*d.scale
+  d.v+=(delta*1000/dt-d.v)*(1-Math.exp(-dt/42))
+  d.time=e.timeStamp;d.last=e.clientX
+  seek(d.pos+(d.x-e.clientX)*d.scale)
+ }
+ belt.onpointermove=move
  belt.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return
-  const dx=e.clientX-drag.x,rect=belt.getBoundingClientRect()
+  move(e)
+  const d=drag,dx=e.clientX-d.x,rect=belt.getBoundingClientRect()
   drag=null
-  if(Math.abs(dx)>24)choose(active-Math.sign(dx))
+  if(d.moved&&Math.abs(d.v)>2.8)spin(Math.max(-12,Math.min(12,d.v)))
+  else if(d.moved){
+   hold=performance.now()+5000
+   if(Math.abs(d.v)>.2){
+    const from=pending??film.currentTime
+    glide(220,t=>seek(from+d.v*.085*t),play)
+   }else play()
+  }
+  else if(Math.abs(dx)>24)choose(active-Math.sign(dx))
   else if(e.clientX-rect.left<rect.width*.23)choose(active-1)
   else if(e.clientX-rect.left>rect.width*.77)choose(active+1)
   else {hold=performance.now()+5000;play()}
  }
- belt.onpointercancel=()=>{drag=null;if(!film.paused){cancelMotion();film.playbackRate=1;if(!loop)sync()}play()}
+ belt.onpointercancel=belt.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return
+  drag=null;cancelMotion();film.playbackRate=1;if(!loop)sync();play()
+ }
  document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||!visible||e.target.matches('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();choose(active+(e.key==='ArrowRight'?1:-1))}
