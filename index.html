@@ -623,10 +623,11 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
 .model-nav button::after{background:#96d7d2;bottom:0}
 #belt{position:absolute;inset:var(--bar) 0 0 38%;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;overflow:hidden;
  mask-image:linear-gradient(to right,transparent,#000 17%,#000 85%,transparent)}
-#belt :is(video,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+#belt :is(video,img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
  mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
 #belt:active{cursor:grabbing}
 #belt video{opacity:0}
+#belt.scrubbing :is(video,img){visibility:hidden}
 .running #belt video{opacity:1}
 .running #belt .still{visibility:hidden}
 .instrument-summary{position:absolute;left:var(--gutter);inset-block:var(--bar) 0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;pointer-events:none}
@@ -643,7 +644,7 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
  #hero{--bar:56px;--footer:clamp(132px,17svh,165px);height:60svh;min-height:312px}
  .site-header{min-height:56px}
  #belt{inset:var(--bar) 0 var(--footer);mask-image:none}
- #belt :is(video,img){object-fit:contain;transform:scale(1.02)}
+ #belt :is(video,img,canvas){object-fit:contain;transform:scale(1.02)}
  .instrument-summary{inset:auto 0 0;height:var(--footer);justify-content:flex-start;align-items:center;text-align:center}
  .identity .kind{justify-content:center;font-size:13px}
  .kind::before,.identity .counts{display:none}
@@ -651,7 +652,7 @@ body{margin:0;color:#171719;background:#f7f6f3;font-family:"Helvetica Neue",Aria
  #hero .belt-hit{margin-top:13px;height:42px;font-size:15px}
 }
 @media(max-aspect-ratio:3/4) and (min-height:620px){
- #belt :is(video,img){object-fit:cover}
+ #belt :is(video,img,canvas){object-fit:cover}
 }
 @media(max-height:500px){
  #hero{--bar:48px;height:62svh;min-height:220px}
@@ -987,6 +988,7 @@ footer svg{width:25px;height:25px}
   "version": "3.0"
 }
 ;</script>
+<script defer src="geo/studio/scrub.js"></script>
 <script>;(()=>{
  const hero=document.getElementById('hero'), belt=document.getElementById('belt')
  const film=hero.querySelector('video'), still=hero.querySelector('.still')
@@ -1053,6 +1055,7 @@ footer svg{width:25px;height:25px}
  }
  film.addEventListener('playing',()=>{
   if(!canPlay()){film.pause();return}
+  window.geoScrub?.hide()
   hero.classList.add('running')
   if(film.playbackRate<1&&!motion){
    const v=film.playbackRate
@@ -1066,7 +1069,8 @@ footer svg{width:25px;height:25px}
   clearTimeout(timer)
   film.pause()
   hold=performance.now()+wait
-  const from=film.currentTime
+  const from=window.geoScrub?.time??film.currentTime
+  window.geoScrub?.hide()
   show(n)
   const target=active*period
   if(wait&&hero.classList.contains('running')&&film.readyState>=1&&!window.geoStatic&&!reduced.matches){
@@ -1086,38 +1090,46 @@ footer svg{width:25px;height:25px}
   play()
  }
  film.onloadedmetadata=()=>{
-  if(pending!==null)seek(pending)
+  if(pending!==null)seek(pending,false)
   else film.currentTime=active*period
  }
  window.selectInstrument=index=>{const n=order.indexOf(items[index]?.id);if(n>=0)choose(n)}
  // Collapse pointer events while the decoder is busy, preserving the last position.
  let pending=null
- function seek(time){
+ function seek(time,direct=true){
   const cycle=period*4
   pending=(time%cycle+cycle)%cycle
+  if(direct&&window.geoScrub?.paint(pending)){show(Math.round(pending/period));pending=null;return}
   if(film.seeking||film.readyState<1)return
   const t=pending;pending=null
   film.currentTime=t
   show(Math.round(t/period))
  }
  film.addEventListener('seeked',()=>{
-  if(pending!==null)seek(pending)
+  if(pending!==null)seek(pending,false)
   else if(!window.geoStatic&&!reduced.matches&&film.paused&&film.playbackRate===.125)hero.classList.add('running')
  })
+ function commitFrame(){
+  const t=window.geoScrub?.time
+  if(t!=null)seek(t,false)
+ }
  function spin(speed){
-  const start=performance.now(),from=pending??film.currentTime
+  const start=performance.now(),from=window.geoScrub?.time??pending??film.currentTime
   const ms=1900+Math.abs(speed)*240
   hold=start+ms
+  let manual=true
   function frame(now){
    const t=Math.max(0,Math.min(1,(now-start)/ms))
    // Integral of velocity 1 + (speed - 1) * (1 - t)^3.
    const rate=1+(speed-1)*(1-t)**3
    if(t>=1||!visible||document.hidden){
+    if(manual)commitFrame()
     motion=0;hold=0;film.playbackRate=1;play();return
    }
    if(rate<.15){
     seek(from+ms/1000*(t+(speed-1)*(1-(1-t)**4)/4))
    }else{
+    if(manual){commitFrame();manual=false}
     if(pending!==null){motion=requestAnimationFrame(frame);return}
     hold=0
     film.playbackRate=rate
@@ -1142,7 +1154,7 @@ footer svg{width:25px;height:25px}
   const live=!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData&&navigator.onLine!==false&&!film.error
   const running=hero.classList.contains('running')
   drag={x:e.clientX,last:e.clientX,id:e.pointerId,time:e.timeStamp,v:0,
-   pos:running?film.currentTime:active*period,scale:secondsPerPixel(),live}
+   pos:window.geoScrub?.time??(running?film.currentTime:active*period),scale:secondsPerPixel(),live}
   if(live){
    film.playbackRate=.125
    if(!running)preload()
@@ -1169,11 +1181,11 @@ footer svg{width:25px;height:25px}
   const v=d.v*Math.exp(-Math.max(0,e.timeStamp-d.time)/42)
   if(!d.live&&Math.abs(dx)>24)choose(active-Math.sign(dx))
   else if(Math.abs(dx)>22&&Math.abs(v)>2.8)spin(Math.max(-12,Math.min(12,v)))
-  else {hold=performance.now()+5000;play()}
+  else {commitFrame();hold=performance.now()+5000;play()}
  }
  belt.onpointercancel=belt.onlostpointercapture=e=>{
   if(drag?.id!==e.pointerId)return
-  drag=null;cancelMotion();film.playbackRate=1;if(!loop)sync();play()
+  drag=null;cancelMotion();commitFrame();film.playbackRate=1;if(!loop)sync();play()
  }
  document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||!visible||e.target.matches('input,textarea,select,[contenteditable]')||e.ctrlKey||e.altKey||e.metaKey)return
