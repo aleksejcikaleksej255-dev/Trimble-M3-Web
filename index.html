@@ -57,7 +57,7 @@
   if(geoValid(d))geoSave('geoResume',d)
  })
  addEventListener('geo:attempt',e=>{
-  const d=row(e.detail)
+  const d=GeoPrefs.decorate(row(e.detail))
   if(!geoValid(d))return
   const saved=geoRead('geoAttempts',[]),history=Array.isArray(saved)?saved.filter(geoValid):[]
   if(history.length>=100)history.splice(0,history.length-99)
@@ -67,13 +67,511 @@
    ;(document.querySelector('dialog[open]')||document.body).append(a)
   }
   const last=geoRead('geoResume',{})
-  if(d.success!==false&&last.instrument===d.instrument&&last.lesson===d.lesson)storage.removeItem('geoResume')
+  if(d.kind!=='check'&&d.success!==false&&last.instrument===d.instrument&&last.lesson===d.lesson)storage.removeItem('geoResume')
  })
  if(!window.geoTemporary){
   addEventListener('pageshow',()=>{if((sessionStorage.getItem('geoGuest')==='1')!==guest)location.reload()})
  }
  if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))
 })()
+;(function(){
+ const key='geo.settings.1',root=document.documentElement
+ const groups=[
+ ['Графика',[
+  ['quality','Качество графики','auto',{auto:'Автоматически',0:'Низкое',1:'Среднее',2:'Высокое',3:'Ультра'}],
+  ['fps','Предел кадров 3D в секунду','0',{0:'По экрану',30:'30',60:'60',120:'120'}],
+  ['shadows','Тени','auto',{auto:'По качеству',off:'Выключить',low:'Обычные',high:'Детальные'}],
+  ['reflection','Отражения материалов',true],['texture','Чёткость текстур','auto',{auto:'По качеству',1:'Базовая',4:'Повышенная',8:'Высокая'}],
+  ['aa','Сглаживание',true],['eco','Экономия заряда',false]
+ ],'Экономия ограничивает графику и частоту до 30 кадров/с. Итог зависит от видеочипа и частоты экрана.'],
+ ['Управление',[
+  ['rotation','Вращение прибора',100,25,200,5,'%'],['fine','Винты и точная наводка',100,25,200,5,'%'],['zoom','Скорость приближения',100,25,200,5,'%'],
+  ['invertX','Инверсия по горизонтали',false],['invertY','Инверсия по вертикали',false],
+  ['left','Управление левой рукой',false],['haptic','Вибрация клавиш',false]
+ ],'Вибрация доступна в поддерживаемых браузерах. Расположение клавиш физического прибора сохраняется.'],
+ ['Обучение',[
+  ['level','Подготовка','begin',{begin:'Новичок',practice:'Опытный',pro:'Профессионал'}],
+  ['keys','Подсветка клавиш',true],['parts','Подсветка элементов',true],['errors','Объяснение ошибок',true],
+  ['demo','Автопоказ поверок',true],['speed','Скорость показа',100,50,200,25,'%'],['flight','Пролёты над полигоном',true],
+  ['random','Новый вариант при запуске',true]
+ ],'Уровень меняет рекомендуемую помощь. Вариант по прямой ссылке имеет приоритет. В поверке SOUTH с фиксированным створом расстояние остаётся 48 м.'],
+ ['Полигон',[
+  ['time','Освещение','day',{day:'День',early:'Утро',late:'Вечер'}],['weather','Погода','clear',{clear:'Ясно',cloud:'Облачно',mist:'Туман',rain:'Дождь'}],
+  ['visibility','Дальность видимости',500,50,500,25,' м'],['noise','Дополнительная погрешность','0',{0:'Нет',1:'До ±1 мм',2:'До ±2 мм'}],
+  ['bias','Начальное отклонение уровня','0',{0:'Нет',1:'Небольшое',2:'Значительное'}],
+  ['setup','Обязательная установка перед задачей',false],['arrows','Указатели целей',true]
+ ],'Отклонение задаёт исходный наклон в упражнении установки. Погрешность учебная, добавляется к линейному измерению. Погода влияет на изображение.'],
+ ['Звук',[
+  ['volume','Громкость',60,0,100,5,'%'],['keySound','Клавиши',true],['measureSound','Измерения',true],['ambient','Фоновый шум ветра на полигоне',false]
+ ],'Для запуска звука браузеру требуется нажатие.'],
+ ['Интерфейс',[
+  ['theme','Оформление','default',{default:'GeoLab',light:'Светлое',dark:'Тёмное',system:'Как в системе'}],
+  ['text','Размер текста',100,90,135,5,'%'],['panel','Масштаб панели',100,85,135,5,'%'],
+  ['reduce','Уменьшить движение',false],['carousel','Автопрокрутка витрины',!window.geoStatic]
+ ],'Цвета дисплеев и надписей на корпусах соответствуют приборам.'],
+ ['Преподаватель',[
+  ['teacher','Проводить зачёт',false],['minutes','Время на задачу',0,0,90,1,' мин'],
+  ['lock','Запрет подсказок',false],['tolerance','Допуск линейного ответа',0,0,10,1,' мм'],
+  ['individual','Новый вариант каждому студенту',false],['grade','Оценка в протоколе',true]
+ ],'Параметры зачёта действуют в этом браузере. Ноль оставляет время без ограничения и штатные допуски. Допуск применяется к ответу по воротам и превышению SOUTH. Для задач по ссылке или QR-коду передаются параметры зачёта. Оценка из 10 баллов. За ошибку снимается один балл, за помощь два. Это учебный режим без защиты от изменения настроек.']
+ ]
+ const schema=groups.flatMap(g=>g[1]),defaults=Object.fromEntries(schema.map(([k,l,v])=>[k,v]))
+ const stored=geoRead(key,{})
+ function valid(row,v){
+  const [k,l,d,a,b]=row
+  return typeof v===typeof d&&(typeof d==='string'?Object.hasOwn(a,v):typeof d==='number'?v>=a&&v<=b:true)
+ }
+ const s={...defaults}
+ for(const row of schema)if(valid(row,stored[row[0]]))s[row[0]]=stored[row[0]]
+ const assignment=new URLSearchParams(location.search)
+ if(assignment.has('lesson')&&assignment.get('class')==='1'&&location.pathname.endsWith('.html')&&!location.pathname.endsWith('index.html')){
+  Object.assign(s,{teacher:true,lock:assignment.get('lock')==='1',grade:assignment.get('grade')==='1'})
+  for(const [k,max] of [['minutes',90],['tolerance',10]]){
+   const n=Number(assignment.get(k))
+   s[k]=Number.isInteger(n)&&n>=0&&n<=max?n:0
+  }
+ }
+ const legacy=localStorage.getItem('m3.graphics')
+ if(!Object.hasOwn(stored,'quality')&&['0','1','2'].includes(legacy))s.quality=legacy
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),dark=matchMedia('(prefers-color-scheme: dark)')
+ const P=window.GeoPrefs={
+  s,get q(){return s.eco?0:s.quality==='auto'?((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2?0:(navigator.deviceMemory||8)<=4?1:2):+s.quality},
+  get shadows(){return !s.eco&&(s.shadows==='auto'?P.q>0:s.shadows!=='off')},
+  get shadowSize(){return s.shadows==='high'?2048:s.shadows==='low'?512:[512,1024,2048,2048][P.q]},
+  get aa(){return s.aa&&!s.eco},get ratio(){return [.6,.8,1,1.25][P.q]},
+  get x(){return s.rotation/100*(s.invertX?-1:1)},get y(){return s.rotation/100*(s.invertY?-1:1)},
+  get fine(){return s.fine/100},get zoom(){return s.zoom/100},get speed(){return s.speed/100},
+  get reduced(){return s.reduce||reduced.matches},get flight(){return s.flight&&!P.reduced&&!P.exam},
+  get demo(){return s.demo&&!P.reduced&&!P.exam},
+  get exam(){return s.teacher||s.level==='pro'},get lock(){return s.teacher&&s.lock},
+  get tolerance(){return s.teacher?s.tolerance:0},get random(){return s.random||s.teacher&&s.individual},
+  variant(){return P.random?100000+Math.floor(Math.random()*900000):123456},
+  save(){window.geoWriteBlocked=!geoSave(key,s);apply()},
+  accept:v=>schema.every(row=>valid(row,v?.[row[0]]))
+ }
+ function apply(){
+  root.classList.toggle('gp-lock',P.lock)
+  root.dataset.gpSize=s.text===100?'normal':'custom';root.dataset.gpPanel=s.panel===100?'normal':'custom'
+  root.dataset.geoTheme=s.theme==='system'?(dark.matches?'dark':'light'):s.theme
+  for(const [k,v] of Object.entries({left:s.left,quiet:P.reduced,hidekeys:!s.keys||P.lock,hideparts:!s.parts||P.lock,noerrors:!s.errors||P.lock,noaim:!s.arrows||P.lock}))root.classList.toggle('gp-'+k,v)
+  root.style.setProperty('--gp-text',s.text/100);root.style.setProperty('--gp-panel',s.panel/100)
+  window.geoStatic=!s.carousel||s.eco||P.reduced
+  window.quality99=Math.min(P.q,2)
+  dispatchEvent(new Event('geo:motion'))
+  dispatchEvent(new Event('geo:preferences'))
+ }
+ apply();dark.addEventListener('change',apply);reduced.addEventListener('change',apply)
+ const base={level:'begin',keys:true,parts:true,errors:true,demo:true,arrows:true,teacher:false,lock:false,setup:false,noise:'0',bias:'0',eco:false,flight:true}
+ const profiles={
+  'Обучение':base,
+  'Практика':{...base,level:'practice',keys:false,parts:false,demo:false,arrows:false},
+  'Экзамен':{...base,level:'pro',teacher:true,lock:true,individual:true,grade:true,keys:false,errors:false,parts:false,demo:false,arrows:false,flight:false},
+  'Реальный прибор':{...base,level:'pro',keys:false,parts:false,demo:false,arrows:false,errors:false,setup:true,bias:'2',noise:'1'},
+  'Экономичный':{eco:true}
+ }
+ const privacy=[
+ ['Кто и зачем обрабатывает данные','GeoLab — учебный тренажёр геодезических приборов. Проект поддерживает владелец сайта aleksejcikaleksej255-dev. Для занятий регистрация не требуется. В приложении нет рекламных трекеров и собственной серверной базы результатов.'],
+ ['Что остаётся в браузере','Настройки, избранное, проекты приборов, измерения, отметки о поверках, последний вариант и до 100 попыток хранятся в localStorage этого сайта. Они нужны для продолжения занятий и составления протоколов. Браузер может удалить эти данные. На общем компьютере их может открыть другой пользователь того же профиля.'],
+ ['Гостевой режим и офлайн','Гостевые записи хранятся отдельно в sessionStorage вкладки. Завершайте сеанс через меню, поскольку браузер может восстановить закрытые вкладки. Офлайн-пакеты хранятся в Cache Storage для всего профиля до удаления через меню или настройки браузера. Сервис-воркер обслуживает запросы к сайту и открывает загруженные файлы при отсутствии сети.'],
+ ['Что передаётся по сети','Сайт размещён на GitHub Pages. При запросе страниц и ресурсов GitHub получает технические данные, включая IP-адрес, адрес запроса, сведения браузера и время. GitHub сообщает о регистрации IP-адресов посетителей Pages в целях безопасности. Сроки и места обработки определяет GitHub. В адресе урока могут быть модель, номер задания, код варианта, время, допуск и параметры зачёта. Не вписывайте в ссылку персональные данные.'],
+ ['Копии и протоколы','QR-коды создаются на устройстве. Тренажёр не отправляет преподавателю журнал, фамилию или группу автоматически. Печать, скачивание, передача файлов, отправка ссылки и копирование в буфер выполняются по вашей команде. Резервные копии могут содержать названия проектов и координаты. Скачанные файлы и уже переданные копии удаляются отдельно.'],
+ ['Как управлять данными','Чтобы посмотреть записи, откройте журнал в меню. Для переноса используйте резервную копию. Чтобы удалить все местные данные, очистите данные сайта в настройках браузера. Это может затронуть другие страницы на том же домене. Для вопросов о данных и исправлениях обратитесь к владельцу проекта через профиль GitHub. Не публикуйте личные данные в открытых обсуждениях.']
+ ]
+  const style=document.createElement('style')
+ style.textContent=`#gp-launch{display:grid;place-items:center;min-height:44px;width:40px;padding:0;cursor:pointer;background:none;color:inherit;border:0}
+@media(max-width:370px){.hero-nav a[href="#features"]{display:none}}
+#geoPreferences,#gpSetup,#gpLimit{--gp-ink:#183247;--gp-sheet:#fff;--gp-border:#dfe7ea;--gp-muted:#415e70;--gp-fill:#eef4f7;--gp-accent:#086a67;box-sizing:border-box;position:fixed;inset:0;margin:auto;background:var(--gp-sheet);color:var(--gp-ink);padding:0;width:min(94vw,540px);max-width:94vw;max-height:90dvh;border:0;border-radius:20px;box-shadow:0 12px 55px #071e2b40;font:400 calc(16px * var(--gp-text,1))/1.4 Arial,sans-serif;overflow:auto;text-align:left;overscroll-behavior:contain}
+#geoPreferences[open]{display:flex;flex-direction:column}
+:is(#geoPreferences,#gpSetup,#gpLimit)::backdrop{background:#071622a1}
+#geoPreferences *{box-sizing:border-box;letter-spacing:normal}
+#geoPreferences [hidden]{display:none!important}
+#geoPreferences header,#geoPreferences footer{position:static;display:flex;align-items:center;width:auto;height:auto;min-height:0;margin:0;padding:10px 16px;flex:none;color:inherit;background:inherit;gap:8px}
+#geoPreferences header{border-bottom:1px solid var(--gp-border)}
+#geoPreferences h2{flex:1;font-size:1.26em;font-weight:600;letter-spacing:-.03em;margin:0;line-height:1.1;overflow-wrap:anywhere;color:inherit}
+#geoPreferences section{display:block;min-height:0;overflow:auto;padding:12px 20px;width:auto;text-align:left;background:inherit}
+#geoPreferences footer{display:block;border-top:1px solid var(--gp-border);font-size:.86em;color:var(--gp-muted);text-align:center}
+#geoPreferences :is(p,h4,h3){font:inherit;margin:10px 0;color:var(--gp-muted);line-height:1.48}
+#geoPreferences :is(h3,h4){margin-top:18px;color:inherit;font-weight:bold}
+#geoPreferences a{display:block;padding:11px 0;color:var(--gp-accent);text-decoration:underline}
+:is(#geoPreferences,#gpSetup,#gpLimit) button,#geoPreferences select{box-sizing:border-box;position:static;display:block;min-height:44px;color:inherit;background:var(--gp-fill);font:inherit;line-height:1.23;border:1px solid transparent;box-shadow:none;padding:10px 12px;border-radius:11px;margin:0;cursor:pointer;text-align:left;white-space:normal;width:auto;touch-action:manipulation}
+#geoPreferences header button{font-size:24px;padding:0;width:44px;text-align:center}
+#geoPreferences .gp-profiles{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 12px}
+#geoPreferences .gp-profiles button{font-size:.9em}
+#geoPreferences button[aria-pressed=true],#gpSetup .gp-go{color:white;background:#096c68}
+#geoPreferences .gp-row{display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:0;border:0;border-top:1px solid var(--gp-border);padding:13px 0;background:none}
+#geoPreferences .gp-row:after{content:'›';font-size:21px;color:var(--gp-muted)}
+#geoPreferences .gp-reset{background:none;color:var(--gp-muted);margin:8px auto;padding:8px}
+#geoPreferences label{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--gp-border);margin:0;color:inherit;font:inherit;min-height:52px}
+#geoPreferences select{font-size:1em;max-width:58%;border-color:var(--gp-border)}
+#geoPreferences input{display:block;accent-color:#10847a;flex:none;margin:0;position:static}
+#geoPreferences input[type=checkbox]{width:24px;height:24px}
+#geoPreferences .gp-slider{display:grid;grid-template-columns:1fr auto}
+#geoPreferences output{grid-area:1/2;font-variant-numeric:tabular-nums;color:var(--gp-accent)}
+#geoPreferences input[type=range]{width:100%;grid-column:1/3;height:26px}
+#geoPreferences :focus-visible,#gp-launch:focus-visible,#gpSetup :focus-visible{outline:3px solid #35a99d;outline-offset:1px}
+#gpSetup,#gpLimit{padding:20px}
+#gpSetup canvas{display:block;width:min(100%,260px)!important;height:auto!important;aspect-ratio:440/300!important;margin:auto;touch-action:none}
+#gpSetup input{width:100%;height:28px;accent-color:#107872}
+#gpSetup label{display:block;font:inherit}
+#gpSetup div{display:flex;gap:14px;justify-content:space-between;margin-top:12px}
+#gpSetup button:disabled{opacity:.5}
+#gpClock{position:fixed;z-index:2147483645;inset:auto 10px 6px auto;pointer-events:none;background:#102e40eb;color:#fff;padding:3px 8px;border-radius:6px;font:600 13px/1.35 monospace}
+html[data-geo-theme=dark] :is(#geoPreferences,#gpLimit,#gpSetup){--gp-ink:#effafa;--gp-sheet:#122432;--gp-border:#375365;--gp-muted:#bcd1dd;--gp-fill:#243c4c;--gp-accent:#80e6d6;color-scheme:dark}
+html[data-geo-theme=dark] :is(.cat-root,#geoHub,#geoHub .gl-practice,#geoTools,#geoTools header,.gl-book,#nfCatalog,#dlCourse){background:#112330!important;color:#eef6fa!important;--ink:#eef6fa}
+html[data-geo-theme=dark] :is(.cat-root .filters button,.cat-card,#geoTools :is(button,input,select,textarea,a),#geoHub .gl-actions button,.gl-book .gl-choice,#nfCatalog button,#dlCourse button){background:#223c4e!important;color:#f5fbff!important;border-color:#516878!important}
+html[data-geo-theme=dark] :is(.cat-root .choose-help,.cat-card a,.cat-card h3,#geoTools p,#geoHub .gl-detail,#geoHub .gl-title,#geoHub .gl-caption,.gl-book small){color:#d0edea!important}
+html[data-geo-theme=dark] .filters button[aria-pressed=true]{background:#126e69!important}
+html[data-geo-theme=light] #features{background:#eff6f7;color:#152f40}
+html[data-geo-theme=light] #featureList :is(dt,dd){color:#193848}
+html[data-geo-theme=light] :is(#geoHub .gl-practice,.cat-root){background:#fff!important}
+html.gp-quiet #nfScene:after,html.gp-quiet #dlOverview:before,html.gp-quiet #range21:after{animation:none!important}
+html.gp-quiet :is(.cat-card,#geoHub *,.gl-book *,#geoTools *,#nfCatalog *,#dlCourse *){animation:none!important;transition:none!important}
+html.gp-left :is(.nfBar,.dlTop,#geoPreferences header){flex-direction:row-reverse}
+html.gp-lock :is(#nfProofHint,#nfHelp,#help26,#dlCoach,#dlProof .guided,#nfFocusAuto,#ready35,#dlAdvice,.nfProofGuide,#read81){display:none!important}
+html.gp-hideparts #dlProof .pin{opacity:.16!important}
+html.gp-hidekeys .nfKey.suggested{outline:0!important;filter:none!important;box-shadow:none!important}
+html.gp-left #gpClock{right:auto;left:8px}
+html.gp-hidekeys :is(.nextKey,.next26,.hint25,.nfKey.next,.nfKey.needed){outline:none!important;box-shadow:none!important;animation:none!important;filter:none!important}
+html.gp-noaim :is(#nfAim,#dlMark,#dlGuide){visibility:hidden!important}
+html.gp-noerrors :is(#dlDiagnosis,#nfHelp,#dlAdvice){display:none!important}
+html.gp-hideparts :is(.nfPartTip,#partTip,.glowPin){visibility:hidden!important}
+html:not([data-gp-size=normal]) :is(#geoHub .gl-detail,#geoHub .gl-title,#geoTools,#nfInstruction,#dlHelp,#dlAim,#tip26,.gl-choice,#featureList dd,.cat-card h3,#dlContents p,#nfCatalog p,#course p,#geoHub .gl-caption,#dlProof p,#nfProof p){zoom:var(--gp-text,1)}
+html:not([data-gp-panel=normal]) :is(#dlFace,#nfBoard,#replica,.nfBoard,#dlBigLcd){zoom:var(--gp-panel,1)}
+@media(max-width:400px){#geoPreferences section{padding:8px 14px}#geoPreferences label:has(select){flex-wrap:wrap}#geoPreferences select{max-width:100%}#geoPreferences h2{font-size:1.06em}}
+
+#gpSetup canvas{min-height:0!important;max-height:none!important;margin:6px auto;cursor:grab}
+#gpSetup h2{margin:0 0 8px;font-size:1.28em}
+#gpSetup p{margin:6px 0;font:inherit;color:inherit}
+#gpSetup input[type=range]{display:block;padding:0;min-height:20px;margin:0}
+#gpSetup label{display:grid;grid-template-columns:minmax(85px,30%) 1fr;gap:6px;align-items:center;min-height:42px}
+#geoPreferences .gp-profiles+button{margin-top:5px}
+#geoPreferences section>h4:first-child{margin:0 0 7px;font-size:.92em}
+#geoPreferences select{min-width:78px}
+#geoPreferences input[type=checkbox]{appearance:auto}
+@media(min-width:761px) and (orientation:landscape){
+ html.gp-left #nf .nfDesk{grid-template-columns:minmax(0,58fr) minmax(0,42fr)}
+ html.gp-left #nf .nfDevice{grid-area:1/1}
+ html.gp-left #nf .nfScope{grid-area:1/2}
+ html.gp-left #dlPanel.field #dlWork{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+ html.gp-left #dlPanel.field #dlField{grid-area:1/2/3/3}
+ html.gp-left #dlPanel.field #dlFace{grid-area:1/1}
+ html.gp-left #dlPanel.field #dlSide{grid-area:2/1}
+}
+html.gp-left #rg #steer25{flex-direction:row-reverse}
+html.gp-left :is(#dlSide,#nf .nfFooter,#nfProof .pad18){align-items:stretch}
+html.gp-left #geoHub .gl-top .gl-settings{order:-1;margin:0 10px 0 0}
+html.gp-left #geoHub .gl-top .gl-brand{margin-left:0}
+html.gp-left #geoHub .gl-top .gl-switch{margin-left:auto}
+html.gp-quiet :is(#nfScene,#dlOverview,#range21)::after,html.gp-quiet #dlOverview::before{animation:none!important}
+
+html.gp-hidekeys .nfKey.suggested:after{display:none!important}
+
+`
+ document.head.append(style)
+ document.addEventListener('DOMContentLoaded',()=>{
+  const dialog=document.createElement('dialog')
+  dialog.id='geoPreferences';dialog.setAttribute('aria-labelledby','gpTitle')
+  dialog.innerHTML='<header><button type="button" class="gp-back" aria-label="Все настройки">‹</button><h2 id="gpTitle">Настройки</h2><button class="gp-close" aria-label="Закрыть настройки">×</button></header><section></section><footer role="status"></footer>'
+  document.body.append(dialog)
+  const q=sel=>dialog.querySelector(sel),box=q('section')
+  function el(tag,text,parent=box){
+   const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.append(n);return n
+  }
+  function btn(label,fn,parent=box){
+   const b=el('button',label,parent);b.type='button';b.onclick=fn;return b
+  }
+  function view(title){
+   q('h2').textContent=title;q('.gp-back').hidden=title==='Настройки'
+   box.replaceChildren();box.scrollTop=0
+   if(dialog.open)q('.gp-close').focus({preventScroll:true})
+  }
+  function note(){q('footer').textContent=window.geoTemporary||window.geoWriteBlocked?'Хранилище недоступно':geoGuest?'Изменения действуют в гостевой вкладке':'Сохраняется автоматически на этом устройстве'}
+  function storageUnavailable(){return !!(window.geoTemporary||window.geoWriteBlocked)}
+  function save(){
+   P.save();note()
+   if(!storageUnavailable()&&document.getElementById('glConfig'))q('footer').textContent='Для обновления 3D закройте настройки. Страница прибора перезагрузится.'
+  }
+  function controls([title,fields,description]){
+   view(title)
+   for(const field of fields){
+    const [k,label,d,opts,max,step,suffix]=field
+    const row=el('label');row.htmlFor='gp-'+k
+    el('span',label,row)
+    const control=el(typeof d==='string'?'select':'input',null,row);control.id='gp-'+k
+    if(typeof d==='boolean'){control.type='checkbox';control.checked=s[k]}
+    else if(typeof d==='string'){
+     for(const [v,t] of Object.entries(opts))control.add(new Option(t,v))
+     control.value=s[k]
+    }else{
+     row.className='gp-slider';control.type='range';control.min=opts;control.max=max;control.step=step;control.value=s[k]
+     const out=el('output',s[k]+suffix,row)
+     control.oninput=()=>out.textContent=control.value+suffix
+    }
+    control.onchange=()=>{
+     s[k]=typeof d==='boolean'?control.checked:typeof d==='number'?Number(control.value):control.value
+     if(k==='level'){
+      const guided=s.level==='begin'
+      Object.assign(s,{keys:guided,parts:guided,arrows:guided,errors:s.level!=='pro',demo:guided})
+      for(const field of ['keys','parts','errors','demo'])q('#gp-'+field).checked=s[field]
+     }
+     if(k==='quality'&&s.eco){s.eco=false;q('#gp-eco').checked=false}
+     save()
+    }
+   }
+   el('p',description)
+   if(title==='Звук')btn('Проверить звук',()=>P.tone(830,.13))
+   if(title==='Интерфейс'){
+    const full=btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран',async()=>{
+     try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()
+      full.textContent=document.fullscreenElement?'Выйти из полного экрана':'На весь экран'
+     }catch{full.textContent='Браузер не разрешил полный экран'}
+    })
+    if(!document.fullscreenEnabled){full.disabled=true;full.textContent='Полный экран недоступен в этом браузере'}
+   }
+  }
+  function policy(){
+   view('Конфиденциальность')
+   el('h3','Политика конфиденциальности GeoLab')
+   el('p','Версия 1.0 · Веб-сайт GeoLab на GitHub Pages')
+   for(const [title,copy] of privacy){el('h4',title);el('p',copy)}
+   for(const [label,url] of [['Политика GitHub','https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'],['Условия GitHub Pages','https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection'],['Владелец проекта','https://github.com/aleksejcikaleksej255-dev']]){
+    const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+   }
+  }
+  function home(){
+   view('Настройки')
+   el('h4','Быстрые профили')
+   const grid=el('div');grid.className='gp-profiles'
+   for(const [label,values] of Object.entries(profiles)){
+    const button=btn(label,()=>{
+     if(label==='Экономичный')s.eco=!s.eco;else Object.assign(s,values);save()
+     for(const b of grid.children)b.setAttribute('aria-pressed',String(b.textContent==='Экономичный'?s.eco:b===button))
+    },grid)
+    button.setAttribute('aria-pressed',String(Object.entries(values).every(([k,v])=>s[k]===v)))
+   }
+   for(const group of groups)btn(group[0]==='Обучение'?'Помощь в обучении':group[0],()=>controls(group)).className='gp-row'
+   btn('Политика конфиденциальности',policy).className='gp-row'
+   btn('Сбросить настройки',()=>{
+    if(!confirm('Вернуть исходные настройки GeoLab? Проекты и результаты сохранятся.'))return
+    Object.assign(s,defaults,{carousel:true});save();home()
+   }).className='gp-reset'
+  }
+  let original
+  window.geoSettings=(section)=>{
+   original=JSON.stringify(s);note()
+   history.pushState({...history.state,gpPreferences:true},'')
+   if(section==='privacy')policy();else home()
+   dialog.showModal();q('.gp-close').focus()
+  }
+  q('.gp-back').onclick=home;q('.gp-close').onclick=()=>dialog.close()
+  let changed=false
+  function finish(){
+   if(changed){
+    changed=false
+    const u=new URL(location.href)
+    for(const k of ['lesson','variant','rev','exam','class','lock','grade','individual','tolerance','minutes'])u.searchParams.delete(k)
+    location.replace(u.href)
+   }
+  }
+  addEventListener('popstate',e=>{
+   if(!dialog.open&&!changed&&!returning)return
+   e.stopImmediatePropagation()
+   returning=false
+   if(dialog.open)dialog.close()
+   else finish()
+  },true)
+  let returning=false
+  dialog.onclose=()=>{
+   if(!storageUnavailable()&&original!==JSON.stringify(s)&&document.getElementById('glConfig')&&window.geoHub?.visible){
+    changed=true
+   }
+   if(history.state?.gpPreferences){returning=true;history.back()}else finish()
+  }
+  const main=document.querySelector('.hero-nav')
+  if(main){
+   const button=btn('',()=>geoSettings(),main);button.id='gp-launch';button.title='Настройки';button.setAttribute('aria-label','Настройки')
+   button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m5 0h8M3 18h8m5 0h5M3 12h11m5 0h2"/><circle cx="10.5" cy="6" r="2.2"/><circle cx="16.5" cy="12" r="2.2"/><circle cx="13.5" cy="18" r="2.2"/></svg>'
+   if(location.hash==='#privacy')geoSettings('privacy')
+  }
+ })
+
+  // Browser preferences are local. Only the settings page and the existing export can write them.
+ const touched=new WeakSet(),worlds=new WeakSet()
+ P.graphics=(renderer,scene,field=false)=>{
+  if(!renderer||!scene)return
+  if(!P.shadows&&renderer.shadowMap)renderer.shadowMap.enabled=false
+  if(field&&!worlds.has(scene)){
+   worlds.add(scene)
+   const fog=scene.fog
+   if(fog){
+    const density=Math.max(s.visibility===500?0:1.75/s.visibility,({clear:0,cloud:.008,mist:.032,rain:.016})[s.weather])
+    if(fog.isFogExp2)fog.density=Math.max(fog.density,density)
+    else if(density){fog.far=Math.min(fog.far,1.8/density);fog.near=Math.min(fog.near,fog.far*.12)}
+    if(s.weather!=='clear')fog.color?.setHex(0xb6c1ca)
+   }
+  }
+  if(touched.has(scene))return
+  touched.add(scene)
+  const anis=Math.min(renderer.capabilities?.getMaxAnisotropy?.()||1,s.eco?1:s.texture==='auto'?[1,2,4,8][P.q]:+s.texture)
+  const seen=new Set()
+  scene.traverse?.(obj=>{
+   if(obj.isDirectionalLight&&obj.shadow&&s.shadows!=='auto')obj.shadow.mapSize.set(P.shadowSize,P.shadowSize)
+   for(const mat of Array.isArray(obj.material)?obj.material:[obj.material]){
+    if(!mat||seen.has(mat))continue
+    seen.add(mat)
+    if(!s.reflection||s.eco){
+     if('envMapIntensity' in mat)mat.envMapIntensity=0
+     if('reflectivity' in mat)mat.reflectivity=0
+    }
+    for(const tex of [mat.map,mat.normalMap,mat.roughnessMap]){
+     if(!tex||tex.isRenderTargetTexture||tex.isCanvasTexture||tex.isVideoTexture)continue
+     if(tex.anisotropy!==anis){tex.anisotropy=anis;tex.needsUpdate=true}
+    }
+   }
+  })
+ }
+ P.noise=()=>+s.noise?(Math.random()*2-1)*Number(s.noise)*.001:0
+ // Coalesce only asynchronous 3D redraw requests. Input, barcode decoding and the LCD remain synchronous.
+ const frames=new WeakMap()
+ P.ready=(fn,t)=>{
+  const fps=s.eco?30:+s.fps
+  if(!fps)return true
+  if(t-(frames.get(fn)??-1000)<1000/fps-.8)return false
+  frames.set(fn,t);return true
+ }
+ P.frame=fn=>{
+  const fps=s.eco?30:+s.fps
+  if(!fps)return requestAnimationFrame(fn)
+  function tick(t){
+   if(t-(frames.get(fn)||-1000)<1000/fps-.8)return requestAnimationFrame(tick)
+   frames.set(fn,t);fn(t)
+  }
+  return requestAnimationFrame(tick)
+ }
+ function atmosphere(){
+  const css=document.createElement('style')
+  const values={day:'',early:'sepia(.14) brightness(1.05)',late:'sepia(.36) brightness(.78)'}
+  const weather={clear:'',cloud:'saturate(.64) brightness(.9)',mist:'contrast(.72) saturate(.72)',rain:'brightness(.74) saturate(.56)'}
+  const fx=(values[s.time]+' '+weather[s.weather]+(s.visibility<500?' contrast('+(.48+s.visibility*.00104)+')':'')).trim()
+  css.textContent=(fx?'html #nfEye,html #nfOcular,html #dlWide,html #dlZoom,html #dlFilm canvas,html #rg #range21 canvas,html #rg #visor43,html #rg #copy24{filter:'+fx+' blur(var(--fog,0px))!important}':'')+
+   (s.weather==='rain'?'#nfScene,#dlOverview,#range21{position:relative}#nfScene:after,#dlOverview:before,#range21:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 15px,#c3ddef42 16px,transparent 17px 41px);animation:gpRain .6s linear infinite;z-index:2}@keyframes gpRain{to{background-position:-42px 0}}':'')
+  document.head.append(css)
+ }
+ atmosphere()
+ let ac,wind
+ P.tone=(freq,duration=.035)=>{
+  if(!s.volume)return
+  try{
+   ac??=new AudioContext();if(ac.state==='suspended')ac.resume()
+   const o=ac.createOscillator(),gain=ac.createGain()
+   o.frequency.value=freq;gain.gain.setValueAtTime(s.volume*.00036,ac.currentTime)
+   gain.gain.exponentialRampToValueAtTime(.00001,ac.currentTime+duration)
+   o.connect(gain);gain.connect(ac.destination);o.start();o.stop(ac.currentTime+duration)
+  }catch{}
+ }
+ function ambience(on){
+  if(wind){wind.stop();wind=null}
+  if(!on||!s.ambient||!s.volume||document.hidden)return
+  try{
+   ac??=new AudioContext();ac.resume()
+   const buf=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),samples=buf.getChannelData(0)
+   let x=0
+   for(let i=0;i<samples.length;i++){x=.98*x+.02*(2*Math.random()-1);samples[i]=x*s.volume*.002}
+   wind=ac.createBufferSource();wind.buffer=buf;wind.loop=true;wind.connect(ac.destination);wind.start()
+  }catch{}
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest?.('button,[data-key],[data-dlkey],#detailed,#stage canvas'))return
+  if(s.haptic&&navigator.userActivation?.hasBeenActive)navigator.vibrate?.(12)
+  if(s.keySound&&e.target.closest('[data-dlkey],#dlFire,#dlKeypad button'))P.tone(1380)
+  if(s.ambient&&!wind&&active)ambience(true)
+ },true)
+ let active=false,started=0,limit=0,alarm,clock,trial,failures=0
+ function stop(){
+  clearInterval(alarm);clock?.remove();active=false;ambience(false)
+ }
+ P.end=stop
+ P.check=(index,title,assisted=false)=>{
+  if(!s.teacher)return
+  P.start()
+  P.checkTitle=title;trial={kind:'check',lesson:index+1,title,help:assisted,mode:'exam',observations:[]}
+  if(s.minutes){limit=started+s.minutes*60000;clock=document.createElement('span');clock.id='gpClock';alarm=setInterval(updateClock,500);updateClock()}
+ }
+ P.checkDone=(title,result)=>{
+  if(active&&trial?.kind==='check'&&trial.title===title)dispatchEvent(new CustomEvent('geo:attempt',{detail:{...trial,result:result||'Поверка выполнена',success:true}}))
+ }
+ 
+ addEventListener('pagehide',stop)
+ document.addEventListener('visibilitychange',()=>ambience(active))
+ function updateClock(){
+  const left=Math.ceil((limit-Date.now())/1000)
+  if(!active)return
+  if(left<=0){
+   const d={...trial,result:'Время истекло',success:false}
+   dispatchEvent(new CustomEvent('geo:attempt',{detail:d}));stop()
+   const m=document.createElement('dialog');m.id='gpLimit'
+   m.innerHTML='<h2>Время вышло</h2><p>Попытка завершена. Результат доступен в журнале.</p><button>В меню прибора</button>'
+   m.oncancel=e=>e.preventDefault()
+   m.querySelector('button').onclick=()=>location.replace(location.pathname)
+   document.body.append(m);m.showModal();return
+  }
+  const slot=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body
+  if(clock.parentNode!==slot)slot.append(clock)
+  clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+ }
+ P.start=()=>{
+  stop();trial=null;failures=0;started=Date.now();active=true;ambience(true)
+ }
+ addEventListener('geo:lesson',e=>{
+  const d=e.detail
+  if(!active||trial&&(trial.lesson!==d.lesson||trial.variant!==d.variant))P.start()
+  trial=d
+  if(s.teacher&&s.minutes&&!clock?.isConnected){
+   limit=started+s.minutes*60000;clock=document.createElement('span');clock.id='gpClock';clock.setAttribute('role','timer')
+   alarm=setInterval(updateClock,500);updateClock()
+  }
+ })
+ P.decorate=d=>{
+  if(!active)return d
+  const spent=Math.round((Date.now()-started)/1000)
+  const mistakes=(d.errors?.length||0)+failures
+  const extra={seconds:spent,mistakes}
+  if(s.teacher&&s.grade)extra.score=d.success===false?0:Math.max(1,10-mistakes-(d.help?2:0))
+  if(d.success!==false)stop();else failures++
+  return {...d,...extra}
+ }
+ // Practice setup is independent of the instrument firmware.
+ P.prepare=(begin,cancel)=>{
+  if(!s.setup&&s.bias==='0')return begin()
+  const modal=document.createElement('dialog');modal.id='gpSetup'
+  modal.innerHTML='<h2>Установка на точке</h2><p>Сдвиньте головку штатива пальцем до совпадения крестов. Винтами A, B и C приведите пузырёк в центр окружности.</p><canvas width="440" height="300" aria-label="Центрирование и круглый уровень"></canvas><label>Сдвиг по X<input type="range" min="-60" max="60" value="34"></label><label>Сдвиг по Y<input type="range" min="-45" max="45" value="-25"></label>'+['A','B','C'].map(k=>'<label>Винт '+k+'<input type="range" min="-70" max="70" value="0"></label>').join('')+'<p role="status"></p><div><button>Назад</button><button class="gp-go" disabled>Начать измерения</button></div>'
+  const canvas=modal.querySelector('canvas'),ctx=canvas.getContext('2d'),inputs=modal.querySelectorAll('input')
+  const [back,go]=modal.querySelectorAll('button'),v=s.bias==='2'?42:s.bias==='1'?20:0
+  function redraw(){
+   const [x,y,a,b,c]=[...inputs].map(i=>+i.value),dx=v+.866*(b-a),dy=-v*.6+c-(a+b)/2
+   ctx.clearRect(0,0,440,300);ctx.lineWidth=4
+   function circle(x,y,r,color,fill=false){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.fillStyle=color;fill?ctx.fill():ctx.stroke()}
+   function cross(x,y,color){ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x-25,y);ctx.lineTo(x+25,y);ctx.moveTo(x,y-25);ctx.lineTo(x,y+25);ctx.stroke()}
+   circle(107,146,101,'#8ba8ae');circle(333,146,101,'#bde6cf',true);circle(333,146,28,'#285763')
+   circle(333+dx,146+dy,21,'#fff',true);circle(333+dx,146+dy,21,'#087565')
+   cross(107,146,'#83979d');cross(107+x,146+y,'#e87228')
+   const center=Math.hypot(x,y)<=3,level=Math.hypot(dx,dy)<=7
+   go.disabled=!center||!level
+   modal.querySelector('[role=status]').textContent=(center?'Точка совмещена':'Совместите кресты')+' · '+(level?'Уровень в норме':'Выровняйте пузырёк')
+  }
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);move(e)}
+  function move(e){if(!canvas.hasPointerCapture(e.pointerId))return
+   const r=canvas.getBoundingClientRect();inputs[0].value=(e.clientX-r.left)*440/r.width-107;inputs[1].value=(e.clientY-r.top)*300/r.height-146;redraw()}
+  canvas.onpointermove=move;inputs.forEach(i=>i.oninput=redraw)
+  function close(){modal.close();modal.remove()}
+  go.onclick=()=>{close();begin()};back.onclick=()=>{close();cancel?.()}
+  modal.oncancel=e=>{e.preventDefault();back.click()}
+  document.body.append(modal);redraw();modal.showModal()
+ }
+
+
+})()
+
 </script>
  <link rel="icon" href="geo/m3.webp">
  <style>@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
@@ -344,7 +842,7 @@ footer svg{width:25px;height:25px}
           <button data-filter="level" aria-pressed="false">Нивелиры</button>
         </div>
     </div>
-    <div class="cat-cardgrid"><a href="trimble-m3.html?v=lab5">Trimble M3</a><a href="south-dl-202.html?v=lab5">SOUTH DL-202</a><a href="focus-6plus.html?v=lab5">FOCUS 6+</a><a href="nikon-nivo-5mplus.html?v=lab5">Nikon Nivo 5.M+</a></div>
+    <div class="cat-cardgrid"><a href="trimble-m3.html?v=lab6">Trimble M3</a><a href="south-dl-202.html?v=lab6">SOUTH DL-202</a><a href="focus-6plus.html?v=lab6">FOCUS 6+</a><a href="nikon-nivo-5mplus.html?v=lab6">Nikon Nivo 5.M+</a></div>
   </div>
 </section>
 <section id="features" aria-labelledby="featureTitle">
@@ -408,7 +906,7 @@ footer svg{width:25px;height:25px}
         "direction": "clockwise",
         "url": "geo/m3-spin.webp"
       },
-      "link": "trimble-m3.html?v=lab5",
+      "link": "trimble-m3.html?v=lab6",
       "tasks": 14,
       "checks": 7
     },
@@ -432,7 +930,7 @@ footer svg{width:25px;height:25px}
         "direction": 1,
         "url": "geo/south-spin.webp"
       },
-      "link": "south-dl-202.html?v=lab5",
+      "link": "south-dl-202.html?v=lab6",
       "tasks": 11,
       "checks": 2
     },
@@ -456,7 +954,7 @@ footer svg{width:25px;height:25px}
         "direction": -1,
         "url": "geo/focus-spin.webp"
       },
-      "link": "focus-6plus.html?v=lab5",
+      "link": "focus-6plus.html?v=lab6",
       "tasks": 14,
       "checks": 7
     },
@@ -480,7 +978,7 @@ footer svg{width:25px;height:25px}
         "direction": -1,
         "url": "geo/nikon-spin.webp"
       },
-      "link": "nikon-nivo-5mplus.html?v=lab5",
+      "link": "nikon-nivo-5mplus.html?v=lab6",
       "tasks": 14,
       "checks": 7
     }
@@ -767,7 +1265,7 @@ footer svg{width:25px;height:25px}
 </script>
 <script>(()=>{
  const ALLOWED=[
-  'geolab.saved','geoAttempts','geoResume','trimbleMenuM3v1','m3.pass96','m3.checks96','RangeM321','m3.graphics','m3.studio61','M3.motion.19',
+  'geo.settings.1','geolab.saved','geoAttempts','geoResume','trimbleMenuM3v1','m3.pass96','m3.checks96','RangeM321','m3.graphics','m3.studio61','M3.motion.19',
   'southDL.state.v1','dl202.tasks.2','dl.checks.1.0','dl.checks.1.1','southDL.park3D.v1','dl202.park3d.1',
   'station.v1.nivo','station.v1.nivo.lessons','station.v1.nivo.checks',
   'station.v1.focus','station.v1.focus.lessons','station.v1.focus.checks'
@@ -823,6 +1321,7 @@ footer svg{width:25px;height:25px}
   let d
   try{d=JSON.parse(v)}catch{return 'некорректный JSON'}
   if(k==='geolab.saved')return Array.isArray(d)&&d.every(id=>['m3','south','focus','nikon'].includes(id))?null:'неизвестный прибор'
+  if(k==='geo.settings.1')return GeoPrefs.accept(d)?null:'повреждены настройки'
   if(k==='geoAttempts')return Array.isArray(d)&&d.length<=100&&d.every(window.geoValid)?null:'повреждён журнал'
   if(k==='geoResume')return window.geoValid(d)?null:'повреждена запись урока'
   if(k==='m3.checks96')return Array.isArray(d)&&d.every(id=>['axis','round','opt','base','angles','comp','laser'].includes(id))?null:'неизвестная поверка'
@@ -872,7 +1371,7 @@ footer svg{width:25px;height:25px}
    toWrite.push([k,v])
   }
   if(!toWrite.length)return setStatus('В файле нет поддерживаемых разделов для восстановления.',true)
-  const sections=[...new Set(toWrite.map(([k])=>k==='geolab.saved'?'Избранное':k==='geoAttempts'?'Журнал':k==='geoResume'?'Последний урок':k.includes('nivo')?'Nikon':k.includes('focus')?'FOCUS':/^(dl|south)/i.test(k)?'SOUTH':'Trimble'))]
+  const sections=[...new Set(toWrite.map(([k])=>k==='geo.settings.1'?'Настройки':k==='geolab.saved'?'Избранное':k==='geoAttempts'?'Журнал':k==='geoResume'?'Последний урок':k.includes('nivo')?'Nikon':k.includes('focus')?'FOCUS':/^(dl|south)/i.test(k)?'SOUTH':'Trimble'))]
   if(!window.confirm('Восстановить разделы «'+sections.join('», «')+'»? Данные этих разделов будут заменены. Чтобы сохранить текущую копию, отмените восстановление и нажмите «Скачать копию».')){
    return setStatus('Восстановление отменено.')
   }
@@ -943,7 +1442,7 @@ footer svg{width:25px;height:25px}
   list.forEach(x=>el('option',name(x),m).value=x.id)
   v.inputMode='numeric';v.maxLength=6
   const random=()=>{v.value=100000+Math.floor(Math.random()*900000);update()}
-  button('Другой вариант',random)
+  const reroll=button('Другой вариант',random)
   const status=el('p');status.role='status'
   const out=el('div'),canvas=el('canvas',null,out);canvas.setAttribute('aria-label','QR-код задания')
   const url=el('input',null,out);url.readOnly=true;url.setAttribute('aria-label','Ссылка на задание')
@@ -953,10 +1452,20 @@ footer svg{width:25px;height:25px}
   },out)
   const go=link('Открыть задание','#',out)
   function update(){
-   const fixed=m.value==='south'&&n.value==='7',zero=/^(focus|nikon)$/.test(m.value);v.disabled=fixed;out.hidden=!fixed&&!(zero?/^\d{6}$/:/^[1-9]\d{5}$/).test(v.value)
+   const fixed=m.value==='south'&&n.value==='7',zero=/^(focus|nikon)$/.test(m.value);const individual=GeoPrefs.s.teacher&&GeoPrefs.s.individual;v.parentElement.hidden=reroll.hidden=fixed||individual;v.disabled=fixed||individual;out.hidden=!fixed&&!individual&&!(zero?/^\d{6}$/:/^[1-9]\d{5}$/).test(v.value)
    status.textContent=fixed?'В задаче № 7 фиксированный створ 48 м.':out.hidden?'Введите число от 100000 до 999999.':'Одинаковый код задаёт одинаковые условия для этого прибора.'
    if(out.hidden)return
-   go.href=url.value=lesson(find(m.value),n.value,fixed?'':v.value)
+   const shared=new URL(lesson(find(m.value),n.value,fixed?'':v.value))
+   const prefs=GeoPrefs.s
+   if(prefs.teacher){
+    for(const [k,value] of Object.entries({class:1,lock:+prefs.lock,minutes:prefs.minutes,tolerance:prefs.tolerance,grade:+prefs.grade}))shared.searchParams.set(k,value)
+    if(!fixed&&prefs.individual){
+     shared.searchParams.delete('variant');shared.searchParams.set('individual','1')
+     status.textContent='Зачёт. При каждом открытии ссылки создаётся новый вариант.'
+     v.disabled=true
+    }else status.textContent='Зачёт. '+status.textContent
+   }
+   go.href=url.value=shared.href
    load('geo-qr.js').then(()=>window.drawLessonQR(canvas,url.value)).catch(()=>{canvas.hidden=true;status.textContent='QR-код недоступен. Скопируйте ссылку.'})
   }
   m.onchange=()=>{n.replaceChildren();for(let i=1;i<=find(m.value).tasks;i++)el('option',i,n);update()}
@@ -977,8 +1486,10 @@ footer svg{width:25px;height:25px}
  }
  function report(d){
   show('Протокол измерений')
-  el('strong','GeoLab · Учебный протокол');el('h3',name(find(d.instrument))+' · № '+d.lesson+' · '+d.title)
+  el('strong','GeoLab · Учебный протокол');el('h3',name(find(d.instrument))+(d.kind==='check'?' · Поверка № ':' · № ')+d.lesson+' · '+d.title)
   el('p',new Date(d.date).toLocaleString('ru')+' · Вариант '+(d.variant??'—')+' · '+(d.mode==='exam'||d.independent?'Зачёт':'Тренировка'))
+  if(Number.isFinite(d.seconds))el('p','Время · '+Math.floor(d.seconds/60)+' мин '+d.seconds%60+' с · Ошибок '+d.mistakes)
+  if(Number.isFinite(d.score))el('h3','Оценка · '+d.score+' из 10')
   el('p',d.help?'С подсказками':'Без подсказок')
   for(const [title,value] of [['Наблюдения',Array.isArray(d.observations)?d.observations.map(observation):d.observations],['Ошибки',d.errors],['Результат',d.result]]){
    if(describe(value)){el('h3',title);el('p',describe(value))}
@@ -987,14 +1498,14 @@ footer svg{width:25px;height:25px}
   const note=el('textarea',null,el('label','Вывод'))
   const print=el('div');print.className='printOnly'
   button('Распечатать или сохранить PDF',()=>{print.textContent=who.value+'\nВывод: '+note.value;window.print()})
-  link('Повторить задание',lesson(find(d.instrument),d.lesson,d.variant))
+  if(d.kind==='check')link('К прибору',find(d.instrument).link);else link('Повторить задание',lesson(find(d.instrument),d.lesson,d.variant))
   button('К журналу',journal)
  }
  function journal(){
   show('Журнал попыток')
   const data=geoRead('geoAttempts',[]),rows=Array.isArray(data)?data.filter(geoValid).reverse():[]
   el('p',rows.length?'Здесь хранятся последние 100 попыток в этом браузере. Выберите запись для печати.':'Завершите задачу, чтобы увидеть здесь результат и распечатать протокол.')
-  for(const d of rows)button(name(find(d.instrument))+' · № '+d.lesson+' · '+d.title+'\n'+new Date(d.date).toLocaleString('ru')+' · '+(d.success===false?'Повторить':'Выполнено'),()=>report(d))
+  for(const d of rows)button(name(find(d.instrument))+(d.kind==='check'?' · Поверка № ':' · № ')+d.lesson+' · '+d.title+'\n'+new Date(d.date).toLocaleString('ru')+' · '+(d.success===false?'Повторить':'Выполнено'),()=>report(d))
  }
  function session(){
   show('Общий компьютер')
@@ -1011,20 +1522,22 @@ footer svg{width:25px;height:25px}
  }
  function feedback(){
   show('О тренажёре')
-  el('p','GeoLab · lab5. Учебная имитация. Перед полевыми работами сверьте действия и допуски с преподавателем и руководством вашей модификации.')
+  el('p','GeoLab · lab6. Учебная имитация. Перед полевыми работами сверьте действия и допуски с преподавателем и руководством вашей модификации.')
+  button('Политика конфиденциальности',()=>{dialog.close();geoSettings('privacy')})
   el('h3','Материалы для сверки')
   el('p','Руководства Trimble M3 DR, Spectra Precision FOCUS 6+, Nikon Nivo M+ и SOUTH DL-202. Виртуальные полигоны и результаты относятся к учебной модели.')
   el('h3','Сообщить об ошибке')
   const note=el('textarea',null,el('label','Прибор, задача, шаги и что произошло'))
   button('Скачать описание для преподавателя',()=>{
    const a=document.createElement('a');a.download='GeoLab.txt'
-   a.href=URL.createObjectURL(new Blob(['GeoLab lab5 · '+innerWidth+' × '+innerHeight+'\n'+note.value],{type:'text/plain;charset=utf-8'}))
+   a.href=URL.createObjectURL(new Blob(['GeoLab lab6 · '+innerWidth+' × '+innerHeight+'\n'+note.value],{type:'text/plain;charset=utf-8'}))
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   })
  }
  function home(){
   show(geoGuest?'Меню гостя':'Меню',true)
   button('Помочь выбрать прибор',guide)
+  button('Настройки',()=>{dialog.close();geoSettings()})
   button('Журнал и печать протокола',journal)
   button('Ссылка и QR-код задания',share)
   button('Работа без интернета',async()=>{
@@ -1039,9 +1552,9 @@ footer svg{width:25px;height:25px}
   })
   button(geoGuest?'Завершить сеанс':'Гостевой режим',session)
   button(geoStatic?'Включить анимацию витрины':'Остановить анимацию витрины',()=>{
-   window.geoStatic=!window.geoStatic
-   try{localStorage.setItem('geoStatic',geoStatic?'1':'0')}catch{geoWarn('Настройка действует до перезагрузки.')}
-   dispatchEvent(new Event('geo:motion'));home()
+   GeoPrefs.s.carousel=geoStatic
+   if(geoStatic){GeoPrefs.s.reduce=false;GeoPrefs.s.eco=false}
+   GeoPrefs.save();home()
   })
   button('О тренажёре и обратная связь',feedback)
  }
@@ -1049,7 +1562,7 @@ footer svg{width:25px;height:25px}
   const box=$('#geoResume'),d=geoRead('geoResume',null)
   box.replaceChildren();box.hidden=!geoValid(d)
   if(!box.hidden){
-   el('strong',name(find(d.instrument))+' · № '+d.lesson+' · '+d.title,box)
+   el('strong',name(find(d.instrument))+(d.kind==='check'?' · Поверка № ':' · № ')+d.lesson+' · '+d.title,box)
    el('span','Наблюдений: '+(d.observations?.length||Number(d.step)||0)+'. Повторный запуск с начала.',box)
    link('Вернуться к задаче',lesson(find(d.instrument),d.lesson,d.variant),box)
   }
@@ -1082,6 +1595,7 @@ body:has(#geoTools[open]){overflow:hidden}
 #geoTools :is(button,a){cursor:pointer;font-weight:550;background:#f2f7f8;border-color:transparent;white-space:pre-line}
 #geoTools a{background:#d2edea}
 #geoTools :is(button,a):hover{background:#c2e8e4}
+#geoTools [hidden]{display:none!important}
 #geoTools #closeTools{width:46px;text-align:center;padding:0;font-size:24px;margin:0}
 #geoTools .back{background:transparent;padding:0;margin:0;font-size:15px}
 #geoTools label{display:block;margin:10px 0}
