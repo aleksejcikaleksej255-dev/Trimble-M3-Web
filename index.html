@@ -98,9 +98,8 @@
  ['Полигон',[
   ['time','Освещение','day',{day:'День',early:'Утро',late:'Вечер'}],['weather','Погода','clear',{clear:'Ясно',cloud:'Облачно',mist:'Туман',rain:'Дождь'}],
   ['visibility','Дальность видимости',500,50,500,25,' м'],['noise','Дополнительная погрешность','0',{0:'Нет',1:'До ±1 мм',2:'До ±2 мм'}],
-  ['bias','Наклон прибора в начале','0',{0:'Нет',1:'Небольшое',2:'Значительное'}],
-  ['setup','Настроить прибор перед задачей',false],['arrows','Указатели целей',true]
- ],'Погода меняет вид полигона. Погрешность добавляется к измерению расстояния. Начальный наклон используется при установке прибора.'],
+  ['arrows','Указатели целей',true]
+ ],'Погода меняет вид полигона. Погрешность добавляется к измерению расстояния.'],
  ['Звук',[
   ['volume','Общая громкость',60,0,100,5,'%'],
   ['keyVolume','Нажатия клавиш',100,0,100,5,'%'],['measureVolume','Сигнал измерения',100,0,100,5,'%'],
@@ -246,7 +245,7 @@
   const style=document.createElement('style')
  style.textContent=`#gp-launch{display:grid;place-items:center;min-height:44px;width:40px;padding:0;cursor:pointer;background:none;color:inherit;border:0}
 @media(max-width:370px){.hero-nav a[href="#features"]{display:none}}
-#geoPreferences,#gpSetup,#gpLimit{--gp-ink:#183247;--gp-sheet:#fff;--gp-border:#dfe7ea;--gp-muted:#415e70;--gp-fill:#eef4f7;--gp-accent:#086a67;box-sizing:border-box;position:fixed;inset:0;margin:auto;background:var(--gp-sheet);color:var(--gp-ink);padding:0;width:min(94vw,540px);max-width:94vw;max-height:90dvh;border:0;border-radius:20px;box-shadow:0 12px 55px #071e2b40;font:400 calc(16px * var(--gp-text,1))/1.4 Arial,sans-serif;overflow:auto;text-align:left;overscroll-behavior:contain}
+#geoPreferences,#gpLimit{--gp-ink:#183247;--gp-sheet:#fff;--gp-border:#dfe7ea;--gp-muted:#415e70;--gp-fill:#eef4f7;--gp-accent:#086a67;box-sizing:border-box;position:fixed;inset:0;margin:auto;background:var(--gp-sheet);color:var(--gp-ink);padding:0;width:min(94vw,540px);max-width:94vw;max-height:90dvh;border:0;border-radius:20px;box-shadow:0 12px 55px #071e2b40;font:400 calc(16px * var(--gp-text,1))/1.4 Arial,sans-serif;overflow:auto;text-align:left;overscroll-behavior:contain}
 #geoPreferences{
  --gp-edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));
  --gp-gap:max(14px,env(safe-area-inset-top),env(safe-area-inset-bottom));
@@ -265,7 +264,7 @@
  to{opacity:1;transform:none}
 }
 @keyframes gp-shade{from{opacity:0}}
-:is(#geoPreferences,#gpSetup,#gpLimit)::backdrop{background:#071622a1}
+:is(#geoPreferences,#gpLimit)::backdrop{background:#071622a1}
 #geoPreferences *{box-sizing:border-box;letter-spacing:normal}
 #geoPreferences [hidden]{display:none!important}
 #geoPreferences header,#geoPreferences footer{position:static;display:flex;align-items:center;width:auto;height:auto;min-height:0;margin:0;padding:10px 16px;flex:none;color:inherit;background:inherit;gap:8px;font:inherit;border:0;box-shadow:none}
@@ -276,9 +275,9 @@
 #geoPreferences :is(p,h4,h3){font:inherit;margin:10px 0;color:var(--gp-muted);line-height:1.48}
 #geoPreferences :is(h3,h4){margin-top:18px;color:inherit;font-weight:bold}
 #geoPreferences a{display:block;padding:11px 0;color:var(--gp-accent);text-decoration:underline}
-:is(#geoPreferences,#gpSetup,#gpLimit) button,#geoPreferences select{box-sizing:border-box;position:static;display:block;min-height:44px;color:inherit;background:var(--gp-fill);font:inherit;line-height:1.23;border:1px solid transparent;box-shadow:none;padding:10px 12px;border-radius:11px;margin:0;cursor:pointer;text-align:left;white-space:normal;width:auto;touch-action:manipulation}
+:is(#geoPreferences,#gpLimit) button,#geoPreferences select{box-sizing:border-box;position:static;display:block;min-height:44px;color:inherit;background:var(--gp-fill);font:inherit;line-height:1.23;border:1px solid transparent;box-shadow:none;padding:10px 12px;border-radius:11px;margin:0;cursor:pointer;text-align:left;white-space:normal;width:auto;touch-action:manipulation}
 #geoPreferences header button{border-radius:50%;font-size:24px;padding:0;width:44px;text-align:center}
-#geoPreferences button[aria-pressed=true],#gpSetup .gp-go{color:white;background:#096c68}
+#geoPreferences button[aria-pressed=true]{color:white;background:#096c68}
 #geoPreferences .gp-row{display:flex;align-items:center;justify-content:space-between;width:100%;border-radius:0;border:0;border-top:1px solid var(--gp-border);padding:13px 0;background:none}
 #geoPreferences .gp-row:after{content:'›';font-size:21px;color:var(--gp-muted)}
 #geoPreferences .gp-reset{background:none;color:var(--gp-muted);margin:8px auto;padding:8px}
@@ -313,20 +312,15 @@
 #geoPreferences .gp-slider{display:grid;grid-template-columns:1fr auto}
 #geoPreferences output{grid-area:1/2;font-variant-numeric:tabular-nums;color:var(--gp-accent)}
 #geoPreferences input[type=range]{width:100%;grid-column:1/3;height:26px}
-#geoPreferences :focus-visible,#gp-launch:focus-visible,#gpSetup :focus-visible{outline:3px solid #35a99d;outline-offset:1px}
-#gpSetup,#gpLimit{padding:20px}
-#gpSetup canvas{display:block;width:min(100%,260px)!important;height:auto!important;aspect-ratio:440/300!important;margin:auto;touch-action:none}
-#gpSetup input{width:100%;height:28px;accent-color:#107872}
-#gpSetup label{display:block;font:inherit}
-#gpSetup div{display:flex;gap:14px;justify-content:space-between;margin-top:12px}
-#gpSetup button:disabled{opacity:.5}
+#geoPreferences :focus-visible,#gp-launch:focus-visible{outline:3px solid #35a99d;outline-offset:1px}
+#gpLimit{padding:20px}
 #gpClock{position:fixed;z-index:2147483645;inset:auto 10px 6px auto;pointer-events:none;background:#102e40eb;color:#fff;padding:3px 8px;border-radius:6px;font:600 13px/1.35 monospace}
 html[data-geo-theme=dark]{
  --gl-night:#0e1720;--gl-sheet:#112330;--gl-card:#1c3445;--gl-line:#395566;
  --gl-text:#eff7fa;--gl-soft:#bdd0db;--gl-mint:#9de3d8;--gl-active:#126e69;
  --gl-blend:linear-gradient(var(--gl-night),#0f1a24 25%,#101f2a 65%,var(--gl-sheet)) 0 0/100% clamp(60px,10svh,120px) no-repeat var(--gl-sheet)
 }
-html[data-geo-theme=dark] :is(#geoPreferences,#gpLimit,#gpSetup){
+html[data-geo-theme=dark] :is(#geoPreferences,#gpLimit){
  --gp-ink:var(--gl-text);--gp-sheet:var(--gl-sheet);--gp-border:var(--gl-line);
  --gp-muted:var(--gl-soft);--gp-fill:var(--gl-card);--gp-accent:var(--gl-mint);color-scheme:dark
 }
@@ -413,11 +407,6 @@ html:not([data-gp-size=normal]) :is(#geoHub .gl-detail,#geoHub .gl-title,#geoToo
 html:not([data-gp-panel=normal]) :is(#dlFace,#nfBoard,#replica,.nfBoard,#dlBigLcd){zoom:var(--gp-panel,1)}
 @media(max-width:400px){#geoPreferences section{padding:8px 14px}#geoPreferences label:has(select){flex-wrap:wrap}#geoPreferences select{max-width:100%}#geoPreferences h2{font-size:1.2em}}
 
-#gpSetup canvas{min-height:0!important;max-height:none!important;margin:6px auto;cursor:grab}
-#gpSetup h2{margin:0 0 8px;font-size:1.28em}
-#gpSetup p{margin:6px 0;font:inherit;color:inherit}
-#gpSetup input[type=range]{display:block;padding:0;min-height:20px;margin:0}
-#gpSetup label{display:grid;grid-template-columns:minmax(85px,30%) 1fr;gap:6px;align-items:center;min-height:42px}
 #geoPreferences section>h4:first-child{margin:0 0 7px;font-size:.92em}
 #geoPreferences select{min-width:78px}
 @media(min-width:761px) and (orientation:landscape){
@@ -476,7 +465,7 @@ html[data-geo-theme=dark] #geoPreferences .gp-reset{color:#ffa99f}
 }
 
 #geoPreferences .gp-listen:disabled{color:var(--gp-muted);cursor:default}
-#geoPreferences button{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
 html[data-geo-theme=dark] #geoPreferences input{accent-color:var(--gp-accent)}
 #geoPreferences .gp-tabs button:focus-visible{outline-offset:-3px}
 @media(max-height:720px) and (orientation:portrait){
@@ -608,7 +597,7 @@ html body .geoVariant small{position:static;display:block;flex-basis:100%;text-a
     'Интерфейс':'Размер текста, масштаб панели и анимация',
     'Управление':'Скорость, направление и вибрация',
     'Обучение':'Уровень подготовки, подсказки и показ поверок',
-    'Полигон':'Погода, видимость и установка прибора',
+    'Полигон':'Погода, видимость и погрешность измерений',
     'Преподаватель':'Зачёт, время, допуски и оценка'
    }
    for(const [title,hint] of Object.entries(hints)){
@@ -832,44 +821,14 @@ html body .geoVariant small{position:static;display:block;flex-basis:100%;text-a
   if(d.success!==false)stop();else failures++
   return {...d,...extra}
  }
- // Practice setup is independent of the instrument firmware.
  // Register before the instrument handlers. Only the top dialog consumes Back.
  addEventListener('popstate',event=>{
-  const modal=document.querySelector('#gpSetup[open],#gpLimit[open]')
+  const modal=document.querySelector('#gpLimit[open]')
   if(!modal)return
   event.stopImmediatePropagation()
   if(modal.geoOwner)history.pushState(modal.geoOwner,'')
   modal.querySelector('button').click()
  },true)
- P.prepare=(begin,cancel)=>{
-  if(!s.setup&&s.bias==='0')return begin()
-  const modal=document.createElement('dialog');modal.id='gpSetup'
-  modal.innerHTML='<h2>Установка на точке</h2><p>Сдвиньте головку штатива пальцем до совпадения крестов. Винтами A, B и C приведите пузырёк в центр окружности.</p><canvas width="440" height="300" aria-label="Центрирование и круглый уровень"></canvas><label>Сдвиг по X<input type="range" min="-60" max="60" value="34"></label><label>Сдвиг по Y<input type="range" min="-45" max="45" value="-25"></label>'+['A','B','C'].map(k=>'<label>Винт '+k+'<input type="range" min="-70" max="70" value="0"></label>').join('')+'<p role="status"></p><div><button>Назад</button><button class="gp-go" disabled>Начать измерения</button></div>'
-  const canvas=modal.querySelector('canvas'),ctx=canvas.getContext('2d'),inputs=modal.querySelectorAll('input')
-  const [back,go]=modal.querySelectorAll('button'),v=s.bias==='2'?42:s.bias==='1'?20:0
-  function redraw(){
-   const [x,y,a,b,c]=[...inputs].map(i=>+i.value),dx=v+.866*(b-a),dy=-v*.6+c-(a+b)/2
-   ctx.clearRect(0,0,440,300);ctx.lineWidth=4
-   function circle(x,y,r,color,fill=false){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=color;ctx.fillStyle=color;fill?ctx.fill():ctx.stroke()}
-   function cross(x,y,color){ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x-25,y);ctx.lineTo(x+25,y);ctx.moveTo(x,y-25);ctx.lineTo(x,y+25);ctx.stroke()}
-   circle(107,146,101,'#8ba8ae');circle(333,146,101,'#bde6cf',true);circle(333,146,28,'#285763')
-   circle(333+dx,146+dy,21,'#fff',true);circle(333+dx,146+dy,21,'#087565')
-   cross(107,146,'#83979d');cross(107+x,146+y,'#e87228')
-   const center=Math.hypot(x,y)<=3,level=Math.hypot(dx,dy)<=7
-   go.disabled=!center||!level
-   modal.querySelector('[role=status]').textContent=(center?'Точка совмещена':'Совместите кресты')+' · '+(level?'Уровень в норме':'Выровняйте пузырёк')
-  }
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);move(e)}
-  function move(e){if(!canvas.hasPointerCapture(e.pointerId))return
-   const r=canvas.getBoundingClientRect();inputs[0].value=(e.clientX-r.left)*440/r.width-107;inputs[1].value=(e.clientY-r.top)*300/r.height-146;redraw()}
-  canvas.onpointermove=move;inputs.forEach(i=>i.oninput=redraw)
-  function close(){modal.close();modal.remove()}
-  go.onclick=()=>{close();begin()};back.onclick=()=>{close();cancel?.()}
-  modal.oncancel=e=>{e.preventDefault();back.click()}
-  modal.geoOwner=history.state
-  document.body.append(modal);redraw();modal.showModal()
- }
-
 
 })()
 
