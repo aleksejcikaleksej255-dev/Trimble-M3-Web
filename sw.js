@@ -42,7 +42,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url)
  if(request.method!=='GET'||!url.href.startsWith(base.href)||request.cache==='no-store')return
  const file=url.pathname.slice(base.pathname.length)
- if(!/^(?:index\.html|trimble-m3\.html|south-dl-202\.html|focus-6plus\.html|nikon-nivo-5mplus\.html|offline\.js|geo-qr\.js|app\.webmanifest|focus-6plus\.webp|nikon-nivo-5mplus\.webp|geo\/.+\.webp)?$/.test(file))return
+ if(!/^(?:index\.html|trimble-m3\.html|south-dl-202\.html|focus-6plus\.html|nikon-nivo-5mplus\.html|offline\.js|geo-qr\.js|app\.webmanifest|focus-6plus\.webp|nikon-nivo-5mplus\.webp|geo\/terrain\/[\w-]+\.jpg|geo\/meadow\.mp3|geo\/.+\.webp)?$/.test(file))return
  event.respondWith((async()=>{
   let response
   try{
@@ -54,4 +54,3 @@ self.addEventListener('fetch',event=>{
   return saved.ok?saved:response||saved
  })())
 })
-
