@@ -491,6 +491,24 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const stage = host.querySelector('#ecmStage');
   const arrowSvg = host.querySelector('#ecmArrowOverlay');
   const guideChip = host.querySelector('#ecmGuideChip');
+  // Practice names the objective without continuously revealing training keys.
+  // Optional help never moves or operates the instrument. Keep its open state on redraw.
+  const practiceGuide = production && careerMode === 'practice';
+  let practiceTarget = null;
+  const showGuide = (label, hint='', target=null) => {
+    if(!practiceGuide){ guideChip.textContent=hint ? label+' · '+hint : label; return; }
+    let title=guideChip.querySelector('[data-guide-title]'), details=guideChip.querySelector('details');
+    if(!title){
+      title=document.createElement('span');title.dataset.guideTitle='';
+      details=document.createElement('details');
+      const summary=document.createElement('summary');summary.textContent='Подсказка';
+      const text=document.createElement('span');details.append(summary,text);
+      guideChip.replaceChildren(title,details);
+    }
+    if(practiceTarget!==target)details.open=false;
+    practiceTarget=target;title.textContent=label;details.hidden=!hint;
+    details.lastElementChild.textContent=hint;
+  };
   const frame = host.querySelector('#ecmInstFrame');
   const orderDlg = host.querySelector('#ecmOrderDlg');
 
@@ -568,8 +586,15 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const renderArrows = () => {
     const gt = refreshLandmark();
     if (state.mode !== 'training' || activeMode !== 'overview') { arrowSvg.innerHTML = ''; return; }
-    if (!gt) { arrowSvg.innerHTML = ''; if(['F03','F04','F05'].includes(missionId))guideChip.textContent='Измерения выполнены. Откройте приёмку и внесите результаты.'; return; }
-    guideChip.textContent = `Цель (${gt.station}): ${gt.label} · ${gt.hint}`;
+    if (!gt) {
+      arrowSvg.innerHTML='';
+      if(['F03','F04','F05'].includes(missionId))showGuide('Измерения выполнены. Откройте приёмку и внесите результаты.');
+      else if(isU02)showGuide('Следующий шаг смотрите в задании от прораба.');
+      else showGuide('Откройте задание от прораба.');
+      return;
+    }
+    showGuide(`Цель (${gt.station}): ${gt.label}`,gt.hint,`${gt.station}:${gt.node}:${gt.hint}`);
+    if(practiceGuide){arrowSvg.innerHTML='';return;}
     const w = arrowSvg.clientWidth || canvas.clientWidth || 800;
     const h = arrowSvg.clientHeight || canvas.clientHeight || 500;
     arrowSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);

@@ -11,6 +11,7 @@ import {lines,jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
  */
 import { VARIANT_B_ORDER as ORDER, getMissionBrief, getE06AcceptedNote } from './mission-briefs-17.mjs';
 import { lateNativePanelReady } from './late-panel-ready.mjs';
+import { u02PanelReady } from './u02-panel-ready.mjs';
 
 const VARIANT_B_ORDER=ORDER;
 const MODE_LABELS = Object.freeze({
@@ -361,7 +362,8 @@ function readyPanel(b){
       // F09/F10/F11 intentionally open with an actionable station/catalogue step, not an already loaded instrument.
       if(b.id==='F09'||b.id==='F10')return lateNativePanelReady(doc,b.id);
       if(b.id==='F11')return !!doc.querySelector('header button,header form');
-      if(b.id==='U01'||b.id==='U02'){
+      if(b.id==='U02')return u02PanelReady(doc,child.__mission);
+      if(b.id==='U01'){
         if(!child.__mission?.setMode)return false;
         if(!doc.getElementById('ecmBtnInst')?.classList.contains('active'))child.__mission.setMode('instrument');
         const f=doc.querySelector('#ecmInstFrame');
