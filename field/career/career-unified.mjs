@@ -147,12 +147,14 @@ window.addEventListener('message',e=>{
  if(d?.type==='field:ready'&&expectedDispatch?.requestId?.startsWith('intro-')){worldFrame.contentWindow.postMessage({type:'field:prime'},location.origin);return}
  if(d?.type==='field:failure'){
   console.error('World loading',d.message);
-  bootFailure=true;bootLabel='Не удалось загрузить площадку';
+  bootFailure=true;
+  bootLabel=/WebGL2/i.test(String(d.message))?'Не удалось запустить 3D: требуется WebGL 2 и аппаратное ускорение.':'Не удалось загрузить площадку';
  }else if(d?.type==='field:progress'){
+  // Assets may still finish after a terminal renderer failure. Keep the error and retry visible.
+  if(bootFailure)return;
   bootLabel=d.completed<d.total?'Загрузка площадки · '+d.completed+' из '+d.total:'Подготовка первого кадра…';
-  bootFailure=false;
  }else return;
- if(document.body.classList.contains('waiting-flight')){
+ if(document.body.classList.contains('waiting-flight')||!loader.hidden){
   if(expectedDispatch?.requestId?.startsWith('intro-')||bootFailure){setLoader(true,bootLabel);bootRetry.hidden=!bootFailure;}
  }
 });
@@ -166,7 +168,8 @@ function setLoader(visible, text = '') {
     }, 60000);
   }
   loader.hidden = !visible;
-  if (text) loaderText.textContent = text;
+  if (visible && bootFailure) loaderText.textContent = bootLabel;
+  else if (text) loaderText.textContent = text;
 }
 
 function updateTopbar() {
@@ -290,6 +293,7 @@ window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
  if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly && !expectedDispatch?.requestId?.startsWith('intro-'))setLoader(false);
  if(d.type!=='cinema-frame'||skippedId===d.requestId)return;
+ bootFailure=false;
  introAudio.frame(d);
  document.body.classList.remove('waiting-flight');setLoader(false);document.body.classList.add('flying');
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
@@ -351,7 +355,20 @@ function readyPanel(b){
     if(b.ordinal>10){
       if(child.location.href==='about:blank'||doc.readyState!=='complete')return false;
       const path=child.location.pathname.toLowerCase();
-      return (path.includes('/'+b.id.toLowerCase()+'/')||path.endsWith('/'+b.id.toLowerCase()+'.html')) && !!doc.body?.childElementCount;
+      if(!(path.includes('/'+b.id.toLowerCase()+'/')||path.endsWith('/'+b.id.toLowerCase()+'.html')))return false;
+      // A loaded route can contain only a prerequisite error or an empty instrument frame.
+      // F09/F10/F11 intentionally open with an actionable station/catalogue step, not an already loaded instrument.
+      if(b.id==='F09'||b.id==='F10')return !!doc.querySelector('#n18Controls button,#n18Controls form') && doc.querySelector('#n18Status')?.dataset.tone!=='err';
+      if(b.id==='F11')return !!doc.querySelector('header button,header form');
+      if(b.id==='U01'||b.id==='U02'){
+        if(!child.__mission?.setMode)return false;
+        if(!doc.getElementById('ecmBtnInst')?.classList.contains('active'))child.__mission.setMode('instrument');
+        const f=doc.querySelector('#ecmInstFrame');
+        return !!child.__mission.isIframeReady?.() && !!f?.clientWidth && !!f.contentDocument?.body && f.contentDocument.readyState==='complete' && f.contentWindow.location.href!=='about:blank';
+      }
+      if(doc.querySelector('#work')?.childElementCount)return true;
+      const f=doc.querySelector('iframe[src]');
+      return !!f?.clientWidth && !!f.contentDocument?.body && f.contentDocument.readyState==='complete' && f.contentWindow.location.href!=='about:blank';
     }
     if(b.ordinal>=3&&b.ordinal<=8){
       if(!child.__mission?.setMode)return false;
@@ -364,6 +381,7 @@ function readyPanel(b){
       if(b.id==='E06')return !!f.contentDocument.querySelector('#dlPanel[open]');
       if(b.id==='F01')return !!f.contentDocument.querySelector('#copy24')?.clientWidth && !doc.querySelector('.cs-field-booting');
       if(b.id==='F02')return !!f.contentDocument.querySelector('#dlPanel.career-dl[open] #careerSouthAim, #careerSouthAim')&&!!f.contentDocument.querySelector('#dlPanel.career-dl[open]');
+      if(['F03','F04','F05'].includes(b.id))return !!child.__mission?.isIframeReady?.() && !!f.contentDocument.querySelector('#nf[open]');
       return true;
     }
   }catch{}
@@ -518,6 +536,7 @@ window.addEventListener('message', (e) => {
     if (d.contractVersion !== EXPECTED_CONTRACT || d.worldId !== EXPECTED_WORLD_ID) return;
   }
   if (d.type === 'geolab:scene:ready') {
+    bootFailure=false;
     flushWorldQueue();
     if(expectedDispatch && expectedDispatch.fly===false && d.requestId===expectedDispatch.requestId && d.missionId===expectedDispatch.missionId && d.stationId===expectedDispatch.stationId){
       if(!markRequestDispatched(d.requestId))return;
