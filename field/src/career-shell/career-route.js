@@ -975,7 +975,7 @@
           return step(title,body,'instrument','Перейти к прибору',n+' / 4',{orderPhase:'measure',targetId,kind});
         }
         if(!f?.exported)return step('Выгрузи полевой журнал','На приборе: Data Manage → File Output → LvMeasData. Сохрани свой TSV.','instrument','Перейти к прибору','4 / 4',{orderPhase:'export'});
-        if(!f?.restored)return step('Сверь выгрузку','Вернись на площадку и загрузи тот же TSV в проверочный проект.','decision','Сверить TSV','4 / 4',{orderPhase:'restore'});
+        if(!f?.restored)return step('На площадку → Сверить TSV','Вернись на площадку и загрузи тот же TSV в проверочный проект.','decision','Сверить TSV','4 / 4',{orderPhase:'restore'});
         return step('Сдай ход','Проверь невязку, поправку по длинам и уравненную отметку T.','decision','Проверить результат','4 / 4',{orderPhase:'deliver'});
       }
       const obs=snap?.attempt?.observations||[], route=f01Guide(snap), count=obs.length+' / 5';
@@ -1700,7 +1700,7 @@
           if (!report || Math.abs(report.misclosureMm) > 4) throw new Error('Ход не замкнулся в пределах допуска 4 мм.');
           const height = Number(f02Height.value.trim().replace(',', '.'));
           if (!Number.isFinite(height) || Math.abs(height - Number(report.adjusted.toFixed(3))) > 1e-8) {
-            throw new Error('Проверьте поправку на первый участок и округление до миллиметра.');
+            throw new Error('Проверьте поправку на первый участок и округление до миллиметра.'+(safeSnapshot(activeProjectId)?.mode==='training'?' Из измеренной отметки T вычтите невязку, умноженную на долю длины первого участка.':'')+'');
           }
           state.result = report;
         }));

@@ -3784,6 +3784,14 @@ function createSite(site){
    if(careerF02){
     if(guided&&view.input&&view.lines[0]==='BS GH?')$('Aim').textContent=view.help
     if(guided&&view.lines[0]==='Relocate')$('Aim').textContent='Рейку T оставьте на месте. ENT — перейти на S2.'
+    if(guided&&careerRun){
+     const label=code=>careerSteps.find(([key])=>key===code)?.[2]||code
+     for(const id of ['Mark','Aim']){
+      const el=$(id), text=el.textContent.replace(/(рейка |к )([ABC])(?= |$)/gi,(_,prefix,key)=>prefix+label(key))
+      if(el.textContent!==text)el.textContent=text
+     }
+     if(view.lines[0]==='File Output')$('Aim').textContent='Файл сохранён. Нажмите «На площадку» → «Сверить TSV».'
+    }
     $('Mark').hidden=!guided
     $('Diagnosis').hidden=!guided||!failed||GeoPrefs.lock||!GeoPrefs.s.errors
     $('Coach').hidden=true
@@ -4735,6 +4743,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    else if(view.title==='Главное меню')k=field.mode===10?'':'ENT'
    else k='ENT'
   }
+  if(careerRun&&careerDLHelp()&&/^(BS|FS)Rd:/.test(view.lines[0]))k='ENT'
   if(field.on&&field.opticalLocked&&k==='MEAS')k=''
   for(const [code,btn] of Object.entries(buttons))btn.classList.toggle('nextKey',GeoPrefs.s.keys&&!GeoPrefs.lock&&k===code)
   $('Fire').classList.toggle('nextKey',GeoPrefs.s.keys&&!GeoPrefs.lock&&k==='MEAS')
@@ -5204,7 +5213,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     const requestId=crypto.randomUUID()
     const done=accepted=>{
      if(!accepted)return notice('Not saved','ENT',relocate,'Перенос не сохранён. Повторите после проверки связи.')
-     careerRun.stationId='S2';field.careerLayout(2);next()
+     careerRun.stationId='S2';field.careerLayout(2);document.querySelector('#careerSouthAim input').value='0';next()
     }
     careerMove={requestId,done,timer:setTimeout(()=>{careerMove=null;done(false)},5000)}
     careerSend('career:f02-station',{requestId,stationId:'S2'})
