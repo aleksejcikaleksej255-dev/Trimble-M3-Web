@@ -79,7 +79,7 @@ export function mountE03Flow({host,state,store,projectId,onAccepted,frame,postTo
   const old=snapshot();
   try{
    if(m.type==='ec:observation'){
-    const row=recordE03(state,m.obs);lastReject=row?null:state.rejected.at(-1);persist(old);
+    const row=recordE03(state,m.obs);lastReject=row?null:state.rejected.at(-1);persist(old);if(row)postToInst({type:'e03-guide-repaint'});
    }else if(m.type==='ec:shot-rejected'){
     lastReject={reason:m.reason||'Нет наблюдения.',rawObservation:m.detail||null,stationId:state.stationId,ts:Date.now()};
     state.rejected.push(lastReject);persist(old);

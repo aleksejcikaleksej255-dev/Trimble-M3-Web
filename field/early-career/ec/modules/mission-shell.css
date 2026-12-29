@@ -301,3 +301,8 @@ html, body {
 
 #ecmGradeOut .ecm-btn{max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:44px}
 #ecmGradeOut .ecm-pass-banner{min-width:0;overflow-wrap:anywhere}
+.ecm-card,.ecm-card .ecm-field,.ecm-card .ecm-grid2>*{min-width:0;box-sizing:border-box}
+.ecm-card .ecm-grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ecm-card :is(input,select,.ecm-btn){min-width:0;max-width:100%;box-sizing:border-box}
+.ecm-card .ecm-btn{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:36px}
+.ecm-card{overflow-wrap:anywhere}
