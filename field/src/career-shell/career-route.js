@@ -1249,10 +1249,7 @@
       tabF02.setAttribute('role', 'tab');
       tabF02.onclick = () => openF02Mission();
 
-      const tabPlanned = el('span', 'cs-mission-tab is-planned', 'F03+ · в разработке');
-      tabPlanned.setAttribute('aria-disabled', 'true');
-      tabPlanned.title = 'Остальные задания и будущие этажи находятся в разработке';
-      tabs.append(tabF01, tabF02, tabPlanned);
+      tabs.append(tabF01, tabF02);
 
       // End-to-end flow stepper: Обзор -> Станция -> Прибор -> Отчёт
       function scrollToTarget(node, focusNode = null) {
