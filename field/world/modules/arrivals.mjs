@@ -2,7 +2,7 @@
 // F02 uses WORLD_TO_SOUTH; E01–F05 use the native station specs; E04/E06/U03/U04
 // use SPECS. F06–09 use LAYOUT. F10/F11 use toWorld(id, stations.S.foot).
 export const starts = {
- F01:['m3',0,0,0], F02:['south',-38,-25,102.574-100.34-1.54864289],
+ F01:['m3',0,0,0], F02:['south',-38,-25,102.574-100.34-1.540],
  E01:['focus',-73.5,-27.2,0], E02:['nikon',-64,-19.2,0], E03:['focus',-58,2,0],
  F03:['focus',76,-6,0], F04:['focus',0,0,0], F05:['focus',10.6,33.2,0],
  E04:['m3',100,76,0], E06:['south',123,75.5,.13335711],
@@ -43,6 +43,23 @@ export function bindArrivals(m,views){
   if(!m.assets.some(a=>a.key===assetKey))m.assets.push({key:assetKey,file:assetKey});
   m.groups[id]=[{id,assetKey,position:[x,y,z],rotation:[0,0,-yaw],scale:[1,1,1],visualOnly:true,
    measurementTarget:false,excludeFromSurveyRays:true,instrumentKind:kind}];
+  // The SOUTH origin is 8.643 mm above its metal tips. Use the same
+  // compacted footing and gravel cap as the physical F02 site. No ray targets.
+  if(mid==='E01'||mid==='E02')m.groups[id][0].legRise=mid==='E01'?.03:.07;
+  const baseZ={F02:-.03,E06:-.03,F07:-.04,F08:-8.32}[mid];
+  if(baseZ!==undefined){
+   const top=z-.00864289;
+   for(const [part,file,base,height] of [
+    ['support','f02-grade-support.glb',baseZ,top-baseZ],
+    ['cap','f02-station-pad.glb',top,1]
+   ]){
+    const path='/f02-visual/assets/'+file;
+    if(!m.assets.some(a=>a.key===path))m.assets.push({key:path,file:path});
+    m.groups[id].push({id:'landing-'+part+'-'+mid,assetKey:path,
+      position:[x,y,base],rotation:[0,0,.2],scale:[1,1,height],
+      visualOnly:true,measurementTarget:false,excludeFromSurveyRays:true});
+   }
+  }
   st.beforeGroups=[...st.beforeGroups,id];
   st.stationCamera={position,target,fov:52};
   const f=st.flyover;
@@ -83,5 +100,32 @@ export function bindFronts(m,night,recipes){
    st[key]=[...st[key].filter(g=>!src.replaceGroups.includes(g)),group];
   }
   st.changes={add:st.activeGroups.filter(g=>!st.beforeGroups.includes(g)),remove:st.beforeGroups.filter(g=>!st.activeGroups.includes(g))};
+ }
+}
+
+// Only the approach camera sees these telescoping leg adjustments. On E01
+// the forward shoe rests on the raised slab. On E02 all feet rest on asphalt.
+export function fitLegs(glb,row){
+ if(!row.legRise)return;
+ const {json,bin}=glb,done=new Set();
+ const fixed=json.nodes.find(n=>/^(FOCUS|NIKON)_FIXED$/.test(n.name));
+ if(!fixed)throw Error('Missing tripod mesh');
+ const data=new DataView(bin);
+ for(const prim of json.meshes[fixed.mesh].primitives){
+  const k=prim.attributes.POSITION,a=json.accessors[k];
+  if(done.has(k)||a.min[1]>=.49)continue;
+  done.add(k);
+  const v=json.bufferViews[a.bufferView],stride=v.byteStride||12;
+  if(a.componentType!==5126||a.type!=='VEC3')throw Error('Tripod position layout');
+  let low=Infinity,high=-Infinity;
+  for(let i=0;i<a.count;i++){
+   const off=(v.byteOffset||0)+(a.byteOffset||0)+stride*i;
+   const y=data.getFloat32(off+4,true),z=data.getFloat32(off+8,true);
+   const adjust=row.id==='arrival.E02'||z<0;
+   const h=adjust?y+row.legRise*Math.min(1,Math.max(0,(.49-y)/.32)):y;
+   data.setFloat32(off+4,h,true);
+   low=Math.min(low,h);high=Math.max(high,h);
+  }
+  a.min[1]=low;a.max[1]=high;
  }
 }

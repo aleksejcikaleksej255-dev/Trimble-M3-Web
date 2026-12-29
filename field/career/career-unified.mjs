@@ -20,14 +20,7 @@ const MODE_LABELS = Object.freeze({
 
 const $ = (id) => document.getElementById(id);
 const worldFrame = $('cuWorldFrame');
-const realFrame=$('cuMissionFrame'),visitFrame=realFrame.cloneNode(false);
-visitFrame.id='cuVisitFrame';visitFrame.hidden=true;visitFrame.dataset.visit='yes';realFrame.after(visitFrame);
-let missionFrame=realFrame;
-function useVisit(value){
- missionFrame=value?visitFrame:realFrame;
- realFrame.hidden=value;visitFrame.hidden=!value;
- if(!value){visitFrame.removeAttribute('data-src');visitFrame.src='about:blank'}
-}
+const missionFrame=$('cuMissionFrame');
 const worldLayer = $('cuWorldLayer');
 const missionLayer = $('cuMissionLayer');
 const loader = $('cuLoader');
@@ -39,7 +32,7 @@ const briefDlg = $('cuBriefDlg');
 const doneDlg = $('cuDoneDlg');
 
 const params = new URLSearchParams(location.search);
-let preview=false, parked=null, awaiting=null, noticeTimer, pendingKey='', generation=0, afterView=false;
+let awaiting=null, noticeTimer, pendingKey='', generation=0;
 let projectId = params.get('careerProject') || null;
 let mode = params.get('level') || sessionStorage.getItem('guideMode') || 'training';
 if (!['training', 'practice', 'pro'].includes(mode)) mode = 'training';
@@ -113,7 +106,7 @@ function showAfterFeedback(text, ms = 1500) {
 }
 
 function missionUrl(mid, pid, lvl) {
-  const q = `careerProject=${encodeURIComponent(preview?'visit-'+mid:pid)}&level=${encodeURIComponent(lvl)}`;
+  const q = `careerProject=${encodeURIComponent(pid)}&level=${encodeURIComponent(lvl)}`;
   if (mid === 'F01') return `../play.html?mission=F01&project=${encodeURIComponent(pid)}&${q}`;
   if (mid === 'F02') return `../play.html?mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
@@ -167,15 +160,11 @@ function updateTopbar() {
   $('cuMissionBadge').textContent = `№ ${brief.ordinal} · ${brief.id}`;
   $('cuModeBadge').textContent = MODE_LABELS[mode] || mode;
   $('cuBtnWorld').hidden = !activeInstrumentView;
-  $('peek').disabled = curOrdinal>=ORDER.length || !!awaiting || advancing;
-  $('peek').hidden = !!awaiting || curOrdinal===ORDER.length;
-  $('peek').hidden ||= !projectId;
-  $('tour').hidden = !preview;
   $('messages').hidden = !projectId;
-  $('cuBtnEnterInstrument').hidden=activeInstrumentView||afterView||!!awaiting||!projectId||!pendingDispatch||(preview&&curOrdinal>10);
-  $('cuMissionBadge').textContent=(preview?'Просмотр · ':'')+curOrdinal+' / 20';
-  $('cuModeBadge').textContent=preview?'Без зачёта':MODE_LABELS[mode];
-  $('cuBtnReset').hidden = !projectId || preview;
+  $('cuBtnEnterInstrument').hidden=activeInstrumentView||!!awaiting||!projectId||!pendingDispatch;
+  $('cuMissionBadge').textContent=curOrdinal+' / 20';
+  $('cuModeBadge').textContent=MODE_LABELS[mode];
+  $('cuBtnReset').hidden = !projectId;
 }
 
 const text=[
@@ -222,8 +211,8 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
    dispatchShownAt=performance.now();
    dispatchCount+=1;
    updateTopbar();
-   message((preview?'Просмотр · ':'')+'№'+curOrdinal+' · '+b.title,text[curOrdinal-1],b.instrument+' · '+(stationId||b.stationId));
-   window.dispatchEvent(new CustomEvent('career:unified:dispatch',{detail:{...pendingDispatch,ordinal:b.ordinal,mode,preview}}));
+   message('№'+curOrdinal+' · '+b.title,text[curOrdinal-1],b.instrument+' · '+(stationId||b.stationId));
+   window.dispatchEvent(new CustomEvent('career:unified:dispatch',{detail:{...pendingDispatch,ordinal:b.ordinal,mode,preview:false}}));
  },remainingHoldMs);
 }
 function flyTo(mid,fly=true){
@@ -235,12 +224,11 @@ function flyTo(mid,fly=true){
  const b=getMissionBrief(mid);
  curOrdinal=b.ordinal;curMissionId=mid;pendingDispatch=null;activeInstrumentView=false;
  dispatchCard.hidden=true;missionLayer.hidden=true;worldLayer.hidden=false;
- $('change').textContent=afterView?'До работ':'После работ';
  updateTopbar();$('cuBtnEnterInstrument').hidden=true;
  const requestId=nextRequestId('arrival-'+mid);
  expectedDispatch={missionId:mid,stationId:b.stationId,requestId,fly};
  setLoader(true,'Подготовка площадки…');
- sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:afterView?'after':'before',playFlyover:fly,requestId});
+ sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:'before',playFlyover:fly,requestId});
 }
 async function verifiedEnd(pid){
  const p=window.GeoCareer.snapshot(pid),receipt=p.lateReceipts?.F11;
@@ -278,29 +266,11 @@ nextBtn.onclick=async()=>{
   if(await resolveNextUnaccepted(projectId)!==next)return;
   localStorage.removeItem(pendingKey);dispatchCard.hidden=true;
   if(next==='DONE'){doneDlg.showModal();return}
-  awaiting=null;afterView=false;flyTo(next);
+  awaiting=null;flyTo(next);
  }finally{nextBtn.disabled=false}
 };
 $('dismiss').onclick=()=>dispatchCard.hidden=true;
 $('messages').onclick=()=>{if(!expectedDispatch&&(pendingDispatch||awaiting))dispatchCard.hidden=!dispatchCard.hidden};
-function inspect(ordinal){
- $('panelWait').hidden=true;
- if(advancing||awaiting||ordinal<1||ordinal>ORDER.length||!projectId)return;
- if(!preview)parked={mid:curMissionId,active:activeInstrumentView};
- preview=true;useVisit(true);afterView=false;
- $('prev').disabled=ordinal===1;
- flyTo(VARIANT_B_ORDER[ordinal-1]);
-}
-$('peek').onclick=()=>inspect(curOrdinal+1);
-$('prev').onclick=()=>inspect(curOrdinal-1);
-$('change').onclick=()=>{if(preview){afterView=!afterView;flyTo(curMissionId,false)}};
-$('backToJob').onclick=async()=>{
- if(!preview)return;
- preview=false;useVisit(false);afterView=false;const prev=parked;parked=null;
- const next=await resolveNextUnaccepted(projectId);
- if(next!==prev.mid){startWithProject(projectId,mode);return}
- flyTo(prev.mid,false);
-};
 window.addEventListener('message',e=>{
  const d=e.data;
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
@@ -311,7 +281,7 @@ window.addEventListener('message',e=>{
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
  const intro=d.kind==='intro',k=d.k;
  if(!intro)markers(d.vp,curOrdinal,k);else if(k>.87)markers(d.vp,1,(k-.87)/.13);
- if(k>.32 && !afterView && (!preview||curOrdinal<=10))warmPanel(getMissionBrief(curMissionId));
+ if(k>.32)warmPanel(getMissionBrief(curMissionId));
  const brief=getMissionBrief(curOrdinal);
  const line=intro?lines.findLast(x=>x[0]<=k).slice(1):jobs[curOrdinal-1]||[brief.title,brief.task];
  if(film.children[1].textContent!==line[0]){
@@ -350,7 +320,6 @@ function warmPanel(b){
  link.onerror=()=>warmed.delete(url);document.head.append(link);
 }
 function loadPanel(b){
-  if(preview)visitFrame.dataset.mission=b.id;
   const next=missionUrl(b.id,projectId,mode);
   if(missionFrame.getAttribute('data-src')===next)return;
   missionFrame.setAttribute('data-src',next);
@@ -359,8 +328,7 @@ function loadPanel(b){
 function readyPanel(b){
   try{
     const child=missionFrame.contentWindow,doc=child.document;
-    if(preview&&child.__tenVisit!==b.id)return false;
-    if(!preview&&child.location.href!==new URL(missionFrame.getAttribute('data-src'),location.href).href && b.ordinal<9)return false;
+    if(child.location.href!==new URL(missionFrame.getAttribute('data-src'),location.href).href && b.ordinal<9)return false;
     if(b.ordinal>10){
       if(child.location.href==='about:blank'||doc.readyState!=='complete')return false;
       const path=child.location.pathname.toLowerCase();
@@ -383,7 +351,7 @@ function readyPanel(b){
   return false;
 }
 async function enterInstrument(){
- if(!projectId||!pendingDispatch||afterView||awaiting||advancing||activeInstrumentView||(preview&&curOrdinal>10))return;
+ if(!projectId||!pendingDispatch||awaiting||advancing||activeInstrumentView)return;
  const b=getMissionBrief(curOrdinal),id=generation;
  dispatchCard.hidden=true;flyHud.hidden=true;
  worldLayer.hidden=true;
@@ -416,7 +384,7 @@ async function enterInstrument(){
  }
  activeInstrumentView=true;worldLayer.hidden=true;
  missionLayer.classList.remove('starting');updateTopbar();
- if(!preview)await handleMissionAccepted(b.id);
+ await handleMissionAccepted(b.id);
 }
 
 function showWorldOverview() {
@@ -456,7 +424,7 @@ async function verifyAcceptedOnCore(pid, mid) {
 }
 
 async function handleMissionAccepted(mid) {
-  if (preview || awaiting || !activeInstrumentView || advancing || !projectId || mid !== curMissionId) return;
+  if (awaiting || !activeInstrumentView || advancing || !projectId || mid !== curMissionId) return;
   advancing = true;
   try {
     const ok = await verifyAcceptedOnCore(projectId, mid);
@@ -472,7 +440,7 @@ async function handleMissionAccepted(mid) {
 
 function startWithProject(pid, chosenMode, { freshIntro = false, audioGesture = false } = {}) {
   introAudio.stop();
-  generation++;clearTimeout(noticeTimer);awaiting=null;preview=false;parked=null;
+  generation++;clearTimeout(noticeTimer);awaiting=null;
   pendingKey='ten.pending.'+pid;
   if(freshIntro)localStorage.removeItem(pendingKey);
   projectId = pid;
@@ -571,7 +539,7 @@ window.addEventListener('message', (e) => {
 
 // Also watch local GeoCareer changes (handles F01 & F02 saved directly by /play.html)
 window.addEventListener('storage', (e) => {
-  if (preview || !activeInstrumentView || !projectId || !e.key?.startsWith('geo.career.v1.project.')) return;
+  if (!activeInstrumentView || !projectId || !e.key?.startsWith('geo.career.v1.project.')) return;
   const id = e.key.slice('geo.career.v1.project.'.length);
   if (id !== projectId) return;
   verifyAcceptedOnCore(projectId, curMissionId).then((ok) => {
@@ -592,7 +560,7 @@ $('cuBtnDoneClose').onclick = () => doneDlg.close();
 
 $('cuBtnReset').onclick = () => {
   if (!projectId) return;
-  if (preview || advancing) return;
+  if (advancing) return;
   if (!confirm('Сбросить прогресс текущего проекта? Все измерения этого проекта будут удалены.')) return;
   const exp = window.GeoCareer.exportProject(projectId);
   window.GeoCareer.resetProject(projectId, { expectedExport: exp });
@@ -606,7 +574,7 @@ $('cuBtnReset').onclick = () => {
 const isLite = matchMedia('(max-width: 620px)').matches || params.get('lite') === '1';
 const wantStandby = !(projectId && params.get('autostart') === '1' && params.get('intro') !== '1');
 const lookdev = `&lookdev=warm&cityArt=latest${wantStandby ? '&standby=1' : ''}`;
-worldFrame.src = `../world/preview/index.html?stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
+worldFrame.src = `../world/preview/index.html?sequential=1&stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
 
 // Check existing projects for Resume vs New Project
 const existingProjects = window.GeoCareer?.list?.() || [];

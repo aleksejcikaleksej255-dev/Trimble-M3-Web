@@ -12,7 +12,7 @@ export const EXTERNAL_INSTRUMENT_ASSETS = Object.freeze({
 // Optics always use the field engines' original poses; these external tripods are visualOnly.
 export const NATIVE_STATION_STARTS = Object.freeze({
   F01: ['M3',    0,     0,      0],
-  F02: ['SOUTH', -38,   -25,    102.574 - 100.34 - 1.54864289],
+  F02: ['SOUTH', -38,   -25,    102.574 - 100.34 - 1.540],
   E01: ['FOCUS', -73.5, -27.2,  0],
   E02: ['Nikon', -64,   -19.2,  0],
   E03: ['FOCUS', -58,   2,      0],

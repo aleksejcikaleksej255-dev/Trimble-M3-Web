@@ -1,4 +1,4 @@
-import {bindArrivals,bindFronts} from './arrivals.mjs';
+import {fitLegs,bindArrivals,bindFronts} from './arrivals.mjs';
 import {views as fieldViews} from './targets.mjs';
 /* Unified Continuous World v2 WebGL2 engine (single cached renderer, 52 states #00..#51 + Intro).
  *
@@ -251,7 +251,7 @@ export async function mountContinuousWorldV2(canvas, {
   async function ensurePrepared(row) {
     const key = row.assetKey;
     const isMacro = Boolean(row.visualOnly && row.excludeFromSurveyRays && row.excludeFromShadowCastingNearSite);
-    const cacheKey = `${key}|${isMacro ? 'macro' : 'solid'}` + (row.surface ? '|'+row.surface : '') + (row.cityFineEarth ? '|city-grain' : '');
+    const cacheKey = (row.legRise?row.id+"|":"")+`${key}|${isMacro ? 'macro' : 'solid'}` + (row.surface ? '|'+row.surface : '') + (row.cityFineEarth ? '|city-grain' : '');
     if (prepared.has(cacheKey)) return prepared.get(cacheKey);
     const a = assetMap.get(key);
     if (!a) throw new Error(`Unknown assetKey: ${key}`);
@@ -271,6 +271,7 @@ export async function mountContinuousWorldV2(canvas, {
       if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${a.file}`);
       glb = parseGLB(await resp.arrayBuffer());
     }
+    if(row.legRise){fitLegs(glb,row);sourceHash=null;}
     if (cityArt) {
       try {
         const oldBin=glb.bin;
