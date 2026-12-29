@@ -173,6 +173,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   if (!spec) throw new Error(`Unknown mission ${missionId}`);
 
   const production=typeof careerProject==='string' && careerProject.length>0;
+  const missionNumber=production ? ({U01:14,U02:15}[missionId] ?? spec.number) : spec.number;
   if(production && typeof onAccepted!=='function')throw new Error('Production receipt callback missing.');
   const routeOpts = production ? {devMode:false,resetOnLoad:false,initialMode:careerMode==='pro'?'control':'training',autoAdvance:false,embed:true} : parseDevRouteOptions(location.search, { devMode });
   const storagePrefix = production ? 'geolab.ec0610.career.'+encodeURIComponent(careerProject)+'.' : routeOpts.devMode ? DEV_STATE_PREFIX : STORAGE_PREFIX;
@@ -257,7 +258,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     <header class="ecm-topbar">
       <div class="ecm-group">
         <a class="ecm-btn" id="ecmBackIdx" href="index.html"${routeOpts.embed ? ' hidden' : ''}>← №6–10</a>
-        <span class="ecm-badge">№${spec.number} · ${spec.code}</span>
+        <span class="ecm-badge">№${missionNumber} · ${spec.code}</span>
         ${routeOpts.devMode ? `<span class="ecm-badge dev" id="ecmDevBadge" title="Режим разработчика: отдельный журнал и сохранения, прогресс карьеры не изменяется">DEV · #${state.devRunNumber || 1}</span>` : ''}
         <span class="ecm-badge epoch" id="ecmEpochBadge" hidden></span>
         <span class="ecm-title">${esc(spec.shortTitle)} · ${esc(spec.instrument)}</span>
@@ -426,7 +427,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     </div>
   </div>
   <dialog class="ecm-dialog" id="ecmOrderDlg" aria-label="Задание от прораба">
-    <header><b>${esc(spec.sms.sender)} · Задание №${spec.number} ${spec.code}</b><button class="ecm-btn" id="ecmCloseOrder">Закрыть</button></header>
+    <header><b>${esc(spec.sms.sender)} · Задание №${missionNumber} ${spec.code}</b><button class="ecm-btn" id="ecmCloseOrder">Закрыть</button></header>
     <h2>${esc(spec.title)}</h2>
     <p>${esc(spec.brief.why)}</p>
     ${buildDiagramSvg(spec)}
@@ -1132,7 +1133,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       if(!ack?.accepted)throw Error('Журнал не принят.');
       const out=host.querySelector('#ecmGradeOut');
       if(!out)throw Error('Нет поля результата.');
-      out.replaceChildren(document.createTextNode(ack.next?'Задание принято. Следующая площадка загружается…':missionId==='U02'?'Первые десять заданий приняты.':'Задание принято.'));
+      out.replaceChildren(document.createTextNode(ack.next?'Задание принято. Следующая площадка загружается…':'Задание принято.'));
       if(!ack.next&&missionId==='U02'){
         const a=document.createElement('a');a.textContent='Главное меню';a.href='../../home/index.html';a.className='ecm-btn';a.style.marginTop='10px';out.append(document.createElement('br'),a);
       }
