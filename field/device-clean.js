@@ -18,7 +18,7 @@
     M3: 'Откройте MENU → Проекты → Нов → F4 до экрана 3/3 → «Создать» (F2).',
     FOCUS: 'Откройте MENU → Проекты → MSR1. Введите имя до 8 символов и нажмите ENT.',
     Nikon: 'Откройте MENU → Проекты → MSR1. Введите имя до 8 символов и нажмите ENT.',
-    SOUTH: 'Выберите режим Line, включите Auto save и задайте Job Name перед первым отсчётом.',
+    SOUTH: 'Откройте 1.Measure → 3.Leveling, включите Auto save и задайте Job Name перед первым отсчётом.',
   };
 
   function getProjectId() {
@@ -95,6 +95,7 @@
     const read = (document.getElementById('dlReading')?.textContent || '').trim().toLowerCase();
     const title = (document.getElementById('dlTitle')?.textContent || '').trim().toLowerCase();
     const txt = (read + ' ' + title).trim();
+    if(new URLSearchParams(location.search).get('career')==='F02' && title==='bs gh')return {dlKeys:[],selectors:[]};
     const fire = document.getElementById('dlFire');
     if (!txt || txt.includes('выключ')) {
       return { dlKeys: [], selectors: ['#dlFire'] };

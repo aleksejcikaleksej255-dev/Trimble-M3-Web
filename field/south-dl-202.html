@@ -3763,7 +3763,7 @@ function createSite(site){
    else if(mode===10&&savedMark&&c.t.name==='B'&&!c.error)$('Aim').textContent='Введите угол в «Итоги»'
    else if(view.input){
     const label=view.lines[0]
-    const prompts={'BS GH?':'Введите отметку A · '+entry(100),'SO GH?':'Введите проектную отметку · '+entry(100.2),'SO HD?':'Введите превышение · '+entry(.2),'Input Dist?':'Введите расстояние · '+entry(25),'Job Name?':'Введите номер проекта и нажмите ENT','BS PN':'Подтвердите номер задней точки','FS PN':'Подтвердите номер передней точки','Int PN':'Подтвердите номер промежуточной точки'}
+    const prompts={'BS GH?':careerRun?'Rp-А · 101,250 м · 101 DIST 250 → ENT':'Введите отметку A · '+entry(100),'SO GH?':'Введите проектную отметку · '+entry(100.2),'SO HD?':'Введите превышение · '+entry(.2),'Input Dist?':'Введите расстояние · '+entry(25),'Job Name?':'Введите номер проекта и нажмите ENT','BS PN':'Подтвердите номер задней точки','FS PN':'Подтвердите номер передней точки','Int PN':'Подтвердите номер промежуточной точки'}
     $('Aim').textContent=prompts[label]||'Цифры для ввода · ENT для подтверждения'
    }else if(view.lines[0]==='Load data?'&&mode===5)$('Aim').textContent='ESC — задать отметку вручную'
    else if(view.lines[0]==='Input BS GH?')$('Aim').textContent='ENT — ввести исходную отметку'
@@ -3782,6 +3782,8 @@ function createSite(site){
    // Keep actual instrument readings/errors and controls, not synthetic directions or target values.
    const guided=careerDLHelp()
    if(careerF02){
+    if(guided&&view.input&&view.lines[0]==='BS GH?')$('Aim').textContent=view.help
+    if(guided&&view.lines[0]==='Relocate')$('Aim').textContent='Рейку T оставьте на месте. ENT — перейти на S2.'
     $('Mark').hidden=!guided
     $('Diagnosis').hidden=!guided||!failed||GeoPrefs.lock||!GeoPrefs.s.errors
     $('Coach').hidden=true
@@ -4726,7 +4728,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   if(field.on)field.update()
   let k=''
   if(careerDLHelp()&&powered&&field.on&&!view.busy&&!field.exam){
-   if(view.lines[0]==='Load data?'&&field.mode===5)k='ESC';else if(view.input)k=view.lines[1].match(/\d_/) ?'ENT':''
+   if(view.lines[0]==='Load data?'&&field.mode===5)k='ESC';else if(view.input)k=careerRun&&view.lines[0]==='BS GH?'?(Math.abs(Number(view.lines[1].split('_')[0].slice(1))/factor()-101.25)<=.0005?'ENT':''):view.lines[1].match(/\d_/) ?'ENT':''
    else if(view.lines[0]==='SelectPtType')k='ENT'
    else if(view.lines[1].includes('Press MEAS')||view.lines[0].startsWith('Meas ')||view.lines[0]==='Adjust'||view.title==='Отсчёт и расстояние')k=field.mode===9&&!flip?'-':'MEAS'
    else if(view.lines[1]==='Press DIST')k=field.opticalLocked?'':'DIST'
@@ -4760,9 +4762,11 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
  function input(label,prefix,value,ok,back,unit=false,max=10,validate=()=>true){
   let s=String(value),fresh=true
   function draw(error=false){
-   show([label,(prefix+s+'_'+(unit?' '+db.unit:''))],label.replace('?',''),error?'Проверьте значение. ESC стирает цифру.':'Введите цифры и нажмите ENT. ESC стирает символ.'+(unit?' DIST — точка.':''),k=>{
+   const benchmark=careerRun&&label==='BS GH?'
+   show([label,(prefix+s+'_'+(unit?' '+db.unit:''))],label.replace('?',''),benchmark?(error?'Проверьте отметку Rp-А. Введите заново · DIST — точка · ENT — принять.':'Репер Rp-А · введите 101,250 м. DIST — точка · ENT — принять.'):error?'Проверьте значение. ESC стирает цифру.':'Введите цифры и нажмите ENT. ESC стирает символ.'+(unit?' DIST — точка.':''),k=>{
     if(k==='ESC'){if(!s)return back();s=s.slice(0,-1);fresh=false}
     else if(k==='ENT'){
+     if(benchmark&&(!s||!Number.isFinite(+s)||Math.abs(+s/factor()-101.250)>.0005)){fresh=true;return draw(true)}
      if(!s||!Number.isFinite(+s)||!validate(+s)||unit&&Math.abs(+s)>99999)return draw(true)
      return ok(unit?+s/factor():s)
     }else if(/^\d$/.test(k)||unit&&(k==='DIST'||k==='-')){
@@ -5189,10 +5193,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    job=db.rows[0].job;session=db.rows[0].session;write=true
    next()
   }else startJob('L',()=>{
-   number('BS GH?',value=>{
-    if(Math.abs(value-101.25)>.0005)return notice('Check BS GH','ENT',()=>careerLevel(back),'Введите каталожную отметку Rp-А.')
-    next()
-   },back)
+   number('BS GH?',next,back)
   },back)
 
   function relocate(){
