@@ -14590,7 +14590,16 @@ function measure(){
  if(s.loose){if($('observation'))$('observation').textContent='Затяните становой винт в разделе «Штатив → Центрир».';return}
  tilt();let a=target(),p=edge28(points[index]),out=$('observation')||document.createElement('div')
  let err=Math.hypot(angle(sight30().az-a.az),sight30().el-a.el)
- if(a.sd<1.5||err*D*a.sd>tol29(p)){out.textContent='Нет сигнала. Совместите перекрестие с центром призмы.';return}
+ if(a.sd<1.5||err*D*a.sd>tol29(p)){
+  const guide=careerStation&&careerM3Help()
+  const wrong=guide&&points.find(pt=>{
+   if(pt===points[index])return false
+   const other=target(pt),view=sight30()
+   return other.sd>=1.5&&Math.hypot(angle(view.az-other.az),view.el-other.el)*D*other.sd<=tol29(pt)
+  })
+  out.textContent=wrong?'В окуляре '+wrong.name+'. Найдите '+points[index].name+' по стрелке в визире.':guide&&err>1?'Цель '+points[index].name+' вне перекрестия. Ведите по визиру, затем уточните по окуляру.':'Нет сигнала. Совместите перекрестие с центром призмы.'
+  return
+ }
  if(Math.abs(1/s.focus-1/a.sd)*185>1.5){out.textContent='Изображение размыто. Настройте фокус.';return}
  if(careerStation&&window.__geoSharedF01?.enabled){const gate=window.__geoSharedF01.measure(p,sight30());if(!gate.ok){out.textContent=gate.reason;return}}
  
@@ -17945,7 +17954,8 @@ body.career-m3 #rg #v8Work #qmeas{position:static!important;width:auto!important
 #v8Work .v8report :is(details,#sharedF01Status,#qmeas,#observation[hidden]),
 #v8Work .v8report:has(#observation[hidden]){display:none!important}
 #v8Work .v8adjust{grid-column:1/-1}
-#v8Work:has(#observation:not([hidden])) .v8adjust{grid-column:1}
+@media(min-aspect-ratio:4/5){#v8Work .v8adjust{grid-column:1}}
+@media(max-aspect-ratio:4/5){#v8Work .v8report{grid-column:1}}
 #v8Work .v8adjust label[for=qfocus]{grid-template-columns:1fr;width:100%;max-width:720px} #v8Work #qfocus{width:100%!important;max-width:none;min-height:44px}
 #v8Work summary{cursor:pointer;padding:9px}
 #v8Work details[open]{width:100%}
