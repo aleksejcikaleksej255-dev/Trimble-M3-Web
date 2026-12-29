@@ -2,6 +2,7 @@ import {createF07,applyF07,nextF07,validateCompletedF07} from './f07-engine.mjs'
 import {levelSight,actualDecoderRow,nativeLevelSetup,F07_GEOMETRY} from './level-native-contract.mjs';
 import {LAYOUT} from './layout-data.mjs';
 import {service} from './service.mjs';
+import {restoreReportInputs} from '../common/report-inputs.mjs';
 const $=q=>document.querySelector(q),frame=$('iframe'),api=window.GeoCareer,work=$('#work');
 const projectId=new URLSearchParams(location.search).get('careerProject');
 const key='geolab.ec1114.career.'+encodeURIComponent(projectId)+'.F07';
@@ -55,7 +56,12 @@ function render(){
   say(s.grade?.summary||'Сведите оба хода в метрах');
   const form=document.createElement('form');
   form.innerHTML=Object.entries(fields).map(([k,v])=>'<label>'+v+'<input name="'+k+'" inputmode="decimal" required></label>').join('')+'<button>Передать RB-L</button>';
-  form.onsubmit=e=>{e.preventDefault();act({type:'submit',submission:{...Object.fromEntries(new FormData(form)),target:'RB-L',method:'primary-with-independent-control',verdict:'accept-with-control'}})};
+  if(s.grade?.passed===false)restoreReportInputs(form,s.submission);
+  form.onsubmit=e=>{
+   e.preventDefault();
+   try{act({type:'submit',submission:{...Object.fromEntries(new FormData(form)),target:'RB-L',method:'primary-with-independent-control',verdict:'accept-with-control'}})}
+   catch(error){say(error.message)}
+  };
   work.append(form);return;
  }
  const n=nextF07(s);

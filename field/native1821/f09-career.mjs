@@ -5,6 +5,7 @@
  * Writes the genuine career receipt to GeoCareer.acceptLate(projectId, 'F09', ...)
  * and notifies the single-origin host shell via __geolabNotifyAccepted('F09', 'F10', projectId).
  */
+import { previousEntry } from './report-retry.mjs';
 import { openField } from './session.mjs';
 import { capture, setupEvent } from './capture.mjs';
 import { applyF09, solveF09 } from './15-18/f09-engine.mjs';
@@ -228,6 +229,8 @@ async function boot() {
         const i = document.createElement('input');
         l.textContent = label;
         i.name = key;
+        i.inputMode = 'decimal';
+        i.value = previousEntry(s, key);
         i.required = true;
         l.append(i);
         form.append(l);
