@@ -202,7 +202,7 @@ export function u01Guidance(state,station=state.stationId){
  return {node:n,station,label:n===U01_ORI?'ORI':n===U01_EXT?'EXT_CTRL':n.slice(-2),enu:enu.slice(),hint:n===U01_ORI?'Ориентирование по утверждённой опоре':n===U01_EXT?'Независимый контроль':'Съёмка отражателя, MSR1'};
 }
 export function u01Protocol(state){
- return JSON.stringify({format:'GeoLab U01 educational survey journal, metres/degrees',projectSource:U01_SOURCE,revision:U01_REV,issued:U01_ISSUED,epochs:state.u01.epochs,receipt:state.u01.receipt},null,2);
+ return JSON.stringify({format:'GeoLab U01 educational survey journal, metres/degrees',projectSource:U01_SOURCE,revision:U01_REV,issued:U01_ISSUED,epochs:state.u01.epochs.map(({reportDraft,...epoch})=>epoch),receipt:state.u01.receipt},null,2);
 }
 // Fail closed on actually loaded variant bytes, not just filenames.
 // Other missions' GLBs never enter the digest path.

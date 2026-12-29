@@ -10,6 +10,7 @@ import {lines,jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
  * Strictly communicates via ASTRA-CONTRACT v2.0 on a single origin (no dev proxy ports).
  */
 import { VARIANT_B_ORDER as ORDER, getMissionBrief, getE06AcceptedNote } from './mission-briefs-17.mjs';
+import { lateNativePanelReady } from './late-panel-ready.mjs';
 
 const VARIANT_B_ORDER=ORDER;
 const MODE_LABELS = Object.freeze({
@@ -358,7 +359,7 @@ function readyPanel(b){
       if(!(path.includes('/'+b.id.toLowerCase()+'/')||path.endsWith('/'+b.id.toLowerCase()+'.html')))return false;
       // A loaded route can contain only a prerequisite error or an empty instrument frame.
       // F09/F10/F11 intentionally open with an actionable station/catalogue step, not an already loaded instrument.
-      if(b.id==='F09'||b.id==='F10')return !!doc.querySelector('#n18Controls button,#n18Controls form') && doc.querySelector('#n18Status')?.dataset.tone!=='err';
+      if(b.id==='F09'||b.id==='F10')return lateNativePanelReady(doc,b.id);
       if(b.id==='F11')return !!doc.querySelector('header button,header form');
       if(b.id==='U01'||b.id==='U02'){
         if(!child.__mission?.setMode)return false;

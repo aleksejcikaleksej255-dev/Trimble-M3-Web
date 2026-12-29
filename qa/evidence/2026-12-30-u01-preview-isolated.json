@@ -1,0 +1,125 @@
+{
+  "mission": "U01",
+  "ordinal": 14,
+  "scope": "U01 instrument-only isolation on the stock preview: the outer duplicate decorative renderer/district was omitted in the test harness; the FOCUS iframe, its entire district and every raycast mesh, native controls and record validator were unchanged. No upstream career receipts.",
+  "units": {
+    "distance": "m",
+    "HA": "degrees",
+    "VA": "degrees",
+    "sides": "m",
+    "independentResidual": "mm"
+  },
+  "measurements": [
+    {
+      "station": "D1",
+      "point": "MEAS_U01_ORI",
+      "EDM": "PR",
+      "distance": 15.5464,
+      "HA": 85.573,
+      "VA": 90.0252
+    },
+    {
+      "station": "D1",
+      "point": "MEAS_U01_P1",
+      "EDM": "PR",
+      "distance": 4.6098,
+      "HA": 49.3987,
+      "VA": 90.0849
+    },
+    {
+      "station": "D1",
+      "point": "MEAS_U01_P2",
+      "EDM": "PR",
+      "distance": 21.7103,
+      "HA": 82.0573,
+      "VA": 90.018
+    },
+    {
+      "station": "D1",
+      "point": "MEAS_U01_P3",
+      "EDM": "PR",
+      "distance": 26.216,
+      "HA": 55.1036,
+      "VA": 90.0149
+    },
+    {
+      "station": "D1",
+      "point": "MEAS_U01_P4",
+      "EDM": "PR",
+      "distance": 15.401,
+      "HA": 13.1357,
+      "VA": 90.0254
+    },
+    {
+      "station": "D1",
+      "point": "MEAS_U01_EXT_CTRL",
+      "EDM": "PR",
+      "distance": 34.6896,
+      "HA": 74.9646,
+      "VA": 90.0113
+    },
+    {
+      "station": "D2",
+      "point": "MEAS_U01_ORI",
+      "EDM": "PR",
+      "distance": 20.5412,
+      "HA": 217.4836,
+      "VA": 90.0191
+    },
+    {
+      "station": "D2",
+      "point": "MEAS_U01_P1",
+      "EDM": "PR",
+      "distance": 28.4693,
+      "HA": 239.3814,
+      "VA": 90.0137
+    },
+    {
+      "station": "D2",
+      "point": "MEAS_U01_P2",
+      "EDM": "PR",
+      "distance": 15.8894,
+      "HA": 204.139,
+      "VA": 90.0246
+    },
+    {
+      "station": "D2",
+      "point": "MEAS_U01_P3",
+      "EDM": "PR",
+      "distance": 6.963,
+      "HA": 248.9412,
+      "VA": 90.0562
+    },
+    {
+      "station": "D2",
+      "point": "MEAS_U01_P4",
+      "EDM": "PR",
+      "distance": 24.6274,
+      "HA": 264.169,
+      "VA": 90.0159
+    },
+    {
+      "station": "D2",
+      "point": "MEAS_U01_EXT_CTRL",
+      "EDM": "PR",
+      "distance": 10.1262,
+      "HA": 147.0883,
+      "VA": 90.0386
+    }
+  ],
+  "strictObservationReplay": 12,
+  "strictIsolatedMissionReceipt": true,
+  "notVerified": [
+    "Unmodified stock preview terminated during its first MSR1 in software rendering; not revalidated as a full scene.",
+    "F08 → U01 career admission and U01 → U02 career handoff",
+    "Performance on the user’s laptop"
+  ],
+  "acceptedReportKeepsNoRejectedDraft": true,
+  "wrongControlWasRejectedBeforeFinalSubmission": true,
+  "grade": {
+    "side1M": 18.002,
+    "side2M": 11.998,
+    "diagM": 21.6338,
+    "extModMm": 2.26
+  }
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState0610,saveState0610} from '../../field/later-career/ec/modules/engine-06-10.mjs';
-import {activeU01,gradeU01Strict,switchU01Epoch,validateResumedU01,validateCompletedU01} from '../../field/later-career/ec/modules/u01-measurement.mjs';
+import {activeU01,gradeU01Strict,switchU01Epoch,u01Protocol,validateResumedU01,validateCompletedU01} from '../../field/later-career/ec/modules/u01-measurement.mjs';
 import {showU01ReportDraft} from '../../field/later-career/ec/modules/u01-report-view.mjs';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)}};
 const ids=['u01Ctrl','u01S1','u01S2','u01Diag','u01ExtMm','u01Rev','u01RevDate','u01Verdict'];
@@ -11,6 +11,7 @@ test('rejected U01 form survives reload in its own project and epoch; never supp
  const state=createState0610('U01',a),controls=form();
  const submission={controlPointId:'MEAS_U01_P1',side1:'18,002',side2:'11,998',diag:'21,635',extModMm:'2,20',revision:'Г06-R2',revisionDate:'2026-12-28',verdict:'Принять'};
  assert.equal(gradeU01Strict(state,submission).passed,false);
+ assert.ok(!JSON.stringify(JSON.parse(u01Protocol(state)).epochs).includes("reportDraft"));
  saveState0610(state,storage,a);
  const resumed=createState0610('U01',a);showU01ReportDraft(controls,resumed);
  assert.deepEqual(ids.map(id=>controls.fields[id].value),Object.values(submission));
