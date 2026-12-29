@@ -35,9 +35,6 @@ import {cycle,events,serviceStage} from './earthworks.mjs';
 import {attachCity} from './city-visual-traffic.mjs';
 let cityLife=null;
 const ACTOR_IDS = [...cycle(0).map(r=>r.id),'delivery-01', 'dozer-01', 'crane-main','street-east-optional','street-west-optional'];
-let f02World = null;
-let f02FlightActive = false;
-let f02FlightStation = 'S1';
 // F02 geometry: station/arrival
 const F02_CAMERAS = [
   { id: 'F02-overview', position: [-88, -66, 29], target: [-27,13,1.3], fov: 48, label: 'Обзор хода F02 (Rp-А → T → Rp-Б)' },
@@ -629,6 +626,38 @@ function createSiteMount(stage, authoredManifest) {
   let renderer = null;
   let scene = null;
   let nativeFirstWorld=null;
+  // F02 resources belong to this renderer. The same iframe can advance
+  // from F01 to F02 without another document load.
+  let f02World=null, f02Load=null, f02Error=null;
+  let f02FlightActive=false, f02FlightStation='S1';
+
+  function ensureF02World() {
+    if (!f02Load) f02Load=installF02World({renderer,root:SITE_ROOT,parseGLB}).then(world => {
+      if (disposed) return;
+      f02World=world;
+      const c=window.__shell?.getWorldContext?.();
+      f02World.sync(c,{flyover:f02FlightActive});
+      if (ready && c?.mission==='F02') {
+        requestDraw();
+        // A slow first download may finish after the optical client's wait.
+        // Retry only that failed handshake, never restart an active build.
+        const child=document.getElementById('f02Field')?.contentWindow;
+        if (instrumentLocked && child?.__geoSharedF02?.diag?.()?.state==='error') {
+          child.postMessage({type:'career:f02-world-refresh'},location.origin);
+        }
+      }
+    }).catch(err => {
+      f02Error=String(err?.message||err);
+      throw err;
+    });
+    return f02Load;
+  }
+  function loadF02IfSelected(c) {
+    if (!ready || !F02_VISUAL_ENABLED || c?.mission!=='F02' || f02Load) return;
+    ensureF02World().catch(err => {
+      if (!disposed) console.warn('F02 field load failed:',err);
+    });
+  }
   let preset = null;
   let camera = null;
   let anim = null;
@@ -850,7 +879,9 @@ function createSiteMount(stage, authoredManifest) {
     return {...snapshot,draws,targetPlacements:placements,mission:'F02',stationId:c.stationId,epoch:opticEpoch+'/'+c.stationId,freeze:true};
   }
   function syncWorldFromCore() {
-    nativeFirstWorld?.sync(window.__shell?.getWorldContext?.());
+    const c=window.__shell?.getWorldContext?.();
+    nativeFirstWorld?.sync(c);
+    loadF02IfSelected(c);
     syncOpticMarkers();
     const pid = window.__shell?.getActiveProjectId?.();
     const res = projectFromCore(pid);
@@ -1550,7 +1581,7 @@ function createSiteMount(stage, authoredManifest) {
       }
       nativeFirstWorld=await installNativeFirstWorld({renderer,manifest:authoredManifest,root:SITE_ROOT,parseGLB});
       const onlyM3=window.parent!==window&&new URLSearchParams(location.search).get('mission')==='F01';
-      if(!onlyM3)f02World=await installF02World({renderer,root:SITE_ROOT,parseGLB});
+      if(!onlyM3)await ensureF02World();
       nativeFirstWorld.sync(window.__shell?.getWorldContext?.());
       f02World?.sync(window.__shell?.getWorldContext?.());
       if (disposed) return;
@@ -1646,7 +1677,7 @@ function createSiteMount(stage, authoredManifest) {
         startGuidedArrival,
         startF02Arrival,
         cancelGuidedArrival,
-        getF02Info: () => ({ enabled: F02_VISUAL_ENABLED, loaded: Boolean(f02World?.loaded), active: Boolean(f02World?.active), assets: f02World?.assetCount || 0, instances: f02World?.instanceCount || 0, flightActive: f02FlightActive }),
+        getF02Info: () => ({ enabled: F02_VISUAL_ENABLED, error:f02Error, loaded: Boolean(f02World?.loaded), active: Boolean(f02World?.active), assets: f02World?.assetCount || 0, instances: f02World?.instanceCount || 0, flightActive: f02FlightActive }),
         setFlightProgress: (k) => guideSequence?.setProgress?.(k),
         setViewPose: (pos, target, fov = 46) => { camera = { position: pos.slice(), target: target.slice(), fov }; if (preset) preset = { ...preset, id: 'F02-overview' }; requestDraw(); },
         setInstrumentLock,

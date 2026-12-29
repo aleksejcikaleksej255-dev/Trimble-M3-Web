@@ -11,6 +11,7 @@ import {f05SetStation,startF05Export,acceptF05Export,startF05Import,acceptF05Imp
 import {f04SwitchStation,f04MarkVerifiedTransfer,f04ExpectedTransfer} from './f04-engine-repair.mjs';
 // F04_ENGINE_REPAIR_SHELL
 import { activeU01, switchU01Epoch, u01CanStation, u01Guidance, u01Protocol } from './u01-measurement.mjs';
+import {showU01ReportDraft} from './u01-report-view.mjs';
 // GeoLab F03 physical PRE repair v2
 import {validateCompletedF03} from './f03-repair.mjs';
 /* Unified persistent mission shell for GeoLab №6–10 (F03, F04, F05, U01, U02).
@@ -667,6 +668,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   };
 
   const renderJournal = () => {
+    if(missionId==='U01') showU01ReportDraft(host,state);
     const count = isU02 ? Object.keys(state.dlReadings).length : state.observations.length;
     host.querySelector('#ecmObsCount').textContent = String(count);
     host.querySelector('#ecmActiveStLabel').textContent = state.stationId;

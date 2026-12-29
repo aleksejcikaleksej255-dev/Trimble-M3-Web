@@ -153,6 +153,9 @@ export function gradeU01Strict(state,sub={}){
  } else if(e.mode==='normal'&&errors.length===0&&c.d1&&c.d2){
   state.u01.receipt=receipt(e,clean,c,state.u01.epochs);passed=true;
  }
+ // Store only the player's last rejected report in this specific epoch. Never grade from it.
+ if (!passed && !swapDetected && !e.refusal) e.reportDraft=clean;
+ else delete e.reportDraft;
  state.passed=passed;
  const result={passed,swapDetected,errors,metrics:c.d1?{side1M:round(c.d1.links[0]),side2M:round(c.d1.links[1]),diagM:round(c.d1.links[4]),extModMm:round(c.d1.extModMm,2),series:[c.d1,c.d2],repeatMm:c.repeatMm}:null,
    summary:passed?'Система Г06 подтверждена двумя независимыми сериями. Схема передана прорабу; следующая смена — ограждённые участки разбивки.':swapDetected?'Измеренный отказ сохранён. Требуется свежая серия.':'Контроль не завершён.'};
