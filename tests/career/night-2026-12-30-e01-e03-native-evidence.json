@@ -1,0 +1,439 @@
+{
+  "kind": "redacted-functional-qa-evidence",
+  "tested": "integrated-night-candidate-after-2026-12-30-boot-fixes",
+  "mode": "training",
+  "environment": "Chromium Linux software WebGL; no laptop performance inference",
+  "scope": "Physical observations, grade, native USB exchange and saved career receipt real. Only outer decorative viewer used built-in lite shadows and 32/484 decorative city nodes in test harness; optical rendering and stored mission files unmodified. No generated/preloaded receipt or developer measurement API. Browser checkpoints remapped origin only. Raw profile and unique identifiers omitted.",
+  "prior": {
+    "F01Accepted": true,
+    "F02Accepted": true
+  },
+  "missions": [
+    {
+      "mission": "E01",
+      "accepted": true,
+      "phase": "accepted",
+      "strictValidator": true,
+      "awarded": 1,
+      "observations": [
+        {
+          "station": "ST1",
+          "epoch": "before",
+          "target": "MEAS_U0_LEFT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            0.1196,
+            -3.65,
+            1.25
+          ],
+          "slantM": 8.0079,
+          "horizontalDeg": 107.8246,
+          "verticalDeg": 91.8379,
+          "focusM": 8.01,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "before",
+          "target": "MEAS_U0_RIGHT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            0.1199,
+            3.42,
+            1.25
+          ],
+          "slantM": 8.9148,
+          "horizontalDeg": 58.7713,
+          "verticalDeg": 91.6509,
+          "focusM": 8.91,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "before",
+          "target": "MEAS_U2_LEFT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2.1499,
+            -3.5,
+            1.25
+          ],
+          "slantM": 9.9235,
+          "horizontalDeg": 103.406,
+          "verticalDeg": 91.483,
+          "focusM": 9.92,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "before",
+          "target": "MEAS_U2_RIGHT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2.1497,
+            3.42,
+            1.25
+          ],
+          "slantM": 10.7017,
+          "horizontalDeg": 64.4162,
+          "verticalDeg": 91.3752,
+          "focusM": 10.7,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "after",
+          "target": "MEAS_U0_LEFT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            0.1196,
+            -3.65,
+            1.25
+          ],
+          "slantM": 8.0079,
+          "horizontalDeg": 107.8246,
+          "verticalDeg": 91.8379,
+          "focusM": 8.01,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "after",
+          "target": "MEAS_U0_RIGHT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            0.1199,
+            3.42,
+            1.25
+          ],
+          "slantM": 8.9148,
+          "horizontalDeg": 58.7713,
+          "verticalDeg": 91.6509,
+          "focusM": 8.91,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "after",
+          "target": "MEAS_U2_LEFT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2.1499,
+            -3.65,
+            1.25
+          ],
+          "slantM": 9.9594,
+          "horizontalDeg": 104.2457,
+          "verticalDeg": 91.4777,
+          "focusM": 9.96,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "epoch": "after",
+          "target": "MEAS_U2_RIGHT",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2.1497,
+            3.42,
+            1.25
+          ],
+          "slantM": 10.7017,
+          "horizontalDeg": 64.4162,
+          "verticalDeg": 91.3752,
+          "focusM": 10.7,
+          "blurPx": 0
+        }
+      ],
+      "negativeUI": "Incorrect initial clearance conclusion rejected; no career progression before valid measurements and USB.",
+      "nativeTransfer": {
+        "transport": "Focus trainer USB / nf1 training project",
+        "fileName": "E01_FIELD.json",
+        "exportBytes": 5848,
+        "verifiedExport": true,
+        "verifiedImport": true,
+        "restoredName": "E01_RESTORE"
+      },
+      "report": {
+        "before": [
+          7.07,
+          6.92
+        ],
+        "after": [
+          7.07,
+          7.07
+        ],
+        "notes": "Measured journal displayed 7.070 and 6.920 m before; both 7.070 m after."
+      }
+    },
+    {
+      "mission": "E02",
+      "accepted": true,
+      "phase": "accepted",
+      "strictValidator": true,
+      "awarded": 1,
+      "observations": [
+        {
+          "station": "ST1",
+          "target": "MEAS_LEFT_ROAD",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            -2,
+            -0.0003,
+            0.185
+          ],
+          "slantM": 9.0235,
+          "horizontalDeg": 347.0531,
+          "verticalDeg": 98.401,
+          "focusM": 9.02,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_LEFT_BEAM",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            -2.0002,
+            0.0009,
+            4.63
+          ],
+          "slantM": 9.4595,
+          "horizontalDeg": 347.0535,
+          "verticalDeg": 70.699,
+          "focusM": 9.46,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_RIGHT_ROAD",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            1.9987,
+            -0.0059,
+            0.215
+          ],
+          "slantM": 9.0134,
+          "horizontalDeg": 12.9469,
+          "verticalDeg": 98.2177,
+          "focusM": 9.02,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_RIGHT_BEAM",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2,
+            -0.0002,
+            4.65
+          ],
+          "slantM": 9.4651,
+          "horizontalDeg": 12.9468,
+          "verticalDeg": 70.5825,
+          "focusM": 9.47,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_RIGHT_ROAD",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2,
+            -0.0001,
+            0.215
+          ],
+          "slantM": 9.0193,
+          "horizontalDeg": 12.9467,
+          "verticalDeg": 98.2123,
+          "focusM": 9.02,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_RIGHT_BEAM",
+          "edm": "NP",
+          "focused": true,
+          "local": [
+            2,
+            0,
+            4.65
+          ],
+          "slantM": 9.4653,
+          "horizontalDeg": 12.9465,
+          "verticalDeg": 70.5829,
+          "focusM": 9.47,
+          "blurPx": 0
+        }
+      ],
+      "negativeUI": "Incorrect clearance conclusion rejected; no career progression before valid measurements and USB.",
+      "nativeTransfer": {
+        "transport": "Nikon trainer USB / nf1 training project",
+        "fileName": "E02_FIELD.json",
+        "exportBytes": 4982,
+        "verifiedExport": true,
+        "verifiedImport": true,
+        "restoredName": "E02_RESTORE"
+      },
+      "report": {
+        "leftM": 4.445,
+        "rightM": 4.435,
+        "deficitMm": 15,
+        "repeatResidualMm": 0
+      }
+    },
+    {
+      "mission": "E03",
+      "accepted": true,
+      "phase": "accepted",
+      "strictValidator": true,
+      "awarded": 1,
+      "observations": [
+        {
+          "station": "ST1",
+          "target": "MEAS_BASE_A_PRISM",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            0,
+            0,
+            1.67
+          ],
+          "slantM": 5.6592,
+          "horizontalDeg": 135,
+          "verticalDeg": 88.3478,
+          "focusM": 5.66,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_BASE_B_PRISM",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            12,
+            16,
+            1.67
+          ],
+          "slantM": 20.0007,
+          "horizontalDeg": 53.1301,
+          "verticalDeg": 89.5326,
+          "focusM": 20.03,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_PARTNER_PRISM",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            3.6,
+            9.8,
+            1.5
+          ],
+          "slantM": 9.5603,
+          "horizontalDeg": 52.6507,
+          "verticalDeg": 90.0409,
+          "focusM": 9.59,
+          "blurPx": 0
+        },
+        {
+          "station": "ST1",
+          "target": "MEAS_PARTNER_PRISM",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            6.6,
+            13.8,
+            1.5
+          ],
+          "slantM": 14.4361,
+          "horizontalDeg": 47.2457,
+          "verticalDeg": 90.0271,
+          "focusM": 14.44,
+          "blurPx": 0
+        },
+        {
+          "station": "ST2",
+          "target": "MEAS_BASE_B_PRISM",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            12,
+            16,
+            1.67
+          ],
+          "slantM": 11.103,
+          "horizontalDeg": 97.7652,
+          "verticalDeg": 89.1579,
+          "focusM": 11.1,
+          "blurPx": 0
+        },
+        {
+          "station": "ST2",
+          "target": "MEAS_STAKE_W1",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            3.6,
+            9.8,
+            0.94
+          ],
+          "slantM": 8.1469,
+          "horizontalDeg": 161.3421,
+          "verticalDeg": 93.9897,
+          "focusM": 8.15,
+          "blurPx": 0
+        },
+        {
+          "station": "ST2",
+          "target": "MEAS_STAKE_W2",
+          "edm": "PR",
+          "focused": true,
+          "local": [
+            6.6,
+            13.8,
+            0.94
+          ],
+          "slantM": 6.7358,
+          "horizontalDeg": 123.4533,
+          "verticalDeg": 94.8272,
+          "focusM": 6.74,
+          "blurPx": 0
+        }
+      ],
+      "negativeUI": "Wrong inverse stake marking rejected before valid marking.",
+      "report": {
+        "spanM": 5,
+        "offsetM": 3,
+        "side": "left",
+        "witnesses": [
+          {
+            "slot": "W1",
+            "u": 3.6,
+            "v": 9.8,
+            "marking": "1 м вправо"
+          },
+          {
+            "slot": "W2",
+            "u": 6.6,
+            "v": 13.8,
+            "marking": "1 м вправо"
+          }
+        ]
+      }
+    }
+  ]
+}
