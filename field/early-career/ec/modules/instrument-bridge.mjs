@@ -138,7 +138,7 @@ if (missionParam) {
     const blur = ctx.focusBlurPx(hit.distance);
     if (blur > 0.65) {
       return rejectShot(
-        `Изображение не в фокусе (размытие ${blur.toFixed(1)} px). Подстройте кольцо фокусировки вручную.`,
+        `Изображение не в фокусе (размытие ${blur.toFixed(1)} px). ${missionParam==='E02'&&parent.__e02Wayfinding?.mode==='training'?(ctx.getFocusDist()<hit.distance?'Увеличьте фокус кнопкой +.':'Уменьшите фокус кнопкой −.'):'Подстройте кольцо фокусировки вручную.'}`,
         back,
         { edmMode, distance: hit.distance, blurPx: Number(blur.toFixed(2)), focusDist: ctx.getFocusDist() }
       );
@@ -307,6 +307,7 @@ if (missionParam) {
         if(!cfgInit||!worldReady||m.sessionToken!==cfgInit.sessionToken||m.occlusionRevision!==cfgInit.occlusionRevision||!validateSavedE02(m.state))return;
         try{
           const answer=ctx?.syncE02Job?.(m.state.observations);
+          if(answer?.ok)requestAnimationFrame(()=>ctx?.forcePaint?.());
           postParent({type:'ec:e02-job-ready',...e02Meta(cfgInit),ok:answer?.ok===true,error:answer?.error});
         }catch(error){postParent({type:'ec:e02-job-ready',...e02Meta(cfgInit),ok:false,error:String(error.message||error)});}
         return;
