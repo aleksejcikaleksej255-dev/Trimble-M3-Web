@@ -1145,6 +1145,8 @@
           `;
           doc.head.append(css);
         };
+        content.addEventListener('load',syncNativeField,true);
+        dialog.addEventListener('toggle',syncNativeField);
         new MutationObserver(syncNativeField).observe(content,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['src','hidden','class']});
         notice.hidden = true;
         head.append(jump);

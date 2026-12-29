@@ -10,7 +10,7 @@ import {views as fieldViews} from './targets.mjs';
  */
 import {dress} from './dressing.mjs';
 import { SITE_FLEET_IDS, updateSiteFleet } from './site-fleet.mjs';
-import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs';
+import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=be34157';
 import { EARLY_FAR_PROFILE, DETAIL } from '../../src/career-final-early-immersive/final-config.mjs';
 import {shots as targetShot} from './targets.mjs';
 import { daylight } from '../../src/career-bright-day-lookdev/bright-config.mjs';
@@ -111,6 +111,9 @@ export async function mountContinuousWorldV2(canvas, {
     pixelRatio: isLite ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.05),
     allowIbl: true,
   });
+  // Kick off the ONE needed scene shader (IBL + macro + ground detail) immediately on background threads
+  // via KHR_parallel_shader_compile so it overlaps with manifest, IBL, ground, atlas & critical GLB fetches!
+  renderer.kickBootProgram?.(true);
 
   function lightingFor(s) {
     const base = {
@@ -176,10 +179,17 @@ export async function mountContinuousWorldV2(canvas, {
   const atlasPromise = renderer.loadArt().then(() => { bootWaterfall.atlasMs = Math.round(performance.now() - bootStart); });
 
   const [rawManifest, extraBlocks, [nightFront, recipesFront]] = await Promise.all([
-    manifestPromise, extraPromise, frontsPromise, envPromise, detailPromise, atlasPromise,
+    manifestPromise, extraPromise, frontsPromise,
   ]);
-  renderer.setLighting(lightingFor(curShift));
-  renderer.prewarmPrograms?.();
+  const visualsReadyPromise = Promise.all([envPromise, detailPromise, atlasPromise]).then(() => {
+    renderer.setLighting(lightingFor(curShift));
+  });
+  let deferredShadersKicked = false;
+  const scheduleDeferredShaders = () => {
+    if (deferredShadersKicked) return;
+    deferredShadersKicked = true;
+    setTimeout(() => { try { renderer.kickDeferredPrograms?.(); } catch {} }, 150);
+  };
 
   const manifest = retainWorkingSet(rawManifest);
   if (cinema) {
@@ -459,7 +469,7 @@ export async function mountContinuousWorldV2(canvas, {
   };
   const introChunkVis = new Map();
   let lastTerrainZ = null;
-  let bareStreamPromise = null;
+  let bareStreamPromise = null, skipRequested = false;
   let deferredCityStreamStarted = false;
 
   function isCriticalIntroRow(r) {
@@ -550,7 +560,7 @@ export async function mountContinuousWorldV2(canvas, {
               warnArtOnce('bgBare:' + row.assetKey, err);
             }
           }));
-          if (i + 2 < bareRows.length) await new Promise((res) => setTimeout(res, 120));
+          if (!skipRequested && i + 2 < bareRows.length) await new Promise((res) => setTimeout(res, 120));
         }
         if (bootWaterfall.bgBareDoneMs === null) {
           bootWaterfall.bgBareDoneMs = Math.round(performance.now() - bootStart);
@@ -558,6 +568,7 @@ export async function mountContinuousWorldV2(canvas, {
         // Once bare K1 rows are resident, quietly stream far outer-blocks (> 320 m).
         if (!deferredCityStreamStarted) {
           deferredCityStreamStarted = true;
+          void (async()=>{
           const farRows = (manifest.groups['city.exterior'] || []).filter((r) => deferredOuterIds.has(r.id) && !instances.has(r.id));
           bootWaterfall.deferredCount = bareRows.length + farRows.length;
           for (let i = 0; i < farRows.length; i += 4) {
@@ -587,6 +598,7 @@ export async function mountContinuousWorldV2(canvas, {
           if (bootWaterfall.bgFarCityDoneMs === null) {
             bootWaterfall.bgFarCityDoneMs = Math.round(performance.now() - bootStart);
           }
+          })().catch(err=>warnArtOnce('city stream',err));
         }
       })();
     }
@@ -923,9 +935,11 @@ export async function mountContinuousWorldV2(canvas, {
       const sid = spec.stationId || manifest.stages[curOrdinal]?.stationId || 'K1';
       const meta = { seq: spec.seq ?? loadSeq, requestId: spec.requestId ?? activeRequestId };
       if (spec.kind === 'intro') {
+        skipRequested=true;
         const finalizeSkip = () => {
           if ((spec.seq ?? loadSeq) !== loadSeq) return;
           introActive = false;
+          bareVisible=propsVisible=lastTerrainZ=null;
           applyIntroDisassembly(1.0);
           draw(true);
           onCaption('Пропущено · Станция K1 (Trimble M3 готов)', 1.0);
@@ -963,6 +977,7 @@ export async function mountContinuousWorldV2(canvas, {
 
     const compRows = await ensureIntroCriticalReady('Загрузка вступления');
     window.dispatchEvent(new Event('field:first-draw'));
+    await visualsReadyPromise;
     if (seq !== loadSeq) return null; // Stale request aborted safely!
 
     const bareIds = new Set(introBareRows.map((r) => r.id));
@@ -977,6 +992,8 @@ export async function mountContinuousWorldV2(canvas, {
     }
     draw(true);
     sceneReady = true;
+    bootWaterfall.shaderTimings = renderer.getBootShaderTimings?.() || null;
+    scheduleDeferredShaders();
     if (bootWaterfall.firstFrameMs === null) {
       bootWaterfall.firstFrameMs = Math.round(performance.now() - bootStart);
     }
@@ -1008,6 +1025,7 @@ export async function mountContinuousWorldV2(canvas, {
   async function seekIntro(k) {
     if (!introActive) {
       const compRows = await ensureIntroCriticalReady('');
+      await visualsReadyPromise;
       await startIntroBackgroundStreaming();
       applyGroupRows(compRows);
       finished = bareVisible = propsVisible = null;
@@ -1038,6 +1056,7 @@ export async function mountContinuousWorldV2(canvas, {
       renderer.setFlight(0);
       introActive = true;
       const compRows = await ensureIntroCriticalReady('Подготовка города');
+      await visualsReadyPromise;
       if (seq !== loadSeq) return null;
       const bareIds = new Set(introBareRows.map((r) => r.id));
       applyGroupRows(compRows);
@@ -1051,6 +1070,8 @@ export async function mountContinuousWorldV2(canvas, {
       }
       draw(true);
       sceneReady = true;
+      bootWaterfall.shaderTimings = renderer.getBootShaderTimings?.() || null;
+      scheduleDeferredShaders();
       if (bootWaterfall.firstFrameMs === null) {
         bootWaterfall.firstFrameMs = Math.round(performance.now() - bootStart);
       }
@@ -1091,6 +1112,7 @@ export async function mountContinuousWorldV2(canvas, {
     const nextTimelapse = (playFlyover && st.flyover?.timelapseTower) ? st.flyover.timelapseTower : [];
     const loadList = [...new Set([...targetGroups, ...nextTimelapse])];
     const rows = await ensureGroupsLoaded(loadList, `Загрузка этапа #${st.ordinal}`, targetGroups);
+    await visualsReadyPromise;
     if (seq !== loadSeq) return null; // Sequence guard: abort stale request after await!
 
     curOrdinal = st.ordinal;
@@ -1112,6 +1134,8 @@ export async function mountContinuousWorldV2(canvas, {
     if (cityArt) updateMovingVehicles(manualFleetTime !== null ? manualFleetTime : fleetClockSec);
     draw(true);
     sceneReady = true;
+    bootWaterfall.shaderTimings = renderer.getBootShaderTimings?.() || null;
+    scheduleDeferredShaders();
     startAmbientLoop();
     schedulePreloadNext(st.ordinal);
 

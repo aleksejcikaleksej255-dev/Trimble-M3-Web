@@ -281,7 +281,7 @@ function ensureAssetsLoaded(manifest, onProgress) {
     const inventory = [];
     let totalBytes = 0;
     let done = 0;
-    for (const file of files) {
+    async function loadFile(file) {
       if (onProgress) onProgress(done, files.length, file.split('/').at(-1));
       const assetUrl = new URL(file, SITE_ROOT);
       let parsed;
@@ -304,7 +304,13 @@ function ensureAssetsLoaded(manifest, onProgress) {
       totalBytes += bytes;
       inventory.push({ file, bytes, instances: instanceCounts.get(file) });
       done++;
+      window.fieldModelProgress={done,total:files.length};
     }
+    let cursor=0;
+    await Promise.all(Array.from({length:6},async()=>{
+      while(cursor<files.length)await loadFile(files[cursor++]);
+    }));
+    inventory.sort((a,b)=>files.indexOf(a.file)-files.indexOf(b.file));
     if (onProgress) onProgress(done, files.length, '');
     cachedAssets = {
       manifest,
@@ -756,6 +762,7 @@ function createSiteMount(stage, authoredManifest) {
   }
 
   function fallbackToSvg(err) {
+    window.fieldModelFailed=true;
     closeWorld({ restoreFocus: false, force: true });
     disposed = true;
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -1542,9 +1549,10 @@ function createSiteMount(stage, authoredManifest) {
         }
       }
       nativeFirstWorld=await installNativeFirstWorld({renderer,manifest:authoredManifest,root:SITE_ROOT,parseGLB});
-      f02World=await installF02World({renderer,root:SITE_ROOT,parseGLB});
+      const onlyM3=window.parent!==window&&new URLSearchParams(location.search).get('mission')==='F01';
+      if(!onlyM3)f02World=await installF02World({renderer,root:SITE_ROOT,parseGLB});
       nativeFirstWorld.sync(window.__shell?.getWorldContext?.());
-      f02World.sync(window.__shell?.getWorldContext?.());
+      f02World?.sync(window.__shell?.getWorldContext?.());
       if (disposed) return;
       rigMesh=new Map(scene.nodes.filter(n=>['m3-site','dl-site'].includes(n.id)).map(n=>[n.id,{data:glbs.get(n.file)}]));
       if(SHARED_F01){
@@ -1591,9 +1599,10 @@ function createSiteMount(stage, authoredManifest) {
       try {
         const base=await (await fetch(new URL('motion-base.json',SITE_ROOT))).json();
         const buffers=new Map([...glbs].map(([file,g])=>[file,g.sourceBytes]));
-        for(const {file} of base.nodes){
-          if(!buffers.has(file))buffers.set(file,await (await fetch(new URL(file,SITE_ROOT))).arrayBuffer());
-        }
+        const extra=[...new Set(base.nodes.map(n=>n.file))].filter(file=>!buffers.has(file));
+        for(let i=0;i<extra.length;i+=6)await Promise.all(extra.slice(i,i+6).map(async file=>{
+          buffers.set(file,await (await fetch(new URL(file,SITE_ROOT))).arrayBuffer());
+        }));
         motion=await createEarlyStage5Motion({manifest:base,assetBuffers:buffers,enabled:true});
         if(!motion.ready)throw Error(motion.reason);
         motion.setPaused(true);

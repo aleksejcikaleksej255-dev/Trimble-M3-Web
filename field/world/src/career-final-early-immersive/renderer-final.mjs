@@ -237,6 +237,9 @@ void preArt(inout vec3 c, inout vec3 N) {
   gRough = -1.;
   gMetal = -1.;
   gAO = 1.;
+  bool wantVehAO = false;
+  vec2 bDxy = vec2(0.);
+  float bAmt = 0.;
   vec2 p = vPos.xy;
   vec2 uv = abs(N.z) > .76 ? p : vec2(dot(p, normalize(vec2(-N.y, N.x) + vec2(.0001))), vPos.z);
 
@@ -327,7 +330,8 @@ void preArt(inout vec3 c, inout vec3 N) {
     rough = mix(rough, .035, pud);
     gRough = clamp(rough, .035, .98);
     gMetal = 0.;
-    gAO = clamp(1. - .28 * rut - .12 * (1. - clod) - .08 * moss * (1. - grassTuft), .56, 1.) * vehContactAO(p);
+    gAO = clamp(1. - .28 * rut - .12 * (1. - clod) - .08 * moss * (1. - grassTuft), .56, 1.);
+    wantVehAO = true;
 
     c = mix(soil, vec3(.105, .078, .054), .10 * smoothstep(70., 210., gDist));
 
@@ -336,10 +340,7 @@ void preArt(inout vec3 c, inout vec3 N) {
       vec3 wRipple = normalize(vec3(sin(p.x * 15. + p.y * 9.) * .014, cos(p.y * 13. - p.x * 7.) * .014, 1.));
       N = normalize(mix(bumpNormal(N, bump, .48), wRipple, pud * .96));
     }
-    return;
-  }
-
-  if (uFinish == 2. || uFinish == 11.) {
+  } else if (uFinish == 2. || uFinish == 11.) {
     // Cohesive architectural curtain-wall & Amber glazing with subtle interior bay depth (ZERO checkerboard squares!).
     vec2 pf = fract(uv / vec2(1.85, 3.8));
     float spandrel = 1. - smoothstep(.04, .18, pf.y);
@@ -358,42 +359,41 @@ void preArt(inout vec3 c, inout vec3 N) {
     gRough = mix(mix(.038, .090, wave), .36, max(spandrel * .72, max(mullX, transom) * .65));
     gMetal = mix(.24, .12, spandrel);
     gAO = 1. - .18 * spandrel - .16 * mullX - .10 * transom;
-    return;
-  }
-
-  if (uFinish == 3.) {
+  } else if (uFinish == 3.) {
     // Realistic cast/precast concrete: formwork seams, tie-rod cone holes, vertical rain streaks, edge chips & roughness variation.
-    if (gDist > 120.) { gRough = .86; gAO = mix(.72, 1., smoothstep(0., 1.4, vPos.z)); return; }
-    float f = field(uv * .28);
-    vec3 grain = lin(rotSample(uv * .28, vec2(1., 1.), .34));
-    vec2 seamUV = vec2(uv.x / 3.0, uv.y / 1.5);
-    vec2 sf = fract(seamUV);
-    vec2 sd = min(sf, 1. - sf), aa = max(fwidth(seamUV), vec2(.002));
-    float seam = max(1. - smoothstep(.004, .016 + aa.x, sd.x), 1. - smoothstep(.004, .016 + aa.y, sd.y));
-    // Tie-rod cone holes (2 per 3x1.5m formwork panel on vertical walls)
-    float isWall = 1. - smoothstep(.45, .78, abs(N.z));
-    vec2 tf = fract(vec2(uv.x / 1.5, uv.y / 1.5)) - .5;
-    float tieHole = isWall * (1. - smoothstep(.018, .036, length(tf))) * (1. - smoothstep(28., 64., gDist));
-    // Subtle vertical rain streaks / drip stains under horizontal joints
-    float streakNoise = field(vec2(uv.x * 3.8, uv.y * .45));
-    float dripMask = (1. - smoothstep(.0, .62, 1. - sf.y)) * smoothstep(.52, .86, streakNoise) * isWall;
-    // Light joint micro-chipping along formwork edges
-    float chip = seam * smoothstep(.62, .90, field(uv * 11.5)) * (1. - smoothstep(18., 46., gDist));
-    float splash = 1. - smoothstep(.05, .72, vPos.z + .18 * f);
-    float plinth = 1. - smoothstep(3.2, 4.4, vPos.z);
-    c *= mix(vec3(.76, .74, .70), vec3(1.17, 1.14, 1.08), clamp(grain.r * 2.1, 0., 1.));
-    c *= (1. - .22 * seam) * (1. - .34 * tieHole) * (1. - .13 * dripMask) * (1. - .18 * splash * isWall);
-    c = mix(c, c * vec3(1.14, 1.11, 1.06), chip * .45);
-    c = mix(c, c * vec3(.78, .79, .82), plinth * .26 * isWall);
-    gRough = clamp(mix(.74, .94, clamp(seam * .75 + splash * .45 + dripMask * .25 + (1. - grain.r) * .28, 0., 1.)) - chip * .08, .68, .96);
-    float deckAO = abs(N.z) > .7 ? vehContactAO(p) : 1.;
-    gAO = clamp((1. - .24 * seam - .28 * tieHole - .08 * dripMask) * mix(.66, 1., smoothstep(0., 1.4, vPos.z)) * deckAO, .54, 1.);
-    vec2 gxy = vec2(sf.x - .5, sf.y - .5) * seam;
-    N = bumpNormal(N, (grain.rg - .5) * .48 + gxy * .90 + tf * tieHole * .8, .26);
-    return;
-  }
-
-  if (uFinish == 4.) {
+    if (gDist > 120.) {
+      gRough = .86;
+      gAO = mix(.72, 1., smoothstep(0., 1.4, vPos.z));
+    } else {
+      float f = field(uv * .28);
+      vec3 grain = lin(rotSample(uv * .28, vec2(1., 1.), .34));
+      vec2 seamUV = vec2(uv.x / 3.0, uv.y / 1.5);
+      vec2 sf = fract(seamUV);
+      vec2 sd = min(sf, 1. - sf), aa = max(fwidth(seamUV), vec2(.002));
+      float seam = max(1. - smoothstep(.004, .016 + aa.x, sd.x), 1. - smoothstep(.004, .016 + aa.y, sd.y));
+      // Tie-rod cone holes (2 per 3x1.5m formwork panel on vertical walls)
+      float isWall = 1. - smoothstep(.45, .78, abs(N.z));
+      vec2 tf = fract(vec2(uv.x / 1.5, uv.y / 1.5)) - .5;
+      float tieHole = isWall * (1. - smoothstep(.018, .036, length(tf))) * (1. - smoothstep(28., 64., gDist));
+      // Subtle vertical rain streaks / drip stains under horizontal joints
+      float streakNoise = field(vec2(uv.x * 3.8, uv.y * .45));
+      float dripMask = (1. - smoothstep(.0, .62, 1. - sf.y)) * smoothstep(.52, .86, streakNoise) * isWall;
+      // Light joint micro-chipping along formwork edges
+      float chip = seam * smoothstep(.62, .90, field(uv * 11.5)) * (1. - smoothstep(18., 46., gDist));
+      float splash = 1. - smoothstep(.05, .72, vPos.z + .18 * f);
+      float plinth = 1. - smoothstep(3.2, 4.4, vPos.z);
+      c *= mix(vec3(.76, .74, .70), vec3(1.17, 1.14, 1.08), clamp(grain.r * 2.1, 0., 1.));
+      c *= (1. - .22 * seam) * (1. - .34 * tieHole) * (1. - .13 * dripMask) * (1. - .18 * splash * isWall);
+      c = mix(c, c * vec3(1.14, 1.11, 1.06), chip * .45);
+      c = mix(c, c * vec3(.78, .79, .82), plinth * .26 * isWall);
+      gRough = clamp(mix(.74, .94, clamp(seam * .75 + splash * .45 + dripMask * .25 + (1. - grain.r) * .28, 0., 1.)) - chip * .08, .68, .96);
+      gAO = clamp((1. - .24 * seam - .28 * tieHole - .08 * dripMask) * mix(.66, 1., smoothstep(0., 1.4, vPos.z)), .54, 1.);
+      if (abs(N.z) > .7) wantVehAO = true;
+      vec2 gxy = vec2(sf.x - .5, sf.y - .5) * seam;
+      bDxy = (grain.rg - .5) * .48 + gxy * .90 + tf * tieHole * .8;
+      bAmt = .26;
+    }
+  } else if (uFinish == 4.) {
     float isRust = smoothstep(.18, .48, c.r - c.b * 1.15);
     if (gDist < 90.) {
       vec3 metal = lin(plate42(uv * .60, vec2(2., 1.)));
@@ -401,17 +401,15 @@ void preArt(inout vec3 c, inout vec3 N) {
       float seam = max(1. - smoothstep(.005, .018, min(pf.x, 1. - pf.x)), 1. - smoothstep(.005, .018, min(pf.y, 1. - pf.y)));
       float brush = .94 + .06 * sin(uv.x * 48.0);
       c *= clamp(.78 + .42 * metal.r, .68, 1.24) * brush * (1. - .16 * seam);
-      N = bumpNormal(N, (metal.rg - .5) * mix(.28, .65, isRust), mix(.14, .24, isRust));
+      bDxy = (metal.rg - .5) * mix(.28, .65, isRust);
+      bAmt = mix(.14, .24, isRust);
       gAO = clamp(mix(.70, 1., smoothstep(0., .75, vPos.z)) * (1. - .20 * seam), .52, 1.);
     } else {
       gAO = mix(.72, 1., smoothstep(0., .75, vPos.z));
     }
     gRough = mix(.28, .68, isRust);
     gMetal = mix(.80, .28, isRust);
-    return;
-  }
-
-  if (uFinish == 5.) {
+  } else if (uFinish == 5.) {
     float phase = uv.x * 52.36;
     float rib = sin(phase), dRib = cos(phase);
     float dirt = 1. - smoothstep(.08, .70, vPos.z + .16 * field(uv * 3.5));
@@ -419,62 +417,62 @@ void preArt(inout vec3 c, inout vec3 N) {
     c = mix(c * (.80 + .34 * sheet.r) * (.88 + .13 * rib), vec3(.20, .14, .09), dirt * .32);
     gRough = mix(.48, .92, dirt);
     gAO = clamp(mix(.64, 1., smoothstep(0., .95, vPos.z)) * (.90 + .10 * rib), .58, 1.);
-    N = bumpNormal(N, vec2(dRib * .70, (sheet.g - .5) * .16), .42);
-    return;
-  }
-
-  if (uFinish == 6.) {
+    bDxy = vec2(dRib * .70, (sheet.g - .5) * .16);
+    bAmt = .42;
+  } else if (uFinish == 6.) {
     vec3 grav = lin(plate42(uv * .56, vec2(2., 0.)));
     float peb = clamp(grav.r * 2.2, .12, 1.45);
     c = mix(c * (.58 + .72 * peb), grav * vec3(.56, .52, .47), .28);
     gRough = .90;
-    gAO = clamp(.76 + .24 * peb, .70, 1.) * vehContactAO(p);
-    N = bumpNormal(N, (grav.rg - .5) * .95, .42);
-    return;
-  }
-
-  if (uFinish == 7.) {
-    if (gDist > 130.) { gRough = .94; return; }
-    float f1 = field(p * .045), f2 = field(p * .20);
-    vec3 grass = lin(plate42(p * .18, vec2(0., 1.)));
-    float mow = .94 + .06 * sin((p.x * .7 + p.y * .7) * .55);
-    vec3 clump = mix(grass * vec3(.34, .56, .22), grass * vec3(.52, .56, .26), f1 * .65 + f2 * .35);
-    c = mix(c, clump, .48) * mow * (.84 + .26 * f2);
-    gRough = .94;
-    gAO = (.86 + .14 * f2) * vehContactAO(p);
-    N = bumpNormal(N, (grass.rg - .5) * .55, .24);
-    return;
-  }
-
-  if (uFinish == 8. || uFinish == 12.) {
-    if (gDist > 120.) { gRough = .76; gAO = vehContactAO(p); return; }
-    vec2 st = uv * vec2(1.25, 2.5);
-    st.x += mod(floor(st.y), 2.) * .5;
-    vec2 d = min(fract(st), 1. - fract(st)), aa = max(fwidth(st), vec2(.002));
-    vec2 joint = 1. - smoothstep(vec2(.006), .024 + aa, d);
-    float grout = max(joint.x / (1. + aa.x * 22.), joint.y / (1. + aa.y * 22.));
-    vec3 stone = lin(plate42(uv * .24, vec2(1., 1.)));
-    float tileTint = .86 + .20 * rand2(floor(st));
-    c *= vec3(1.00, .97, .92) * tileTint * (.76 + .52 * stone.r) * (1. - grout * .38);
-    gRough = mix(.66, .95, grout);
-    gAO = (1. - .26 * grout) * vehContactAO(p);
-    vec2 bev = vec2(sign(fract(st.x) - .5), sign(fract(st.y) - .5)) * grout;
-    N = bumpNormal(N, (stone.rg - .5) * .28 - bev * .55, .24);
-    return;
-  }
-
-  if (uFinish == 9.) {
+    gAO = clamp(.76 + .24 * peb, .70, 1.);
+    wantVehAO = true;
+    bDxy = (grav.rg - .5) * .95;
+    bAmt = .42;
+  } else if (uFinish == 7.) {
+    if (gDist > 130.) {
+      gRough = .94;
+    } else {
+      float f1 = field(p * .045), f2 = field(p * .20);
+      vec3 grass = lin(plate42(p * .18, vec2(0., 1.)));
+      float mow = .94 + .06 * sin((p.x * .7 + p.y * .7) * .55);
+      vec3 clump = mix(grass * vec3(.34, .56, .22), grass * vec3(.52, .56, .26), f1 * .65 + f2 * .35);
+      c = mix(c, clump, .48) * mow * (.84 + .26 * f2);
+      gRough = .94;
+      gAO = .86 + .14 * f2;
+      wantVehAO = true;
+      bDxy = (grass.rg - .5) * .55;
+      bAmt = .24;
+    }
+  } else if (uFinish == 8. || uFinish == 12.) {
+    if (gDist > 120.) {
+      gRough = .76;
+      wantVehAO = true;
+    } else {
+      vec2 st = uv * vec2(1.25, 2.5);
+      st.x += mod(floor(st.y), 2.) * .5;
+      vec2 d = min(fract(st), 1. - fract(st)), aa = max(fwidth(st), vec2(.002));
+      vec2 joint = 1. - smoothstep(vec2(.006), .024 + aa, d);
+      float grout = max(joint.x / (1. + aa.x * 22.), joint.y / (1. + aa.y * 22.));
+      vec3 stone = lin(plate42(uv * .24, vec2(1., 1.)));
+      float tileTint = .86 + .20 * rand2(floor(st));
+      c *= vec3(1.00, .97, .92) * tileTint * (.76 + .52 * stone.r) * (1. - grout * .38);
+      gRough = mix(.66, .95, grout);
+      gAO = 1. - .26 * grout;
+      wantVehAO = true;
+      vec2 bev = vec2(sign(fract(st.x) - .5), sign(fract(st.y) - .5)) * grout;
+      bDxy = (stone.rg - .5) * .28 - bev * .55;
+      bAmt = .24;
+    }
+  } else if (uFinish == 9.) {
     float tread = field(uv * 38.);
     float lug = sin(uv.x * 28.) * .5 + .5;
     float dust = 1. - smoothstep(.04, .48, vPos.z + .08 * field(p * 6.));
     c = mix(c * (.68 + .26 * tread + .12 * lug), vec3(.21, .15, .10), dust * .32);
     gRough = mix(.88, .96, dust);
     gAO = clamp(mix(.52, 1., smoothstep(0., .58, vPos.z)), .50, 1.);
-    N = bumpNormal(N, vec2((lug - .5) * .65, (tread - .5) * .55), .30);
-    return;
-  }
-
-  if (uFinish == 10.) {
+    bDxy = vec2((lug - .5) * .65, (tread - .5) * .55);
+    bAmt = .30;
+  } else if (uFinish == 10.) {
     vec3 sheet = lin(plate42(uv * .55, vec2(2., 1.)));
     float grime = 1. - smoothstep(.18, .98, vPos.z + .18 * field(p * 7.5));
     float spatter = field(uv * 13.);
@@ -483,11 +481,9 @@ void preArt(inout vec3 c, inout vec3 N) {
     gRough = mix(.24, .88, mudMask);
     gMetal = mix(.18, 0., mudMask);
     gAO = clamp(mix(.62, 1., smoothstep(0., .85, vPos.z)), .56, 1.);
-    N = bumpNormal(N, (sheet.rg - .5) * .16 + vec2(spatter - .5) * mudMask * .38, .12 + .18 * mudMask);
-    return;
-  }
-
-  if (uFinish == 13.) {
+    bDxy = (sheet.rg - .5) * .16 + vec2(spatter - .5) * mudMask * .38;
+    bAmt = .12 + .18 * mudMask;
+  } else if (uFinish == 13.) {
     // 5 natural botanical tree species tones + inner-canopy depth & soft underside AO (fast early-out >75m).
     float sp = rand2(floor(vPos.xy / 6.0) + 1.9);
     vec3 species = sp < .20 ? vec3(.44, .64, .46)   // deep spruce pine
@@ -501,170 +497,158 @@ void preArt(inout vec3 c, inout vec3 N) {
       c *= species * mix(.62, 1.06, crownTop * .65 + crownZ * .35);
       gRough = .86;
       gAO = mix(.48, 1., crownTop * .7 + crownZ * .3);
-      return;
+    } else {
+      vec2 twig = vLocal.xz + vLocal.y * vec2(.73, -.64);
+      float mass = field(twig * 2.4) * .58 + field(vLocal.xy * 5.8) * .42;
+      float leaf = field(twig * 15.);
+      float innerAO = clamp(.30 + .70 * smoothstep(.16, .84, mass) * (.42 + .58 * crownZ), .28, 1.);
+      float sunLeaf = pow(max(0., dot(N, uSun) * .5 + .5), 2.0) * (.4 + .6 * crownZ);
+      c *= species * mix(.58, 1.16, crownTop * (.35 + .65 * mass)) * (.70 + .34 * leaf);
+      c += species * vec3(.06, .08, .02) * sunLeaf;
+      gRough = mix(.80, .92, 1. - mass);
+      gAO = clamp(mix(.36, 1., innerAO * (.32 + .68 * crownTop)), .34, 1.);
+      bDxy = vec2(leaf - .5, mass - .5);
+      bAmt = .36;
     }
-    vec2 twig = vLocal.xz + vLocal.y * vec2(.73, -.64);
-    float mass = field(twig * 2.4) * .58 + field(vLocal.xy * 5.8) * .42;
-    float leaf = field(twig * 15.);
-    float innerAO = clamp(.30 + .70 * smoothstep(.16, .84, mass) * (.42 + .58 * crownZ), .28, 1.);
-    float sunLeaf = pow(max(0., dot(N, uSun) * .5 + .5), 2.0) * (.4 + .6 * crownZ);
-    c *= species * mix(.58, 1.16, crownTop * (.35 + .65 * mass)) * (.70 + .34 * leaf);
-    c += species * vec3(.06, .08, .02) * sunLeaf;
-    gRough = mix(.80, .92, 1. - mass);
-    gAO = clamp(mix(.36, 1., innerAO * (.32 + .68 * crownTop)), .34, 1.);
-    N = bumpNormal(N, vec2(leaf - .5, mass - .5), .36);
-    return;
-  }
-
-  if (uFinish == 14.) {
+  } else if (uFinish == 14.) {
     float lum = dot(c, vec3(.333));
     if (lum > .52) {
       gRough = .82;
-      gAO = vehContactAO(p);
-      return;
+      wantVehAO = true;
+    } else if (gDist > 120.) {
+      gRough = .84;
+    } else {
+      vec3 asp = lin(plate42(p * .36, vec2(3., 0.)));
+      float wear = field(vec2(p.x * .38, p.y * .09));
+      c *= clamp(.62 + 1.15 * asp.r, .54, 1.24) * (.90 + .14 * wear);
+      gRough = mix(.88, .74, wear * .65);
+      gAO = .90 + .10 * asp.r;
+      wantVehAO = true;
+      bDxy = (asp.rg - .5) * .48;
+      bAmt = .22;
     }
-    if (gDist > 120.) { gRough = .84; return; }
-    vec3 asp = lin(plate42(p * .36, vec2(3., 0.)));
-    float wear = field(vec2(p.x * .38, p.y * .09));
-    c *= clamp(.62 + 1.15 * asp.r, .54, 1.24) * (.90 + .14 * wear);
-    gRough = mix(.88, .74, wear * .65);
-    gAO = (.90 + .10 * asp.r) * vehContactAO(p);
-    N = bumpNormal(N, (asp.rg - .5) * .48, .22);
-    return;
-  }
-
-  if (uFinish == 15.) {
+  } else if (uFinish == 15.) {
     // Fast far-city early-out (>105m: zero rotSample/field/bump!).
     float contactAO = mix(.58, 1., smoothstep(0., 2.9, vPos.z));
     if (gDist > 105.) {
       gRough = abs(N.z) > .72 ? .88 : .84;
       gAO = abs(N.z) > .72 ? 1. : contactAO;
-      return;
-    }
-    if (abs(N.z) > .72) {
+    } else if (abs(N.z) > .72) {
       vec3 roof = lin(plate42(p * .24, vec2(2., 0.)));
       vec2 rGrid = min(fract(p / 3.2), 1. - fract(p / 3.2));
       float rSeam = 1. - smoothstep(.01, .04, min(rGrid.x, rGrid.y));
       c = mix(c, roof * vec3(.60, .60, .58), .40) * (1. - .18 * rSeam);
       gRough = .88;
       gAO = 1. - .18 * rSeam;
-      N = bumpNormal(N, (roof.rg - .5) * .35, .18);
-      return;
-    }
-    float lum = dot(c, vec3(.333));
-    float isWin = 1. - smoothstep(.07, .17, lum);
-    vec2 blk = floor(p / 22.);
-    float fam = rand2(blk + 7.3);
-
-    if (isWin > .35) {
-      // Glossy coated real-IBL windows with crisp recessed lintel shadow & sunlit bottom sill!
-      vec2 wf = fract(uv / vec2(1.8, 3.2));
-      float frame = 1. - smoothstep(.04, .12, min(min(wf.x, 1. - wf.x), min(wf.y, 1. - wf.y)));
-      float lintelAO = smoothstep(.78, .96, wf.y);
-      float sill = 1. - smoothstep(.0, .09, wf.y);
-      c *= mix(vec3(.92, .96, 1.04), vec3(.58, .62, .66), frame * .55);
-      c += vec3(.08, .075, .065) * sill;
-      gRough = mix(.08, .48, frame);
-      gMetal = mix(.22, .06, frame);
-      gAO = contactAO * (1. - .26 * frame - .22 * lintelAO);
-      return;
-    }
-    // Subtle architectural floor overhang / cornice ledge & parapet AO every 3.4 m.
-    float overhang = 1. - smoothstep(.0, .10, fract(vPos.z / 3.4));
-    float parapet = smoothstep(2.6, 3.3, mod(vPos.z, 3.4)) * .08;
-    if (fam < .27) {
-      vec2 br = brickPattern(uv, vec2(3.8, 11.0));
-      c = mix(c * vec3(1.08, .90, .80), vec3(.40, .38, .36), br.x * .44) * (.82 + .30 * br.y) * (1. - parapet);
-      gRough = .90;
-      gAO = contactAO * (1. - .24 * br.x - .14 * overhang);
-      N = bumpNormal(N, vec2((br.y - .5) * .28, (br.x - .5) * .72), .26);
-    } else if (fam < .54) {
-      vec3 grain = lin(plate42(uv * .22, vec2(1., 1.)));
-      vec2 pf = fract(vec2(uv.x / 3.2, uv.y / 3.0));
-      vec2 sd = min(pf, 1. - pf);
-      float seam = 1. - smoothstep(.008, .030, min(sd.x, sd.y));
-      c = c * vec3(.96, .95, .94) * (.84 + .34 * grain.r) * (1. - .22 * seam);
-      gRough = .85;
-      gAO = contactAO * (1. - .26 * seam - .16 * overhang);
-      N = bumpNormal(N, (grain.rg - .5) * .32, .20);
-    } else if (fam < .80) {
-      vec3 stucco = lin(plate42(uv * .20, vec2(1., 1.)));
-      float cornice = 1. - smoothstep(.015, .060, abs(fract(vPos.z / 3.4) - .5) - .43);
-      c = c * vec3(1.05, .99, .91) * (.86 + .28 * stucco.r) * (1. - .16 * cornice);
-      gRough = .87;
-      gAO = contactAO * (1. - .20 * cornice - .12 * overhang);
-      N = bumpNormal(N, (stucco.rg - .5) * .30, .16);
+      bDxy = (roof.rg - .5) * .35;
+      bAmt = .18;
     } else {
-      float band = 1. - smoothstep(.06, .18, abs(fract(vPos.z / 3.5) - .5) - .32);
-      c = mix(c * vec3(.94, .97, 1.02), c * vec3(.44, .48, .54), band * .58);
-      gRough = mix(.50, .78, band);
-      gMetal = mix(.32, .10, band);
-      gAO = contactAO * (1. - .16 * band - .12 * overhang);
-    }
-    return;
-  }
+      float lum = dot(c, vec3(.333));
+      float isWin = 1. - smoothstep(.07, .17, lum);
+      vec2 blk = floor(p / 22.);
+      float fam = rand2(blk + 7.3);
 
-  if (uFinish == 16.) {
+      if (isWin > .35) {
+        // Glossy coated real-IBL windows with crisp recessed lintel shadow & sunlit bottom sill!
+        vec2 wf = fract(uv / vec2(1.8, 3.2));
+        float frame = 1. - smoothstep(.04, .12, min(min(wf.x, 1. - wf.x), min(wf.y, 1. - wf.y)));
+        float lintelAO = smoothstep(.78, .96, wf.y);
+        float sill = 1. - smoothstep(.0, .09, wf.y);
+        c *= mix(vec3(.92, .96, 1.04), vec3(.58, .62, .66), frame * .55);
+        c += vec3(.08, .075, .065) * sill;
+        gRough = mix(.08, .48, frame);
+        gMetal = mix(.22, .06, frame);
+        gAO = contactAO * (1. - .26 * frame - .22 * lintelAO);
+      } else {
+        // Subtle architectural floor overhang / cornice ledge & parapet AO every 3.4 m.
+        float overhang = 1. - smoothstep(.0, .10, fract(vPos.z / 3.4));
+        float parapet = smoothstep(2.6, 3.3, mod(vPos.z, 3.4)) * .08;
+        if (fam < .27) {
+          vec2 br = brickPattern(uv, vec2(3.8, 11.0));
+          c = mix(c * vec3(1.08, .90, .80), vec3(.40, .38, .36), br.x * .44) * (.82 + .30 * br.y) * (1. - parapet);
+          gRough = .90;
+          gAO = contactAO * (1. - .24 * br.x - .14 * overhang);
+          bDxy = vec2((br.y - .5) * .28, (br.x - .5) * .72);
+          bAmt = .26;
+        } else if (fam < .54) {
+          vec3 grain = lin(plate42(uv * .22, vec2(1., 1.)));
+          vec2 pf = fract(vec2(uv.x / 3.2, uv.y / 3.0));
+          vec2 sd = min(pf, 1. - pf);
+          float seam = 1. - smoothstep(.008, .030, min(sd.x, sd.y));
+          c = c * vec3(.96, .95, .94) * (.84 + .34 * grain.r) * (1. - .22 * seam);
+          gRough = .85;
+          gAO = contactAO * (1. - .26 * seam - .16 * overhang);
+          bDxy = (grain.rg - .5) * .32;
+          bAmt = .20;
+        } else if (fam < .80) {
+          vec3 stucco = lin(plate42(uv * .20, vec2(1., 1.)));
+          float cornice = 1. - smoothstep(.015, .060, abs(fract(vPos.z / 3.4) - .5) - .43);
+          c = c * vec3(1.05, .99, .91) * (.86 + .28 * stucco.r) * (1. - .16 * cornice);
+          gRough = .87;
+          gAO = contactAO * (1. - .20 * cornice - .12 * overhang);
+          bDxy = (stucco.rg - .5) * .30;
+          bAmt = .16;
+        } else {
+          float band = 1. - smoothstep(.06, .18, abs(fract(vPos.z / 3.5) - .5) - .32);
+          c = mix(c * vec3(.94, .97, 1.02), c * vec3(.44, .48, .54), band * .58);
+          gRough = mix(.50, .78, band);
+          gMetal = mix(.32, .10, band);
+          gAO = contactAO * (1. - .16 * band - .12 * overhang);
+        }
+      }
+    }
+  } else if (uFinish == 16.) {
     // Non-birch brown/grey-brown bark & timber: deep vertical fissures, subtle lower-trunk moss & root AO (zero white plastic!).
     if (gDist > 70.) {
       c = min(c, vec3(.28, .22, .17)) * mix(.58, 1., smoothstep(0., 1.15, vPos.z));
       gRough = .93;
       gAO = clamp(mix(.52, 1., smoothstep(0., 1.15, vPos.z)), .48, 1.);
-      return;
+    } else {
+      vec2 wUV = abs(N.z) > .7 ? p * .55 : vec2(uv.x * .72, uv.y * .24);
+      vec3 wood = lin(plate42(wUV, vec2(3., 1.)));
+      float furrow = smoothstep(.28, .78, field(vec2(uv.x * 7.5, uv.y * 1.15)));
+      float moss = (1. - smoothstep(.15, .95, vPos.z + .22 * field(vec2(uv.x * 3.0, vPos.z * 2.5)))) * smoothstep(.48, .84, field(uv * 2.8));
+      vec3 barkBase = mix(vec3(.13, .09, .065), vec3(.27, .20, .145), furrow * .6 + wood.r * .4);
+      c = mix(c * clamp(.55 + .85 * wood.r, .42, 1.15), barkBase, abs(N.z) <= .65 ? .62 : .22);
+      c = mix(c, vec3(.14, .19, .09), moss * .36);
+      gRough = mix(.89, .96, furrow);
+      gAO = clamp(mix(.50, 1., smoothstep(0., 1.2, vPos.z)) * (.78 + .22 * furrow), .44, 1.);
+      bDxy = vec2((furrow - .5) * .9 + (wood.r - .5) * .45, (wood.g - .5) * .35);
+      bAmt = .38;
     }
-    vec2 wUV = abs(N.z) > .7 ? p * .55 : vec2(uv.x * .72, uv.y * .24);
-    vec3 wood = lin(plate42(wUV, vec2(3., 1.)));
-    float furrow = smoothstep(.28, .78, field(vec2(uv.x * 7.5, uv.y * 1.15)));
-    float moss = (1. - smoothstep(.15, .95, vPos.z + .22 * field(vec2(uv.x * 3.0, vPos.z * 2.5)))) * smoothstep(.48, .84, field(uv * 2.8));
-    vec3 barkBase = mix(vec3(.13, .09, .065), vec3(.27, .20, .145), furrow * .6 + wood.r * .4);
-    c = mix(c * clamp(.55 + .85 * wood.r, .42, 1.15), barkBase, abs(N.z) <= .65 ? .62 : .22);
-    c = mix(c, vec3(.14, .19, .09), moss * .36);
-    gRough = mix(.89, .96, furrow);
-    gAO = clamp(mix(.50, 1., smoothstep(0., 1.2, vPos.z)) * (.78 + .22 * furrow), .44, 1.);
-    N = bumpNormal(N, vec2((furrow - .5) * .9 + (wood.r - .5) * .45, (wood.g - .5) * .35), .38);
-    return;
-  }
-
-  if (uFinish == 20.) {
+  } else if (uFinish == 20.) {
     // True birch bark ONLY: natural weathered off-white/greyish-cream with dark horizontal lenticels, knotholes & fissured dark base.
     if (gDist > 70.) {
       float bBase = 1. - smoothstep(.15, 1.25, vPos.z);
       c = mix(c * vec3(.78, .75, .70), vec3(.09, .08, .07), bBase * .82);
       gRough = .90;
       gAO = clamp(mix(.52, 1., smoothstep(0., 1.2, vPos.z)), .48, 1.);
-      return;
+    } else {
+      vec2 wUV = abs(N.z) > .7 ? p * .55 : vec2(uv.x * .65, uv.y * .28);
+      vec3 wood = lin(plate42(wUV, vec2(3., 1.)));
+      float dash = smoothstep(.76, .91, field(vec2(uv.x * 2.1, vPos.z * 14.5)));
+      float knot = smoothstep(.85, .94, field(vec2(uv.x * 1.3 + 2.1, vPos.z * 2.4)));
+      float baseBark = 1. - smoothstep(.18, 1.25, vPos.z + .28 * field(vec2(uv.x * 3.5, vPos.z * 2.0)));
+      vec3 paper = mix(vec3(.44, .41, .36), c * vec3(.84, .80, .74), .55) * (.86 + .16 * wood.r);
+      c = mix(paper, vec3(.065, .058, .050), clamp(dash * .80 + knot * .86 + baseBark * .86, 0., .94));
+      gRough = mix(.86, .96, max(baseBark, dash * .5));
+      gAO = clamp(mix(.50, 1., smoothstep(0., 1.25, vPos.z)) * (1. - .18 * dash), .46, 1.);
+      bDxy = (wood.rg - .5) * .68 + vec2(0., dash * .45);
+      bAmt = .32;
     }
-    vec2 wUV = abs(N.z) > .7 ? p * .55 : vec2(uv.x * .65, uv.y * .28);
-    vec3 wood = lin(plate42(wUV, vec2(3., 1.)));
-    float dash = smoothstep(.76, .91, field(vec2(uv.x * 2.1, vPos.z * 14.5)));
-    float knot = smoothstep(.85, .94, field(vec2(uv.x * 1.3 + 2.1, vPos.z * 2.4)));
-    float baseBark = 1. - smoothstep(.18, 1.25, vPos.z + .28 * field(vec2(uv.x * 3.5, vPos.z * 2.0)));
-    vec3 paper = mix(vec3(.44, .41, .36), c * vec3(.84, .80, .74), .55) * (.86 + .16 * wood.r);
-    c = mix(paper, vec3(.065, .058, .050), clamp(dash * .80 + knot * .86 + baseBark * .86, 0., .94));
-    gRough = mix(.86, .96, max(baseBark, dash * .5));
-    gAO = clamp(mix(.50, 1., smoothstep(0., 1.25, vPos.z)) * (1. - .18 * dash), .46, 1.);
-    N = bumpNormal(N, (wood.rg - .5) * .68 + vec2(0., dash * .45), .32);
-    return;
-  }
-
-  if (uFinish == 18.) {
+  } else if (uFinish == 18.) {
     vec2 br = brickPattern(uv, vec2(4.0, 12.0));
     c = mix(c * (.84 + .28 * br.y), vec3(.40, .38, .36), br.x * .42);
     gRough = .90;
     gAO = clamp((1. - .24 * br.x) * mix(.68, 1., smoothstep(0., .9, vPos.z)), .58, 1.);
-    N = bumpNormal(N, vec2((br.y - .5) * .25, (br.x - .5) * .70), .28);
-    return;
-  }
-
-  if (uFinish == 19.) {
+    bDxy = vec2((br.y - .5) * .25, (br.x - .5) * .70);
+    bAmt = .28;
+  } else if (uFinish == 19.) {
     c = vec3(.042, .046, .048);
     gRough = .035;
     gMetal = .02;
     N = normalize(vec3(sin(p.x * 14. + p.y * 8.) * .012, cos(p.y * 12. - p.x * 6.) * .012, 1.));
-    return;
-  }
-
-  if (uFinish == 21.) {
+  } else if (uFinish == 21.) {
     // Amber architectural anodized champagne-copper cassettes vs deep espresso-bronze mullions & coping.
     float isBronze = 1. - smoothstep(.18, .38, c.r);
     vec2 cellUV = vec2(uv.x / 1.65, uv.y / 1.10);
@@ -684,12 +668,10 @@ void preArt(inout vec3 c, inout vec3 N) {
     gAO = clamp(baseAO * (1. - .26 * seam) * (1. - .20 * reveal), .52, 1.);
     if (gDist < 110.) {
       vec2 bevel = vec2(sign(cf.x - .5), sign(cf.y - .5)) * seam * .45;
-      N = bumpNormal(N, (metal.rg - .5) * .20 + bevel, .18);
+      bDxy = (metal.rg - .5) * .20 + bevel;
+      bAmt = .18;
     }
-    return;
-  }
-
-  if (uFinish == 22.) {
+  } else if (uFinish == 22.) {
     // Amber deep recessed framed office windows (mullions, transom, lintel overhang AO & warm smoked glazing).
     vec2 wUV = vec2(uv.x / 1.65, uv.y / 3.30);
     vec2 pf = fract(wUV), pd = min(pf, 1. - pf), aa = max(fwidth(wUV), vec2(.003));
@@ -714,10 +696,7 @@ void preArt(inout vec3 c, inout vec3 N) {
       vec2 warpN = vec2(wave - .5, field(uv * .16 + 5.7) - .5) * .034;
       N = normalize(N + vec3(warpN.x, warpN.y, (wave - .5) * .01) * (1. - frameMask));
     }
-    return;
-  }
-
-  if (uFinish == 23.) {
+  } else if (uFinish == 23.) {
     // Commercial ballasted EPDM roof membrane with crushed-gravel grain & roll seams.
     vec3 ballast = lin(plate42(p * .32, vec2(2., 0.)));
     float seam = 1. - smoothstep(.008, .026, min(fract(p.x / 2.2), 1. - fract(p.x / 2.2)));
@@ -725,9 +704,14 @@ void preArt(inout vec3 c, inout vec3 N) {
     gRough = .88;
     gMetal = .04;
     gAO = 1. - .18 * seam;
-    if (gDist < 130.) N = bumpNormal(N, (ballast.rg - .5) * .55, .28);
-    return;
+    if (gDist < 130.) {
+      bDxy = (ballast.rg - .5) * .55;
+      bAmt = .28;
+    }
   }
+
+  if (wantVehAO) gAO *= vehContactAO(p);
+  if (bAmt > 0.) N = bumpNormal(N, bDxy, bAmt);
 }
 
 vec3 postArt(vec3 col, vec3 baseCol, vec3 N, float shade) {
@@ -738,21 +722,15 @@ vec3 postArt(vec3 col, vec3 baseCol, vec3 N, float shade) {
     vec3 R = reflect(-V, vec3(0., 0., 1.));
     float glint = pow(max(0., dot(R, normalize(uSun))), 240.) * shade;
     return col + glint * gPuddle * vec3(1., .92, .76) * .42;
-  }
-
-  if (uFinish == 2. || uFinish == 11. || uFinish == 22.) {
+  } else if (uFinish == 2. || uFinish == 11. || uFinish == 22.) {
     vec3 R = reflect(-V, N);
     float fres = pow(1. - clamp(abs(dot(N, V)), 0., 1.), 4.);
     float glint = pow(max(0., dot(R, normalize(uSun))), 260.) * shade;
     return col + (vec3(.020, .032, .048) * fres + glint * vec3(1., .90, .72) * .30) * shadeMod;
-  }
-
-  if (uFinish == 13. && gDist < 95.) {
+  } else if (uFinish == 13. && gDist < 95.) {
     float sss = pow(max(0., dot(V, -normalize(uSun))), 3.) * max(N.z, 0.) * shade;
     return col + sss * vec3(.10, .14, .04);
-  }
-
-  if (uFinish == 17.) {
+  } else if (uFinish == 17.) {
     vec3 R = reflect(-V, N);
     float glint = pow(max(0., dot(R, normalize(uSun))), 120.) * shade;
     float lum = dot(baseCol, vec3(.333));
@@ -801,6 +779,8 @@ out vec2 vUV;void main(){vec2 p=gl_VertexID==0?vec2(-1.,-1.):gl_VertexID==1?vec2
 const SKYF=`#version 300 es
 precision mediump float;in vec2 vUV;out vec4 frag;uniform vec3 uTop,uHorizon;
 void main(){vec3 c=mix(uHorizon,uTop,smoothstep(.15,.95,vUV.y));c=mix(12.92*c,1.055*pow(max(c,vec3(0)),vec3(1./2.4))-.055,step(vec3(.0031308),c));frag=vec4(clamp(c,0.,1.),1.);}`;
+const DV_STATIC=`#version 300 es
+layout(location=0) in vec3 aPos;layout(location=2) in vec2 aUV;layout(location=5) in vec4 aIM0;layout(location=6) in vec4 aIM1;layout(location=7) in vec4 aIM2;layout(location=8) in vec4 aIM3;out vec2 vMask;uniform mat4 uLVP,uModel;uniform int uInstanced;void main(){vMask=aUV;mat4 M=uInstanced==1?mat4(aIM0,aIM1,aIM2,aIM3):uModel;gl_Position=uLVP*(M*vec4(aPos,1.));}`;
 const DV=`#version 300 es
 layout(location=0) in vec3 aPos;layout(location=2) in vec2 aUV;layout(location=4) in vec3 aPivot;layout(location=5) in vec4 aIM0;layout(location=6) in vec4 aIM1;layout(location=7) in vec4 aIM2;layout(location=8) in vec4 aIM3;out vec2 vMask;out float vShFade;uniform mat4 uMVP,uLVP,uModel;uniform float uFlight,uKind;uniform int uInstanced;void main(){vMask=aUV;if(uInstanced==1){vShFade=1.;gl_Position=uLVP*(mat4(aIM0,aIM1,aIM2,aIM3)*vec4(aPos,1.));}else{vec4 p=uModel*vec4(aPos,1.);
 // Option A: Disciplined Crane-Axis Architectural Reverse Construction (v3).
@@ -926,9 +906,13 @@ if(uFlight>0.){
 }
 
 vShFade=shFade;if(uFlight>0.&&shFade<=.001)p.xyz=vec3(0.,0.,-900.);gl_Position=uLVP*p;}}`;
+const DF_STATIC=`#version 300 es
+precision mediump float;in vec2 vMask;uniform sampler2D uLeaf;uniform bool uCut;void main(){if(uCut&&texture(uLeaf,vMask).a<.35)discard;}`;
 const DF=`#version 300 es
 precision mediump float;in vec2 vMask;in float vShFade;uniform sampler2D uLeaf;uniform bool uCut;void main(){if(uCut&&texture(uLeaf,vMask).a<.35)discard;if(vShFade<.999){ivec2 b=ivec2(gl_FragCoord.xy)&3;const float B[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);if(vShFade<=(B[(b.y<<2)|b.x]+.5)/16.)discard;}}`;
-function program(gl,vs,fs){const compile=(type,source)=>{let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};const p=gl.createProgram(),v=compile(gl.VERTEX_SHADER,vs),f=compile(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.deleteShader(v);gl.deleteShader(f);return p;}
+function startProg(gl,vs,fs,label=''){const t0=performance.now(),p=gl.createProgram(),v=gl.createShader(gl.VERTEX_SHADER),f=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(v,vs);gl.compileShader(v);gl.shaderSource(f,fs);gl.compileShader(f);gl.attachShader(p,v);gl.attachShader(p,f);gl.linkProgram(p);return {p,v,f,linked:false,t0,label};}
+function finishProg(gl,h,timings){if(h.linked)return h.p;if(!gl.getProgramParameter(h.p,gl.LINK_STATUS)){const vl=gl.getShaderInfoLog(h.v)||'',fl=gl.getShaderInfoLog(h.f)||'',pl=gl.getProgramInfoLog(h.p)||'';throw Error((h.label?h.label+': ':'')+pl+'\nVS:'+vl+'\nFS:'+fl);}gl.deleteShader(h.v);gl.deleteShader(h.f);h.linked=true;if(timings&&h.label)timings[h.label]=Math.round(performance.now()-h.t0);return h.p;}
+function program(gl,vs,fs,label='',timings=null){return finishProg(gl,startProg(gl,vs,fs,label),timings);}
 const attr=(gl,loc,v,n)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0);return b;};
 function makeNormals(p,idx){const n=new Float32Array(p.length);for(let i=0;i<idx.length;i+=3){const ia=idx[i]*3,ib=idx[i+1]*3,ic=idx[i+2]*3,ab=[p[ib]-p[ia],p[ib+1]-p[ia+1],p[ib+2]-p[ia+2]],ac=[p[ic]-p[ia],p[ic+1]-p[ia+1],p[ic+2]-p[ia+2]],v=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];for(let a of [ia,ib,ic])for(let k=0;k<3;k++)n[a+k]+=v[k];}for(let i=0;i<n.length;i+=3){const d=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=d;n[i+1]/=d;n[i+2]/=d;}return n;}
 const defaultMaterial={pbrMetallicRoughness:{baseColorFactor:[.76,.76,.76,1],metallicFactor:0,roughnessFactor:1}};
@@ -948,7 +932,7 @@ function validatedIblMaterial(base,override,extensions) {
 export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  let opaqueDepthPilot=(()=>{if(new URLSearchParams(location.search).get('gpuPilot')==='opaque-depth')return true;try{return parent!==window&&new URLSearchParams(parent.location.search).get('gpuPilot')==='opaque-depth';}catch{return false;}})();
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:false,powerPreference:'high-performance'});if(!gl)throw Error('WebGL2 недоступен. Проверьте драйвер/аппаратное ускорение.');
- const shader=program(gl,V,F),shadowShader=program(gl,DV,DF),skyShader=program(gl,SKYV,SKYF),skyTopLoc=gl.getUniformLocation(skyShader,'uTop'),skyHorizonLoc=gl.getUniformLocation(skyShader,'uHorizon'),skyVAO=gl.createVertexArray(),u=name=>gl.getUniformLocation(shader,name);
+ const staticShadowShader=program(gl,DV_STATIC,DF_STATIC,'shadow:static'),skyShader=program(gl,SKYV,SKYF,'sky:scalar'),skyTopLoc=gl.getUniformLocation(skyShader,'uTop'),skyHorizonLoc=gl.getUniformLocation(skyShader,'uHorizon'),skyVAO=gl.createVertexArray();const getBaseProg=()=>{if(!_baseProg){const p=program(gl,V,F,'base:scalar',shaderTimings);_baseProg={scene:p,uni:getUniforms(p)};}return _baseProg;};const u=name=>gl.getUniformLocation(getBaseProg().scene,name);
  let flight=0,lastShadowFlight=-1,atlas=null,vehSh=new Float32Array(32),vehSz=new Float32Array(32),lastF=-9,lastK=-9,lastFl=-9,lastActualDraws=0,lastInstBatches=0,nextTmplId=1,visDirty=true;
  const enabledAssets=[];
  const tqExt=gl.getExtension('EXT_disjoint_timer_query_webgl2'),tqPending=[];let lastGpuMs=null;
@@ -980,13 +964,13 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  const ZERO_SEED=[0,0,0,0];
  const uniformNames=['uPitReceiver','uFinish','uAtlas','uFlight','uSceneFlight','uKind','uInstanced','uVehSh[0]','uVehSz[0]','uModel','uVP','uLightVP','uNormal','uEye','uSun','uBase','uEmissive','uMetal','uRough','uCutoff','uUnlit','uShadowTexel','uMap','uShadow','uAlphaMode','uInstSeed','uMRMap','uNormMap','uAOMap','uHasMR','uHasNorm','uHasAO','uNormScale','uAOStrength','uSunColor','uMoon','uMoonColor','uSkyTop','uSkyGround','uFogColor','uAmbient','uSunGain','uMoonGain','uFogNear','uFogFar','uFogStrength','uSpotCount','uShadows','uSpotPositions[0]','uSpotDirections[0]','uSpotColors[0]','uSpotParams[0]'];
  const getUniforms=(p,more=[])=>Object.fromEntries([...uniformNames,...more].map(name=>[name,gl.getUniformLocation(p,name)]));
- const baseUni=getUniforms(shader),du=gl.getUniformLocation(shadowShader,'uMVP'),duLVP=gl.getUniformLocation(shadowShader,'uLVP'),duModel=gl.getUniformLocation(shadowShader,'uModel'),duSFlight=gl.getUniformLocation(shadowShader,'uFlight'),duSKind=gl.getUniformLocation(shadowShader,'uKind'),duInst=gl.getUniformLocation(shadowShader,'uInstanced');
+ const kpcExt=gl.getExtension('KHR_parallel_shader_compile'),shaderTimings={},pendingGround=new Map();let _baseProg=null,flightShadowObj=null,pendingFlightShadow=null;const staticSh={prog:staticShadowShader,duLVP:gl.getUniformLocation(staticShadowShader,'uLVP'),duModel:gl.getUniformLocation(staticShadowShader,'uModel'),duInst:gl.getUniformLocation(staticShadowShader,'uInstanced'),cut:gl.getUniformLocation(staticShadowShader,'uCut'),leaf:gl.getUniformLocation(staticShadowShader,'uLeaf')};const ensureFlightShadow=()=>{if(flightShadowObj)return flightShadowObj;const p=pendingFlightShadow?finishProg(gl,pendingFlightShadow,shaderTimings):program(gl,DV,DF,'shadow:flight',shaderTimings);pendingFlightShadow=null;flightShadowObj={prog:p,duLVP:gl.getUniformLocation(p,'uLVP'),duModel:gl.getUniformLocation(p,'uModel'),duSFlight:gl.getUniformLocation(p,'uFlight'),duSKind:gl.getUniformLocation(p,'uKind'),duInst:gl.getUniformLocation(p,'uInstanced'),cut:gl.getUniformLocation(p,'uCut'),leaf:gl.getUniformLocation(p,'uLeaf')};return flightShadowObj;};
  const white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,white);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  const maxShadowSize=Math.min(1536,gl.getParameter(gl.MAX_TEXTURE_SIZE)),shadow=gl.createTexture();let shadowSize=maxShadowSize;gl.bindTexture(gl.TEXTURE_2D,shadow);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,shadowSize,shadowSize,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  const fx=createFieldFX(gl,program,scatter);
  const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shadow,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('shadow framebuffer unavailable');gl.bindFramebuffer(gl.FRAMEBUFFER,null);
- const cut=gl.getUniformLocation(shadowShader,'uCut'),leaf=gl.getUniformLocation(shadowShader,'uLeaf');
+ const cut=staticSh.cut,leaf=staticSh.leaf;
  let shadowDirty=true,lightVP,sun=norm([-0.54,-0.43,.74]),ratio=pixelRatio;
  let lighting={skyTop:[.40,.61,.77],skyHorizon:[.56,.69,.78],skyGround:[.28,.27,.25],ambient:.69,sunDirection:sun,sunColor:[1,.95,.79],sunGain:1,
    moonDirection:[0,0,1],moonColor:[.45,.64,1],moonGain:0,spotCount:0,spotPositions:new Float32Array(15),spotDirections:new Float32Array(15),spotColors:new Float32Array(15),spotParams:new Float32Array(20),
@@ -997,7 +981,17 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  let iblPrograms=null,activeIbl=null,iblRequest=null,iblError=null,iblGain=1;
  let activeGround=null,groundRequest=null,groundError=null,lastGroundRelease=null,lastGroundDraws=0;
  const groundPrograms=new Map();
- function artFinal(s,usingIbl){if(!usingIbl)return s;const wm=s.includes('float uWaterMask=0.;')?'gWater=uWaterMask;':'gWater=0.;';return s
+ function artFinal(s,usingIbl){if(!usingIbl)return s;let out=s;
+          if(out.includes('uRepeatM <= -40.5')){
+            out=out
+              .replace(/float uWaterMask=0\.;\s*/,'')
+              .replace(/float cityGlassMask = 0\.;\s*/,'')
+              .replace(/float cityFoliageMask = 0\.;\s*/,'')
+              .replace(/if\s*\(uRepeatM\s*<=\s*-40\.5\s*&&\s*uRepeatM\s*>=\s*-56\.5\)\s*\{[\s\S]*?\}\s*else\s*if\s*\(uRepeatM\s*<\s*-1\.5\)\s*\{/,'if(uRepeatM < -1.5){')
+              .replace(/if\(uRepeatM\s*>\s*-3\.5\)\s*\{([\s\S]*?)\}\s*else\s*\{[\s\S]*?\}\s*\}\s*else\s*if\(uRepeatM<0\.\)\{/,'$1}else if(uRepeatM<0.){')
+              .replace(/if\(uWaterMask>0\.\s*&&\s*uSunGain>3\.\)\{[\s\S]*?(\/\/ Compress the toe of the daylight response)/,'$1');
+          }
+          const wm=out.includes('float uWaterMask=0.;')?'gWater=uWaterMask;':'gWater=0.;';return out
           .replace(/if\(uFinish>\.5\)\{preArt\(base\.rgb,n\);/,'if(uFinish>.5){'+wm+'preArt(base.rgb,n);')
           .replace(/float r=clamp\(([^,]+),0\.,1\.\),metal=clamp\(([^,]+),0\.,1\.\);/,'float r=clamp(gRough>=0.?gRough:$1,0.,1.),metal=clamp(gMetal>=0.?gMetal:$2,0.,1.);')
           .replace('vec3 lit=indirect*uIblGain*glbAO+','vec3 lit=indirect*uIblGain*glbAO*gAO+')
@@ -1014,7 +1008,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
      code=code.replace(alphaDiscard,'');
      if(/\bdiscard\b/.test(code))throw Error('opaque depth pilot cannot guarantee discard-free shader');
    }
-   const scene=program(gl,V,code);
+   const scene=pendingGround.has(key)?finishProg(gl,pendingGround.get(key),shaderTimings):program(gl,V,code,'ground:'+key,shaderTimings);pendingGround.delete(key);
    const extra=usingIbl?['uIblSpec','uIblBrdf','uIblSH[0]','uIblMaxLod','uIblGain','uF0','uCoat','uCoatRough']:macro?['uMacroSkyHorizon','uMacroViewHeight']:[];
    const p={scene,uni:getUniforms(scene,[...extra,...GROUND_UNIFORMS])};groundPrograms.set(key,p);return p;
  }
@@ -1030,7 +1024,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  async function setGroundDetail(url,{signal}={}){
    groundRequest?.abort();const req=new AbortController();groundRequest=req;groundError=null;if(signal?.aborted)req.abort();
    const relay=()=>req.abort();signal?.addEventListener('abort',relay,{once:true});let value=null;
-   try{ensureGroundProgram(Boolean(activeIbl),lastMacro);value=await loadGroundDetail(gl,url,{signal:req.signal});
+   try{value=await loadGroundDetail(gl,url,{signal:req.signal});
        if(req.signal.aborted||groundRequest!==req){value.dispose();return false;}
        activeGround?.dispose();activeGround=value;return true;
    }catch(e){if(value)value.dispose();if(!req.signal.aborted&&groundRequest===req)groundError=String(e?.message||e);return false;}
@@ -1063,12 +1057,15 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
 
  function ensureIblPrograms(){
    if(iblPrograms)return iblPrograms;
-   const scene=program(gl,V,artFinal(sceneFragmentWithIbl(F),true));let sky;
-   try{sky=program(gl,SKYV,SKY_FRAGMENT_IBL);}
-   catch(err){gl.deleteProgram(scene);throw err;}
-   const uni=getUniforms(scene,['uIblSpec','uIblBrdf','uIblSH[0]','uIblMaxLod','uIblGain','uF0','uCoat','uCoatRough']);
+   const sky=program(gl,SKYV,SKY_FRAGMENT_IBL,'sky:ibl',shaderTimings);
    const skyUni=Object.fromEntries(['uSpec','uDome','uUseDome','uRight','uUp','uForward','uTanHalfFov','uAspect','uIblGain'].map(n=>[n,gl.getUniformLocation(sky,n)]));
-   return iblPrograms={scene,sky,uni,skyUni};
+   return iblPrograms={scene:null,sky,uni:null,skyUni};
+ }
+ function ensureIblScene(){
+   const ip=ensureIblPrograms();if(ip.scene)return ip;
+   ip.scene=program(gl,V,artFinal(sceneFragmentWithIbl(F),true),'ibl:scene',shaderTimings);
+   ip.uni=getUniforms(ip.scene,['uIblSpec','uIblBrdf','uIblSH[0]','uIblMaxLod','uIblGain','uF0','uCoat','uCoatRough']);
+   return ip;
  }
  function disableEnvironment(){
    iblRequest?.abort();iblRequest=null;activeIbl?.value.dispose();activeIbl=null;iblError=null;
@@ -1293,12 +1290,12 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  function getAssetTransform(id){const a=assetInstances.get(id);if(!a)return null;return {position:[...a.placement.position],rotation:[...a.placement.rotation],nodePatches:JSON.parse(JSON.stringify(a.patches)),models:a.draws.map(p=>({node:p.node,matrix:[...p.model]}))};}
  function setDynamicAssets(ids){for(const id of ids){const a=assetInstances.get(id);if(!a)throw Error('unknown asset '+id);a.dynamic=true;}shadowDirty=true;}
 
- function drawShadow(){gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(shadowShader);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
- gl.activeTexture(gl.TEXTURE0);gl.uniform1i(leaf,0);gl.bindTexture(gl.TEXTURE_2D,white);
+ function drawShadow(){gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);const useFlightSh=flight>0,sh=useFlightSh?ensureFlightShadow():staticSh;gl.useProgram(sh.prog);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
+ gl.activeTexture(gl.TEXTURE0);gl.uniform1i(sh.leaf,0);gl.bindTexture(gl.TEXTURE_2D,white);
  if(visDirty)rebuildEnabledAssets();
  lastCityBudget.shadowSavedDraws=lastCityBudget.shadowSavedTris=0;lastShadowDraws=0;
  shadowSingles.length=0;for(const arr of shadowInstGroups.values())arr.length=0;
- gl.uniformMatrix4fv(duLVP,false,lightVP);
+ gl.uniformMatrix4fv(sh.duLVP,false,lightVP);
  for(const a of enabledAssets){
   if(a.macroOnly||(!dynamicShadows&&(a.id.startsWith('city-moving-')||a.id.startsWith('site-moving-'))))continue;
   if(cityBudgetOn&&!(flight>0&&a.hasMoving)&&a.worldClipBox&&outsideBox(lightVP,a.worldClipBox)){lastCityBudget.shadowSavedDraws+=a.draws.length;continue;}
@@ -1324,18 +1321,18 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
   gl.bufferData(gl.ARRAY_BUFFER,instData.subarray(0,sTot*20),gl.STREAM_DRAW);
-  gl.uniform1i(duInst,1);
+  gl.uniform1i(sh.duInst,1);
   for(const b of sBatches){
    const p0=b[0],n=b.length,bb=b._off*80;
-   gl.uniform1i(cut,p0.mat.mode===1?1:0);if(p0.mat.mode===1)gl.bindTexture(gl.TEXTURE_2D,p0.mat.tex);
+   gl.uniform1i(sh.cut,p0.mat.mode===1?1:0);if(p0.mat.mode===1)gl.bindTexture(gl.TEXTURE_2D,p0.mat.tex);
    gl.bindVertexArray(getInstVao(p0));
    gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
    gl.vertexAttribPointer(5,4,gl.FLOAT,false,80,bb);gl.vertexAttribPointer(6,4,gl.FLOAT,false,80,bb+16);gl.vertexAttribPointer(7,4,gl.FLOAT,false,80,bb+32);gl.vertexAttribPointer(8,4,gl.FLOAT,false,80,bb+48);gl.vertexAttribPointer(9,4,gl.FLOAT,false,80,bb+64);
    gl.drawElementsInstanced(gl.TRIANGLES,p0.count,p0.type,0,n);lastShadowDraws++;
   }
  }
- gl.uniform1i(duInst,0);
- for(const p of shadowSingles){lastShadowDraws++;gl.uniform1i(cut,p.mat.mode===1?1:0);if(p.mat.mode===1)gl.bindTexture(gl.TEXTURE_2D,p.mat.tex);gl.uniformMatrix4fv(duModel,false,p.model);gl.uniform1f(duSFlight,p.moving?flight:0);gl.uniform1f(duSKind,p.motionKind);gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.count,p.type,0);}
+ gl.uniform1i(sh.duInst,0);
+ for(const p of shadowSingles){lastShadowDraws++;gl.uniform1i(sh.cut,p.mat.mode===1?1:0);if(p.mat.mode===1)gl.bindTexture(gl.TEXTURE_2D,p.mat.tex);gl.uniformMatrix4fv(sh.duModel,false,p.model);if(useFlightSh){gl.uniform1f(sh.duSFlight,p.moving?flight:0);gl.uniform1f(sh.duSKind,p.motionKind);}gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.count,p.type,0);}
  gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);shadowDirty=false;shadowTime=performance.now();}
  function render(camera,{forceShadow=false,macroProfile=null}={}){
   if(tqExt){const dj=gl.getParameter(tqExt.GPU_DISJOINT_EXT);while(tqPending.length){const q=tqPending[0];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))break;tqPending.shift();if(!dj)lastGpuMs=gl.getQueryParameter(q,gl.QUERY_RESULT)*1e-6;gl.deleteQuery(q);}}
@@ -1343,7 +1340,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   const macro=validateMacroProfile(macroProfile,camera);
   lastMacro=Boolean(macro);
   const w=Math.max(1,Math.floor(canvas.clientWidth*ratio)),h=Math.max(1,Math.floor(canvas.clientHeight*ratio));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  const current=activeIbl,usingIbl=Boolean(current),macroProg=macro?ensureMacro(usingIbl):null,groundProg=activeGround?ensureGroundProgram(usingIbl,macro):null,opaqueProg=groundProg?tryOpaqueDepthProgram(usingIbl,macro):null;let uni=(opaqueProg??groundProg)?.uni??macroProg?.uni??(usingIbl?iblPrograms.uni:baseUni);lastGroundDraws=0;
+  const current=activeIbl,usingIbl=Boolean(current),groundProg=activeGround?ensureGroundProgram(usingIbl,macro):null,macroProg=(!groundProg&&macro)?ensureMacro(usingIbl):null,opaqueProg=groundProg?tryOpaqueDepthProgram(usingIbl,macro):null;const fallbackProg=(!groundProg&&!macroProg)?(usingIbl?ensureIblScene():getBaseProg()):null;let uni=(opaqueProg??groundProg??macroProg??fallbackProg).uni;lastGroundDraws=0;
   const pad=null;
   if(pad?.[0]!==nearSun?.[0]||pad?.[1]!==nearSun?.[1]){nearSun=pad;updateShadowMatrix();shadowTime=-Infinity;shadowDirty=true;}
   const near=camera.position[2]<4?.55:Math.max(.7,Math.min(7,Math.hypot(...sub(camera.position,camera.target))*.02));
@@ -1374,7 +1371,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   gl.uniform1f(uni.uAmbient,lighting.ambient);gl.uniform1f(uni.uSunGain,lighting.sunGain);gl.uniform1f(uni.uMoonGain,lighting.moonGain);gl.uniform1f(uni.uFogNear,macro?255.:lighting.fogNear);gl.uniform1f(uni.uFogFar,macro?1080.:lighting.fogFar);gl.uniform1f(uni.uFogStrength,macro ? .88 : lighting.fogStrength);
   if(macro&&!usingIbl){gl.uniform3fv(uni.uMacroSkyHorizon,lighting.skyHorizon);gl.uniform1f(uni.uMacroViewHeight,h);}
   gl.uniform1i(uni.uSpotCount,lighting.spotCount);gl.uniform1i(uni.uShadows,+lighting.shadowEnabled);gl.uniform3fv(uni['uSpotPositions[0]'],lighting.spotPositions);gl.uniform3fv(uni['uSpotDirections[0]'],lighting.spotDirections);gl.uniform3fv(uni['uSpotColors[0]'],lighting.spotColors);gl.uniform4fv(uni['uSpotParams[0]'],lighting.spotParams);gl.uniform1i(uni.uMap,0);gl.uniform1i(uni.uShadow,1);gl.uniform1f(uni.uShadowTexel,1/shadowSize);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow);gl.activeTexture(gl.TEXTURE0);
-  };bindFrameProgram((opaqueProg??groundProg)?.scene??macroProg?.scene??(usingIbl?iblPrograms.scene:shader));
+  };bindFrameProgram((opaqueProg??groundProg??macroProg??fallbackProg).scene);
   let dotCityBound=false,groundBound=false,lastTex=null,lastVao=null,lastAlpha=-1,lastPitReceiver=-1;
   const resetMaterialBindings=()=>{
    dotCityBound=false;groundBound=false;lastTex=null;lastVao=null;lastAlpha=-1;lastPitReceiver=-1;
@@ -1496,7 +1493,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    lighting=frame;if(changed){sun=Array.from(direction);updateShadowMatrix();}
    if(changed||wasShadow!==frame.shadowEnabled){shadowDirty=true;shadowTime=-Infinity;}
  }
- return {async loadArt(){atlas=await surfaceAtlas(gl)},setFlight(k){const v=Math.max(0,Number(k)||0);if((flight===0)!==(v===0)||(v>0&&Math.abs(v-lastShadowFlight)>=0.0025)){shadowDirty=true;lastShadowFlight=v;}else if(v===0){lastShadowFlight=-1;}flight=v},setVehicleShadows(sh,sz){if(sh)vehSh.set(sh);if(sz)vehSz.set(sz);},getLastGpuMs(){return lastGpuMs;},hasGpuTimer(){return Boolean(tqExt);},prewarmPrograms(){ensureGroundProgram(Boolean(activeIbl),true);tryOpaqueDepthProgram(Boolean(activeIbl),true);},setCityBudgetEnabled(v){cityBudgetOn=Boolean(v);shadowDirty=true;shadowTime=-Infinity;},prepare,instance,removeMacroAsset,render,setLighting,setEnvironment,disableEnvironment,setGroundDetail,disableGroundDetail,updateAssetTransform,getAssetTransform,frozenF01Geometry,setDynamicAssets,setDynamicShadows(on){const v=Boolean(on);if(v!==dynamicShadows){dynamicShadows=v;shadowDirty=true;shadowTime=-Infinity;}},readPixels(){const bytes=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;},setPixelRatio(v){ratio=Math.max(.5,Math.min(2,v));},setAssetVisible(id,value){const v=Boolean(value),a=assetInstances.get(id);if(!a)return;let changed=false;if(a.enabled!==v){a.enabled=v;changed=true;}for(const p of a.draws)if(p.enabled!==v){p.enabled=v;changed=true;}if(changed){visDirty=true;if(!a.macroOnly&&!(flight>0&&/^(tower\.|amber[.-]|landscape\.masterplan)/.test(id)))shadowDirty=true;}},
+ return {async loadArt(){atlas=await surfaceAtlas(gl)},kickBootProgram(macro=true){const key=`true:${Boolean(macro)}:false`;if(groundPrograms.has(key)||pendingGround.has(key))return;let f=sceneFragmentWithIbl(F);if(macro)f=macroFogFragment(f,true);pendingGround.set(key,startProg(gl,V,artFinal(groundDetailFragment(f,true),true),'ground:'+key));},kickDeferredPrograms(){if(!flightShadowObj&&!pendingFlightShadow)pendingFlightShadow=startProg(gl,DV,DF,'shadow:flight');},getBootShaderTimings(){return {kpcAvailable:Boolean(kpcExt),timings:{...shaderTimings}};},setFlight(k){const v=Math.max(0,Number(k)||0);if((flight===0)!==(v===0)||(v>0&&Math.abs(v-lastShadowFlight)>=0.0025)){shadowDirty=true;lastShadowFlight=v;}else if(v===0){lastShadowFlight=-1;}flight=v},setVehicleShadows(sh,sz){if(sh)vehSh.set(sh);if(sz)vehSz.set(sz);},getLastGpuMs(){return lastGpuMs;},hasGpuTimer(){return Boolean(tqExt);},prewarmPrograms(){ensureGroundProgram(Boolean(activeIbl),true);tryOpaqueDepthProgram(Boolean(activeIbl),true);},setCityBudgetEnabled(v){cityBudgetOn=Boolean(v);shadowDirty=true;shadowTime=-Infinity;},prepare,instance,removeMacroAsset,render,setLighting,setEnvironment,disableEnvironment,setGroundDetail,disableGroundDetail,updateAssetTransform,getAssetTransform,frozenF01Geometry,setDynamicAssets,setDynamicShadows(on){const v=Boolean(on);if(v!==dynamicShadows){dynamicShadows=v;shadowDirty=true;shadowTime=-Infinity;}},readPixels(){const bytes=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;},setPixelRatio(v){ratio=Math.max(.5,Math.min(2,v));},setAssetVisible(id,value){const v=Boolean(value),a=assetInstances.get(id);if(!a)return;let changed=false;if(a.enabled!==v){a.enabled=v;changed=true;}for(const p of a.draws)if(p.enabled!==v){p.enabled=v;changed=true;}if(changed){visDirty=true;if(!a.macroOnly&&!(flight>0&&/^(tower\.|amber[.-]|landscape\.masterplan)/.test(id)))shadowDirty=true;}},
   setNodeVisible(assetId,nodePrefix,value){if(typeof nodePrefix!=='string'||!nodePrefix)throw Error('node prefix required');const a=assetInstances.get(assetId);if(!a)return 0;const v=Boolean(value);let n=0,anyOn=false;for(const p of a.draws){if(p.node.startsWith(nodePrefix)){p.enabled=v;n++;}if(p.enabled)anyOn=true;}a.enabled=anyOn;visDirty=true;shadowDirty=true;return n;},
   diagnostics(){const rendered=lastColourItems??items.filter(i=>i.enabled&&(!i.macroOnly||lastMacro)),forest=[...prepared.values()].filter(x=>x.transientMacro);
     return {fieldFX:{...fx.stats},cityBudget:{...lastCityBudget,enabled:cityBudgetOn,assetGpuBytes:[...prepared.values()].reduce((s,p)=>s+p.resources.geometryBytes+p.resources.textureBytes,0),textureGpuBytes:[...prepared.values()].reduce((s,p)=>s+p.resources.textureBytes,0)},groundDetail:activeGround?{networkBytes:activeGround.loadedBytes,gpuBytes:activeGround.gpuBytes,draws:lastGroundDraws}:null,groundError,lastGroundRelease,drawCalls:lastActualDraws||rendered.length,logicalPrimitives:rendered.length,instancedBatches:lastInstBatches,triangles:rendered.reduce((s,p)=>s+p.count/3,0),uniqueGLBs:prepared.size,warnings:[...warnings],gpuError:gl.getError(),shadowSize:lighting.shadowEnabled?shadowSize:0,

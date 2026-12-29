@@ -107,8 +107,8 @@ function showAfterFeedback(text, ms = 1500) {
 
 function missionUrl(mid, pid, lvl) {
   const q = `careerProject=${encodeURIComponent(pid)}&level=${encodeURIComponent(lvl)}`;
-  if (mid === 'F01') return `../play.html?mission=F01&project=${encodeURIComponent(pid)}&${q}`;
-  if (mid === 'F02') return `../play.html?mission=F02&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F01') return `../play.html?rev=station3&mission=F01&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F02') return `../play.html?rev=station3&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
@@ -130,10 +130,13 @@ function flushWorldQueue() {
   }
 }
 
+let skippedId=null;
 let bootLabel='Подготовка площадки…',bootFailure=false;
 const bootRetry=document.createElement('button');
 bootRetry.textContent='Повторить загрузку';bootRetry.hidden=true;
-bootRetry.onclick=()=>{const u=new URL(location.href);if(projectId){u.searchParams.set('careerProject',projectId);u.searchParams.set('autostart','1');if(curOrdinal===1)u.searchParams.set('intro','1')}location.replace(u.href)};
+bootRetry.onclick=()=>{
+ if(skippedId&&expectedDispatch?.requestId===skippedId){bootRetry.hidden=true;flyTo(curMissionId,false);return}
+ const u=new URL(location.href);if(projectId){u.searchParams.set('careerProject',projectId);u.searchParams.set('autostart','1');if(curOrdinal===1)u.searchParams.set('intro','1')}location.replace(u.href)};
 loader.append(bootRetry);
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
@@ -275,13 +278,13 @@ window.addEventListener('message',e=>{
  const d=e.data;
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
  if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly && !expectedDispatch?.requestId?.startsWith('intro-'))setLoader(false);
- if(d.type!=='cinema-frame')return;
+ if(d.type!=='cinema-frame'||skippedId===d.requestId)return;
  introAudio.frame(d);
  document.body.classList.remove('waiting-flight');setLoader(false);document.body.classList.add('flying');
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
  const intro=d.kind==='intro',k=d.k;
  if(!intro)markers(d.vp,curOrdinal,k);else if(k>.87)markers(d.vp,1,(k-.87)/.13);
- if(k>.32)warmPanel(getMissionBrief(curMissionId));
+ if(k>0)warmPanel(getMissionBrief(curMissionId));
  const brief=getMissionBrief(curOrdinal);
  const line=intro?lines.findLast(x=>x[0]<=k).slice(1):jobs[curOrdinal-1]||[brief.title,brief.task];
  if(film.children[1].textContent!==line[0]){
@@ -315,6 +318,11 @@ function warmPanel(b){
  const url=missionUrl(b.id,projectId,mode);
  if(warmed.has(url))return;
  warmed.add(url);
+ const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1',F02:'south-dl-202.html?career=F02'}[b.id];
+ if(nativePage){
+   const hint=document.createElement('link');
+   hint.rel='prefetch';hint.as='document';hint.href='../'+nativePage;document.head.append(hint);
+ }
  const link=document.createElement('link');
  link.rel='prefetch';link.as='document';link.href=url;
  link.onerror=()=>warmed.delete(url);document.head.append(link);
@@ -364,14 +372,24 @@ async function enterInstrument(){
  const label=document.createElement('span'),cancel=document.createElement('button');
  label.textContent='Подготовка прибора…';cancel.textContent='К площадке';cancel.type='button';
  wait.replaceChildren(label,cancel);
- let cancelled=false;
+ let cancelled=false,retrying=false;
  cancel.onclick=()=>{cancelled=true};
  while(!cancelled&&!readyPanel(b)){
    if(id!==generation||awaiting)return;
    if(performance.now()-start>700){
     wait.hidden=false;
     const secs=Math.floor((performance.now()-start)/1000);
-    label.textContent='Подготовка прибора · '+secs+' с';
+    const win=missionFrame.contentWindow, p=win?.fieldModelProgress;
+    label.textContent=p&&p.done<p.total?'Загрузка площадки прибора · '+p.done+' из '+p.total:'Подготовка прибора · '+secs+' с';
+    if(win?.fieldModelFailed||secs>=35){
+      if(win?.fieldModelFailed)label.textContent='Не удалось загрузить сцену прибора';
+      if(!wait.querySelector('[data-retry]')){
+        const retry=document.createElement('button');
+        retry.type='button';retry.dataset.retry='1';retry.textContent='Повторить';
+        retry.onclick=()=>{if(generation!==id)return;cancelled=true;missionFrame.removeAttribute('data-src');retry.disabled=true;retrying=true};
+        wait.append(retry);
+      }
+    }
    }
    await new Promise(resolve=>setTimeout(resolve,130));
  }
@@ -380,7 +398,7 @@ async function enterInstrument(){
  if(cancelled||!readyPanel(b)){
    missionLayer.classList.remove('starting');missionLayer.hidden=true;worldLayer.hidden=false;
    missionFrame.removeAttribute('data-src');missionFrame.src='about:blank';
-   updateTopbar();return;
+   updateTopbar();if(retrying)void enterInstrument();return;
  }
  activeInstrumentView=true;worldLayer.hidden=true;
  missionLayer.classList.remove('starting');updateTopbar();
@@ -501,6 +519,7 @@ window.addEventListener('message', (e) => {
     return;
   }
   if (d.type === 'geolab:scene:flyover-started') {
+    if(!expectedDispatch||expectedDispatch.requestId===skippedId)return;
     if (expectedDispatch?.requestId && d.requestId && d.requestId !== expectedDispatch.requestId) return;
     pendingDispatch = null;
     flyHud.hidden = false;
@@ -548,7 +567,23 @@ window.addEventListener('storage', (e) => {
 });
 
 // Controls
-const skipFlyover=()=>{introAudio.stop();sendWorld({ type: 'geolab:scene:skip-flyover' })};
+const skipFlyover=()=>{
+ const id=expectedDispatch?.requestId;
+ if(!id||skippedId===id||flyHud.hidden)return;
+ skippedId=id;
+ warmPanel(getMissionBrief(curMissionId));
+ hideFilm();
+ bootRetry.hidden=true;
+ setLoader(true,'Подготовка станции…');
+ sendWorld({type:'geolab:scene:skip-flyover',requestId:id});
+ const started=performance.now();
+ const tick=setInterval(()=>{
+   if(expectedDispatch?.requestId!==id||loader.hidden||bootFailure){clearInterval(tick);return}
+   const sec=Math.floor((performance.now()-started)/1000);
+   setLoader(true,'Подготовка станции · '+sec+' с');
+   if(sec>=25)bootRetry.hidden=false;
+ },1000);
+};
 $('cuBtnSkipFly').onclick = skipFlyover;
 $('cuBtnEnterInstrument').onclick = () => enterInstrument();
 $('cuBtnOpenBrief').onclick = () => openBriefModal();
@@ -574,7 +609,7 @@ $('cuBtnReset').onclick = () => {
 const isLite = matchMedia('(max-width: 620px)').matches || params.get('lite') === '1';
 const wantStandby = !(projectId && params.get('autostart') === '1' && params.get('intro') !== '1');
 const lookdev = `&lookdev=warm&cityArt=latest${wantStandby ? '&standby=1' : ''}`;
-worldFrame.src = `../world/preview/index.html?sequential=1&stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
+worldFrame.src = `../world/preview/index.html?sequential=3&stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
 
 // Check existing projects for Resume vs New Project
 const existingProjects = window.GeoCareer?.list?.() || [];

@@ -137,6 +137,7 @@
           const ctx = window.__shell?.getWorldContext?.();
           if (!site?.ready || !site?.getF02Info?.()?.loaded || ctx?.flying) return;
         }
+        // Preserve the native station transition before asking for the instrument.
         if (!clickedToInst) {
           const kBtn = visBtns.find((b) => /^(к прибору)$/i.test((b.textContent || '').trim()));
           if (kBtn) { clickedToInst = true; kBtn.click(); return; }
@@ -145,8 +146,10 @@
           const openBtn = visBtns.find((b) => /перейти к прибору|открыть trimble m3|открыть south dl-202/i.test((b.textContent || '').trim()));
           if (openBtn) {
             clickedOpenInst = true;
-            innerObsDone = true;
-            setTimeout(() => { if (!document.querySelector('dialog[open]')) openBtn.click(); }, 900);
+            setTimeout(() => {
+              if (!innerObsDone && !document.querySelector('dialog[open]') && openBtn.isConnected && !openBtn.disabled) openBtn.click();
+              clickedOpenInst=false;
+            }, 900);
           }
         }
       };
