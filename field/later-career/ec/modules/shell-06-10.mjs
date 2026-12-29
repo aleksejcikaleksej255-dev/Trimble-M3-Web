@@ -4,6 +4,7 @@ import {ensureU02,eventU02,recordU02} from './u02-state.mjs';
 import {renderU02Field,currentTargetU02,showU02Visuals,nativeU02Message} from './u02-field.mjs';
 // F05_PHYSICAL_SIGNED_REPAIR_V1
 import {bindOverviewLandmark} from './overview-landmark.mjs';
+import {f03Guidance,f04Guidance} from './f03-f04-guidance.mjs';
 import {f05Guidance} from './f05-guidance.mjs';
 import {f05SetStation,startF05Export,acceptF05Export,startF05Import,acceptF05Import,validateCompletedF05} from './f05-repair.mjs';
 // F04_OPTICS_REPAIR_V2
@@ -552,30 +553,9 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const getNextTarget = () => {
     if(isU02)return currentTargetU02(state);
     if(missionId==='F05')return f05Guidance(state);
-    if(missionId==='F04'){
-      const rev=state.f04Repair?.stationRev??0;
-      const current=state.observations.filter(o=>o.focused&&o.edmMode==='PR'&&o.f04Calibration&&o.stationId===state.stationId&&o.f04Meta?.stationRev===rev);
-      if(state.stationId==='K1'){
-        const bs=current.some(o=>['MEAS_REF_K2_PRISM','MEAS_REF_K4_PRISM'].includes(o.nodeName));
-        if(!bs)return spec.guidanceTargets.find(x=>x.node==='MEAS_REF_K2_PRISM');
-        if(!current.some(o=>o.nodeName==='WRONG_CREW_A1'))return spec.guidanceTargets.find(x=>x.node==='WRONG_CREW_A1');
-        const pending=F04_BATTERBOARDS.find(b=>!state.batterboards[b.id]?.f04Generation);
-        if(pending){const p=state.partnerENU||bldToEnu(-4.25,.12,0);return {node:'MEAS_PARTNER_PRISM',label:`Веха: ${pending.label.split(' ')[0]}`,enu:[p[0],p[1],1.50],station:'K1',hint:'Рассчитайте выноску, подайте команду, затем новый MSR1.'};}
-        return {node:'MEAS_REF_K4_PRISM',label:'Перейдите на K4',enu:[-15,40,1.67],station:'K4',hint:'Независимый контроль после всех выносок.'};
-      }
-      if(!current.some(o=>['MEAS_REF_K1_PRISM','MEAS_REF_K2_PRISM'].includes(o.nodeName)))return spec.guidanceTargets.find(x=>x.node==='MEAS_REF_K1_PRISM');
-      for(const [id,node] of [['BB_AW','MEAS_BB_AW'],['BB_DW','MEAS_BB_DW']]){
-        const b=state.batterboards[id];if(b&&!current.some(o=>o.nodeName===node&&o.f04Meta?.boardRev===state.f04Repair?.boardRev))return {node,label:id,enu:[b.enu[0],b.enu[1],1.15],station:'K4',hint:'Независимое измерение реальной установленной выноски.'};
-      }
-      return {node:'MEAS_REF_K1_PRISM',label:'Контроль выполнен',enu:[0,0,1.67],station:'K4',hint:'Проверьте журнал и оформите приёмку.'};
-    }
-    if (missionId === "U01") return u01Guidance(state);
-    const valid = state.observations.filter(o => o.focused);
-    for (const gt of spec.guidanceTargets) {
-      const done = valid.some(o => o.nodeName === gt.node && (!gt.station || o.stationId === gt.station));
-      if (!done) return gt;
-    }
-    return spec.guidanceTargets[0] || null;
+    if(missionId==='F04')return f04Guidance(state);
+    if(missionId==='F03')return f03Guidance(state);
+    return u01Guidance(state);
   };
 
   const refreshLandmark=bindOverviewLandmark(host.querySelector('#ecmBtnFocusTarget'),getNextTarget,(enu)=>{
@@ -586,7 +566,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const renderArrows = () => {
     const gt = refreshLandmark();
     if (state.mode !== 'training' || activeMode !== 'overview') { arrowSvg.innerHTML = ''; return; }
-    if (!gt) { arrowSvg.innerHTML = ''; if(missionId==='F05')guideChip.textContent='Измерения выполнены. Откройте приёмку и внесите результаты.'; return; }
+    if (!gt) { arrowSvg.innerHTML = ''; if(['F03','F04','F05'].includes(missionId))guideChip.textContent='Измерения выполнены. Откройте приёмку и внесите результаты.'; return; }
     guideChip.textContent = `Цель (${gt.station}): ${gt.label} · ${gt.hint}`;
     const w = arrowSvg.clientWidth || canvas.clientWidth || 800;
     const h = arrowSvg.clientHeight || canvas.clientHeight || 500;

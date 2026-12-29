@@ -1,0 +1,225 @@
+{
+  "mission": "F07",
+  "ordinal": 12,
+  "mode": "training",
+  "scope": "isolated native SOUTH DL-202; leveling phase only",
+  "sourceRevision": "e76adaaf7f96bfc164d6c06aae61d16d59f81da2 with report-input retry fix",
+  "measurementSource": "SOUTH-DL202:pixel-decoder:v2",
+  "units": {
+    "rod": "m",
+    "distance": "m",
+    "H": "m",
+    "difference": "mm"
+  },
+  "rows": [
+    {
+      "leg": "A",
+      "setup": "A1",
+      "role": "BS",
+      "point": "RP-A",
+      "rod": 1.12,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A1",
+      "role": "FS",
+      "point": "ATP1",
+      "rod": 2.5,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A2",
+      "role": "BS",
+      "point": "ATP1",
+      "rod": 1.01,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A2",
+      "role": "FS",
+      "point": "ATP2",
+      "rod": 2.46,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A3",
+      "role": "BS",
+      "point": "ATP2",
+      "rod": 0.98,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A3",
+      "role": "FS",
+      "point": "ATP3",
+      "rod": 2.51,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A4",
+      "role": "BS",
+      "point": "ATP3",
+      "rod": 1.05,
+      "distance": 8.944
+    },
+    {
+      "leg": "A",
+      "setup": "A4",
+      "role": "FS",
+      "point": "ATP4",
+      "rod": 2.57,
+      "distance": 8.944
+    },
+    {
+      "leg": "A",
+      "setup": "A5",
+      "role": "BS",
+      "point": "ATP4",
+      "rod": 1,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A5",
+      "role": "FS",
+      "point": "ATP5",
+      "rod": 2.56,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A6",
+      "role": "BS",
+      "point": "ATP5",
+      "rod": 0.95,
+      "distance": 8
+    },
+    {
+      "leg": "A",
+      "setup": "A6",
+      "role": "FS",
+      "point": "RB-L",
+      "rod": 2.41,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B1",
+      "role": "BS",
+      "point": "RP-B",
+      "rod": 1.11,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B1",
+      "role": "FS",
+      "point": "BTP1",
+      "rod": 2.51,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B2",
+      "role": "BS",
+      "point": "BTP1",
+      "rod": 1.08,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B2",
+      "role": "FS",
+      "point": "BTP2",
+      "rod": 2.43,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B3",
+      "role": "BS",
+      "point": "BTP2",
+      "rod": 1.04,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B3",
+      "role": "FS",
+      "point": "BTP3",
+      "rod": 2.39,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B4",
+      "role": "BS",
+      "point": "BTP3",
+      "rod": 1.06,
+      "distance": 7.762
+    },
+    {
+      "leg": "B",
+      "setup": "B4",
+      "role": "FS",
+      "point": "BTP4",
+      "rod": 2.41,
+      "distance": 7.762
+    },
+    {
+      "leg": "B",
+      "setup": "B5",
+      "role": "BS",
+      "point": "BTP4",
+      "rod": 1.03,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B5",
+      "role": "FS",
+      "point": "BTP5",
+      "rod": 2.38,
+      "distance": 8
+    },
+    {
+      "leg": "B",
+      "setup": "B6",
+      "role": "BS",
+      "point": "BTP5",
+      "rod": 1.09,
+      "distance": 7.826
+    },
+    {
+      "leg": "B",
+      "setup": "B6",
+      "role": "FS",
+      "point": "RB-L",
+      "rod": 2.463,
+      "distance": 7.826
+    }
+  ],
+  "result": {
+    "setups": 12,
+    "shots": 24,
+    "heightA": 92.35,
+    "heightB": 92.353,
+    "differenceMm": 3.0,
+    "acceptedHeight": 92.35,
+    "wrongHeightRejected": 92.4,
+    "retainedAfterReload": true,
+    "strictLevelingJournalReplay": true
+  },
+  "notVerified": [
+    "Full career credit after F06",
+    "Native E04 archive restore in M3",
+    "F07 → F08 career transition",
+    "Laptop performance"
+  ]
+}
