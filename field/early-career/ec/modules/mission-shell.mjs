@@ -48,7 +48,7 @@ import {openE02Store} from './e02-store.mjs';
 import {mountE02Flow} from './e02-flow.mjs';
 // E03_MEASURED_SHELL_V1
 import {openE03Store} from './e03-store.mjs';
-import {mountE03Flow} from './e03-flow.mjs';
+import {mountE03Flow,readPartnerMove} from './e03-flow.mjs';
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -244,6 +244,7 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
               <div class="ecm-field"><label>Δv (м)</label><input id="mvDv" placeholder="0"></div>
             </div>
             <button class="ecm-btn" id="btnMoveRel">Сместить веху</button>
+            <div id="ecmMoveStatus" role="status" aria-live="polite"></div>
           </div>
           <div class="ecm-card">
             <h4>Закрепить выносную риску</h4>
@@ -682,9 +683,11 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
       };
     }
     host.querySelector('#btnMoveRel').onclick = () => {
-      const du = parseRuNum(host.querySelector('#mvDu').value) || 0;
-      const dv = parseRuNum(host.querySelector('#mvDv').value) || 0;
-      e03Flow.moveRelative(du,dv);
+      const status = host.querySelector('#ecmMoveStatus');
+      const delta = readPartnerMove(host.querySelector('#mvDu').value,host.querySelector('#mvDv').value);
+      if (!delta) {status.textContent='Веха не перемещена. Введите числовые Δu или Δv в метрах; пустая ось означает 0.';return;}
+      const result=e03Flow.moveRelative(...delta);
+      status.textContent=result.ok?'Веха: u = '+state.partnerLocal[0].toLocaleString('ru')+' м; v = '+state.partnerLocal[1].toLocaleString('ru')+' м.':result.reason;
     };
     host.querySelector('#btnPlaceStake').onclick = () => {
       const slot = host.querySelector('#stkSlot').value;

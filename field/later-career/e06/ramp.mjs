@@ -1,11 +1,10 @@
+import {enterMission} from '../e04/mission-entry.mjs';
 import {SPECS,stationOrigin,castScene,movingTarget} from './missions.mjs';
 import {createRuntime,mountTaskSheet} from './runtime-adapter.mjs';
 const $=q=>document.querySelector(q),frame=$('iframe'),spec=SPECS.E06;
 const projectId=new URLSearchParams(location.search).get('careerProject'),api=window.GeoCareer;
 const say=x=>$('#msg').textContent=x;
-if(window.__tenVisit!=='E06' && (!projectId||!await api.canEnterLate(projectId,'E06'))){
- say('Сначала завершите съёмку склада');throw Error('Missing E04');
-}
+if(await enterMission(api,projectId,'E06','Сначала завершите съёмку склада (задание 9).',window.__tenVisit==='E06')){
 const [catalog,manifest]=await Promise.all(['catalog','manifest'].map(k=>fetch(k+'.json').then(r=>r.json())));
 let dl,receive,sight,origin,station,token;
 function place(foot,name){
@@ -25,7 +24,7 @@ const renderer={
 const native={openInstrument(){},setStation(){},clearPendingMeasurement(){sight=null},onManualObservation(f){receive=f;return ()=>{receive=null}}};
 async function onAccepted(journal){
  await api.acceptLate(projectId,'E06',{storageScope:'career',projectId,missionId:'E06',journal});
- say('Принято 10 из 10 · решение передано прорабу');
+ say('Профиль пандуса принят · решение передано прорабу');
  const next=await api.nextLate(projectId,'E06');
  if(!window.__geolabNotifyAccepted?.('E06',next,projectId)&&next)location.replace('../production/'+next.toLowerCase()+'.html?careerProject='+encodeURIComponent(projectId));
 }
@@ -58,3 +57,4 @@ runtime.subscribe((s,err)=>{
  $('#map').innerHTML='<svg viewBox="0 0 310 200">'+Object.entries(pts).map(([k,v])=>'<text fill="'+(k===s.station?'#ffc472':'white')+'" x="'+(10+(v.foot[0]-116)*21)+'" y="'+(22+(83.5-v.foot[1])*19)+'">'+k+'</text>').join('')+'</svg>';
 });
 frame.src='../instruments/south-e06.html?ecMission=E06';
+}

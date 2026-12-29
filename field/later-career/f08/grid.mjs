@@ -3,11 +3,14 @@ import {levelSight,actualDecoderRow,nativeLevelSetup,F08_GEOMETRY} from './level
 import {LAYOUT} from './layout-data.mjs';
 import {verifiedService} from './link.mjs';
 import {rejectedGridReport,restoreReportInputs} from '../common/report-inputs.mjs';
+import {levelEntryStatus,showBlockedLevel} from '../common/level-entry.mjs';
 const $=q=>document.querySelector(q),frame=$('iframe'),api=window.GeoCareer,work=$('#work');
 const projectId=new URLSearchParams(location.search).get('careerProject');
 const key='geolab.ec1114.career.'+encodeURIComponent(projectId)+'.F08';
 const say=v=>$('#msg').textContent=v;
-if(!projectId||!await api.canEnterLate(projectId,'F08')){say('Сначала завершите обслуживание M3');throw Error('Missing F07')}
+const access=await levelEntryStatus(api,projectId,'F08','Сначала завершите обслуживание M3.');
+if(!access.ok)showBlockedLevel(access,work,say);
+else {
 const project=api.snapshot(projectId),f07=project.lateReceipts.F07.journal,g=LAYOUT.F08;
 $('#datum').textContent='RB-L = '+f07.trace.H.toFixed(3)+' м · из принятого хода A';
 let raw=localStorage.getItem(key),s=createF08({projectId,f07,...verifiedService(project)}),dl,token;
@@ -99,3 +102,4 @@ window.southReading=(w,r)=>{
  try{act({type:'shot',row})}catch(e){say(e.message)}
 };
 if(s.passed)render();else open();
+}

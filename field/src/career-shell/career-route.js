@@ -960,7 +960,7 @@
       if(activeMission==='F02'){
         const f=snap?.f02, n=f?.rows?.length||0;
         // F02 field order: real instrument and journal sequence only
-        if(accepted)return step('Ход принят','Результат сохранён. Следующий этап E01 пока недоступен.','decision','Результат','Готово',{orderPhase:'complete'});
+        if(accepted)return step('Ход принят','Результат сохранён. Следующее задание: E01, проверка проезда.','decision','Результат','Готово',{orderPhase:'complete'});
         if(n===2&&station!=='S2')return step('Перенеси нивелир на S2','Оставь T на той же опоре. В приборе: Relocate → ENT.','instrument','Перейти к прибору','2 / 4',{orderPhase:'relocate'});
         if(n<4){
           const expected=[

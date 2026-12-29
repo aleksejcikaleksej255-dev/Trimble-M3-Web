@@ -1,3 +1,4 @@
+import {enterMission} from '../e04/mission-entry.mjs';
 import {createF06,applyF06,previewF06,validateCompletedF06} from './f06-engine.mjs';
 import {nativePolarSetup,nativePolarRow} from './polar-native-contract.mjs';
 import {LAYOUT} from './layout-data.mjs';
@@ -7,7 +8,7 @@ const projectId=new URLSearchParams(location.search).get('careerProject');
 const key='geolab.ec1114.career.'+encodeURIComponent(projectId)+'.F06';
 const say=v=>$('#msg').textContent=v;
 const spec=LAYOUT.F06,pin=LAYOUT.assetPins.F06.sha256;
-if(!projectId||!await api.canEnterLate(projectId,'F06')){say('Сначала завершите проверку пандуса');throw Error('Missing E06')}
+if(await enterMission(api,projectId,'F06','Сначала завершите проверку пандуса (задание 10).')){
 const preState=api.snapshot(projectId).lateReceipts.F03;
 let raw=localStorage.getItem(key),s=createF06({projectId,preState},verify);
 for(const ev of raw?JSON.parse(raw):[]){
@@ -27,7 +28,7 @@ function act(event){
 async function send(){
  if(!validateCompletedF06(s,verify))throw Error('Контрольный журнал не подтверждён');
  await api.acceptLate(projectId,'F06',{missionId:'F06',projectId,storageScope:'career',journal:s});
- say('Принято 15 из 50 · участок без покрытия остаётся на контроле');
+ say('Баланс принят · участок без покрытия остаётся на контроле');
  const next=await api.nextLate(projectId,'F06');
  if(!window.__geolabNotifyAccepted?.('F06',next,projectId)&&next)location.replace('../production/'+next.toLowerCase()+'.html?careerProject='+encodeURIComponent(projectId));
 }
@@ -45,6 +46,13 @@ function render(){
  work.append(calc);
  const form=document.createElement('form');
  form.innerHTML=Object.entries(labels).map(([k,label])=>'<label>'+label+'<input required inputmode="decimal" name="'+k+'"></label>').join('')+'<select name="decision" required><option value="">Неизмеренный участок…</option><option value="zero">Считать объём нулевым</option><option value="hold-unsurveyed">Оставить до досъёмки</option></select><button class="primary">Передать баланс</button>';
+ // Keep the student's submitted values on a failed check, including after reload.
+ // These are drafts from this project, never values from the authoritative calculation.
+ if(s.submission && !s.passed) {
+  for(const key of [...Object.keys(labels),'decision']) {
+   const value=s.submission[key]; if(typeof value==='string') form.elements.namedItem(key).value=value;
+  }
+ }
  form.onsubmit=e=>{
   e.preventDefault();const data=Object.fromEntries(new FormData(form));
   act({type:'submit',submission:{...data,unknownDecision:data.decision,preEpoch:'PRE',postEpoch:'POST_1',method:'triangle-intersection',coverage:'common-only',units:'m3',sign:'PRE-minus-POST'}});
@@ -82,3 +90,4 @@ window.recordSight=(source,cfg,look,hit,mode)=>{
  }catch(err){return {ok:false,error:err.message}}
 };
 render();if(s.safetyDecision)open();
+}

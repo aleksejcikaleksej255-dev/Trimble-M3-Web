@@ -1,5 +1,4 @@
-// GeoLab F03 actual-loaded GLB pin
-import {F03_MESH_SHA} from '../../ec/modules/f03-physical-data.mjs';
+import {createGlbLoader} from './prepared-glb-loader.mjs';
 /* Shared WebGL2 scene runtime for GeoLab early_career_assets standalone previews.
  * Reuses GeoLab's real renderer-final.mjs, PBR city shaders, lighting rig, IBL, and
  * Field_clay ground detail without touching career-core or active branches.
@@ -9,7 +8,6 @@ import { DETAIL } from '../../src/career-final-early-immersive/final-config.mjs'
 import { createVisibleNightRig, packUniforms } from '../../src/career-visible-night-rig/visible-night-rig.mjs';
 import { createShiftLighting } from '../../src/career-shift-lighting/shift-lighting.mjs';
 import { daylight } from '../../src/career-bright-day-lookdev/bright-config.mjs';
-import { parseGLB } from '../../src/career-live-viewer/glb.mjs';
 import { add, sub, scale } from '../../src/career-live-viewer/math.mjs';
 
 export function evalCatmullRom(pts, t) {
@@ -30,7 +28,8 @@ export function evalCatmullRom(pts, t) {
 
 export async function createPreviewViewer(canvas, { root = new URL('../', import.meta.url), lite = false, shift = 'day' } = {}) {
   const renderer = createRenderer(canvas);
-  const loadedFiles = new Map();
+  const assetLoader = createGlbLoader(root, renderer);
+  const loadGLB = assetLoader.load;
   const instances = new Map();
   const frameSamples = [];
   let currentShift = shift;
@@ -142,19 +141,6 @@ export async function createPreviewViewer(canvas, { root = new URL('../', import
         await renderer.setGroundDetail(new URL(DETAIL, root));
       } catch (e) { console.warn('Ground detail optional skip:', e); }
     }
-  }
-
-  async function loadGLB(relPath, opts = {}) {
-    if (loadedFiles.has(relPath)) return loadedFiles.get(relPath);
-    const url = new URL(relPath, root);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} loading ${relPath}`);
-    const raw = await res.arrayBuffer();
-    if(relPath==='kits/kit-f03-playable-ground-repair.glb'){const pin=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(x=>x.toString(16).padStart(2,'0')).join('');if(pin!==F03_MESH_SHA)throw Error('F03 measured geometry SHA mismatch');}
-    const parsed = parseGLB(raw);
-    const data = await renderer.prepare(relPath, parsed, { transientMacro: Boolean(opts.macroOnly) });
-    loadedFiles.set(relPath, data);
-    return data;
   }
 
   async function addInstance(spec, dataOverride = null) {
@@ -282,7 +268,7 @@ export async function createPreviewViewer(canvas, { root = new URL('../', import
       shift: currentShift,
       liteMode,
       instances: instances.size,
-      assetsLoaded: loadedFiles.size,
+      assetsLoaded: assetLoader.loadedCount,
       p50Ms: pick(0.5),
       p95Ms: pick(0.95),
       samples: sorted.length,

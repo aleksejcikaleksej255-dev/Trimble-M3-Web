@@ -109,7 +109,7 @@ export function moveE03Partner(s,uv){return moveInternal(s,uv,Date.now())}
 export function validateE03Mark(text){
  const t=String(text??'').trim().toLowerCase();
  const right=/(вправ|справ|право|right)/i.test(t),left=/(влев|слева|лево|left)/i.test(t);
- const length=/(?:^|[^\d.,+\-])1(?:[.,]0{1,3})?\s*(?:м|m)(?:$|[^а-яa-z])/i.test(t);
+ const length=/(?:^|[^\d.,+\-])1(?:[.,]0{1,3})?\s*(?:метр|м|m)(?:$|[^а-яёa-z])/i.test(t);
  if(!length||!right||left)return {ok:false,reason:'Укажите расстояние и сторону обратного переноса по заданию; знак без стороны не принимается.'};
  return {ok:true,marking:String(text).trim()};
 }

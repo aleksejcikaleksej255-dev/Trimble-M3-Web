@@ -3,11 +3,14 @@ import {levelSight,actualDecoderRow,nativeLevelSetup,F07_GEOMETRY} from './level
 import {LAYOUT} from './layout-data.mjs';
 import {service} from './service.mjs';
 import {restoreReportInputs} from '../common/report-inputs.mjs';
+import {levelEntryStatus,showBlockedLevel} from '../common/level-entry.mjs';
 const $=q=>document.querySelector(q),frame=$('iframe'),api=window.GeoCareer,work=$('#work');
 const projectId=new URLSearchParams(location.search).get('careerProject');
 const key='geolab.ec1114.career.'+encodeURIComponent(projectId)+'.F07';
 const say=v=>$('#msg').textContent=v;
-if(!projectId||!await api.canEnterLate(projectId,'F07')){say('Сначала завершите баланс земляных работ');throw Error('Missing F06')}
+const access=await levelEntryStatus(api,projectId,'F07','Сначала завершите баланс земляных работ.');
+if(!access.ok)showBlockedLevel(access,work,say);
+else {
 let raw=localStorage.getItem(key),s=createF07({projectId}),dl,pose,token,loaded;
 for(const ev of raw?JSON.parse(raw):[]){
  const result=applyF07(s,ev);
@@ -91,3 +94,4 @@ window.southReading=(w,r)=>{
  try{act({type:'shot',row})}catch(e){say(e.message)}
 };
 if(s.passed)render();else frame.src='../instruments/south-f07.html?ecMission=F07';
+}

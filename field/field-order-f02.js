@@ -92,7 +92,7 @@
     add('p',info.sms).className='f02-order-sms';
     const coords=datum(window.CareerF02);
     if(coords)add('p',coords);
-    const status=id?'Установка '+station+' · '+kind+' '+labels[id]:phase==='relocate'?'Перенос на S2':phase==='export'?'Выгрузка журнала':phase==='restore'?'Сверка TSV':phase==='deliver'?'Сдача результата':phase==='complete'?'Ход принят · следующий E01 пока недоступен':'Установка '+station;
+    const status=id?'Установка '+station+' · '+kind+' '+labels[id]:phase==='relocate'?'Перенос на S2':phase==='export'?'Выгрузка журнала':phase==='restore'?'Сверка TSV':phase==='deliver'?'Сдача результата':phase==='complete'?'Ход принят · следующее задание: E01':'Установка '+station;
     add('strong',status);
     const plan=add('div','Загружаем схему фактического расположения…');plan.className='f02-order-plan';
     const clue=id?add('p',info.landmarks[id]):null;

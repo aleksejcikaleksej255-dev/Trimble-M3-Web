@@ -16,3 +16,13 @@ test('input recovery preserves decimal commas, select and checkbox; unset fields
  restoreReportInputs({elements},{primaryH:'001,2000',decision:'hold-marked-areas',skip:true});
  assert.equal(elements[0].value,'001,2000');assert.equal(elements[1].value,'');assert.equal(elements[2].value,'hold-marked-areas');assert.equal(elements[3].checked,true);
 });
+
+import {levelEntryStatus} from '../field/later-career/common/level-entry.mjs';
+test('missing/stale and locked project links fail closed without modifying the project',async()=>{
+ const denied={canEnterLate:async()=>false},missing={canEnterLate:async()=>{throw Error('Проект не найден.')}};
+ const granted={canEnterLate:async (project,id)=>project==='owner'&&id==='F07'};
+ assert.equal((await levelEntryStatus(missing,null,'F07','закрыто')).ok,false);
+ assert.equal((await levelEntryStatus(missing,'gone','F07','закрыто')).ok,false);
+ assert.deepEqual(await levelEntryStatus(denied,'held','F08','закрыто'),{ok:false,reason:'закрыто'});
+ assert.deepEqual(await levelEntryStatus(granted,'owner','F07','закрыто'),{ok:true});
+});
