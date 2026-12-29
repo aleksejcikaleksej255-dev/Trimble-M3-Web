@@ -131,7 +131,10 @@ function flushWorldQueue() {
 }
 
 let bootLabel='Подготовка площадки…',bootFailure=false;
+let bootTimeout;
 const bootRetry=document.createElement('button');
+bootRetry.type='button';
+bootRetry.id='retryScene';
 bootRetry.textContent='Повторить загрузку';bootRetry.hidden=true;
 bootRetry.onclick=()=>{const u=new URL(location.href);if(projectId){u.searchParams.set('careerProject',projectId);u.searchParams.set('autostart','1');if(curOrdinal===1)u.searchParams.set('intro','1')}location.replace(u.href)};
 loader.append(bootRetry);
@@ -151,6 +154,14 @@ window.addEventListener('message',e=>{
  }
 });
 function setLoader(visible, text = '') {
+  clearTimeout(bootTimeout);
+  bootRetry.hidden = !visible || !bootFailure;
+  if (visible && !bootFailure) {
+    bootTimeout = setTimeout(() => {
+      loaderText.textContent = 'Подготовка занимает больше времени, чем обычно. Можно подождать или повторить загрузку.';
+      bootRetry.hidden = false;
+    }, 60000);
+  }
   loader.hidden = !visible;
   if (text) loaderText.textContent = text;
 }
@@ -439,6 +450,7 @@ async function handleMissionAccepted(mid) {
 }
 
 function startWithProject(pid, chosenMode, { freshIntro = false, audioGesture = false } = {}) {
+  if (!worldFrame.getAttribute('src')) worldFrame.src = worldUrl;
   introAudio.stop();
   generation++;clearTimeout(noticeTimer);awaiting=null;
   pendingKey='ten.pending.'+pid;
@@ -569,12 +581,11 @@ $('cuBtnReset').onclick = () => {
   startWithProject(projectId, mode, { freshIntro: true, audioGesture: true });
 };
 
-// Boot continuous world iframe cleanly in background.
-// Append standby=1 when entering without an auto-resumed stage so Frame 1 of Intro pre-warms behind the mode dialog.
+// Wait for a project before starting WebGL so the mode dialog stays responsive.
 const isLite = matchMedia('(max-width: 620px)').matches || params.get('lite') === '1';
 const wantStandby = !(projectId && params.get('autostart') === '1' && params.get('intro') !== '1');
 const lookdev = `&lookdev=warm&cityArt=latest${wantStandby ? '&standby=1' : ''}`;
-worldFrame.src = `../world/preview/index.html?sequential=1&stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
+const worldUrl = `../world/preview/index.html?sequential=1&stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
 
 // Check existing projects for Resume vs New Project
 const existingProjects = window.GeoCareer?.list?.() || [];

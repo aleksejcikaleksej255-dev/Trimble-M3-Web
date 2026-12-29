@@ -425,5 +425,14 @@ button:disabled{opacity:.55;cursor:default}
 
 .waiting-flight #cuWorldFrame{opacity:0}
 .waiting-flight #cuWorldLayer{background:#10232d}
+.cu-loader-text{max-width:36em;padding:0 18px;text-align:center}
+@media(max-height:460px){
+  #cuStartDlg{padding:10px 16px;max-height:95dvh;overflow-y:auto}
+  #cuStartDlg h1{font-size:21px;margin:2px 0}
+  #cuStartDlg .cu-lead{margin-bottom:6px}
+  #cuStartDlg .cu-modes{gap:4px}
+  #cuStartDlg .cu-modes button{padding:7px 12px}
+  #cuStartDlg .cu-back-link{margin-top:7px}
+}
 .ten .sms{max-height:calc(100% - 96px);overflow:auto}
 .ten:has(#tour:not([hidden])) .sms{max-height:calc(100% - 142px)}
