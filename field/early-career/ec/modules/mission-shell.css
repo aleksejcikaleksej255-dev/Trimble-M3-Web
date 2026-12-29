@@ -298,3 +298,6 @@ html, body {
   .ecm-title { font-size: 12px; width: 100%; }
   .ecm-btn, a.ecm-btn { padding: 5px 8px; font-size: 11px; }
 }
+
+#ecmGradeOut .ecm-btn{max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:44px}
+#ecmGradeOut .ecm-pass-banner{min-width:0;overflow-wrap:anywhere}

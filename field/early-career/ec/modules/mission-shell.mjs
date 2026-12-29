@@ -768,9 +768,11 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
     const out = host.querySelector('#ecmGradeOut');
     if(e01Store&&grade.initialAccepted&&!grade.passed){
       out.innerHTML='<div class="ecm-pass-banner"><b>Первичная серия принята. Задание продолжается.</b><br>'+esc(grade.summary)+'<br><button class="ecm-btn primary" id="ecmSubmitNextEpoch">Следующая смена · начать повторный контроль</button></div>';
+      requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}));
       host.querySelector('#ecmSubmitNextEpoch').onclick=enterE01Repeat;
     }else if(e01Store&&grade.measurementsAccepted){
       out.innerHTML='<div class="ecm-pass-banner"><b>Обе серии измерений приняты. Остался обмен данными.</b><br>'+esc(grade.summary)+'<br><button class="ecm-btn primary" id="ecmSubmitTransfer">Рабочий проект и обратный импорт</button></div>';
+      requestAnimationFrame(()=>out.scrollIntoView({block:'nearest'}));
       host.querySelector('#ecmSubmitTransfer').onclick=()=>{host.querySelector('[data-tab="journal"]').click();setMode('instrument');if(epochAck)sendNativeJob();};
       if(epochAck)sendNativeJob();
     }else if(e01Store&&e01Project&&grade.passed){

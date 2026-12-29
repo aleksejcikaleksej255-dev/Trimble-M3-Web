@@ -320,6 +320,7 @@ if (missionParam) {
            !validateSavedE01(e.data.state))return;
         try{
           const answer=ctx?.syncE01Job?.(e.data.state.observations);
+          if(answer?.ok)requestAnimationFrame(()=>ctx?.forcePaint?.());
           postParent({type:'ec:e01-job-ready',...epochMeta(cfgInit),ok:answer?.ok===true,error:answer?.error});
         }catch(error){postParent({type:'ec:e01-job-ready',...epochMeta(cfgInit),ok:false,error:String(error.message||error)});}
         return;
