@@ -20,7 +20,7 @@ export const landmarks={
 const models={
  focus:'/early-career/instruments/focus-6plus-articulated.glb',
  nikon:'/early-career/instruments/nikon-nivo-articulated.glb',
- m3:'m3-articulated.glb',south:'career_unified_17_v2/assets/dl-articulated.glb'
+ m3:'m3-articulated.glb',south:'/f02-visual/assets/south-dl202-native-field-indexed.glb'
 };
 export function bindArrivals(m,views){
  for(const st of m.stages.slice(1,21)){

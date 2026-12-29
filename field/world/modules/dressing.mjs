@@ -3,7 +3,7 @@ import { attachSiteFleet } from './site-fleet.mjs';
 
 export const EXTERNAL_INSTRUMENT_ASSETS = Object.freeze({
   M3: 'm3-articulated.glb',
-  SOUTH: 'career_unified_17_v2/assets/dl-articulated.glb',
+  SOUTH: '/f02-visual/assets/south-dl202-native-field-indexed.glb',
   FOCUS: '/early-career/instruments/focus-6plus-articulated.glb',
   Nikon: '/early-career/instruments/nikon-nivo-articulated.glb',
 });

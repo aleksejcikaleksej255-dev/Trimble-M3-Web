@@ -85,24 +85,18 @@ if(uFlight>0.){
   bool frame=uKind==4.;
   bool isAmber=(pivot.x<34.||pivot.y>88.);
   if(isAmber){
-   // Coherent storey-wide bands (3.6 m per level) for Amber annexes — NO confetti scatter!
-   float band=floor(clamp(pivot.z,0.,46.)/3.6);
-   float maxBand=12.;
-   float hNorm=clamp(band/maxBand,0.,1.);
-   float start=.24+.28*(1.-hNorm)+(pane?.0:(frame?.045:.090));
-   float dur=.25;
+   // Coherent whole-storey structural sections for Amber A/B/C (4.2m ground + 3.3m upper storeys).
+   // Zero material time-split and zero radial burst: cladding, glass, slab, columns & roof stay locked per floor!
+   float band=pivot.z<4.15?0.:(1.+floor((pivot.z-4.15)/3.30));
+   float topBand=(pivot.y<70.)?6.:(pivot.x<-4.?8.:10.);
+   band=min(band,topBand);
+   float hNorm=clamp(band/10.,0.,1.);
+   float start=.22+.34*(1.-hNorm);
+   float dur=.24;
    float t=clamp((uFlight-start)/dur,0.,1.);
-   float eDet=smoothstep(0.,.22,t);
    float eLift=t*t*(2.2-1.2*t);
-   vec2 center=uModel[3].xy;
-   if(length(center)<.1)center=vec2(-20.,80.);
-   vec2 radial=pivot.xy-center;
-   float rLen=length(radial);
-   vec2 dir=rLen<1.5?vec2(0.,1.):radial/rLen;
-   vec2 face=abs(dir.x)>abs(dir.y)?vec2(sign(dir.x),0.):vec2(0.,sign(dir.y));
-   float det=pane?2.2:(frame?1.4:0.4);
-   float lift=220.;
-   p.xyz+=vec3(face*(det*eDet),lift*eLift);
+   float lift=215.;
+   p.z+=lift*eLift;
    shFade=(1.-smoothstep(.02,.28,t))*(1.-smoothstep(10.,40.,p.z-origZ));
    if(t>=.999)p.xyz=vec3(0.,0.,-800.);
   }else{
@@ -669,6 +663,71 @@ void preArt(inout vec3 c, inout vec3 N) {
     N = normalize(vec3(sin(p.x * 14. + p.y * 8.) * .012, cos(p.y * 12. - p.x * 6.) * .012, 1.));
     return;
   }
+
+  if (uFinish == 21.) {
+    // Amber architectural anodized champagne-copper cassettes vs deep espresso-bronze mullions & coping.
+    float isBronze = 1. - smoothstep(.18, .38, c.r);
+    vec2 cellUV = vec2(uv.x / 1.65, uv.y / 1.10);
+    vec2 cf = fract(cellUV), cd = min(cf, 1. - cf), aa = max(fwidth(cellUV), vec2(.003));
+    float seam = max(1. - smoothstep(.005, .020 + aa.x, cd.x), 1. - smoothstep(.005, .020 + aa.y, cd.y));
+    float storeyPhase = fract((vPos.z - 4.20) / 3.30);
+    float reveal = (1. - smoothstep(.005, .035, min(storeyPhase, 1. - storeyPhase))) * (1. - smoothstep(.50, .80, abs(N.z)));
+    float tint = .90 + .20 * rand2(floor(cellUV) + 4.7);
+    vec3 metal = gDist < 120. ? lin(plate42(uv * .52, vec2(2., 1.))) : vec3(.5);
+    float grain = clamp(.86 + .28 * metal.r, .76, 1.14);
+    float baseAO = mix(.76, 1., smoothstep(0., 1.2, vPos.z));
+    vec3 copperCol = mix(c * vec3(1.04, .92, .78), c * vec3(.78, .62, .48), isBronze * .15) * tint * grain;
+    vec3 bronzeCol = c * vec3(.58, .54, .50) * (.92 + .16 * metal.r);
+    c = mix(copperCol, bronzeCol, isBronze) * (1. - .26 * seam * (1. - isBronze * .5)) * (1. - .24 * reveal);
+    gRough = mix(clamp(.30 + .14 * (1. - metal.r) + .18 * seam, .28, .54), clamp(.28 + .10 * (1. - metal.r), .26, .40), isBronze);
+    gMetal = mix(.62, .72, isBronze);
+    gAO = clamp(baseAO * (1. - .26 * seam) * (1. - .20 * reveal), .52, 1.);
+    if (gDist < 110.) {
+      vec2 bevel = vec2(sign(cf.x - .5), sign(cf.y - .5)) * seam * .45;
+      N = bumpNormal(N, (metal.rg - .5) * .20 + bevel, .18);
+    }
+    return;
+  }
+
+  if (uFinish == 22.) {
+    // Amber deep recessed framed office windows (mullions, transom, lintel overhang AO & warm smoked glazing).
+    vec2 wUV = vec2(uv.x / 1.65, uv.y / 3.30);
+    vec2 pf = fract(wUV), pd = min(pf, 1. - pf), aa = max(fwidth(wUV), vec2(.003));
+    float outerX = 1. - smoothstep(.032, .056 + aa.x, pd.x);
+    float outerY = 1. - smoothstep(.022, .044 + aa.y, pd.y);
+    float transom = 1. - smoothstep(.010, .024 + aa.y, abs(pf.y - .74));
+    float frameMask = clamp(max(max(outerX, outerY), transom), 0., 1.);
+    float lintelAO = smoothstep(.74, .98, pf.y) * (1. - frameMask);
+    vec2 bay = floor(wUV);
+    float bayVar = rand2(bay + 9.3);
+    float blinds = .90 + .10 * smoothstep(.42, .65, sin(pf.y * 42. + bayVar * 6.28)) * step(.52, bayVar);
+    float wave = field(uv * .16);
+    float interiorDepth = gDist < 150. ? mix(.74, 1.08, bayVar * .60 + smoothstep(.18, .72, pf.y) * .40) * blinds : 1.;
+    vec3 smokedGlass = mix(c * vec3(.44, .48, .50), vec3(.07, .09, .11), .48) * (.94 + .10 * wave) * interiorDepth;
+    smokedGlass *= (1. - .38 * lintelAO);
+    vec3 frameCol = vec3(.095, .078, .064);
+    c = mix(smokedGlass, frameCol, frameMask);
+    gRough = mix(mix(.045, .090, wave), .36, frameMask);
+    gMetal = mix(.22, .65, frameMask);
+    gAO = clamp(1. - .26 * frameMask - .28 * lintelAO, .44, 1.);
+    if (gDist < 150.) {
+      vec2 warpN = vec2(wave - .5, field(uv * .16 + 5.7) - .5) * .034;
+      N = normalize(N + vec3(warpN.x, warpN.y, (wave - .5) * .01) * (1. - frameMask));
+    }
+    return;
+  }
+
+  if (uFinish == 23.) {
+    // Commercial ballasted EPDM roof membrane with crushed-gravel grain & roll seams.
+    vec3 ballast = lin(plate42(p * .32, vec2(2., 0.)));
+    float seam = 1. - smoothstep(.008, .026, min(fract(p.x / 2.2), 1. - fract(p.x / 2.2)));
+    c = mix(vec3(.13, .135, .14), ballast * vec3(.42, .41, .39), .48) * (1. - .24 * seam);
+    gRough = .88;
+    gMetal = .04;
+    gAO = 1. - .18 * seam;
+    if (gDist < 130.) N = bumpNormal(N, (ballast.rg - .5) * .55, .28);
+    return;
+  }
 }
 
 vec3 postArt(vec3 col, vec3 baseCol, vec3 N, float shade) {
@@ -681,7 +740,7 @@ vec3 postArt(vec3 col, vec3 baseCol, vec3 N, float shade) {
     return col + glint * gPuddle * vec3(1., .92, .76) * .42;
   }
 
-  if (uFinish == 2. || uFinish == 11.) {
+  if (uFinish == 2. || uFinish == 11. || uFinish == 22.) {
     vec3 R = reflect(-V, N);
     float fres = pow(1. - clamp(abs(dot(N, V)), 0., 1.), 4.);
     float glint = pow(max(0., dot(R, normalize(uSun))), 260.) * shade;
@@ -817,24 +876,18 @@ if(uFlight>0.){
   bool frame=uKind==4.;
   bool isAmber=(pivot.x<34.||pivot.y>88.);
   if(isAmber){
-   // Coherent storey-wide bands (3.6 m per level) for Amber annexes — NO confetti scatter!
-   float band=floor(clamp(pivot.z,0.,46.)/3.6);
-   float maxBand=12.;
-   float hNorm=clamp(band/maxBand,0.,1.);
-   float start=.24+.28*(1.-hNorm)+(pane?.0:(frame?.045:.090));
-   float dur=.25;
+   // Coherent whole-storey structural sections for Amber A/B/C (4.2m ground + 3.3m upper storeys).
+   // Zero material time-split and zero radial burst: cladding, glass, slab, columns & roof stay locked per floor!
+   float band=pivot.z<4.15?0.:(1.+floor((pivot.z-4.15)/3.30));
+   float topBand=(pivot.y<70.)?6.:(pivot.x<-4.?8.:10.);
+   band=min(band,topBand);
+   float hNorm=clamp(band/10.,0.,1.);
+   float start=.22+.34*(1.-hNorm);
+   float dur=.24;
    float t=clamp((uFlight-start)/dur,0.,1.);
-   float eDet=smoothstep(0.,.22,t);
    float eLift=t*t*(2.2-1.2*t);
-   vec2 center=uModel[3].xy;
-   if(length(center)<.1)center=vec2(-20.,80.);
-   vec2 radial=pivot.xy-center;
-   float rLen=length(radial);
-   vec2 dir=rLen<1.5?vec2(0.,1.):radial/rLen;
-   vec2 face=abs(dir.x)>abs(dir.y)?vec2(sign(dir.x),0.):vec2(0.,sign(dir.y));
-   float det=pane?2.2:(frame?1.4:0.4);
-   float lift=220.;
-   p.xyz+=vec3(face*(det*eDet),lift*eLift);
+   float lift=215.;
+   p.z+=lift*eLift;
    shFade=(1.-smoothstep(.02,.28,t))*(1.-smoothstep(10.,40.,p.z-origZ));
    if(t>=.999)p.xyz=vec3(0.,0.,-800.);
   }else{

@@ -153,7 +153,9 @@
       const obs = new MutationObserver(tryAdvanceOnce);
       obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'open'] });
       const iv = setInterval(tryAdvanceOnce, 350);
-      setTimeout(() => { innerObsDone = true; obs.disconnect(); clearInterval(iv); }, 20000);
+      const cleanup=()=>{innerObsDone=true;obs.disconnect();clearInterval(iv);clearInterval(doneTimer)};
+      const doneTimer=setInterval(()=>{if(innerObsDone)cleanup()},1000);
+      window.addEventListener('pagehide',cleanup,{once:true});
       tryAdvanceOnce();
     }
 

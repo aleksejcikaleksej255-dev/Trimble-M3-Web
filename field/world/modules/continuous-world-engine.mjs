@@ -961,6 +961,7 @@ export async function mountContinuousWorldV2(canvas, {
     currentTimelapseGroups = [];
 
     const compRows = await ensureIntroCriticalReady('Загрузка вступления');
+    window.dispatchEvent(new Event('field:first-draw'));
     if (seq !== loadSeq) return null; // Stale request aborted safely!
 
     const bareIds = new Set(introBareRows.map((r) => r.id));

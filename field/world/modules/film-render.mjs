@@ -69,7 +69,12 @@ export function motionKind(id, mat) {
     if (/body|steel|metal|paint|hood|panel|cab|loader|yellow|orange|alloy|bucket|zinc|liner|pearl|enamel/i.test(mat)) return 10;
   }
   if (/^(terrain\.bare|s05-terrain|s05-pre-R1)/.test(id)) return 1;
-  if (/^(tower\.|amber[.-])/.test(id)) {
+  if (/^amber[.-]/.test(id)) {
+    if (/glass|reflect|glaz/i.test(mat)) return 2;
+    if (/copper|bronze|roof|steel|louver/i.test(mat)) return 4;
+    return 3;
+  }
+  if (/^tower\./.test(id)) {
     if (/glass|reflect|glaz/i.test(mat)) return 2;
     if (/paving/i.test(mat)) return 8;
     return /concrete|stone|cast|ivory|column|structure/i.test(mat) ? 3 : 4;
@@ -106,6 +111,11 @@ export function finish(id, mat) {
   // 8 / 12: Granite plaza pavers & urban sidewalks
   if (mat === 'MP_Paver' || /^AMBER_paving/.test(mat)) return 8;
   if (mat.startsWith('Street ') && /walk/.test(mat)) return 12;
+
+  // 21/22/23: Dedicated Amber A/B/C architectural finishes (copper cassettes, recessed office windows, EPDM roof)
+  if (/^AMBER_(copper|bronze)/i.test(mat)) return 21;
+  if (/^AMBER_(smokeglass|amberglass)/i.test(mat) || mat === 'Roof skylight glass') return 22;
+  if (/^AMBER_roof/i.test(mat)) return 23;
 
   // 11 / 2: Architectural & vehicle glazing
   if (mat.startsWith('Street ') && /glass/.test(mat)) return 11;
@@ -193,8 +203,7 @@ export async function surfaceAtlas(gl) {
   await Promise.all(
     urls.map(async (url, i) => {
       const im = new Image();
-      im.src = url;
-      await im.decode();
+      if(window.loadFlightImage)await window.loadFlightImage(im,url);else {im.src=url;await im.decode()}
       ctx.drawImage(im, (i % 4) * tile, Math.floor(i / 4) * tile, tile, tile);
     })
   );

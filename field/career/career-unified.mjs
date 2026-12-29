@@ -137,6 +137,26 @@ function flushWorldQueue() {
   }
 }
 
+let bootLabel='Подготовка площадки…',bootFailure=false;
+const bootRetry=document.createElement('button');
+bootRetry.textContent='Повторить загрузку';bootRetry.hidden=true;
+bootRetry.onclick=()=>{const u=new URL(location.href);if(projectId){u.searchParams.set('careerProject',projectId);u.searchParams.set('autostart','1');if(curOrdinal===1)u.searchParams.set('intro','1')}location.replace(u.href)};
+loader.append(bootRetry);
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
+ const d=e.data;
+ if(d?.type==='field:ready'&&expectedDispatch?.requestId?.startsWith('intro-')){worldFrame.contentWindow.postMessage({type:'field:prime'},location.origin);return}
+ if(d?.type==='field:failure'){
+  console.error('World loading',d.message);
+  bootFailure=true;bootLabel='Не удалось загрузить площадку';
+ }else if(d?.type==='field:progress'){
+  bootLabel=d.completed<d.total?'Загрузка площадки · '+d.completed+' из '+d.total:'Подготовка первого кадра…';
+  bootFailure=false;
+ }else return;
+ if(document.body.classList.contains('waiting-flight')){
+  if(expectedDispatch?.requestId?.startsWith('intro-')||bootFailure){setLoader(true,bootLabel);bootRetry.hidden=!bootFailure;}
+ }
+});
 function setLoader(visible, text = '') {
   loader.hidden = !visible;
   if (text) loaderText.textContent = text;
@@ -284,7 +304,7 @@ $('backToJob').onclick=async()=>{
 window.addEventListener('message',e=>{
  const d=e.data;
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
- if(d.type==='geolab:scene:ready' && !flyHud.hidden)setLoader(false);
+ if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly && !expectedDispatch?.requestId?.startsWith('intro-'))setLoader(false);
  if(d.type!=='cinema-frame')return;
  introAudio.frame(d);
  document.body.classList.remove('waiting-flight');setLoader(false);document.body.classList.add('flying');
@@ -372,17 +392,27 @@ async function enterInstrument(){
  $('cuBtnWorld').hidden=true;
  loadPanel(b);
  const start=performance.now();
- while(!readyPanel(b)&&performance.now()-start<27000){
+ const wait=$('panelWait');
+ const label=document.createElement('span'),cancel=document.createElement('button');
+ label.textContent='Подготовка прибора…';cancel.textContent='К площадке';cancel.type='button';
+ wait.replaceChildren(label,cancel);
+ let cancelled=false;
+ cancel.onclick=()=>{cancelled=true};
+ while(!cancelled&&!readyPanel(b)){
    if(id!==generation||awaiting)return;
-   if(performance.now()-start>1200)$('panelWait').hidden=false;
+   if(performance.now()-start>700){
+    wait.hidden=false;
+    const secs=Math.floor((performance.now()-start)/1000);
+    label.textContent='Подготовка прибора · '+secs+' с';
+   }
    await new Promise(resolve=>setTimeout(resolve,130));
  }
  if(id!==generation||awaiting)return;
  $('panelWait').hidden=true;
- if(!readyPanel(b)){
+ if(cancelled||!readyPanel(b)){
    missionLayer.classList.remove('starting');missionLayer.hidden=true;worldLayer.hidden=false;
    missionFrame.removeAttribute('data-src');missionFrame.src='about:blank';
-   message('Прибор не открылся','Повторите вход. Записанные измерения сохранены в проекте.');updateTopbar();return;
+   updateTopbar();return;
  }
  activeInstrumentView=true;worldLayer.hidden=true;
  missionLayer.classList.remove('starting');updateTopbar();
@@ -466,7 +496,8 @@ function startWithProject(pid, chosenMode, { freshIntro = false, audioGesture = 
     expectedDispatch = { missionId: 'F01', stationId: 'K1', requestId: introReqId };
     flyHud.hidden = false;
     dispatchCard.hidden = true;
-    setLoader(false);
+    worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);
+    setLoader(true,bootLabel);bootRetry.hidden=!bootFailure;
     sendWorld({ type: 'geolab:scene:play-intro', instant: false, requestId: introReqId });
   } else {
     resolveNextUnaccepted(pid).then(next=>{
@@ -495,7 +526,7 @@ window.addEventListener('message', (e) => {
       if(arrivedAt===null)arrivedAt=performance.now();
       expectedDispatch=null;showDispatchFor(d.missionId,d.stationId);
     }
-    setLoader(false);
+    if(!document.body.classList.contains('waiting-flight'))setLoader(false);
     if (d.requestId && readyWaiters.has(d.requestId)) {
       readyWaiters.get(d.requestId)(d);
     }
