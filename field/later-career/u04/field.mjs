@@ -1,14 +1,13 @@
 import {SPECS,createState,dispatch,restore,stationOrigin,movingTarget} from './missions.mjs';
 import {capture} from './capture.mjs';
+import {readSurveyState,nextSurveyPage,requireSurveyEntry,offerLocalRecovery} from '../u03/mission-entry.mjs';
 const $=q=>document.querySelector(q), frame=$('iframe'), spec=SPECS.U04, points=Object.keys(spec.faces);
 const career=window.GeoCareer;
-const project=career?new URLSearchParams(location.search).get('careerProject'):'isolated-u03-field-v1';
+const project=career?new URLSearchParams(location.search).get('careerProject'):'isolated-u04-field-v1';
 const key=career?'geolab.ec0610.career.'+encodeURIComponent(project)+'.U04':'geoLab:'+project;
 let deckH=null, baseline;
 if(career){
- if(!project || !await career.canEnterLate(project,'U04')){
-  say('Завершите разбивку осей № 11 в своём проекте.');throw Error('Missing U02');
- }
+ await requireSurveyEntry(career,project,'U04','Откройте карьеру и завершите разбивку осей (задание №16) в своём проекте.',$('#msg'),$('#work'));
  const p=career.snapshot(project);
  baseline=JSON.stringify([p.lateReceipts.U02,p.lateReceipts.U03]);
  deckH=p.lateReceipts.U02.u02.grade.metrics.wallH;
@@ -23,19 +22,23 @@ async function advance(){
   const r={projectId:project,missionId:'U04',storageScope:'career',journal:s};
   await career.acceptLate(project,'U04',r);
   if(JSON.stringify(career.snapshot(project).lateReceipts.U04)!==JSON.stringify(r))throw Error('Сохранение не подтверждено');
-  $('#step').textContent='Щит принят · выполнено 12 из 50';
+  $('#step').textContent='Щит принят · выполнено задание №17';
   const next=await career.nextLate(project,'U04');
   if(next){
-    const u=new URL('../production/'+next.toLowerCase()+'.html',location.href);
-    u.searchParams.set('careerProject',project);
+    const u=nextSurveyPage(next,location.href,project,career.snapshot(project).mode);
     if(!window.__geolabNotifyAccepted?.('U04',next||null,project))location.replace(u);
   }
  }catch(err){say(err.message);button('Повторить отправку',advance)}
 }
-let raw=localStorage.getItem(key), s=raw===null?createState('U04',project):restore(JSON.parse(raw));
+let raw=localStorage.getItem(key);
+const acceptedJournal=career?.snapshot(project).lateReceipts?.U04?.journal;
+let s=readSurveyState({raw,accepted:acceptedJournal,id:'U04',project,createState,restore});
 function say(text){$('#msg').textContent=text}
-if(career&&career.snapshot(project).lateReceipts?.U04){s=restore(career.snapshot(project).lateReceipts.U04.journal)}
-if(!s||s.projectId!==project||s.missionId!=='U04'){say('Журнал повреждён. Исходная запись сохранена.');throw Error('Journal rejected')}
+if(!s){
+ if(acceptedJournal)say('Принятый журнал не читается. Исходные данные оставлены без изменений.');
+ else offerLocalRecovery(key,raw,$('#msg'),$('#work'));
+ throw Error('Journal rejected');
+}
 const send=data=>frame.contentWindow.postMessage(data,location.origin);
 function commit(...events){
   let next=s;

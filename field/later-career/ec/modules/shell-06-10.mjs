@@ -3,6 +3,8 @@ import {LATE_VISUAL_GROUND_ROWS} from '../quality/late-visual-context.mjs';
 import {ensureU02,eventU02,recordU02} from './u02-state.mjs';
 import {renderU02Field,currentTargetU02,showU02Visuals,nativeU02Message} from './u02-field.mjs';
 // F05_PHYSICAL_SIGNED_REPAIR_V1
+import {bindOverviewLandmark} from './overview-landmark.mjs';
+import {f05Guidance} from './f05-guidance.mjs';
 import {f05SetStation,startF05Export,acceptF05Export,startF05Import,acceptF05Import,validateCompletedF05} from './f05-repair.mjs';
 // F04_OPTICS_REPAIR_V2
 import {f04SwitchStation,f04MarkVerifiedTransfer,f04ExpectedTransfer} from './f04-engine-repair.mjs';
@@ -549,6 +551,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
 
   const getNextTarget = () => {
     if(isU02)return currentTargetU02(state);
+    if(missionId==='F05')return f05Guidance(state);
     if(missionId==='F04'){
       const rev=state.f04Repair?.stationRev??0;
       const current=state.observations.filter(o=>o.focused&&o.edmMode==='PR'&&o.f04Calibration&&o.stationId===state.stationId&&o.f04Meta?.stationRev===rev);
@@ -575,10 +578,15 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     return spec.guidanceTargets[0] || null;
   };
 
+  const refreshLandmark=bindOverviewLandmark(host.querySelector('#ecmBtnFocusTarget'),getNextTarget,(enu)=>{
+    setMode('overview');
+    viewer.setCamera([enu[0]-8,enu[1]-9,enu[2]+4.5],enu,42);
+    viewer.renderNow({forceShadow:true});renderArrows();
+  });
   const renderArrows = () => {
+    const gt = refreshLandmark();
     if (state.mode !== 'training' || activeMode !== 'overview') { arrowSvg.innerHTML = ''; return; }
-    const gt = getNextTarget();
-    if (!gt) { arrowSvg.innerHTML = ''; return; }
+    if (!gt) { arrowSvg.innerHTML = ''; if(missionId==='F05')guideChip.textContent='Измерения выполнены. Откройте приёмку и внесите результаты.'; return; }
     guideChip.textContent = `Цель (${gt.station}): ${gt.label} · ${gt.hint}`;
     const w = arrowSvg.clientWidth || canvas.clientWidth || 800;
     const h = arrowSvg.clientHeight || canvas.clientHeight || 500;
@@ -743,8 +751,6 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     const tb = host.querySelector('#ecmBtnModeToggle');
     tb.textContent = isCtrl ? 'Контроль' : 'Обучение';
     tb.classList.toggle('active', !isCtrl);
-    const fb = host.querySelector('#ecmBtnFocusTarget');
-    fb.hidden = false; fb.disabled = false;
     renderArrows();
   };
 
@@ -865,13 +871,6 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   host.querySelector('#ecmSmsOrder').onclick = () => orderDlg.showModal();
   host.querySelector('#ecmCloseOrder').onclick = () => orderDlg.close();
   host.querySelector('#ecmBtnModeToggle').onclick = () => { state.mode = state.mode === 'training' ? 'control' : 'training'; persist(); applyGuideModeUI(); if(isU02&&iframeReady)sendInit(); };
-  host.querySelector('#ecmBtnFocusTarget').onclick = () => {
-    if (state.mode !== 'training') return;
-    const gt = getNextTarget(); if (!gt) return;
-    setMode('overview');
-    viewer.setCamera([gt.enu[0] - 8, gt.enu[1] - 9, gt.enu[2] + 4.5], gt.enu, 42);
-    viewer.renderNow({ forceShadow: true }); renderArrows();
-  };
   const getDevStatus = () => {
     const baseStatus = routeOpts.devMode
       ? getDevMissionStatus(missionId, localStorage)
