@@ -631,6 +631,7 @@ function createSiteMount(stage, authoredManifest) {
   let f02World=null, f02Load=null, f02Error=null;
   let f02FlightActive=false, f02FlightStation='S1';
 
+  let f02ManualRetries=0;
   function ensureF02World() {
     if (!f02Load) f02Load=installF02World({renderer,root:SITE_ROOT,parseGLB}).then(world => {
       if (disposed) return;
@@ -657,6 +658,14 @@ function createSiteMount(stage, authoredManifest) {
     ensureF02World().catch(err => {
       if (!disposed) console.warn('F02 field load failed:',err);
     });
+  }
+  function retryF02OnOpen(c) {
+    // At most one explicit reopen retry. No polling retry, and never retry
+    // invalid geometry, a digest mismatch or an unsupported renderer.
+    if (!ready || !F02_VISUAL_ENABLED || c?.mission!=='F02' || !f02Error || f02ManualRetries ||
+        !/(?:failed to fetch|fetch failed|networkerror|load failed|Missing F02 asset .*\((?:408|429|5\d\d)\))/i.test(f02Error)) return;
+    f02ManualRetries++;f02Load=null;f02Error=null;
+    loadF02IfSelected(c);
   }
   let preset = null;
   let camera = null;
@@ -1376,7 +1385,9 @@ function createSiteMount(stage, authoredManifest) {
     if (next === instrumentLocked) return;
     if (next && anim) skipAnim();
     instrumentLocked = next;
-    if(window.__shell?.getWorldContext?.()?.mission==='F02'){
+    const c=window.__shell?.getWorldContext?.();
+    if(c?.mission==='F02'){
+      if(next)retryF02OnOpen(c);
       const f=document.getElementById('f02Field');
       f?.contentWindow?.postMessage({type:next?'career:f02-world-refresh':'career:f02-world-close'},location.origin);
     }
