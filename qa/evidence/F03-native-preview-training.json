@@ -1,0 +1,233 @@
+{
+  "mission": "F03",
+  "scope": "isolated native mission preview; no sequential predecessor career profile",
+  "mode": "training",
+  "renderer": "Chromium, ANGLE/SwiftShader; not a laptop frame-rate measurement",
+  "instrument": "FOCUS 6plus",
+  "hardwareActions": [
+    "native optical focus wheel",
+    "native sight drag",
+    "native MSR2"
+  ],
+  "shots": [
+    {
+      "id": "O01",
+      "stationId": "S1",
+      "nodeName": "MEAS_TRI_P0",
+      "edmMode": "NP",
+      "distance": 8.4422,
+      "hd": 8.3556,
+      "haDeg": 14.4853,
+      "vaDeg": 98.2119,
+      "enu": [
+        78.09,
+        2.09,
+        0.3
+      ],
+      "hAbs": 100.1,
+      "breakCode": "обычная",
+      "focused": true
+    },
+    {
+      "id": "O02",
+      "stationId": "S1",
+      "nodeName": "MEAS_TRI_P1",
+      "edmMode": "NP",
+      "distance": 12.8548,
+      "hd": 12.8119,
+      "haDeg": 50.7739,
+      "vaDeg": 94.6822,
+      "enu": [
+        85.9248,
+        2.102,
+        0.4565
+      ],
+      "hAbs": 100.2565,
+      "breakCode": "обычная",
+      "focused": true
+    },
+    {
+      "id": "O03",
+      "stationId": "S1",
+      "nodeName": "MEAS_TRI_P2",
+      "edmMode": "NP",
+      "distance": 14.1072,
+      "hd": 14.0451,
+      "haDeg": 8.545,
+      "vaDeg": 95.3765,
+      "enu": [
+        78.0869,
+        7.8892,
+        0.184
+      ],
+      "hAbs": 99.984,
+      "breakCode": "обычная",
+      "focused": true
+    },
+    {
+      "id": "O04",
+      "stationId": "S1",
+      "nodeName": "MEAS_CHECK_2_1",
+      "edmMode": "NP",
+      "distance": 9.9196,
+      "hd": 9.8485,
+      "haDeg": 23.9621,
+      "vaDeg": 96.8658,
+      "enu": [
+        79.9998,
+        2.9997,
+        0.32
+      ],
+      "hAbs": 100.12,
+      "breakCode": "обычная",
+      "focused": true
+    },
+    {
+      "id": "O05",
+      "stationId": "S1",
+      "nodeName": "MEAS_BREAK_BOT_1",
+      "edmMode": "NP",
+      "distance": 15.7549,
+      "hd": 15.7004,
+      "haDeg": 52.7654,
+      "vaDeg": 94.7664,
+      "enu": [
+        88.5001,
+        3.5,
+        0.1967
+      ],
+      "hAbs": 99.9967,
+      "breakCode": "низ уступа",
+      "focused": true
+    },
+    {
+      "id": "O06",
+      "stationId": "S1",
+      "nodeName": "MEAS_BREAK_BOT_2",
+      "edmMode": "NP",
+      "distance": 18.4472,
+      "hd": 18.3981,
+      "haDeg": 42.7974,
+      "vaDeg": 94.1822,
+      "enu": [
+        88.4998,
+        7.4998,
+        0.1605
+      ],
+      "hAbs": 99.9605,
+      "breakCode": "низ уступа",
+      "focused": true
+    },
+    {
+      "id": "O07",
+      "stationId": "S1",
+      "nodeName": "MEAS_BREAK_TOP_1",
+      "edmMode": "NP",
+      "distance": 18.6079,
+      "hd": 18.6079,
+      "haDeg": 59.3002,
+      "vaDeg": 90.062,
+      "enu": [
+        92.0001,
+        3.5001,
+        1.4857
+      ],
+      "hAbs": 101.2857,
+      "breakCode": "верх уступа",
+      "focused": true
+    },
+    {
+      "id": "O08",
+      "stationId": "S1",
+      "nodeName": "MEAS_BREAK_TOP_2",
+      "edmMode": "NP",
+      "distance": 20.9342,
+      "hd": 20.9342,
+      "haDeg": 49.8439,
+      "vaDeg": 90.06,
+      "enu": [
+        91.9998,
+        7.4999,
+        1.4839
+      ],
+      "hAbs": 101.2839,
+      "breakCode": "верх уступа",
+      "focused": true
+    },
+    {
+      "id": "O09",
+      "stationId": "S1",
+      "nodeName": "MEAS_SLAB_EDGE",
+      "edmMode": "NP",
+      "distance": 7.5409,
+      "hd": 7.4404,
+      "haDeg": 53.7462,
+      "vaDeg": 99.3631,
+      "enu": [
+        82,
+        -1.6,
+        0.28
+      ],
+      "hAbs": 100.08,
+      "breakCode": "обычная",
+      "focused": true
+    },
+    {
+      "id": "O10",
+      "stationId": "S1",
+      "nodeName": "MEAS_MANHOLE",
+      "edmMode": "NP",
+      "distance": 19.9718,
+      "hd": 19.9422,
+      "haDeg": 34.1684,
+      "vaDeg": 93.1195,
+      "enu": [
+        87.2001,
+        10.5,
+        0.42
+      ],
+      "hAbs": 100.22,
+      "breakCode": "обычная",
+      "focused": true
+    },
+    {
+      "id": "O11",
+      "stationId": "S2",
+      "nodeName": "MEAS_BACKSLOPE",
+      "edmMode": "NP",
+      "distance": 8.0887,
+      "hd": 8.0156,
+      "haDeg": 266.4237,
+      "vaDeg": 97.7083,
+      "enu": [
+        100,
+        5.5,
+        0.4209
+      ],
+      "hAbs": 100.2209,
+      "breakCode": "обычная",
+      "focused": true
+    }
+  ],
+  "accepted": true,
+  "summary": "Эпоха PRE зафиксирована: проверенный TIN, две линии, ΔH 0.02 мм; непокрытая зона сохранена как нет данных.",
+  "metrics": {
+    "triangles": 3,
+    "hullVerts": 7,
+    "sectionSamples": 6,
+    "tinH": 100.12002,
+    "measuredCheckH": 100.12,
+    "actualDeltaMm": 0.02,
+    "missingCoverage": true
+  },
+  "transferVerified": false,
+  "gradeBeforeCorrection": "ОТКЛОНЕНО: неверное введённое ΔH = 999 мм.",
+  "receiptHash": "6de0e47941317f860ec53f5d788ea3f84255d61ffc7b7f3eb10a91bc6aba9f9a",
+  "meshSHA": "97b430bee4f0e2d2c78bd496441c67da16ed6a5cc4ed7db8094bd23572aec532",
+  "submission": {
+    "checkH": 100.12,
+    "deltaMm": 0.14
+  },
+  "reloadedAccepted": true,
+  "nextPreviewOpened": true
+}

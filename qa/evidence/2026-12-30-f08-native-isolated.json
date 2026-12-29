@@ -1,0 +1,147 @@
+{
+  "mission": "F08",
+  "ordinal": 13,
+  "scope": "Isolated instrument and actual before/after meshes; no campaign credit",
+  "sourceRevision": "e76adaaf7f96bfc164d6c06aae61d16d59f81da2",
+  "measurementSource": "SOUTH-DL202:pixel-decoder:v2",
+  "rbLHeightFromIsolatedF07": 92.35,
+  "designH": 91.8,
+  "units": {
+    "rod": "m",
+    "distance": "m",
+    "H": "m",
+    "deviationMm": "mm"
+  },
+  "measurements": [
+    {
+      "epoch": "BEFORE",
+      "role": "BS",
+      "point": "RB-L",
+      "rod": 1.05,
+      "distance": 16.13
+    },
+    {
+      "epoch": "BEFORE",
+      "role": "FS",
+      "point": "G1",
+      "rod": 1.594,
+      "distance": 11.313
+    },
+    {
+      "epoch": "BEFORE",
+      "role": "FS",
+      "point": "G2",
+      "rod": 1.61,
+      "distance": 21.539
+    },
+    {
+      "epoch": "BEFORE",
+      "role": "FS",
+      "point": "G3",
+      "rod": 1.555,
+      "distance": 8.246
+    },
+    {
+      "epoch": "BEFORE",
+      "role": "FS",
+      "point": "G4",
+      "rod": 1.642,
+      "distance": 20.1
+    },
+    {
+      "epoch": "AFTER",
+      "role": "BS",
+      "point": "RB-L",
+      "rod": 1.05,
+      "distance": 16.13
+    },
+    {
+      "epoch": "AFTER",
+      "role": "FS",
+      "point": "G1",
+      "rod": 1.594,
+      "distance": 11.313
+    },
+    {
+      "epoch": "AFTER",
+      "role": "FS",
+      "point": "G2",
+      "rod": 1.61,
+      "distance": 21.539
+    },
+    {
+      "epoch": "AFTER",
+      "role": "FS",
+      "point": "G3",
+      "rod": 1.593,
+      "distance": 8.246
+    },
+    {
+      "epoch": "AFTER",
+      "role": "FS",
+      "point": "G4",
+      "rod": 1.608,
+      "distance": 20.099
+    }
+  ],
+  "result": {
+    "BEFORE": {
+      "HI": 93.4,
+      "grid": {
+        "G1": {
+          "H": 91.806,
+          "deviationMm": 6,
+          "classification": "в допуске"
+        },
+        "G2": {
+          "H": 91.79,
+          "deviationMm": -10,
+          "classification": "в допуске"
+        },
+        "G3": {
+          "H": 91.845,
+          "deviationMm": 45,
+          "classification": "недобор"
+        },
+        "G4": {
+          "H": 91.758,
+          "deviationMm": -42,
+          "classification": "перебор"
+        }
+      },
+      "allInTolerance": false
+    },
+    "AFTER": {
+      "HI": 93.4,
+      "grid": {
+        "G1": {
+          "H": 91.806,
+          "deviationMm": 6,
+          "classification": "в допуске"
+        },
+        "G2": {
+          "H": 91.79,
+          "deviationMm": -10,
+          "classification": "в допуске"
+        },
+        "G3": {
+          "H": 91.807,
+          "deviationMm": 7,
+          "classification": "в допуске"
+        },
+        "G4": {
+          "H": 91.792,
+          "deviationMm": -8,
+          "classification": "в допуске"
+        }
+      },
+      "allInTolerance": true
+    }
+  },
+  "strictNativeRowValidation": "10/10",
+  "limitations": [
+    "Admission harness selected each physical mesh directly; it did not create an F06, F07 or M3 service receipt.",
+    "Career report acceptance, authorization for rework, reload across the actual career and F08 → U01 progression not verified.",
+    "No laptop performance result."
+  ]
+}
