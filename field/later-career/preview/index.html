@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><script src="/Trimble-M3-Web/field/ten-visit.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoLab · Режим разработчика (№1–10)</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; padding:24px; background:#0d141b; color:#eef3f7; font-family:'Segoe UI',system-ui,sans-serif; }
+    h1 { margin:0 0 6px; color:#f4c24d; font-size:24px; }
+    p.sub { margin:0 0 18px; color:#a9bfce; max-width:960px; line-height:1.45; }
+    .hero-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; max-width:1280px; margin-bottom:20px; }
+    .hero { background:linear-gradient(135deg,#132231,#101923); border:1px solid rgba(94,162,255,.42); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+    .hero h2 { margin:0; font-size:17px; color:#cfe3ff; }
+    .hero p { margin:0; font-size:12.5px; color:#c8d8e3; line-height:1.45; flex:1; }
+    .dev-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:18px; padding:10px 14px; border-radius:10px; background:rgba(94,162,255,.1); border:1px solid rgba(94,162,255,.32); max-width:1280px; font-size:12.5px; color:#cfe3ff; }
+    .dev-bar b { color:#9fc8ff; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; max-width:1280px; }
+    .card { background:#121c26; border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:9px; }
+    .tag { font-size:11px; font-weight:700; color:#63e3cd; letter-spacing:.04em; text-transform:uppercase; }
+    .status { font-size:11.5px; color:#9db2c2; background:#0d1620; border:1px solid rgba(255,255,255,.08); border-radius:7px; padding:6px 8px; font-variant-numeric:tabular-nums; }
+    .status b.ok { color:#63e3cd; }
+    .status b.dev { color:#9fc8ff; }
+    .card h2 { margin:0; font-size:16px; color:#eef3f7; }
+    .card p { margin:0; font-size:12.5px; color:#c8d8e3; line-height:1.45; flex:1; }
+    .actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .cta, .btn { display:inline-block; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#eef3f7; text-decoration:none; font-weight:600; font-size:12px; padding:7px 11px; border-radius:8px; cursor:pointer; }
+    .cta.primary { background:#f4c24d; color:#151a1f; border-color:#f4c24d; font-weight:700; }
+    .cta.blue { background:#5ea2ff; color:#091421; border-color:#5ea2ff; font-weight:700; }
+    .btn.warn { background:rgba(240,100,90,.16); color:#ffaba4; border-color:rgba(240,100,90,.42); }
+    .meta { margin-top:22px; font-size:12px; color:#9db2c2; max-width:1280px; background:#101923; border:1px solid rgba(255,255,255,.1); border-radius:10px; padding:12px 15px; line-height:1.5; }
+    code { color:#9fc8ff; font-family:ui-monospace,Consolas,monospace; font-size:11.5px; }
+  </style>
+<link rel="stylesheet" href="/Trimble-M3-Web/field/ux-clean.css"><script src="/Trimble-M3-Web/field/ux-bridge.js"></script></head>
+<body>
+  <h1>GeoLab · Режим разработчика (единый вход №1–10)</h1>
+  <p class="sub">Полный комплект ветки <code>antigravity/career-06-10-quality</code>: общая панель переключения и перезапуска всех доступных миссий (№1–2 через <code>hostAdapters</code>, №3–10 готовые игровые миссии), изолированные тестовые сохранения <code>geolab.dev.ec0610.*</code> и готовый модуль входа из игры. Обычная линейная карьера не изменяется.</p>
+
+  <div class="hero-grid">
+    <div class="hero">
+      <div class="tag">Единая панель</div>
+      <h2>Общая панель переключения и перезапуска №1–10</h2>
+      <p>Боковой список всех миссий с живыми статусами, режимами «Обучение / Контроль», кнопками перезапуска каждой задачи, инспектором dev-журнала и адаптивным меню для 393×873.</p>
+      <div class="actions"><a class="cta blue" href="dev.html">Открыть общую панель →</a></div>
+    </div>
+    <div class="hero">
+      <div class="tag">Вход из игры</div>
+      <h2>Демо входа в режим разработчика из игрового экрана</h2>
+      <p>Показывает готовый модуль <code>mountCareerDevEntry</code> (кнопка + <b>Ctrl+Shift+D</b> + оверлей + <b>Esc</b>) и живой снимок <code>localStorage</code> обычной карьеры до/после тестов.</p>
+      <div class="actions"><a class="cta primary" href="game-entry-demo.html">Открыть демо входа из игры →</a></div>
+    </div>
+  </div>
+
+  <div class="dev-bar">
+    <span><b>DEV API v1.1</b> · Карьерный прогресс не затрагивается</span>
+    <span id="devSummary">Проверка хранилища…</span>
+    <button class="btn warn" id="btnResetAllDev" style="margin-left:auto">Сбросить все dev-сохранения</button>
+  </div>
+
+  <div class="grid" id="missionGrid">
+    <div class="card" data-mission="E01"><div class="tag">№3 · E01 · FOCUS 6+</div><h2>Чистый проезд</h2><p>Два поперечника ворот, ручное наведение и фокус, безотражательный MSR2.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="e01.html?dev=1">Открыть</a><a class="cta" href="e01.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="E01">Сбросить</button></div></div>
+    <div class="card" data-mission="E02"><div class="tag">№4 · E02 · Nikon Nivo 5.M+</div><h2>Просвет галереи</h2><p>Нижние грани балок двух полос, помеха-фургон, повтор критической точки.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="e02.html?dev=1">Открыть</a><a class="cta" href="e02.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="E02">Сбросить</button></div></div>
+    <div class="card" data-mission="E03"><div class="tag">№5 · E03 · FOCUS 6+</div><h2>Перенос ограждения</h2><p>База A→B, выносные риски слева, контроль с независимой станции ST2.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="e03.html?dev=1">Открыть</a><a class="cta" href="e03.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="E03">Сбросить</button></div></div>
+    <div class="card" data-mission="F03"><div class="tag">№6 · F03 · FOCUS 6+</div><h2>Пока не сняли грунт (PRE)</h2><p>TIN Делоне, структурные линии, поперечник v=3,5 м, аннулирование PRE.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="f03.html?dev=1">Открыть</a><a class="cta" href="f03.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="F03">Сбросить</button></div></div>
+    <div class="card" data-mission="F04"><div class="tag">№7 · F04 · FOCUS 6+</div><h2>Оси здания (сеть F01)</h2><p>Каталог F01 (K4: −15;40, K3 HOLD запрещён), уникальный свежий MSR1.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="f04.html?dev=1">Открыть</a><a class="cta" href="f04.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="F04">Сбросить</button></div></div>
+    <div class="card" data-mission="F05"><div class="tag">№8 · F05 · FOCUS 6+</div><h2>Выноски угла ограждения</h2><p>Обе грани угла (−4;−3), бытовка-помеха, реконструкция с ST2.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="f05.html?dev=1">Открыть</a><a class="cta" href="f05.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="F05">Сбросить</button></div></div>
+    <div class="card" data-mission="U01"><div class="tag">№9 · U01 · FOCUS 6+</div><h2>Перенос осей 18×12 м (Г06)</h2><p>Башня №10, настил 6-го горизонта, две серии D1/D2, EXT_CTRL, ловушка 90°.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="u01.html?dev=1">Открыть</a><a class="cta" href="u01.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="U01">Сбросить</button></div></div>
+    <div class="card" data-mission="U02"><div class="tag">№10 · U02 · SOUTH DL-202</div><h2>Передача высоты (Г06)</h2><p>Утверждённая сцена №10, оригинальный DL-202 баркод-декодер, обмен TSV.</p><div class="status" data-status>—</div><div class="actions"><a class="cta primary" href="u02.html?dev=1">Открыть</a><a class="cta" href="u02.html?dev=1&amp;reset=1">С нуля</a><button class="btn warn" data-reset="U02">Сбросить</button></div></div>
+  </div>
+
+  <div class="meta">
+    <strong>Интеграция одной строкой (для Дота):</strong>
+    <code>import { mountCareerDevEntry } from './ec/modules/dev-entry-widget.mjs'; mountCareerDevEntry({ baseUrl, triggerSlot, hostAdapters: { F01, F02 } });</code>
+  </div>
+
+  <script type="module">
+    import {
+      DEV_API_VERSION,
+      DEV_PLAYABLE_IDS,
+      getAllDevMissionRoutes,
+      getDevMissionStatus,
+      resetDevMission,
+      resetAllDevMissions,
+    } from '../ec/modules/dev-mode-06-10.mjs';
+
+    const renderStatuses = () => {
+      let savedCount = 0;
+      let passedCount = 0;
+      for (const id of DEV_PLAYABLE_IDS) {
+        const st = getDevMissionStatus(id, localStorage);
+        if (st.hasSave) savedCount += 1;
+        if (st.passed) passedCount += 1;
+        const el = document.querySelector(`[data-mission="${id}"] [data-status]`);
+        if (!el) continue;
+        if (!st.hasSave) el.innerHTML = 'Чистое состояние (сохранений нет)';
+        else el.innerHTML = `${st.passed ? '<b class="ok">ПРИНЯТО</b>' : '<b class="dev">В РАБОТЕ</b>'} · запуск #${st.runNumber} · наблюдений: ${st.observationsCount} · отказов: ${st.rejectionsCount}`;
+      }
+      document.getElementById('devSummary').textContent = `Сохранено: ${savedCount}/${DEV_PLAYABLE_IDS.length} · Принято: ${passedCount}/${DEV_PLAYABLE_IDS.length}`;
+    };
+
+    for (const btn of document.querySelectorAll('[data-reset]')) {
+      btn.onclick = () => { resetDevMission(btn.dataset.reset, { storage: localStorage }); renderStatuses(); };
+    }
+    document.getElementById('btnResetAllDev').onclick = () => { resetAllDevMissions({ storage: localStorage }); renderStatuses(); };
+    window.GeoLabDevHub = {
+      apiVersion: DEV_API_VERSION,
+      getRoutes: () => getAllDevMissionRoutes(new URL('../', location.href).href),
+      getAllStatuses: () => Object.fromEntries(DEV_PLAYABLE_IDS.map(id => [id, getDevMissionStatus(id, localStorage)])),
+      resetMission: (id) => { const r = resetDevMission(id, { storage: localStorage }); renderStatuses(); return r; },
+      resetAll: () => { const r = resetAllDevMissions({ storage: localStorage }); renderStatuses(); return r; },
+    };
+    window.addEventListener('storage', renderStatuses);
+    window.addEventListener('focus', renderStatuses);
+    renderStatuses();
+  </script>
+</body>
+</html>

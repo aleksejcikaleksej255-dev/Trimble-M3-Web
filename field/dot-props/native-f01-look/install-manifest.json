@@ -1,0 +1,221 @@
+{
+  "authority": "visual look of native playable F01 only",
+  "baselineNativeManifestSHA256": "9239e06bc0e51e83d0fb2cf7144b8bca247470ca1fba991fc533ab27dfd95b41",
+  "cityBundleIndexSHA256": "7722ceee77f5300b9a1047970494d92e9c275017161cba16d246268aa22cf351",
+  "files": [
+    {
+      "bytes": 212868,
+      "file": "dot-props/native-f01-look/city-antigravity.mjs",
+      "sha256": "800b49294748718c643b73fb13c6071f999fea69784af7d7fa3bfd16aebdcf46"
+    },
+    {
+      "bytes": 54100,
+      "file": "dot-props/native-f01-look/native-stage5-water-grass-organic.glb",
+      "sha256": "43279304e930e2d5dd44ddda64d9511ae49dcfd9f6e3560312be5886e7cf0ead"
+    },
+    {
+      "bytes": 52020,
+      "file": "dot-props/native-f01-look/native-stage5-water-grass.glb",
+      "sha256": "4f5f968ae4de6233712b8376522d96c2dc3050b6f4b85ba5e1bc74ec730e9781"
+    },
+    {
+      "bytes": 10673,
+      "file": "dot-props/native-f01/native-first-world.mjs",
+      "sha256": "4823fb648c807023b8bb0c0230115ec5f6487100c4a59f712883f70d4f0b504c"
+    },
+    {
+      "bytes": 93868,
+      "file": "dot-props/native-f01/terrain-bare-stage5-material.glb",
+      "sha256": "f44dd754b5304b0948e35616007a5157b900b97a85e7262e063398fb7d068ef3"
+    },
+    {
+      "bytes": 20642,
+      "file": "src/career-final-early-immersive/city-pbr.mjs",
+      "sha256": "e350657f33361ca4519d4f9f8e7c744a62c035babec39e8ee9f05360bc1f470e"
+    },
+    {
+      "bytes": 43153,
+      "file": "src/career-final-early-immersive/renderer-final.mjs",
+      "sha256": "8eb01fe80b0fd8c550b1c6bb2a41ebcf7b99c6f46ec9a320f6e3a0cef7e6fa4c"
+    },
+    {
+      "bytes": 23425,
+      "file": "src/career-final-early-immersive/surface.mjs",
+      "sha256": "409c93e56309f103b77467b87b0edcad4c1766ab91806cc1bd5fd87d2521ef16"
+    },
+    {
+      "bytes": 68571,
+      "file": "src/career-shell/career-site-adapter.mjs",
+      "sha256": "fa4b625515fa25aeb5b08d97b6ec5f78a98acaee5d6da6aaee2ec4898583972b"
+    },
+    {
+      "bytes": 982300,
+      "file": "v8-city/B04_far.glb",
+      "sha256": "cb7d08264eaf14ca70376ae50c8071e5a73ccef66661ed8a7d2cafd49f7cc928"
+    },
+    {
+      "bytes": 867784,
+      "file": "v8-city/B04_near.glb",
+      "sha256": "dea49bffa15aefb4582392f2129636fd389847d23adf57a6e997ce3fac932659"
+    },
+    {
+      "bytes": 39588,
+      "file": "v8-city/D01_LOD0.glb",
+      "sha256": "1203f4e5c6a1e681339e4085723cdd88e08b6cb53df4feb2b19e8d82466bd71e"
+    },
+    {
+      "bytes": 94980,
+      "file": "v8-city/H01_LOD0.glb",
+      "sha256": "323a1a667c84dd98bd9397aec711e2d10c35906c82423b7dc5ff7387311fd784"
+    },
+    {
+      "bytes": 351972,
+      "file": "v8-city/M01_far.glb",
+      "sha256": "ee33dc04b88cefd62ac252ea8f94ea9be42b9eac21db7266d4a73a4b5ad32f07"
+    },
+    {
+      "bytes": 178272,
+      "file": "v8-city/M01_near.glb",
+      "sha256": "6c091c1bc3ca90a3184fabfe3aea56ca0e159b334605e239190a337689df9912"
+    },
+    {
+      "bytes": 834440,
+      "file": "v8-city/O05_far.glb",
+      "sha256": "bb51beb90e707c4271a4a95302bf81c52961c4c4c212633a93d9c8a14384c726"
+    },
+    {
+      "bytes": 689380,
+      "file": "v8-city/O05_near.glb",
+      "sha256": "3c8ecfd3a80291af6df781c389b3b2f5ada3e575cd356ec1b9daebe651cdeb9e"
+    },
+    {
+      "bytes": 2433008,
+      "file": "v8-city/P09_far.glb",
+      "sha256": "f821f11752a5b2bc8c6f8abf25e21d5d58fb93db83d528f9faf98c101178779b"
+    },
+    {
+      "bytes": 1767292,
+      "file": "v8-city/P09_near.glb",
+      "sha256": "c872d511b7e495e5eb29f55a271016933efb5d514b5740c0304845818fdcb1f0"
+    },
+    {
+      "bytes": 223344,
+      "file": "v8-city/R11_LOD0.glb",
+      "sha256": "cf37a0548331a36bdbd94d82a42f47e76d3d4a51ae17e303d17fe9366b0a8e79"
+    },
+    {
+      "bytes": 63496,
+      "file": "v8-city/R11_LOD1.glb",
+      "sha256": "1eb1a5f290f3dc1a8fac422bee480622e103eac7b65035f64176436646f41000"
+    },
+    {
+      "bytes": 74080,
+      "file": "v8-city/S03_LOD0.glb",
+      "sha256": "48411142c2d3b2cd8b7dc041e66a995f631aab2b7fc09400e2509a1b75bd5dbd"
+    },
+    {
+      "bytes": 59776,
+      "file": "v8-city/S03_LOD1.glb",
+      "sha256": "e54a199602bc40806c4261b57503460ce85d8778a7cfe0cc09d30f81ad239b77"
+    },
+    {
+      "bytes": 304428,
+      "file": "v8-city/birch-far.glb",
+      "sha256": "0e6950c3af7c00cd06e86a56b08474a22df19aa1969acff3a1f8e5b3e0405ddc"
+    },
+    {
+      "bytes": 1569520,
+      "file": "v8-city/district-pavements.glb",
+      "sha256": "a47d71ac71375379e00db2b8cb6f94baed7e9b023ce599b8455c89643dad53fb"
+    },
+    {
+      "bytes": 346196,
+      "file": "v8-city/hedge-far.glb",
+      "sha256": "e1a36cdf98fe61168cf82d34c06f71f26114fc0039e61f49619971c80c08df4d"
+    },
+    {
+      "bytes": 238256,
+      "file": "v8-city/linden-far.glb",
+      "sha256": "a6d0033a5882cd2f8d8859c2b757e02c9260f4ffb0c524c7595c79ecafd74554"
+    },
+    {
+      "bytes": 237648,
+      "file": "v8-city/poplar-far.glb",
+      "sha256": "5bb3b06b33fb9285c1b8345ded3d15e11c017bf3462476fdc6c312f0708a258d"
+    },
+    {
+      "bytes": 443708,
+      "file": "v8-city/spruce-far.glb",
+      "sha256": "1641efe549779b35719b4d994135b7db2ffcd9fb4dc0abb5a7d77c448d786ae6"
+    },
+    {
+      "bytes": 9628,
+      "file": "v8-city/streetlight-far.glb",
+      "sha256": "3703d2c8989d92b9575ef40f1faef4ddb01cd12cb9a7276c50e6e6ad00f2445d"
+    },
+    {
+      "bytes": 548487,
+      "file": "v8-detail/district.png",
+      "sha256": "926f53c871061a5dfcf2fa1bcd274734d990e01eea454f4261dff8579c605fbc"
+    }
+  ],
+  "originalCore": "9977b6c56be2b469f29483587ade153b1792e62f2f0d336f170a1524d97f2075",
+  "originalM3": "a95d38d9c06375d77c2c4ab5938baca4e09d567e327f91ffe9f964a5100771fd",
+  "proposals": [
+    {
+      "artifacts": 1,
+      "sha256": "28087074f82ddb2d7ef382e12fcd65084fa8c4c0dec5fa6f148e53fa8eda1039",
+      "source": "materials/f01/native-first/ground-original/artifact-material.json"
+    },
+    {
+      "artifacts": 1,
+      "sha256": "5eb23ead5b2300cade031e4b2c18b0661749f2a95166f2713d3c0eeaf7851fa8",
+      "source": "materials/f01/native-first/ground-original/artifact-detail.json"
+    },
+    {
+      "artifacts": 1,
+      "sha256": "9bcc3b1d9c1d5f8f97db1571453cbfcadafc4650f7753e5778eff4b8391bb03b",
+      "source": "materials/f01/native-first/ground-original/artifact-water-organic.json"
+    },
+    {
+      "artifacts": 22,
+      "sha256": "f7bc90fb3e9886ff1746e31a93ceeb42e3ba70b28446cb3e73803b73819b4d96",
+      "source": "streetscape/f01/native-first/city-antigravity/artifacts.json"
+    },
+    {
+      "artifacts": 1,
+      "sha256": "a9e2e51fe366a6aaabb1ea2e579c5f827598af4908fecc92299f49be57290edf",
+      "source": "native-f01/artifact-city-pbr.json"
+    },
+    {
+      "file": "dot-props/native-f01-look/city-antigravity.mjs",
+      "sha256": "800b49294748718c643b73fb13c6071f999fea69784af7d7fa3bfd16aebdcf46",
+      "source": "streetscape/f01/native-first/city-antigravity/city-antigravity.mjs"
+    },
+    {
+      "sha256": "15760a6e80c1d9d487346fa0e0eb9110ccd16a4d5bd90593dcf3c729c5137210",
+      "source": "materials/f01/native-first/ground-original/patch_ground.py"
+    },
+    {
+      "sha256": "8a03cb11bb210e21ef478045ff1d49bf2e2aaf0ef4a5aeefa0b1dece5af127ca",
+      "source": "materials/f01/native-first/ground-original/patch_decor.py"
+    },
+    {
+      "sha256": "d47a50966a68e63943ba9559af19d9224cab1c92c1fbfdf8d94cc569e4aca4ec",
+      "source": "materials/f01/native-first/ground-original/patch_water.py"
+    },
+    {
+      "sha256": "db9dd7575a16ea8b6b99c4c9a95afb3248809db01364190432eae5de52a4308b",
+      "source": "native-f01/patch_city_bind.py"
+    },
+    {
+      "sha256": "2962a0bd16ed9f02e09702c5328046420cbfeb9cdcd0357aa7ef68f71ba59292",
+      "source": "utilities/f01/native-first/city-adapter/patch_city_native.py"
+    },
+    {
+      "sha256": "60e3325a22f01f980a095e855d8f8b480f87a4a7b2c0a625e9ccbe1b65a14a5c",
+      "source": "native-f01/patch_ring_ray_guard.py"
+    }
+  ],
+  "schema": "geolab.dot.native-f01-look/1"
+}

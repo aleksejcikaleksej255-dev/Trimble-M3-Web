@@ -1,0 +1,14 @@
+.fo-sheet{box-sizing:border-box;width:min(420px,94vw);max-height:88dvh;overflow:auto;background:#112f39;color:#edf6f6;border:1px solid #45626b;border-radius:16px;padding:0 18px 14px;font:15px/1.45 system-ui;overscroll-behavior:contain}
+.fo-sheet::backdrop{background:#03121799}
+.fo-sheet header{position:sticky;top:0;background:#112f39;display:flex;align-items:center;justify-content:space-between;padding:8px 0;color:#ffcf77}
+.fo-sheet h2{font-size:21px;margin:6px 0}
+.fo-sheet h3{font-size:15px;margin:14px 0 4px;color:#ffcf77}
+.fo-sheet ol{padding-left:22px;margin:4px 0}
+.fo-sheet p,.fo-sheet li{margin:5px 0 10px}
+.fo-sheet svg{display:block;width:100%;height:min(205px,29vh);background:#0b242c;border-radius:10px;margin:8px 0;font:600 15px system-ui}
+.fo-sheet button,.cs-guided-footer .fo-link,.cs-field-view .cs-actual-instrument-head .fo-link{background:#204752;color:white;border:1px solid #62828b;border-radius:8px;padding:4px 10px;font:600 13px system-ui;min-height:44px;cursor:pointer}
+.cs-guided-footer .fo-link{float:right;margin:0 0 4px 8px}
+.cs-guided-footer.is-announcing .fo-link{display:none}
+.cs-guided-footer:has(.fo-link) .cs-guided-row{clear:both}
+@media(max-width:600px){.cs-field-view .cs-actual-instrument-head:has(.fo-link) .cs-dialog-title{display:none}.cs-field-view .cs-actual-instrument-head .fo-link{margin-left:auto}}
+.fo-link svg{vertical-align:middle;width:31px;height:31px;margin-right:4px;background:#102e36;border-radius:6px}

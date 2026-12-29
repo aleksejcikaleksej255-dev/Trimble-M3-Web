@@ -1,0 +1,96 @@
+/* Unified clean UX stylesheet for GeoLab Career 17 v2.
+ * Reduces external chrome clutter while keeping 100% of native instrument functionality.
+ */
+html, body {
+  background: #0e1922;
+  color: #ecf4f6;
+  color-scheme: dark;
+}
+
+#guideCover {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: #0e1922;
+  color: #ecf4f6;
+  font: 600 16px/1.4 system-ui, sans-serif;
+}
+#guideCover::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 26px);
+  width: 84px;
+  height: 3px;
+  border-radius: 2px;
+  background: #f4ca74;
+}
+
+/* Collapse redundant external clutter & dev badges inside career play mode */
+#ecmBtnDev,
+#ecmStats,
+.geolab-dev-entry,
+.cs-field-jump,
+.cs-actual-instrument-head .fo-link,
+.cs-m3-title,
+#ecmSmsCloseInst,
+#f03RawDelBtn {
+  display: none !important;
+}
+
+.cs-m3-head {
+  padding-block: 4px !important;
+  min-height: 0 !important;
+}
+
+/* Compact job-creation banner (never blocks instrument controls!) */
+#jobStep {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(244, 202, 116, 0.12);
+  border: 1px solid rgba(244, 202, 116, 0.45);
+  color: #f4ca74;
+  font: 500 13px/1.4 system-ui, sans-serif;
+}
+#jobStep summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* Mode enforcement:
+ *   training: target + highlight + visual guidance
+ *   practice: target + on-demand '?' help (NO auto key highlight / arrows)
+ *   pro:      target + context ONLY (NO '?' spoilers, arrows, Show Target, or key highlight)
+ */
+html[data-level="pro"] .ecm-arrows,
+html[data-level="pro"] .cs-field-jump,
+html[data-level="pro"] #jobStep,
+html[data-level="pro"] .guide-hint-only {
+  display: none !important;
+}
+
+html[data-level="practice"] .cs-field-jump,
+html[data-level="practice"] .ecm-arrows {
+  display: none !important;
+}
+
+/* Clean mobile reflow down to 393×873 */
+@media (max-width: 640px) {
+  .ecm-topbar, .cs-actual-instrument-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ecm-btn, button {
+    min-height: 40px;
+  }
+  #ecmBtnOrder {
+    white-space: normal;
+  }
+}
+
+.guide-key {
+  outline: 3px solid #ffc352 !important;
+  outline-offset: 2px !important;
+}

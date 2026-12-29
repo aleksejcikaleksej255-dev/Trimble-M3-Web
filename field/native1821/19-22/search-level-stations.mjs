@@ -1,0 +1,34 @@
+/* CPU-only actual Three r160 geometry proof; no browser, no synthetic measurement engine inputs. */
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
+import {MISSIONS,F10,F11,F12,U05,toWorld,fromWorld,PLAN} from './survey-data.mjs';import {ASSET_PINS,TARGETS} from './asset-pins.mjs';
+const ROOT=path.dirname(fileURLToPath(import.meta.url)),T=createRequire(import.meta.url)(path.resolve(ROOT,'../../vendor/three-r160.min.js'));
+const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'),toT=p=>new T.Vector3(p[0],p[2],-p[1]),enu=p=>[p.x,-p.z,p.y],cache=new Map();
+function load(rel,assetId,filter=()=>true){let old=cache.get(rel);if(!old){const p=path.join(ROOT,rel),b=fs.readFileSync(p);if(ASSET_PINS[rel]&&sha(p)!==ASSET_PINS[rel])throw Error('pin mismatch '+rel);const n=b.readUInt32LE(12),doc=JSON.parse(b.subarray(20,20+n)),raw=b.subarray(28+n);const geom=new Map();function read(i){const a=doc.accessors[i],bv=doc.bufferViews[a.bufferView],type={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType],size={VEC2:2,VEC3:3,VEC4:4,SCALAR:1}[a.type],off=(bv.byteOffset??0)+(a.byteOffset??0);const buffer=raw.buffer.slice(raw.byteOffset+off,raw.byteOffset+off+a.count*size*type.BYTES_PER_ELEMENT);return [new type(buffer),size]}
+ function obj(i){const n=doc.nodes[i],g=new T.Group();g.name=n.name||'';if(n.matrix){g.matrix.fromArray(n.matrix);g.matrixAutoUpdate=false;}else{if(n.translation)g.position.fromArray(n.translation);if(n.rotation)g.quaternion.fromArray(n.rotation);if(n.scale)g.scale.fromArray(n.scale);}
+  if(n.mesh!==undefined){const def=doc.meshes[n.mesh];def.primitives.forEach((p,j)=>{if((p.mode??4)!==4)return;const key=n.mesh+':'+j;let geo=geom.get(key);if(!geo){geo=new T.BufferGeometry();let a=read(p.attributes.POSITION);geo.setAttribute('position',new T.BufferAttribute(...a));if(p.indices!==undefined){a=read(p.indices);geo.setIndex(new T.BufferAttribute(...a));}if(p.attributes.NORMAL!==undefined){a=read(p.attributes.NORMAL);geo.setAttribute('normal',new T.BufferAttribute(...a));}else geo.computeVertexNormals();geo.computeBoundingBox();geom.set(key,geo);}const matDef=doc.materials?.[p.material]??{},mesh=new T.Mesh(geo,new T.MeshBasicMaterial({side:matDef.doubleSided||/MEAS_|OCCL_|CORE_/.test(n.name)?T.DoubleSide:T.FrontSide}));mesh.name=n.name;mesh.userData={node:n.name,mat:matDef.name};g.add(mesh);});}
+  for(const c of n.children||[])g.add(obj(c));return g;}
+ const group=new T.Group();for(const n of doc.scenes[doc.scene??0].nodes)group.add(obj(n));cache.set(rel,group);old=group;}
+ const g=old.clone(true),remove=[];g.traverse(o=>{if(o.isMesh){o.userData={...o.userData,assetId};if(!filter(o))remove.push(o);}});remove.forEach(o=>o.removeFromParent());return g;}
+const scene=(...g)=>{const s=new T.Group();g.filter(Boolean).forEach(o=>s.add(o));s.updateMatrixWorld(true);return s;};
+function place(g,point,station){g.position.copy(toT(point));if(station)g.rotation.y=Math.atan2(station[0]-point[0],-(station[1]-point[1]));return g;}
+const allMaterials=(...g)=>scene(...g);
+function ray(s,a,p,far=null){const o=toT(a),d=toT(p).sub(o),len=d.length();d.normalize();s.updateMatrixWorld(true);const h=new T.Raycaster(o,d,.005,far??(len+.3)).intersectObject(s,true)[0];if(!h)return null;return {nodeName:h.object.userData.node,material:h.object.userData.mat,assetId:h.object.userData.assetId,distance:h.distance,rawENU:enu(h.point),centreENU:enu(h.object.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(h.object.matrixWorld))};}
+const out={authority:'CPU actual bundled native Three r160 first-hit; not an interactive measurement replay',checks:[],fixtures:{F10:[],F11:[],F12:[],U05:[]}};
+function ck(label,pass,details={}){out.checks.push({label,pass:!!pass,...details});if(!pass)console.error('FAIL',label,JSON.stringify(details).slice(0,350));}
+const shaActual=(rel)=>sha(path.join(ROOT,rel)); const bmatch=(h,b)=>h?.nodeName===b?.nodeName&&h?.material===b?.material&&h?.assetId===b?.assetId;
+function TS(mission,epoch,station,target,desired,asset,bind,others=[],role='DR',partner=null){const s=MISSIONS[mission],a=toWorld(mission,s.stations[station].axis),p=toWorld(mission,desired);const sc=scene(...others,asset),h=ray(sc,a,p);ck(`${mission}/${epoch}/${station}/${target}`,bmatch(h,bind),{expected:bind,hit:h});if(bmatch(h,bind)){const raw=fromWorld(mission,h.rawENU),centre=role==='PR'?fromWorld(mission,h.centreENU):raw,v=centre.map((v,i)=>v-s.stations[station].axis[i]),sd=Math.hypot(...v),hd=Math.hypot(v[0],v[1]),rv=raw.map((v,i)=>v-s.stations[station].axis[i]),rd=Math.hypot(...rv),proj=v.reduce((n,x,i)=>n+x*rv[i]/rd,0),cross=Math.hypot(...v.map((x,i)=>x-proj*rv[i]/rd));const hit={firstHit:true,assetId:h.assetId,assetSHA256:shaActual(bind.file),nodeName:h.nodeName,material:h.material,rawENU:raw};if(role==='PR')hit.calibration={kind:'physical-glass-centroid',centerENU:centre,rawDistance:rd,correctionM:sd-rd,crossTrackM:cross};out.fixtures[mission].push({epoch,station,target,kind:'TS',source:'native-ts:first-hit:v1',focused:true,edmMode:role,hit,measuredENU:centre,rayOriginENU:s.stations[station].axis,haDeg:((Math.atan2(v[0],v[1])*180/Math.PI)%360+360)%360,vaDeg:Math.acos(v[2]/sd)*180/Math.PI,hd,sd,vd:v[2],...(partner?{partner}: {})});}return h;}
+const sharedRel='../15-18/assets/kit-f09-w-prisms.glb',pitRel='../15-18/assets/kit-common-pit-walls.glb',floorRel='../15-18/assets/kit-f08-after.glb',rbRel='../15-18/assets/kit-f07-access.glb';
+const shared=()=>load(sharedRel,'f09-w-prisms'),pit=()=>load(pitRel,'f09-pit'),floor=()=>load(floorRel,'f08-after'),rb=()=>load(rbRel,'f07-access');
+
+const lower=()=>[pit(),floor(),rb()];const pile=()=>load('assets/f11-physical-piles.glb','f11-physical-piles');const sc=scene(...lower(),pile());
+const points=[F11.verticalRef['RB-L'],F11.piles.P01.actual,F11.piles.P02.actual].map(p=>toWorld('F11',p));
+for(const [name,z,count] of [['L11A',-6.993,3],['L11B',-7.012,2]]){
+ let scores=[];
+ for(let u=0;u<=48;u+=.5)for(let v=0;v<=30;v+=.5){let e=24+.8*u+.6*v+74,n=32+.6*u-.8*v+81;let a=[e,n,z];let ds=points.slice(0,count).map(p=>Math.hypot(p[0]-e,p[1]-n));if(ds.some(d=>d<6.2||d>35))continue;
+ const support=ray(sc,[e,n,-7.95],[e,n,-8.4],.5);if(!support||Math.abs(support.rawENU[2]+8.2)>.03)continue;
+ // Check actual obstacles to raw rod plane, no rods needed yet for search.
+ const hits=points.slice(0,count).map(p=>ray(sc,a,[p[0],p[1],z],Math.hypot(p[0]-e,p[1]-n)-.06));if(hits.some(Boolean))continue;
+ const score=Math.max(...ds)-Math.min(...ds)+.12*Math.max(...ds);scores.push({u,v,enu:[e-74,n-81,z],foot:support.rawENU[2],distances:ds,score});
+ }
+ scores.sort((a,b)=>a.score-b.score);console.log(name,JSON.stringify(scores.slice(0,12)));
+}

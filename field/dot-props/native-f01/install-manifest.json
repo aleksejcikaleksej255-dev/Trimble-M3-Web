@@ -1,0 +1,45 @@
+{
+  "authority": "native actual measurement flow; visual-stage patch only",
+  "files": [
+    {
+      "bytes": 8364,
+      "file": "dot-props/native-f01/native-first-world.mjs",
+      "sha256": "5b580839bf20926ada714647c02f5ad95cf798cb68b730778619bd9af6b6702b"
+    },
+    {
+      "bytes": 93880,
+      "file": "dot-props/native-f01/terrain-bare-complete.glb",
+      "sha256": "271eb7f3c33002f3dac86c894ad6cc38e47113c5cf49c876bc67b839f4233df8"
+    },
+    {
+      "bytes": 40709,
+      "file": "src/career-final-early-immersive/renderer-final.mjs",
+      "sha256": "20ccfb932370e6776b9df75a5c50525aae5a79ccc29ec57e733446ea86e43a2c"
+    },
+    {
+      "bytes": 68321,
+      "file": "src/career-shell/career-site-adapter.mjs",
+      "sha256": "080e08d3f10d915e811c84e4040b547ae3631c1b387750abf3aa45d39e8b0a80"
+    }
+  ],
+  "mission": "F01",
+  "originalCloneManifestSHA256": "12c817b452c7d22db7556afdfe4904e99ee9ef9f4d775a9f391c31410a063b26",
+  "originalCoreSHA256": "9977b6c56be2b469f29483587ade153b1792e62f2f0d336f170a1524d97f2075",
+  "originalM3SHA256": "a95d38d9c06375d77c2c4ab5938baca4e09d567e327f91ffe9f964a5100771fd",
+  "proposals": [
+    {
+      "file": "dot-props/native-f01/native-first-world.mjs",
+      "sha256": "5b580839bf20926ada714647c02f5ad95cf798cb68b730778619bd9af6b6702b",
+      "source": "materials/f01/native-first/native-first-world.mjs"
+    },
+    {
+      "sha256": "0deef8aff34f0bbf460aef1e4d0fdd20d4437b352733b53a51e394dafb17409d",
+      "source": "materials/f01/native-first/patch_native_first.py"
+    },
+    {
+      "sha256": "86167b97b2306b2b7fc8e4591a0c4c8a3bcaf345502e12cf15f9d50197e30307",
+      "source": "utilities/f01/native-first/patch_flow.py"
+    }
+  ],
+  "schema": "geolab.dot.native-f01/1"
+}

@@ -1,0 +1,819 @@
+{
+  "schema": "geolab.second-dot.visual-reference/v1",
+  "authority": "VISUAL_REFERENCE_ONLY",
+  "sourceArchive": {
+    "name": "GeoLab-Visual-Pack.zip",
+    "bytes": 20812131,
+    "sha256": "245d98bafd51cecc0e3b6e35cc743522043a892b16eb6e33dd986b25635c8129",
+    "originalMembers": 139,
+    "unpackedBytes": 26619719,
+    "CRCAllPass": true,
+    "sourceSHA256SUMSEntriesVerified": 138,
+    "unsafePathSymlinkEncryptionCount": 0
+  },
+  "verifiedByReview": {
+    "all52OriginalGLBStructuralChecksPass": true,
+    "finiteAccessorsAndBoundedIndices": true,
+    "GLBExternalURIs": 0,
+    "GLBUnsupportedExtensions": 0,
+    "originalPNG512Count": 9,
+    "originalJPEGValidCount": 11,
+    "exactDuplicateSHAAmong49RelevantExistingAssets": 0,
+    "obviousSecretPatternMatchesInText": 0,
+    "unknownExecutableContentNotExecuted": true,
+    "notPersonallyReimportedAllIntoBlender": true,
+    "authorReportedBlenderReimportButNoIndependentRuntimeFPS": true
+  },
+  "selected": {
+    "files": 84,
+    "bytes": 9270091,
+    "counts": {
+      "author_preview": {
+        "files": 7,
+        "bytes": 1561591,
+        "trianglesUniqueMeshes": 0
+      },
+      "reference_data": {
+        "files": 17,
+        "bytes": 58738,
+        "trianglesUniqueMeshes": 0
+      },
+      "standalone_model": {
+        "files": 50,
+        "bytes": 3609616,
+        "trianglesUniqueMeshes": 53760
+      },
+      "animation_lab_reference": {
+        "files": 1,
+        "bytes": 359104,
+        "trianglesUniqueMeshes": 7148
+      },
+      "PBR_texture": {
+        "files": 9,
+        "bytes": 3681042,
+        "trianglesUniqueMeshes": 0
+      }
+    }
+  },
+  "omitted": [
+    "30 Python source scripts",
+    "2 HTML demos",
+    "7 Blender files (possible executable data not inspected)",
+    "PDF and original task instructions",
+    "04/depot_yard_demo.glb (combined geometry reference; standalone props included)",
+    "other unselected previews and author packaging artifacts"
+  ],
+  "assetAxes": "glTF Y-up, meters, source author uses ENU after import. Vehicle noses +X per source notes; verify in target loader.",
+  "baseRef": "267630aa62ac76950363a77afcbe73fbb64533e7",
+  "standaloneOnly": true,
+  "noMeasurementOrMissionAuthority": true,
+  "noAutomaticTerrainOrSiteReplacement": true,
+  "noDynamicRouteApproval": true,
+  "sourceSceneDemoNotCurrentK1": true,
+  "entries": [
+    {
+      "path": "01/02-city-atlas.jpg",
+      "kind": "author_preview",
+      "bytes": 294724,
+      "sha256": "1b9e8eab7e7b0ba376625b6c8e60a90367a6cca1c6bfc75968b986412d56dcb8",
+      "gitBlobSHA1": "91cb86e1c70b819d91d6e01cc082d7a66d35d4f8"
+    },
+    {
+      "path": "01/asset-stats.json",
+      "kind": "reference_data",
+      "bytes": 3581,
+      "sha256": "a9c5609c498fa2bd821377581505ee76913914708fdafde559a4c46773207757",
+      "gitBlobSHA1": "713d31560d7ff7f174041d26c94c2ad49366d5b4"
+    },
+    {
+      "path": "01/models/far/B04_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 14652,
+      "sha256": "0ed69ac4b77fd694420ee91b6c8d51f616c1e2c447952ef76f4bac67e7f7e5e9",
+      "gitBlobSHA1": "8c00540c9a70f7ab368e096ebbf93858a204efbd",
+      "trianglesUniqueMesh": 148,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/D01_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 7460,
+      "sha256": "1f16f0ae8f7ec53c5e2f2ec964bdc9430c267a0735af0e6bfd1f3a05e165288c",
+      "gitBlobSHA1": "1d9894dfec9281684198a9437872b85d31f9460f",
+      "trianglesUniqueMesh": 66,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/H01_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 26304,
+      "sha256": "2ef5e0ee56d6e351868d608647f55df24efae5bb5c706e8620c1007cacb7f790",
+      "gitBlobSHA1": "b89e5dcaf24abc0aab1249a5e23e5b53f8ed75f5",
+      "trianglesUniqueMesh": 324,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/M01_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 15616,
+      "sha256": "622567285d9b8ccb344056769d46ea3b327f251510cf8a9c7acd5a5659046fc5",
+      "gitBlobSHA1": "ead1008771c0c07644de91f30caf331cbfc381df",
+      "trianglesUniqueMesh": 164,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/O05_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 17224,
+      "sha256": "837e8b82983b0186e741f8c8a1ec0e03ad1483e6854691709e292e9c1af43e1d",
+      "gitBlobSHA1": "910efd705fbb880e53cccce076a30999ba9ece56",
+      "trianglesUniqueMesh": 204,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/P09_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 20816,
+      "sha256": "69190cb8d2cbe9ef93fbc3a0e36eb083df46e7b213e45766d17a9e27f8504d0d",
+      "gitBlobSHA1": "c29cdb624f506b4389c614a5a53b9366a5be827d",
+      "trianglesUniqueMesh": 228,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/R11_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 21768,
+      "sha256": "1d67088aa07932f6615b246deefd11df63e05cbbb7231863db4bbe74bb9e0dd0",
+      "gitBlobSHA1": "925bb00306be153dba3e3464a6ae072d00cd88d8",
+      "trianglesUniqueMesh": 240,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/far/S03_LOD1.glb",
+      "kind": "standalone_model",
+      "bytes": 13172,
+      "sha256": "cd8f8d87cd3cfb18eedc8dfbc3a91684f5fc8b2088a2891dfbcb792801513879",
+      "gitBlobSHA1": "d79f89895d0fa799e29cff56899b0d79de64fee4",
+      "trianglesUniqueMesh": 130,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/B04_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 62724,
+      "sha256": "caf910eacb8a0657ebc6a6bd506a2359fc9838d9d81e333f4856705bb1283512",
+      "gitBlobSHA1": "b84f418caa7526ab519e822fd50853748cfb26fa",
+      "trianglesUniqueMesh": 764,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/D01_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 15108,
+      "sha256": "e6502cbc3e85c76b60c9df03fe9c139ef9267cc5666ce3bc27cb0e3323c28eeb",
+      "gitBlobSHA1": "5a3899572164f4160982cd723a2f40eef8796b15",
+      "trianglesUniqueMesh": 152,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/H01_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 57076,
+      "sha256": "9855b7928b62e93099a2054da78c52da054104f0881535749b392d416e984209",
+      "gitBlobSHA1": "c12f3e56a78c7c366b683743f3038969caaafd7b",
+      "trianglesUniqueMesh": 796,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/M01_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 24820,
+      "sha256": "c10741beeab4f4f6cdc78102d7e75f8bdfbe279d52eb40e5bc4cae555cce3d17",
+      "gitBlobSHA1": "51a2b90f718f520b4392c45838c07a63ee453214",
+      "trianglesUniqueMesh": 304,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/O05_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 63588,
+      "sha256": "24d594c994bb464820b0558dbdddbf3a4f03ee8828413f0b9c1eaf43322488d5",
+      "gitBlobSHA1": "2789aaf7704b42affe42486879d79eade141b858",
+      "trianglesUniqueMesh": 872,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/P09_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 279216,
+      "sha256": "4310a67a3d150f2ed72645696e4a793276cfe425c1563a4aeebc52c5714f0daa",
+      "gitBlobSHA1": "28d20e84de49fc5c185385b28406dbd9fc6dc073",
+      "trianglesUniqueMesh": 3540,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/R11_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 154400,
+      "sha256": "e173a7ad594770fae55505864be901c4884d2fb1f7de0018c0df347a9c0b1401",
+      "gitBlobSHA1": "0b6fe40936bc77ebe99d44fc284c37bcde616655",
+      "trianglesUniqueMesh": 1940,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/models/near/S03_LOD0.glb",
+      "kind": "standalone_model",
+      "bytes": 25040,
+      "sha256": "c2a1cb9c0beb565588d1a3c3fb01f251b525cc0b576b87f1b5c532ff3b65fc9a",
+      "gitBlobSHA1": "94dac32e0081b1472b89497343dc5d9a65eebbc2",
+      "trianglesUniqueMesh": 282,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "01/verification.json",
+      "kind": "reference_data",
+      "bytes": 2524,
+      "sha256": "823eef4c9bedb112f1f58e1b1d26230789f3a4c6629fee4a3af0721e98860021",
+      "gitBlobSHA1": "28e39a79b561cb95502ae47201ec0c0ad5b7563e"
+    },
+    {
+      "path": "02/demo/checks.json",
+      "kind": "reference_data",
+      "bytes": 593,
+      "sha256": "2946b967443aa88b72e41f296f71ce528dfd2cecf0c2662b8a212d733a255a7c",
+      "gitBlobSHA1": "6ff092e72e9c1af9640fd3c2daaab9d06e8d73bd"
+    },
+    {
+      "path": "02/demo/route.json",
+      "kind": "reference_data",
+      "bytes": 8976,
+      "sha256": "3f4f23cc996733bcd2e13c2858c5b0bba749d202599cd2d86eaa24027670e712",
+      "gitBlobSHA1": "b4a5e348d39c17e45242906dd652c17627b0a753"
+    },
+    {
+      "path": "02/preview/Fleet.jpg",
+      "kind": "author_preview",
+      "bytes": 200888,
+      "sha256": "a32569ca929a23d00d7eb67a2739f2d02da5aec39192a6031f2b8c09125f75bf",
+      "gitBlobSHA1": "ab5b695e7e5af7a87d5fc6f5e2118ced610c8495"
+    },
+    {
+      "path": "02/vehicles/far/01_sedan.glb",
+      "kind": "standalone_model",
+      "bytes": 32628,
+      "sha256": "b038fe6d9e9d912de6068c7e6b2a86517b057f7c51e05e3386cbe1a406df5a27",
+      "gitBlobSHA1": "83cdd3e13580dd099c8e5d4122499ce9c319749f",
+      "trianglesUniqueMesh": 526,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/far/02_estate.glb",
+      "kind": "standalone_model",
+      "bytes": 32820,
+      "sha256": "ee77614413d05785208513fb68a0702ab0d814479acda5ed414ad14e3af6d33b",
+      "gitBlobSHA1": "225f6f8bd7f58252292c68c4221d1aac8ce128d0",
+      "trianglesUniqueMesh": 530,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/far/03_panel_van.glb",
+      "kind": "standalone_model",
+      "bytes": 35140,
+      "sha256": "9d55dd853d10c604ca62911e3fd2948b5adf2b04fc16cfbc3ea213c09e1a3b7f",
+      "gitBlobSHA1": "c69e837206f88ece7e9e678cf4993975bcdb2688",
+      "trianglesUniqueMesh": 570,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/far/04_city_bus.glb",
+      "kind": "standalone_model",
+      "bytes": 35224,
+      "sha256": "e6c6ec25e9008c0773806be108b9ebecc2d78b0b777e19067d18a7196ec014b5",
+      "gitBlobSHA1": "0a9da4a78ee3b20f7326875059164b186a00695b",
+      "trianglesUniqueMesh": 574,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/far/05_box_truck.glb",
+      "kind": "standalone_model",
+      "bytes": 33764,
+      "sha256": "da71fb0ca471cf3ac2dd0eba966616102557f2a0e268a75f6634139e64166778",
+      "gitBlobSHA1": "2b398a2e17c7b66cc718dc778e84685909b4b045",
+      "trianglesUniqueMesh": 546,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/metrics.json",
+      "kind": "reference_data",
+      "bytes": 1786,
+      "sha256": "b19db5ed6908aa1fb45cf4774566730a19ff64504876b6aeca32408a9bf8e535",
+      "gitBlobSHA1": "a0ef9c9ecf3b0d33997c49a912ce92a4f26a6574"
+    },
+    {
+      "path": "02/vehicles/near/01_sedan.glb",
+      "kind": "standalone_model",
+      "bytes": 68300,
+      "sha256": "d2586e3dd237c7e0c723d9205e433279a9f168dc454c1f5b5171925307ee507b",
+      "gitBlobSHA1": "23b16fd3fbfd927f01f3509a76700e21d7560704",
+      "trianglesUniqueMesh": 1110,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/near/02_estate.glb",
+      "kind": "standalone_model",
+      "bytes": 69984,
+      "sha256": "5a2043bbc2330595a9056761cb05402231630d72e8c30c94312960c96ef8ad26",
+      "gitBlobSHA1": "cf423790f2b136b8e0032f65d89c43cd191e34fc",
+      "trianglesUniqueMesh": 1138,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/near/03_panel_van.glb",
+      "kind": "standalone_model",
+      "bytes": 70588,
+      "sha256": "20d132f918506eb20d5ef25be9dfe42bdc7b7e1b68f0893fee2d629f988d76bc",
+      "gitBlobSHA1": "9d14387c94092936f18563f81b47333bac59959d",
+      "trianglesUniqueMesh": 1154,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/near/04_city_bus.glb",
+      "kind": "standalone_model",
+      "bytes": 68956,
+      "sha256": "01dc9d2b261302984961446eccfea8f87ed513690b34c1f1e0840ed5bbced22a",
+      "gitBlobSHA1": "28d55c61168145d4df3b93edcbf4641f413ff14d",
+      "trianglesUniqueMesh": 1134,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "02/vehicles/near/05_box_truck.glb",
+      "kind": "standalone_model",
+      "bytes": 79104,
+      "sha256": "e60e9ada8e9016f184f4ce33ae7e359c8bdd620a482b9af1e764373ccccc2501",
+      "gitBlobSHA1": "3c1b3d2421c8a4ec4f6493217cc3b03faa22b89f",
+      "trianglesUniqueMesh": 1286,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "03/bench/motion-lab.glb",
+      "kind": "animation_lab_reference",
+      "bytes": 359104,
+      "sha256": "576b2265d3bb9b02b11c4bfbbbad32cb5f06bf0b019b0a5eb0a70e019ccb3e76",
+      "gitBlobSHA1": "af09cd17c6a91a254551d8289fa2bacc33d9cf74",
+      "trianglesUniqueMesh": 7148,
+      "drawPrimitivesUniqueMesh": 73,
+      "animations": [
+        "01_BedDisplay",
+        "02_DrumDisplay"
+      ]
+    },
+    {
+      "path": "03/metrics.json",
+      "kind": "reference_data",
+      "bytes": 3167,
+      "sha256": "20412f7e3aa7ca4975260d0169bd945448defcb2b20d3059a1f95b084c808aa4",
+      "gitBlobSHA1": "19f3ee91054bb961790ca3369acf090fcd5d589d"
+    },
+    {
+      "path": "03/models/LOD1/dumptruck.glb",
+      "kind": "standalone_model",
+      "bytes": 78800,
+      "sha256": "f6d9399ff256ae003a0f307f95ceeda31d8a7f2f9675a9d967a419a5aad04c35",
+      "gitBlobSHA1": "1f9be2245618376289347797d7daf1a88d9bf926",
+      "trianglesUniqueMesh": 1064,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "03/models/LOD1/excavator.glb",
+      "kind": "standalone_model",
+      "bytes": 53224,
+      "sha256": "d7ec77c870d1b1fe92112b36ad5079513b41d58af4792bdc4c607bf0865d9c41",
+      "gitBlobSHA1": "77b38fcb5e63fea49a1187bc2c4a642cb766ff87",
+      "trianglesUniqueMesh": 707,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "03/models/LOD1/mixer.glb",
+      "kind": "standalone_model",
+      "bytes": 83944,
+      "sha256": "03859392c0f443f2d9942572525c3eaf187bfbab4771530baab9262934394548",
+      "gitBlobSHA1": "f4210ab497fa5e57a0f6e0f3edfeccac33818223",
+      "trianglesUniqueMesh": 1135,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "03/models/LOD1/roller.glb",
+      "kind": "standalone_model",
+      "bytes": 44276,
+      "sha256": "b2d967398aa281886695bd96d0b1912e04e5e7a52904c07560f04fb26ceb6446",
+      "gitBlobSHA1": "35b96f3dcadb4e01f282ff166bfb2f1b67ba053e",
+      "trianglesUniqueMesh": 594,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "03/models/dumptruck.glb",
+      "kind": "standalone_model",
+      "bytes": 168920,
+      "sha256": "c1e7feed3bc0083c53f601888324d62c4f25e547f66d01a09a9c3f8125e2a7e4",
+      "gitBlobSHA1": "7f8575d4c8a7cc42e3f72ed50da9b6afa87bc7d1",
+      "trianglesUniqueMesh": 3352,
+      "drawPrimitivesUniqueMesh": 36,
+      "animations": []
+    },
+    {
+      "path": "03/models/excavator.glb",
+      "kind": "standalone_model",
+      "bytes": 145708,
+      "sha256": "5c8ba0e5bf64a084835f107902ac56207401bb3bba85a4d90f4d171396c964ad",
+      "gitBlobSHA1": "be88ba584fd5134270ed9935e4de0dd78b4e0139",
+      "trianglesUniqueMesh": 2692,
+      "drawPrimitivesUniqueMesh": 18,
+      "animations": []
+    },
+    {
+      "path": "03/models/mixer.glb",
+      "kind": "standalone_model",
+      "bytes": 188948,
+      "sha256": "e42d0ba8507af4d2c43069e37ff43282e54211dcf0c87f63460d66e716259ea9",
+      "gitBlobSHA1": "08b2aaf9f9681b6ffa818a3eca1068e6c565d7da",
+      "trianglesUniqueMesh": 3784,
+      "drawPrimitivesUniqueMesh": 36,
+      "animations": []
+    },
+    {
+      "path": "03/models/roller.glb",
+      "kind": "standalone_model",
+      "bytes": 88932,
+      "sha256": "05f853782d732c8caf442551ce4002b81d8ceb0bbc9a38bb8979089955a46ebe",
+      "gitBlobSHA1": "180ea5ff1d5392a4bac31d365a45b7ca18125b14",
+      "trianglesUniqueMesh": 1708,
+      "drawPrimitivesUniqueMesh": 17,
+      "animations": []
+    },
+    {
+      "path": "03/preview/fleet-atlas.jpg",
+      "kind": "author_preview",
+      "bytes": 267134,
+      "sha256": "ea94a05913802dca269d7692aa8b709694834483542bcbce30fc2a14999b0a90",
+      "gitBlobSHA1": "81336543456e614f3f5b33aa29d251e94b81afb4"
+    },
+    {
+      "path": "03/validation.json",
+      "kind": "reference_data",
+      "bytes": 1990,
+      "sha256": "048fe056c61280207524c667d0bc4b94d65ec7ba11ff569cdea19b1c34faec9e",
+      "gitBlobSHA1": "6bb3d3e6a566961bc6221b50f11636df7b743f05"
+    },
+    {
+      "path": "04/asset_manifest.json",
+      "kind": "reference_data",
+      "bytes": 2640,
+      "sha256": "3c0cd959f99e758f5f21e6b49a08e463919bbf5623ded31f243961ed1133e65c",
+      "gitBlobSHA1": "94354d4a0654aba0dc20e3acb6bf7214748f014a"
+    },
+    {
+      "path": "04/assets/cabin.glb",
+      "kind": "standalone_model",
+      "bytes": 181860,
+      "sha256": "fd8f8ce17503ff5b2923fe390439efd85cdd5100be53d4bdb48a50aa21867793",
+      "gitBlobSHA1": "963fcdbd24106e578de40aa0d675ce430204bee5",
+      "trianglesUniqueMesh": 2316,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "04/assets/fence.glb",
+      "kind": "standalone_model",
+      "bytes": 42524,
+      "sha256": "93f9e0f9e59dc099d8900a0ada547ae938e29bfec9123f6a00752e7933b25883",
+      "gitBlobSHA1": "5f938e41c47405ee9b54de247ab2638ea065ba76",
+      "trianglesUniqueMesh": 556,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/gate_pair.glb",
+      "kind": "standalone_model",
+      "bytes": 69868,
+      "sha256": "38db9ac4721e59469636f7eab35e5e686530535b47fb71805875ff57bf138960",
+      "gitBlobSHA1": "1e025e5e4fce86659e9cfa164577c3256968dadf",
+      "trianglesUniqueMesh": 936,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/gravel_heap.glb",
+      "kind": "standalone_model",
+      "bytes": 111224,
+      "sha256": "ba0d5ee5216110ad517439aac5603096fc051d20cc56514ec2335f48fa013fe1",
+      "gitBlobSHA1": "237bbd5a790fcdb523a6b3ebcedffd87ca59f79a",
+      "trianglesUniqueMesh": 1278,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "04/assets/marker_teal.glb",
+      "kind": "standalone_model",
+      "bytes": 16400,
+      "sha256": "9c5928c880e724bb4af02e4d2af4f74707cdc634bb30a7ff667af4e9f34e46fa",
+      "gitBlobSHA1": "62fd7ae1a28cf7ff8d2c9dcb6d89cd90a1c978d2",
+      "trianglesUniqueMesh": 232,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "04/assets/pallet_stack.glb",
+      "kind": "standalone_model",
+      "bytes": 48912,
+      "sha256": "8e68617e0f4c79cda5f37220d74f31fa63431d475abb63a7da97e02b6cd63e6a",
+      "gitBlobSHA1": "c51e6dd42956c9687a8496f6adeccbf9a3c17ac6",
+      "trianglesUniqueMesh": 612,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "04/assets/pipe_bundle_250.glb",
+      "kind": "standalone_model",
+      "bytes": 211264,
+      "sha256": "df3e1c2d9992a11b3d12fd686ea394fc607f8e00306a7be5d2dad6f2961f40c4",
+      "gitBlobSHA1": "4e9050ed8bb4268e1febf6d01f45db74bf137537",
+      "trianglesUniqueMesh": 3480,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/pipe_bundle_600.glb",
+      "kind": "standalone_model",
+      "bytes": 106736,
+      "sha256": "82d907f21492950b5814b80c2ba48c268115c489fb2f1dc3e72f5df2bfcc2532",
+      "gitBlobSHA1": "f1bad44da6afa05c4e62e144aee2073a8ac3cdf5",
+      "trianglesUniqueMesh": 1752,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "04/assets/precast_ring.glb",
+      "kind": "standalone_model",
+      "bytes": 44172,
+      "sha256": "f95e076e7f4bdbe252137ac31ebb857350323050a8b60c645e0211c9a0d86aeb",
+      "gitBlobSHA1": "954439510538143a33fbc6f4d0bb56a5a6ced28c",
+      "trianglesUniqueMesh": 680,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/reel_steel.glb",
+      "kind": "standalone_model",
+      "bytes": 136120,
+      "sha256": "073ed924d3be309ed15d86cafba2dc217fb506592b23b560628adf2d2c49bb56",
+      "gitBlobSHA1": "e13b5610a345c4880baae862ae8d48b6c6129b05",
+      "trianglesUniqueMesh": 2108,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "04/assets/reel_timber.glb",
+      "kind": "standalone_model",
+      "bytes": 132100,
+      "sha256": "835541a58a797bd094ea179cc4d4d6d5c19fe657db3d41e1099cba53e01f0473",
+      "gitBlobSHA1": "a293a7886b0f0ce21e5f2106f5f684acd5c868e5",
+      "trianglesUniqueMesh": 2012,
+      "drawPrimitivesUniqueMesh": 3,
+      "animations": []
+    },
+    {
+      "path": "04/assets/ring_stack.glb",
+      "kind": "standalone_model",
+      "bytes": 86268,
+      "sha256": "cae5b1081e0e74bc4e3dddc121366b3e9c9bc59352eb0ce0030dee12cd658dec",
+      "gitBlobSHA1": "0142bf0bf9baded8bf1a7c439831ce0aca855c4a",
+      "trianglesUniqueMesh": 1360,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/road_barrier.glb",
+      "kind": "standalone_model",
+      "bytes": 4304,
+      "sha256": "b99e43560b90b8941c30e9eab0d0e968a394199f98dc689dd1a1837b3eadfe1b",
+      "gitBlobSHA1": "2bba977a8eae6410a0119fe4f069d0b6f6ad1811",
+      "trianglesUniqueMesh": 44,
+      "drawPrimitivesUniqueMesh": 1,
+      "animations": []
+    },
+    {
+      "path": "04/assets/rubble_skip.glb",
+      "kind": "standalone_model",
+      "bytes": 176588,
+      "sha256": "85993958442a53152290d58804c70e74514e42226ab2c46fb1d0c50bd8eec6a4",
+      "gitBlobSHA1": "86c74dce8c0969d818d8010316df353f4f9f3645",
+      "trianglesUniqueMesh": 2108,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/sorted_offcuts.glb",
+      "kind": "standalone_model",
+      "bytes": 35900,
+      "sha256": "997191def21e810c1ee3c7948b7292a60d0f98196b3526d8250914313fab22e2",
+      "gitBlobSHA1": "841d390bd8b6727218285c0c08a825c279ceb251",
+      "trianglesUniqueMesh": 456,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/assets/works_sign.glb",
+      "kind": "standalone_model",
+      "bytes": 7132,
+      "sha256": "cc2b5ebec902027e84273b5671120f98dfa5ee28dd8c2b641a46ec604ef3b359",
+      "gitBlobSHA1": "7019875cf0c7ea3218f2409c14555d43c012c47a",
+      "trianglesUniqueMesh": 72,
+      "drawPrimitivesUniqueMesh": 2,
+      "animations": []
+    },
+    {
+      "path": "04/previews/lane-eye.jpg",
+      "kind": "author_preview",
+      "bytes": 70619,
+      "sha256": "510dd8d621ecef87b03abf755c1ff8f70d4d2d4d438bde831ad442d4fc2a1a4a",
+      "gitBlobSHA1": "7208763d9b3cf88d441732f025e8a0eff896f963"
+    },
+    {
+      "path": "04/verification.json",
+      "kind": "reference_data",
+      "bytes": 4745,
+      "sha256": "49f17c1614447bff44f58ac6922fd95014031302b9c9d21008b38df2207053f2",
+      "gitBlobSHA1": "7859896bf6f7ffbb9a23fedf9c673e8827bc9c90"
+    },
+    {
+      "path": "05/ground-station.jpg",
+      "kind": "author_preview",
+      "bytes": 207772,
+      "sha256": "d54284813c4fb2ef60de896cbaefb1920d049bc4c0d36ad1b6a891944389748c",
+      "gitBlobSHA1": "b76fb42093e91c4042132d9c521eb1834be30bec"
+    },
+    {
+      "path": "05/material-swatches.gltf",
+      "kind": "reference_data",
+      "bytes": 6447,
+      "sha256": "4460001b1bf3e82d57ac7c2da1635578ec78ac5d580565ddb09cda388cd34955",
+      "gitBlobSHA1": "44689ff6bf8c4a643701af57e76069fc49e9bca2"
+    },
+    {
+      "path": "05/scene-stats.json",
+      "kind": "reference_data",
+      "bytes": 223,
+      "sha256": "0a833980347e4d3c340c31af8a324abfae6a5c61fc2fe89ce56bff55d91ea6c7",
+      "gitBlobSHA1": "c44a9259ed985ce52cf343d53b565e9c210bca15"
+    },
+    {
+      "path": "05/textures/aged_asphalt_basecolor.png",
+      "kind": "PBR_texture",
+      "bytes": 410342,
+      "sha256": "931bce9d92db375b19bcea6d910f1c9621f65c32bf2e75330dc9fdd6412938f2",
+      "gitBlobSHA1": "2fda467b3c6e5eec3f093212928251ecdd891b7e"
+    },
+    {
+      "path": "05/textures/aged_asphalt_normal_gl.png",
+      "kind": "PBR_texture",
+      "bytes": 558270,
+      "sha256": "a4baa62e80a79759caaec0ffd860f553f363d7718b22e7dae3a7008477bbaec0",
+      "gitBlobSHA1": "dd1a7a9106621ce78a637df2b7b49aedb128a780"
+    },
+    {
+      "path": "05/textures/aged_asphalt_orm.png",
+      "kind": "PBR_texture",
+      "bytes": 221537,
+      "sha256": "bdb4264c89831d8f3e3f31fec64895325c2680924eb8a5d3f083ed9eac63ec94",
+      "gitBlobSHA1": "7f0b52b60d539cda5fd69f1bd8214fcbadb50372"
+    },
+    {
+      "path": "05/textures/clay_loam_basecolor.png",
+      "kind": "PBR_texture",
+      "bytes": 419594,
+      "sha256": "619df52076b012a32b9c56ebe1235207ae0e39ee89afa704ae082dcd4ee338f2",
+      "gitBlobSHA1": "e217e32688db543933b23f563b83d9a0d8f7db54"
+    },
+    {
+      "path": "05/textures/clay_loam_normal_gl.png",
+      "kind": "PBR_texture",
+      "bytes": 489602,
+      "sha256": "b068f973ef1a319e949383f1c28cb3a192d59882fb83aaf3390eeb97c086163e",
+      "gitBlobSHA1": "cc0aa5523b83c6c5ccc535f417128e39ee3e7dbe"
+    },
+    {
+      "path": "05/textures/clay_loam_orm.png",
+      "kind": "PBR_texture",
+      "bytes": 184269,
+      "sha256": "c066c0a18ced1e1b1b95e8000a22346c807686408a067b6ef05a86046ab9b99a",
+      "gitBlobSHA1": "a279facbb2096859c8d0459333130ccebc458af9"
+    },
+    {
+      "path": "05/textures/crushed_granite_basecolor.png",
+      "kind": "PBR_texture",
+      "bytes": 517121,
+      "sha256": "c1ac17b19057c2c9257a6c962ee217fe8de46c9e8b7687236b04f21056a274f5",
+      "gitBlobSHA1": "05746b5664a701faa2d81cfa03d299e977d5e41d"
+    },
+    {
+      "path": "05/textures/crushed_granite_normal_gl.png",
+      "kind": "PBR_texture",
+      "bytes": 658058,
+      "sha256": "3df6b8038596b374503bc8d39057b5ed1e08daa67449ed485148a713b422f132",
+      "gitBlobSHA1": "1cc876f0ea6cb5434c262b695262a401e2bc1b87"
+    },
+    {
+      "path": "05/textures/crushed_granite_orm.png",
+      "kind": "PBR_texture",
+      "bytes": 222249,
+      "sha256": "7a945ab0bcd8dc1efb844a50dbd892c5381ca1d2cbc6de6f8a2cbd182c0585fb",
+      "gitBlobSHA1": "9cbf9cb19e66444d5ca2cfe85132e0286c3614d4"
+    },
+    {
+      "path": "05/textures/maps.json",
+      "kind": "reference_data",
+      "bytes": 712,
+      "sha256": "89c6298acaa273b8358469365a7b59350f3ec4a860cb818622b590c9cbb0ffd3",
+      "gitBlobSHA1": "4a31ed7e4a1d99c55f0810a0f6327658846c7565"
+    },
+    {
+      "path": "05/validation.json",
+      "kind": "reference_data",
+      "bytes": 846,
+      "sha256": "96dc6bd33b03b2ae5714d7011f2bd5c14c820e93d65866a38df6c34ddce24e2b",
+      "gitBlobSHA1": "127a07778975d27210787b717adf5b6f4c720acb"
+    },
+    {
+      "path": "06/01-Station-eye.jpg",
+      "kind": "author_preview",
+      "bytes": 269172,
+      "sha256": "8e99fd0567e16f2504eabe15a9e218b9f43564529417f7c896b628edb08590b3",
+      "gitBlobSHA1": "5b4332ddc45723b3384de20a74d9848d92576c01"
+    },
+    {
+      "path": "06/02-Site-overview.jpg",
+      "kind": "author_preview",
+      "bytes": 251282,
+      "sha256": "4cb2ca1d84fa2aa15d88279fb795f7b23400ad8ff06b0059776c31f7214396b3",
+      "gitBlobSHA1": "c1db201f8ffc541c315eed61b2e89561deefd7fd"
+    },
+    {
+      "path": "06/assembly.json",
+      "kind": "reference_data",
+      "bytes": 4945,
+      "sha256": "01fa0375e85b2da7c4c329a453bd4cc8df628ab4af1407efde2c4132833eb5a3",
+      "gitBlobSHA1": "5db19b7934b126ef28d024a7b6cda41937d62e2e"
+    },
+    {
+      "path": "06/build-report.json",
+      "kind": "reference_data",
+      "bytes": 1835,
+      "sha256": "c8168f1bfba5c783d71d517df29de8caa482ad56606e0a4695a68bef5db91a8a",
+      "gitBlobSHA1": "64405481548099d4a2a7f691bfda1ffdc4ef42a4"
+    },
+    {
+      "path": "06/validation.json",
+      "kind": "reference_data",
+      "bytes": 1035,
+      "sha256": "70db340a2f505a94227c540f0eb2e996f70f9a2112d8ba3e85e9ecac163dac16",
+      "gitBlobSHA1": "f9ffd2407bb04a133053c0beaeb79fa74b5a7f7a"
+    },
+    {
+      "path": "verification-pack.json",
+      "kind": "reference_data",
+      "bytes": 12693,
+      "sha256": "cd2c632e58b65653e9a5f376419f581f4efb0e329b8c4c3c8b971faf1d329a10",
+      "gitBlobSHA1": "21a817c17a0f7eb702bcef2808f1c965962c2655"
+    }
+  ]
+}

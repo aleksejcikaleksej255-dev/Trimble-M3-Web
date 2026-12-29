@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><script src="/Trimble-M3-Web/field/ten-visit.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoLab · Демо входа в режим разработчика из игры</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #0c131a; color: #eef3f7; font-family: 'Segoe UI', system-ui, sans-serif; padding: 24px; }
+    .shell { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #121d28; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px 18px; }
+    .bar h1 { margin: 0; font-size: 19px; color: #f4c24d; }
+    .bar small { display: block; color: #9db2c2; font-size: 12px; margin-top: 3px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card { background: #121c26; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 14px; color: #63e3cd; text-transform: uppercase; letter-spacing: .04em; }
+    .stages { display: flex; flex-direction: column; gap: 6px; }
+    .st { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 12.5px; }
+    .st.open { border: 1px solid rgba(38,169,138,.45); background: rgba(38,169,138,.12); color: #a8f5e2; }
+    .st.lock { color: #8499aa; }
+    pre { margin: 0; background: #091017; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 10px; font-size: 11px; color: #cfe0eb; overflow-x: auto; max-height: 250px; }
+    .back { color: #9fc8ff; text-decoration: none; font-size: 12.5px; font-weight: 600; }
+    .note { font-size: 12.5px; color: #b7c8d6; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="bar">
+      <div>
+        <h1>GeoLab · Карьера геодезиста (демо входа в DEV из игры)</h1>
+        <small>Обычная линейная карьера игрока остаётся нетронутой. Хоткей: <b>Ctrl+Shift+D</b>.</small>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <a class="back" href="index.html">← Индекс</a>
+        <div id="gameDevSlot"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Обычная линейная карьера (игрок)</h2>
+        <div class="stages">
+          <div class="st open"><span>№1 · F01 — Исходные пункты K1–K4</span><b>ОТКРЫТО</b></div>
+          <div class="st lock"><span>№2 · F02 — Передача отметки</span><span>🔒 заблокировано</span></div>
+          <div class="st lock"><span>№3 · E01 — Чистый проезд</span><span>🔒 заблокировано</span></div>
+          <div class="st lock"><span>№4–10 · E02..U02</span><span>🔒 линейно</span></div>
+        </div>
+        <p class="note" style="margin-top:10px">Вход в режим разработчика открывает любую доступную миссию отдельно и никогда не разблокирует и не изменяет линейную карьеру.</p>
+      </div>
+
+      <div class="card">
+        <h2>Живая проверка localStorage (до/после DEV)</h2>
+        <pre id="lsView">Загрузка…</pre>
+        <p class="note" style="margin-top:8px">Если открывать, проходить и сбрасывать миссии внутри <b>Режима разработчика</b>, блок карьерных ключей ниже останется байт-в-байт неизменным.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { mountCareerDevEntry } from '../ec/modules/dev-entry-widget.mjs';
+    import { DEV_NAMESPACE } from '../ec/modules/dev-mode-06-10.mjs';
+
+    const renderLs = () => {
+      const career = {};
+      const devKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith(DEV_NAMESPACE)) devKeys.push(k);
+        else career[k] = localStorage.getItem(k);
+      }
+      devKeys.sort();
+      document.getElementById('lsView').textContent = JSON.stringify({
+        careerAndOtherKeysUntouched: career,
+        devKeysCount: devKeys.length,
+        devKeys,
+      }, null, 2);
+    };
+
+    mountCareerDevEntry({
+      baseUrl: new URL('../', location.href).href,
+      triggerSlot: '#gameDevSlot',
+      onClose: renderLs,
+    });
+    window.addEventListener('storage', renderLs);
+    renderLs();
+  </script>
+</body>
+</html>

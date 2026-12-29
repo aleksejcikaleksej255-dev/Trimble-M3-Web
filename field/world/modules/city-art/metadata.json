@@ -1,0 +1,46 @@
+{
+  "file": "city-quarter-ground.glb",
+  "bytes": 950952,
+  "tris": 10262,
+  "sha256": "49580ace24eecb6b7d9f5ecd7fd84ee29b4bbdd4021860aa77dfa1434c7a0389",
+  "facades": {
+    "P09": {
+      "file": "P09-facade.png",
+      "bytes": 574440,
+      "dimensions": [
+        768,
+        512
+      ]
+    },
+    "B04": {
+      "file": "B04-facade.png",
+      "bytes": 561256,
+      "dimensions": [
+        768,
+        512
+      ]
+    },
+    "O05": {
+      "file": "O05-facade.png",
+      "bytes": 539056,
+      "dimensions": [
+        768,
+        512
+      ]
+    },
+    "M01": {
+      "file": "M01-facade.png",
+      "bytes": 347361,
+      "dimensions": [
+        768,
+        512
+      ]
+    }
+  },
+  "roadSegments": 25,
+  "buildingCount": 79,
+  "courts": 151,
+  "parkingCourts": 72,
+  "approachPaths": 57,
+  "newCourtyardTrees": 31
+}

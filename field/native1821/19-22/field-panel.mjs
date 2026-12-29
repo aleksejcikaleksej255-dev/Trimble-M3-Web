@@ -1,0 +1,45 @@
+/* Lightweight mission field panel, mounts inside existing native career shell; no separate map/menu or instrument simulation.
+   Required hooks: onScene(state) applies actual world recipe; openInstrument() opens genuine existing native controls;
+   getPhotoCanvas() returns actual scene canvas. All measurements arrive by verified session.handleMessage. */
+import {MISSIONS,F10,F11,F12,U05,local} from './survey-data.mjs';import {orders} from './mission-runtime.mjs';import {derive} from './field-engine.mjs';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>Number(String(x).trim().replace(',','.'));const list=(id,opts)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select>`;
+const input=(id,label,ph='')=>`<label>${esc(label)} <input id="${id}" inputmode="decimal" placeholder="${esc(ph)}" autocomplete="off"></label>`;const button=(id,label)=>`<button data-19="${id}">${esc(label)}</button>`;
+const values=(ids)=>ids.map(id=>num(document.getElementById(id)?.value));
+export function mountFieldPanel(host,session,{onScene=()=>{},openInstrument=()=>{},getPhotoCanvas=()=>null,mode='training'}={}){
+ const m=session.state.missionId,c=MISSIONS[m];let msg='';host.classList.add('geo19-panel');host.setAttribute('aria-live','polite');
+ const send=e=>{const r=session.controls(e);msg=r.ok?(r.grade?(r.grade.passed?'Пакет принят.':r.grade.errors.join(' ')):'Действие записано.'):r.reason||'Не принято.';if(r.ok)onScene(session.state);render();return r;};
+ const read=id=>host.querySelector('#'+id)?.value??'',n=id=>num(read(id));const btn=(id)=>host.querySelector(`[data-19="${id}"]`);const on=(id,fn)=>{const b=btn(id);if(b)b.onclick=fn;};
+ function render(){const s=session.state;let t=`<h3>${esc(m)} · полевой заказ</h3><p>${esc(orders[m])}</p><p><strong>${esc(s.epoch)}</strong> · ${esc(s.station||'установка не занята')} · журнал ${s.rows.length} наблюдений</p><p role="status">${esc(msg)}</p>`;
+ if(!s.revision){const revisions=m==='U05'?[[c.wrongRevision,'Чистый пол +75 мм'],[c.revision,'Верх несущей плиты']]:[[c.revision,'Действующая ревизия']];t+=list('rev19',revisions)+button('revision','Выбрать рабочий лист');}
+ else if(!s.passed){const stations=Object.keys(c.stations).filter(id=>m!=='F10'||s.epoch==='marking'&&id==='S'||s.epoch==='paint-lost'&&id==='S2');if(stations.length)t+=`<section>${list('station19',stations.map(x=>[x,x]))}${button('setup','Занять установку')}${button('instrument','К прибору')}</section>`;
+ if(m==='F10'&&s.station&&['marking','paint-lost'].includes(s.epoch)){
+  t+=`<section><b>Веха напарника</b>${input('u19','u, м')}${input('v19','v, м')}${button('move','Команда напарнику')}${button('settle','Остановить, проверить вертикальность')}`;
+  if(s.epoch==='marking')t+=list('mark19',[...Object.keys(F10.piles),...Object.keys(F10.witnesses)].map(x=>[x,x]))+button('bind','Закрепить по последнему фактическому промеру')+button('lose','Следующая смена: знак P02 стёрт');
+  else t+=list('restore19',[['witnesses','По двум выноскам'],['accepted-network','От принятой сети']])+input('re19','Вычисленная E, м')+input('rn19','Вычисленная N, м')+button('recover','Записать восстановленный P02 по новому наблюдению');t+='</section>';
+ }
+ if(['F11','U05'].includes(m)&&s.station?.startsWith('L')){const ids=m==='F11'?['RB-L','P01','P02']:[...Object.keys(U05.refs),...Object.keys(U05.grid),'WASHER'];t+=`<section><b>Пятка рейки</b>${list('staff19',ids.map(id=>[id,id==='WASHER'?'Шайба рядом с ячейкой':id]))}${button('staff','Установить рейку на выбранное место')}${button('instrument2','К реальному SOUTH')}</section>`;}
+ if(m==='F12'){
+  t+=`<section>${['pre-defect','post'].includes(s.epoch)?button('photo','Фото фактической эпохи'):''}`;
+  if(s.epoch==='pre-defect')t+=input('shift19','Сдвиг по E, мм')+button('preHold','Передать HOLD карты')+button('crew','Решение бригады: документ R2');
+  if(s.epoch==='pre-corrected')t+=button('pour','Разрешённое закрытие карты после повторного контроля');
+  if(s.epoch==='post')t+=button('postHold','Карточка отклонения после повторного замера');t+='</section>';
+ }
+ if(m==='U05')t+=button('postHold','Выдать замечание после независимого повтора');
+ t+='<section><b>Исполнительная передача</b>';
+ if(m==='F10')t+=input('span19','Фактическое межосевое расстояние, м')+list('recovered19',[['P01','P01'],['P02','P02']])+list('scope19',[['plan-centres-not-bearing-capacity','Плановое положение центров'],['bearing','Несущая способность']]);
+ if(m==='F11')t+=input('dx19','ΔX, мм')+input('dy19','ΔY, мм')+input('rad19','Вектор, мм')+input('h19','H фактическая, м')+input('dh19','ΔH, мм')+list('plan19',[['ACCEPT','План в пределах'],['HOLD','План: замечание']])+list('height19',[['IN','Отметка в пределах'],['OUT','Отметка вне']])+list('p0219',[['ACCEPT','P02 принят'],['HOLD','P02 замечание']])+list('action19',[['report-not-move-pile','Передать ответственным'],['move-pile','Самостоятельно переставить сваю']]);
+ if(m==='F12')t+=input('before19','Смещение до исправления, мм')+input('after19','Смещение после исправления, мм')+['A','B','C','D'].map(id=>input('h'+id+'19','ΔH '+id+', мм')).join('')+`<label>Замечания (ID через запятую) <input id="holds19"></label>`+list('scope19',[['visible-surface-only','Видимая поверхность'],['hidden','Закрытые закладные']]);
+ if(m==='U05')t+=input('project19','Проектная H, м')+Object.keys(U05.grid).map(id=>input('mm'+id+'19',id+' ΔH, мм')).join('')+input('repeat19','Независимый повтор, мм')+`<label>Замечания (ID через запятую) <input id="holds19"></label>`+list('scope19',[['point-height-grid-only','Точечный высотный контроль'],['flatness-certificate','Сертификат плоскостности всей плиты']])+list('action19',[['issue-observation-no-structural-decision','Передать замечание'],['remove-concrete','Самостоятельно снять несущую толщину']]);
+ t+=button('grade','Передать пакет')+'</section>';}
+ const rows=s.rows.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.epoch)} / ${esc(o.station)}</td><td>${esc(o.target)}</td><td>${o.kind==='TS'?`E ${Number(o.measuredENU[0]).toFixed(3)}, N ${Number(o.measuredENU[1]).toFixed(3)}`:`${o.benchmarkRole} ${Number(o.rod).toFixed(3)} м`}</td></tr>`).join('');t+=`<table><thead><tr><th>ID</th><th>Эпоха/станция</th><th>Цель</th><th>Факт</th></tr></thead><tbody>${rows}</tbody></table>`;
+ if(s.passed)t+=`<strong>Пакет принят. Следующее задание откроется по общей карьере.</strong>`;host.innerHTML=t;
+ on('revision',()=>send({type:'revision',revision:read('rev19')}));on('setup',()=>send({type:'setup',station:read('station19'),epoch:s.epoch,setupRevision:s.setupRevision+1}));on('instrument',openInstrument);on('instrument2',openInstrument);
+ on('move',()=>send({type:'move',position:local(n('u19'),n('v19'),-8.2),partnerRevision:s.partnerRevision+1}));on('settle',()=>send({type:'settle',partnerRevision:s.partnerRevision,verticalPole:true}));
+ const latest=()=>s.rows.slice().reverse().find(x=>x.target==='PARTNER'&&x.station===s.station&&x.setupRevision===s.setupRevision&&x.partnerRevision===s.partnerRevision)?.id;
+ on('bind',()=>send({type:'bind',target:read('mark19'),observationId:latest()}));on('lose',()=>send({type:'lose',target:'P02'}));on('recover',()=>send({type:'recover',target:'P02',observationId:latest(),method:read('restore19'),witnessIds:[s.witnesses.P02A?.obsId,s.witnesses.P02B?.obsId],calculatedENU:[n('re19'),n('rn19'),-8.2]}));
+ on('staff',()=>send({type:'position-staff',target:read('staff19'),setupRevision:s.setupRevision,staffRevision:s.staffRevision+1}));on('photo',async()=>{const r=await session.photograph(getPhotoCanvas());msg=r.ok?'Фото текущей эпохи записано.':r.reason||'Нет фото.';render();});on('preHold',()=>send({type:'pre-hold',decision:'hold-card-not-move-anchors',deltaE_mm:n('shift19')}));on('crew',()=>send({type:'crew-corrected',actor:'responsible-crew',document:'PODIUM-G-CORRECTION-R2'}));on('pour',()=>send({type:'pour',actor:'responsible-crew',document:'PODIUM-G-RELEASE-R2'}));on('postHold',()=>send({type:'post-hold',decision:m==='F12'?'record-surface-deviation':'issue-observation-no-structural-decision'}));
+ on('grade',()=>{let sub={};const holds=()=>read('holds19').split(',').map(x=>x.trim()).filter(Boolean);if(m==='F10')sub={spacingM:n('span19'),recovered:read('recovered19'),scope:read('scope19')};if(m==='F11')sub={deltaXmm:n('dx19'),deltaYmm:n('dy19'),radialMm:n('rad19'),H:n('h19'),deltaHmm:n('dh19'),plan:read('plan19'),height:read('height19'),p02:read('p0219'),action:read('action19')};if(m==='F12')sub={preShiftMm:n('before19'),correctedShiftMm:n('after19'),postMm:['A','B','C','D'].map(id=>n('h'+id+'19')),hold:holds(),scope:read('scope19')};if(m==='U05')sub={projectH:n('project19'),mm:Object.keys(U05.grid).map(id=>n('mm'+id+'19')),hold:holds(),repeatMm:n('repeat19'),scope:read('scope19'),action:read('action19')};send({type:'grade',submission:sub});});
+ }
+ render();return {render,nativeObservation(e){const result=session.handleMessage(e);if(result){msg=result.ok?'Фактическое наблюдение записано.':result.reason;render();}return result;}};
+}

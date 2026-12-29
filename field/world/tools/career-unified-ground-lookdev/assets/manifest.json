@@ -1,0 +1,82 @@
+{
+  "schema": "geolab.unified-ground-detail/1",
+  "classification": "VIS-only material addendum",
+  "sourceManifestSHA256": "c1cd2f1a13a9d42d8f17b947473863ca33ddfa8aeafede272f5f650a4e40e0e3",
+  "sourcePins": {
+    "terrain": {
+      "path": "tools/career-amber-complex/terrain-ground-pit.glb",
+      "sha256": "ad110ccbd8325fd7e2430c4b4914809b6312629397a60eece1a8b9112f07e858"
+    },
+    "courtyard": {
+      "path": "tools/career-f01-ground-contact-fix/courtyard-stylobate-f01-flush.glb",
+      "sha256": "8b052bc57f7172036680a6e1e4d982cd46d37e9a2818e23fff989715a075f234"
+    }
+  },
+  "maps": [
+    {
+      "key": "earth",
+      "file": "earth-detail.png",
+      "size": 512,
+      "sha256": "aa8f00d964904c5e70b26e41812ff238bad03261ca02037ca91605609f891194",
+      "bytes": 251820,
+      "meanLinear": [
+        0.22847992254123242,
+        0.1970048539301242,
+        0.1425215529499767
+      ],
+      "tileM": 1.5,
+      "textureGpuBytesRGBA8Mip": 1398100,
+      "source": "gravel-dirt"
+    },
+    {
+      "key": "mud",
+      "file": "mud-detail.png",
+      "size": 256,
+      "sha256": "cd9cba9261b772e9d147a6dd6a512d8947323ea2c8048f183e593e4355a84fb1",
+      "bytes": 89586,
+      "meanLinear": [
+        0.1152763318254065,
+        0.07429418780463115,
+        0.04191102911932448
+      ],
+      "tileM": 2.4,
+      "textureGpuBytesRGBA8Mip": 349524,
+      "source": "tracked-mud"
+    },
+    {
+      "key": "concrete",
+      "file": "concrete-detail.png",
+      "size": 256,
+      "sha256": "8c6b972d9718cb42939562ecca1a5a5f592a21e1aef14dd5972368e10ded0e32",
+      "bytes": 85666,
+      "meanLinear": [
+        0.30941919095929205,
+        0.2964147594777397,
+        0.2633176312771972
+      ],
+      "tileM": 1.2,
+      "textureGpuBytesRGBA8Mip": 349524,
+      "source": "cast-concrete"
+    },
+    {
+      "key": "asphalt",
+      "file": "asphalt-detail.png",
+      "size": 256,
+      "sha256": "89c54e536069f11166f3129f77855d352a2683ea6ea6baea37e603d9e0cc5548",
+      "bytes": 131341,
+      "meanLinear": [
+        0.06498598507146822,
+        0.06452671910942484,
+        0.057743837362572416
+      ],
+      "tileM": 1.0,
+      "textureGpuBytesRGBA8Mip": 349524,
+      "source": "asphalt"
+    }
+  ],
+  "networkBytesMaps": 558413,
+  "gpuBytesMaps": 2446672,
+  "geometryBytes": 0,
+  "drawDelta": 0,
+  "textureConvention": "RGB sRGB detail, alpha linear roughness; world ENU projection, not displacement or survey surface"
+}

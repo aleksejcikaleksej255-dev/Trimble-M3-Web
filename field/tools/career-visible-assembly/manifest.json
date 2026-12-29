@@ -1,0 +1,1076 @@
+{
+  "schema": "geolab.visible-site/v1",
+  "units": "m",
+  "coordinateSystem": "ENU X=east−2000, Y=north−1000, Z=up; glTF asset local Y-up (+X east, −Z north, +Y up)",
+  "stage": 5,
+  "siteExtent": {
+    "min": [
+      -100,
+      -40,
+      0
+    ],
+    "max": [
+      160,
+      160,
+      40
+    ]
+  },
+  "role": "VIS prototype only: no survey marks, underlying measurement geometry, grading, or simulation visibility rules",
+  "nodes": [
+    {
+      "id": "terrain-stage5",
+      "file": "tools/career-visible-terrain/terrain-stage5.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "terrain",
+      "corridorCheck": false
+    },
+    {
+      "id": "distant-context",
+      "file": "tools/career-visible-assembly/site-context.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "background",
+      "corridorCheck": false
+    },
+    {
+      "id": "tower-stage5",
+      "file": "tools/career-visible-tower/tower-stage5.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "tower",
+      "corridorCheck": true
+    },
+    {
+      "id": "crane-main",
+      "file": "tools/career-visible-vehicles/generated/tower-crane.glb",
+      "position": [
+        108,
+        64,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        3.141592653589793
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "machine",
+      "corridorCheck": true,
+      "animationLabel": "crane_static_setup; keep unloaded slew separate from optics"
+    },
+    {
+      "id": "delivery-01",
+      "file": "tools/career-visible-vehicles/generated/delivery-truck.glb",
+      "position": [
+        46,
+        -15,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "machine",
+      "corridorCheck": true,
+      "animationLabel": "truck_south_haul_lane"
+    },
+    {
+      "id": "dozer-01",
+      "file": "tools/career-visible-vehicles/generated/bulldozer.glb",
+      "position": [
+        -58,
+        18,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5707963267948966
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "machine",
+      "corridorCheck": true,
+      "animationLabel": "dozer_west_haul_lane"
+    },
+    {
+      "id": "dozer-staging",
+      "file": "tools/career-visible-vehicles/generated/bulldozer.glb",
+      "position": [
+        43,
+        8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        2.8797932657906435
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "machine",
+      "corridorCheck": true,
+      "animationLabel": "parked_staging_yard_only"
+    },
+    {
+      "id": "worker-supervisor",
+      "file": "tools/career-visible-workers/assets/compact/worker-tablet.glb",
+      "position": [
+        38.5,
+        17,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        2.356194490192345
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "person",
+      "corridorCheck": true,
+      "animationLabel": "supervisor_tablet_stationary"
+    },
+    {
+      "id": "worker-delivery-guide",
+      "file": "tools/career-visible-workers/assets/compact/worker-standing.glb",
+      "position": [
+        53,
+        -8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -1.3962634015954636
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "person",
+      "corridorCheck": true,
+      "animationLabel": "standing_stationary"
+    },
+    {
+      "id": "worker-stock",
+      "file": "tools/career-visible-workers/assets/compact/worker-walking.glb",
+      "position": [
+        53,
+        15,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        2.0943951023931953
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "person",
+      "corridorCheck": true,
+      "animationLabel": "walk_yard_only"
+    },
+    {
+      "id": "worker-podium-foreman",
+      "file": "tools/career-visible-workers/assets/compact/worker-observing.glb",
+      "position": [
+        101,
+        26,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        2.0943951023931953
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "person",
+      "corridorCheck": true,
+      "animationLabel": "observe_podium_only"
+    },
+    {
+      "id": "worker-cabin",
+      "file": "tools/career-visible-workers/assets/compact/worker-walking.glb",
+      "position": [
+        -67,
+        66,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5707963267948966
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "person",
+      "corridorCheck": true,
+      "animationLabel": "walk_cabin_pedestrian_only"
+    },
+    {
+      "id": "worker-crane-zone",
+      "file": "tools/career-visible-workers/assets/compact/worker-standing.glb",
+      "position": [
+        107,
+        38,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.9198621771937625
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "person",
+      "corridorCheck": true,
+      "animationLabel": "standing_stationary"
+    },
+    {
+      "id": "barrier-south-00",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        42,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-01",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        44.2,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-02",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        46.4,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-03",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        48.6,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-04",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        50.8,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-05",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        53,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-06",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        55.2,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-07",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        57.4,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-08",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        59.6,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "barrier-south-09",
+      "file": "tools/career-prop-kit/generated/concrete-barrier.glb",
+      "position": [
+        61.8,
+        -7.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "pallet-00",
+      "file": "tools/career-prop-kit/generated/wood-pallet.glb",
+      "position": [
+        43,
+        20.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "rebar-00",
+      "file": "tools/career-prop-kit/generated/rebar-bundle.glb",
+      "position": [
+        43,
+        23.3,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.08726646259971647
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "pallet-01",
+      "file": "tools/career-prop-kit/generated/wood-pallet.glb",
+      "position": [
+        45.6,
+        20.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "rebar-01",
+      "file": "tools/career-prop-kit/generated/rebar-bundle.glb",
+      "position": [
+        45.6,
+        23.3,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.08726646259971647
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "pallet-02",
+      "file": "tools/career-prop-kit/generated/wood-pallet.glb",
+      "position": [
+        48.2,
+        20.0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "rebar-02",
+      "file": "tools/career-prop-kit/generated/rebar-bundle.glb",
+      "position": [
+        48.2,
+        23.3,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.08726646259971647
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "pallet-stack",
+      "file": "tools/career-prop-kit/generated/wood-pallet.glb",
+      "position": [
+        43,
+        20.0,
+        0.185
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "pallet-stack-top",
+      "file": "tools/career-prop-kit/generated/wood-pallet.glb",
+      "position": [
+        43,
+        20.0,
+        0.37
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "drum-00",
+      "file": "tools/career-prop-kit/generated/cable-drum.glb",
+      "position": [
+        47,
+        27,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "drum-01",
+      "file": "tools/career-prop-kit/generated/cable-drum.glb",
+      "position": [
+        49,
+        27,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5707963267948966
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "drum-02",
+      "file": "tools/career-prop-kit/generated/cable-drum.glb",
+      "position": [
+        95,
+        21,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "drum-03",
+      "file": "tools/career-prop-kit/generated/cable-drum.glb",
+      "position": [
+        97,
+        21,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.5707963267948966
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "drum-04",
+      "file": "tools/career-prop-kit/generated/cable-drum.glb",
+      "position": [
+        -70,
+        68,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "floodlight-00",
+      "file": "tools/career-prop-kit/generated/portable-floodlight.glb",
+      "position": [
+        39.7,
+        30,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.9198621771937625
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "floodlight-01",
+      "file": "tools/career-prop-kit/generated/portable-floodlight.glb",
+      "position": [
+        96,
+        30,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.3089969389957472
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "floodlight-02",
+      "file": "tools/career-prop-kit/generated/portable-floodlight.glb",
+      "position": [
+        112,
+        83,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.9198621771937625
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "floodlight-03",
+      "file": "tools/career-prop-kit/generated/portable-floodlight.glb",
+      "position": [
+        -64,
+        67,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.3089969389957472
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    },
+    {
+      "id": "floodlight-04",
+      "file": "tools/career-prop-kit/generated/portable-floodlight.glb",
+      "position": [
+        56,
+        -5,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        1.9198621771937625
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "role": "prop",
+      "corridorCheck": true
+    }
+  ],
+  "cameras": [
+    {
+      "id": "hero",
+      "position": [
+        5,
+        -63,
+        32
+      ],
+      "target": [
+        68,
+        46,
+        8
+      ],
+      "lensMM": 32,
+      "label": "Главный 3/4 вид: люди, техника и башня"
+    },
+    {
+      "id": "overview",
+      "position": [
+        -105,
+        -107,
+        102
+      ],
+      "target": [
+        28,
+        65,
+        5
+      ],
+      "lensMM": 37,
+      "label": "Панорама площадки"
+    },
+    {
+      "id": "K1",
+      "position": [
+        0,
+        -2,
+        1.6
+      ],
+      "target": [
+        67,
+        58,
+        10
+      ],
+      "lensMM": 31,
+      "label": "Вид с K1 (контекст, не окуляр)"
+    },
+    {
+      "id": "K4",
+      "position": [
+        -15,
+        37,
+        1.6
+      ],
+      "target": [
+        67,
+        57,
+        9
+      ],
+      "lensMM": 32,
+      "label": "Вид с K4 (контекст, не окуляр)"
+    },
+    {
+      "id": "yard",
+      "position": [
+        30,
+        -29,
+        7.5
+      ],
+      "target": [
+        71,
+        58,
+        13
+      ],
+      "lensMM": 38,
+      "label": "Логистика, фасад и кран"
+    }
+  ],
+  "lights": [
+    {
+      "id": "work-front-left",
+      "type": "spot",
+      "position": [
+        39.7,
+        30,
+        1.8
+      ],
+      "target": [
+        56,
+        49,
+        9
+      ],
+      "powerW": 2300,
+      "color": [
+        1.0,
+        0.76,
+        0.53
+      ],
+      "coneDegrees": 72
+    },
+    {
+      "id": "work-front-right",
+      "type": "spot",
+      "position": [
+        96,
+        30,
+        1.8
+      ],
+      "target": [
+        81,
+        51,
+        10
+      ],
+      "powerW": 2700,
+      "color": [
+        1,
+        0.81,
+        0.65
+      ],
+      "coneDegrees": 70
+    },
+    {
+      "id": "work-crane",
+      "type": "spot",
+      "position": [
+        112,
+        83,
+        1.8
+      ],
+      "target": [
+        103,
+        61,
+        6
+      ],
+      "powerW": 1300,
+      "color": [
+        0.96,
+        0.79,
+        0.6
+      ],
+      "coneDegrees": 82
+    },
+    {
+      "id": "work-cabin",
+      "type": "spot",
+      "position": [
+        -64,
+        67,
+        1.8
+      ],
+      "target": [
+        -72,
+        83,
+        2
+      ],
+      "powerW": 1000,
+      "color": [
+        1,
+        0.8,
+        0.58
+      ],
+      "coneDegrees": 110
+    },
+    {
+      "id": "work-delivery",
+      "type": "spot",
+      "position": [
+        56,
+        -5,
+        1.8
+      ],
+      "target": [
+        43,
+        -13,
+        1
+      ],
+      "powerW": 900,
+      "color": [
+        1,
+        0.78,
+        0.56
+      ],
+      "coneDegrees": 105
+    }
+  ]
+}

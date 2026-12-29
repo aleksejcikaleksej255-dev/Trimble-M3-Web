@@ -1,0 +1,91 @@
+{
+  "E01": [
+    {
+      "file": "kit-e01-playable.glb",
+      "bytes": 301908,
+      "tris": 152,
+      "nodes": [
+        "MEAS_U0_LEFT",
+        "MEAS_U0_RIGHT",
+        "MEAS_U2_LEFT",
+        "MEAS_U2_RIGHT",
+        "WRONG_OUTER_BOLT",
+        "WRONG_GATE_LEAF_L",
+        "WRONG_GATE_LEAF_R",
+        "WRONG_ARCHIVAL_SIGN"
+      ]
+    },
+    {
+      "file": "kit-e01-decor.glb",
+      "bytes": 952580,
+      "tris": 732
+    }
+  ],
+  "E02": [
+    {
+      "file": "kit-e02-playable.glb",
+      "bytes": 814204,
+      "tris": 398,
+      "nodes": [
+        "MEAS_LEFT_ROAD",
+        "MEAS_RIGHT_ROAD",
+        "MEAS_LEFT_BEAM",
+        "MEAS_RIGHT_BEAM",
+        "WRONG_UPPER_FLANGE",
+        "WRONG_PUDDLE_OFFSET",
+        "WRONG_ARCHIVAL_SIGN",
+        "OCCL_PILLAR_0",
+        "OCCL_PILLAR_1",
+        "OCCL_PILLAR_2",
+        "OCCL_PILLAR_3"
+      ]
+    },
+    {
+      "file": "kit-e02-decor.glb",
+      "bytes": 101292,
+      "tris": 674
+    },
+    {
+      "file": "kit-e02-occluder.glb",
+      "bytes": 17120,
+      "tris": 272,
+      "nodes": [
+        "OCCL_TRAFFIC_VAN"
+      ]
+    }
+  ],
+  "E03": [
+    {
+      "file": "kit-e03-playable.glb",
+      "bytes": 366200,
+      "tris": 1640,
+      "nodes": [
+        "MEAS_BASE_A",
+        "MEAS_BASE_A_PRISM",
+        "MEAS_BASE_B",
+        "MEAS_BASE_B_PRISM"
+      ]
+    },
+    {
+      "file": "kit-e03-decor.glb",
+      "bytes": 1006380,
+      "tris": 406
+    },
+    {
+      "file": "kit-e03-prism.glb",
+      "bytes": 45280,
+      "tris": 1052,
+      "nodes": [
+        "MEAS_PARTNER_PRISM"
+      ]
+    },
+    {
+      "file": "kit-e03-stake.glb",
+      "bytes": 20144,
+      "tris": 160,
+      "nodes": [
+        "MEAS_WITNESS_STAKE"
+      ]
+    }
+  ]
+}

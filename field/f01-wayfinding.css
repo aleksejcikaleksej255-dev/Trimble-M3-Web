@@ -1,0 +1,27 @@
+/* Display-only F01 wayfinding. No changes to F02, world geometry or instrument. */
+.cs-site3d.is-guided:has(canvas[aria-label="Интерактивная подготовленная 3D-площадка GeoLab (0 этажей)"]) .f01-find-point {
+  cursor:pointer; min-height:44px; padding:6px 10px; border-radius:8px;
+  color:#fff; background:#204752; border:1px solid #89b6bf; font:650 13px system-ui;
+}
+.cs-site3d.is-overview .f01-waypoint {
+  pointer-events:none; position:absolute; z-index:5; width:0;height:0;
+}
+.cs-site3d.is-overview .f01-waypoint-ring {
+  position:absolute; width:32px;height:32px; border:3px solid #ffd06a;
+  box-shadow:0 0 0 2px #172f39,0 0 15px #172f39; border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.cs-site3d.is-overview .f01-waypoint-ring:after {
+  position:absolute; content:""; width:2px;height:20px; bottom:100%;left:calc(50% - 1px); background:#ffd06a;
+}
+.cs-site3d.is-overview .f01-waypoint b {
+  position:absolute; white-space:nowrap; left:0; bottom:34px;
+  transform:translateX(-50%); color:#fff3ca; background:#14333ded;
+  border:1px solid #ffd06a; padding:5px 9px;border-radius:6px; font:700 14px/1.35 system-ui;
+}
+.cs-site3d.is-overview .f01-waypoint.near-top b { bottom:auto;top:24px; }
+.cs-site3d.is-overview .f01-waypoint.near-top .f01-waypoint-ring:after { display:none; }
+.cs-site3d.is-overview .f01-waypoint.near-right b { transform:translateX(-100%); }
+.cs-site3d.is-overview .f01-waypoint.near-left b { transform:none; }
+.cs-site3d.is-overview .f01-waypoint.outside .f01-waypoint-ring { display:none; }
+@media(max-width:700px){.cs-site3d.is-overview .f01-waypoint b{font-size:13px}}

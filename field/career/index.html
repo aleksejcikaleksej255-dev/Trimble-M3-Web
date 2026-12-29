@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Career · GeoLab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./career-unified.css">
+  <script src="../src/career/f01.js"></script>
+  <script src="../src/career/f02.js"></script>
+  <script src="../src/career/core.js"></script>
+</head>
+<body class="ten">
+  <header class="cu-topbar">
+    <a class="cu-home" href="/Trimble-M3-Web/" aria-label="На главную">← <b>GeoLab</b></a>
+    <div class="cu-meta">
+      <span id="cuMissionBadge" class="cu-badge">Подготовка</span>
+      <span id="cuModeBadge" class="cu-mode">—</span>
+    </div>
+    <div class="cu-actions">
+      <button class="cu-btn" id="peek">Следующее задание →</button>
+      <button class="cu-btn" id="messages">SMS</button>
+      <button id="cuBtnWorld"  class="cu-btn" type="button" hidden>Площадка</button>
+      <button id="cuBtnHelp" class="cu-btn" type="button" aria-label="Задание от прораба">Пояснение</button>
+      <button id="cuBtnReset" class="cu-btn cu-btn-ghost" type="button" hidden>Сброс</button>
+    </div>
+  </header>
+
+  <main class="cu-stage">
+    <!-- Persistent Continuous World v2 viewport (ASTRA-CONTRACT v2.0) -->
+    <section id="cuWorldLayer" class="cu-layer cu-world-layer" aria-label="3D-площадка">
+      <iframe id="cuWorldFrame" title="Единая 3D-площадка GeoLab" allow="fullscreen;autoplay"></iframe>
+
+      <div id="cuFlyHud" class="cu-fly-hud" hidden>
+        <button id="cuBtnSkipFly" class="cu-skip" type="button">Пропустить облёт</button>
+      </div>
+
+      <div id="cuAfterBanner" class="cu-after-banner" hidden aria-live="polite"></div>
+
+      <div id="filmText" hidden><small></small><strong></strong><span></span></div>
+      <button id="cuBtnEnterInstrument" class="cu-primary dock" hidden>Перейти к прибору →</button>
+    </section>
+
+    <!-- Single Mission / Real Instrument viewport (single-origin host, no white flashes) -->
+    <section id="cuMissionLayer" class="cu-layer cu-mission-layer" hidden aria-label="Рабочий прибор">
+      <iframe id="cuMissionFrame" title="Полевая задача и реальный прибор" allow="fullscreen;autoplay"></iframe>
+    </section>
+
+    <div id="cuLoader" class="cu-loader">
+      <div class="cu-loader-text" id="cuLoaderText">Загрузка единой площадки…</div>
+      <div class="cu-loader-bar"></div>
+    </div>
+    <div id="panelWait" role="status" hidden>Подготовка прибора…</div>
+    <article id="cuDispatchCard" class="sms" hidden aria-live="polite">
+      <header><span class="avatar">П</span><div><b>Прораб</b><div id="cuDispatchEyebrow"></div></div><button id="dismiss" aria-label="Свернуть SMS">×</button></header>
+      <div class="bubble"><strong id="cuDispatchTitle"></strong><p id="cuDispatchTask"></p></div>
+      <div class="bubble" id="incoming" hidden></div>
+      <div id="cuDispatchMeta"></div>
+      <button id="cuBtnOpenBrief" class="cu-btn">Как выполнить задание</button>
+      <button class="cu-primary" id="startNext" hidden>Перейти к заданию →</button>
+    </article>
+    <aside id="tour" hidden><button id="backToJob" class="cu-btn">Вернуться к работе</button><button id="prev" class="cu-btn">← Назад</button><button id="change" class="cu-btn">После работ</button></aside>
+  </main>
+
+  <!-- Entry / Mode selection modal -->
+  <dialog id="cuStartDlg" class="cu-dialog">
+    <div class="cu-eyebrow">GEOLAB · CAREER</div>
+    <h1>Как будем работать?</h1>
+    <p class="cu-lead">От проверки опорных знаков до исполнительной съёмки свай. Измерения и зачёт одинаковы во всех режимах.</p>
+    <div id="cuResumeBox" class="cu-resume" hidden>
+      <div id="cuResumeText"></div>
+      <button id="cuBtnResume" class="cu-primary" type="button">Продолжить проект</button>
+    </div>
+    <div class="cu-modes">
+      <button type="button" data-mode="training">
+        <strong>Лёгкий</strong>
+        <small>Пошаговая цель и подсветка нужных кнопок.</small>
+      </button>
+      <button type="button" data-mode="practice">
+        <strong>Средний</strong>
+        <small>Цель на экране, помощь только по кнопке «?».</small>
+      </button>
+      <button type="button" data-mode="pro">
+        <strong>Сложный</strong>
+        <small>Только задача и контекст площадки, без подсказок клавиш.</small>
+      </button>
+    </div>
+    <a class="cu-back-link" href="/Trimble-M3-Web/">Вернуться на главную</a>
+  </dialog>
+
+  <!-- Foreman brief modal with diagram, dimensions & mode-aware help -->
+  <dialog id="cuBriefDlg" class="cu-dialog">
+    <header class="cu-dlg-head">
+      <h2 id="cuBriefTitle">Задание от прораба</h2>
+      <button id="cuBtnCloseBrief" class="cu-btn" type="button">Закрыть</button>
+    </header>
+    <div id="cuBriefDiagram" class="cu-diagram"></div>
+    <p id="cuBriefTask"></p>
+    <div id="cuBriefDims" class="cu-dims"></div>
+    <p id="cuBriefHint" class="cu-hint"></p>
+    <button id="cuBtnBriefBack" class="cu-primary" type="button">Вернуться к работе</button>
+  </dialog>
+
+  
+  <dialog id="cuDoneDlg" class="cu-dialog">
+    <div class="cu-eyebrow">ПОЛЕВОЙ ЭТАП ЗАВЕРШЁН</div>
+    <h2>Все доступные задания приняты</h2>
+    <p>Все двадцать заданий приняты. Измерения сохранены в проекте.</p>
+    <div class="cu-done-actions">
+      <button id="cuBtnDoneClose" class="cu-primary" type="button">Осмотреть площадку</button>
+      <a class="cu-back-link" href="/Trimble-M3-Web/">На главную</a>
+    </div>
+  </dialog>
+
+  <script type="module" src="./career-unified.mjs"></script>
+</body>
+</html>

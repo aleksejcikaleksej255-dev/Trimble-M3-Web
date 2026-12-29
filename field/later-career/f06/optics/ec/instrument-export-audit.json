@@ -1,0 +1,65 @@
+{
+  "generator": "export_real_instruments.py",
+  "instruments": {
+    "FOCUS": {
+      "file": "focus-6plus-articulated.glb",
+      "bytes": 2631456,
+      "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+      "rawTris": 391221,
+      "exportedTris": 83644,
+      "rawMeshCount": 479,
+      "materialCount": 77,
+      "textureCount": 27,
+      "minY_m": -0.0012,
+      "maxY_m": 1.6138,
+      "headPivot_m": [
+        0.0,
+        1.30783,
+        0.0
+      ],
+      "tubePivot_m": [
+        0.0,
+        0.199,
+        -0.0045
+      ],
+      "opticalAxisHi_m": 1.50683,
+      "nodes": [
+        "FOCUS_FIXED",
+        "FOCUS_HEAD",
+        "FOCUS_TELESCOPE"
+      ],
+      "sourceHtml": "focus-6plus.html",
+      "sourceHtmlSha256": "c1af833cf387ca3cb714fe9d2f7c8f9f1c88de5b671a36e331f102ea515045c8"
+    },
+    "NIKON": {
+      "file": "nikon-nivo-articulated.glb",
+      "bytes": 3051616,
+      "sha256": "6a1521d38fb9f28bf2b12d25d35b6649eeedf1b0e74159107d10c8e8018b121f",
+      "rawTris": 595557,
+      "exportedTris": 107578,
+      "rawMeshCount": 552,
+      "materialCount": 85,
+      "textureCount": 19,
+      "minY_m": -0.0012,
+      "maxY_m": 1.6086,
+      "headPivot_m": [
+        0.0,
+        1.30783,
+        0.0
+      ],
+      "tubePivot_m": [
+        0.0,
+        0.1955,
+        -0.0045
+      ],
+      "opticalAxisHi_m": 1.50333,
+      "nodes": [
+        "NIKON_FIXED",
+        "NIKON_HEAD",
+        "NIKON_TELESCOPE"
+      ],
+      "sourceHtml": "nikon-nivo-5mplus.html",
+      "sourceHtmlSha256": "f70dbe693ae7813d7ac5f141d55ff9d085d31d3abb51d4fd63a5f0b722461164"
+    }
+  }
+}

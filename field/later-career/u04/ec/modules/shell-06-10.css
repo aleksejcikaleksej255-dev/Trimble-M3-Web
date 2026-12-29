@@ -1,0 +1,166 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #0d141b; color: #eef3f7;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.ecm-root { display: grid; grid-template-rows: auto 1fr; height: 100%; width: 100%; }
+
+.ecm-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 10px; padding: 7px 12px;
+  background: #101923; border-bottom: 1px solid rgba(255,255,255,.12); z-index: 20;
+}
+.ecm-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ecm-badge {
+  font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  padding: 4px 8px; border-radius: 6px;
+  background: rgba(244,194,77,.14); color: #f4c24d; border: 1px solid rgba(244,194,77,.32);
+}
+.ecm-badge.epoch { background: rgba(38,169,138,.18); color: #63e3cd; border-color: rgba(38,169,138,.45); }
+.ecm-badge.inv { background: rgba(240,100,90,.2); color: #ffb5ae; border-color: rgba(240,100,90,.55); }
+.ecm-badge.dev { background: rgba(94,162,255,.18); color: #9fc8ff; border-color: rgba(94,162,255,.45); }
+.ecm-title { font-size: 13px; font-weight: 700; color: #eef3f7; }
+
+.ecm-btn, a.ecm-btn {
+  appearance: none; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.07); color: #eef3f7;
+  border-radius: 7px; padding: 5px 9px; font-size: 11.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.ecm-btn:hover { background: rgba(255,255,255,.14); }
+.ecm-btn.active { background: #f4c24d; color: #141a20; border-color: #f4c24d; }
+.ecm-btn.primary { background: #26a98a; color: #071915; border-color: #26a98a; }
+.ecm-btn.warn { background: rgba(240,100,90,.16); color: #ffaba4; border-color: rgba(240,100,90,.42); }
+.ecm-btn.guide { background: rgba(99,227,205,.16); color: #8af0df; border-color: rgba(99,227,205,.45); }
+.ecm-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.ecm-main { display: grid; grid-template-columns: 1fr 390px; min-height: 0; position: relative; }
+.ecm-stage { position: relative; min-width: 0; min-height: 0; background: #0b1117; overflow: hidden; }
+#ecmWorldCanvas { width: 100%; height: 100%; display: block; }
+#ecmArrowOverlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+.ecm-stage.mode-instrument #ecmArrowOverlay,
+.ecm-stage.mode-control #ecmArrowOverlay { display: none; }
+
+#ecmInstFrame {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  background: #10171f; display: none; z-index: 9;
+}
+.ecm-stage.mode-instrument #ecmInstFrame { display: block; }
+.ecm-stage.mode-instrument #ecmWorldCanvas { visibility: hidden; }
+
+.ecm-sms-float {
+  position: absolute; left: 12px; bottom: 12px; width: min(430px, calc(100% - 24px));
+  background: rgba(12, 19, 26, .92); border: 1px solid rgba(244,194,77,.34);
+  border-radius: 12px; padding: 10px 12px; backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.45); z-index: 8;
+}
+.ecm-sms-head { display: flex; justify-content: space-between; font-size: 11px; color: #63e3cd; font-weight: 700; margin-bottom: 4px; }
+.ecm-sms-text { font-size: 12px; line-height: 1.38; color: #e4edf3; margin-bottom: 8px; }
+.ecm-stage.mode-instrument .ecm-sms-float { display: none; }
+
+.ecm-stats-chip {
+  position: absolute; top: 10px; left: 10px; font-size: 11px; font-variant-numeric: tabular-nums;
+  background: rgba(12,19,26,.82); border: 1px solid rgba(255,255,255,.14); color: #a9bfce;
+  padding: 4px 8px; border-radius: 6px; z-index: 7;
+}
+.ecm-stage.mode-instrument .ecm-stats-chip { display: none; }
+
+.ecm-guide-chip {
+  position: absolute; top: 10px; right: 10px; max-width: 290px;
+  font-size: 11.5px; line-height: 1.35;
+  background: rgba(12,19,26,.88); border: 1px solid rgba(99,227,205,.45); color: #d8f8f2;
+  padding: 6px 10px; border-radius: 8px; z-index: 7;
+}
+.ecm-stage.mode-instrument .ecm-guide-chip,
+.ecm-stage.mode-control .ecm-guide-chip { display: none; }
+
+.ecm-sidebar {
+  display: flex; flex-direction: column; min-height: 0;
+  background: #111b25; border-left: 1px solid rgba(255,255,255,.12); overflow: hidden;
+}
+.ecm-tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,.1); }
+.ecm-tabs button {
+  flex: 1; appearance: none; background: transparent; color: #9db2c2;
+  border: 0; border-bottom: 2px solid transparent; padding: 9px 4px;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.ecm-tabs button.active { color: #f4c24d; border-bottom-color: #f4c24d; background: rgba(244,194,77,.05); }
+
+.ecm-panel { flex: 1; overflow-y: auto; padding: 11px; display: none; }
+.ecm-panel.active { display: block; }
+
+.ecm-card {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 9px; padding: 10px; margin-bottom: 9px;
+}
+.ecm-card h4 { margin: 0 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: #f4c24d; }
+
+.ecm-log-list { display: flex; flex-direction: column; gap: 5px; }
+.ecm-obs {
+  font-size: 11px; line-height: 1.35;
+  background: rgba(38,169,138,.09); border: 1px solid rgba(38,169,138,.28);
+  border-radius: 7px; padding: 6px 8px; font-variant-numeric: tabular-nums;
+}
+.ecm-obs.wrong { background: rgba(240,100,90,.09); border-color: rgba(240,100,90,.32); }
+.ecm-obs.hold { background: rgba(244,162,52,.14); border-color: rgba(244,162,52,.45); }
+.ecm-obs strong { color: #eef3f7; display: block; margin-bottom: 2px; }
+.ecm-obs small { color: #a9bfce; display: block; }
+
+.ecm-reject-banner {
+  background: rgba(240,100,90,.14); border: 1px solid rgba(240,100,90,.42);
+  color: #ffc5bf; border-radius: 8px; padding: 8px 10px; font-size: 11.5px; margin-bottom: 9px;
+}
+.ecm-pass-banner {
+  background: rgba(38,169,138,.16); border: 1px solid rgba(38,169,138,.48);
+  color: #a8f5e2; border-radius: 8px; padding: 9px; font-size: 12px; line-height: 1.4; margin-top: 9px;
+}
+.ecm-chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ecm-chip {
+  font-size: 10px; padding: 2px 6px; border-radius: 4px;
+  border: 1px solid rgba(255,255,255,.16); color: #b7c8d6;
+}
+.ecm-chip.done { border-color: rgba(38,169,138,.55); color: #63e3cd; background: rgba(38,169,138,.12); }
+
+.ecm-field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
+.ecm-field label { font-size: 11px; color: #b7c8d6; }
+.ecm-field input, .ecm-field select, .ecm-field textarea {
+  background: #0c141d; border: 1px solid rgba(255,255,255,.2); border-radius: 6px;
+  color: #eef3f7; padding: 6px 8px; font-size: 12px; font-variant-numeric: tabular-nums;
+  font-family: inherit;
+}
+.ecm-field textarea { min-height: 92px; font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; }
+.ecm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ecm-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+
+.ecm-profile-svg { width: 100%; height: auto; background: #091119; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; display: block; margin-bottom: 6px; }
+.ecm-kv { font-size: 11.5px; line-height: 1.45; color: #cfe0eb; font-variant-numeric: tabular-nums; }
+.ecm-kv b { color: #63e3cd; }
+
+.ecm-dialog::backdrop { background: rgba(4,8,12,.72); }
+.ecm-dialog {
+  width: min(650px, calc(100vw - 24px)); max-height: calc(100vh - 36px); overflow-y: auto;
+  background: #121c26; color: #eef3f7; border: 1px solid rgba(244,194,77,.35);
+  border-radius: 14px; padding: 18px;
+}
+.ecm-dialog header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ecm-dialog h2 { margin: 0 0 8px; font-size: 17px; color: #f4c24d; }
+.ecm-dialog h3 { margin: 12px 0 6px; font-size: 13px; color: #63e3cd; }
+.ecm-dialog p, .ecm-dialog li { font-size: 13px; line-height: 1.45; color: #dbe6ee; }
+.ecm-dialog svg { width: 100%; height: auto; background: #0a121a; border: 1px solid rgba(255,255,255,.1); border-radius: 9px; margin: 8px 0; }
+.ecm-empty { font-size: 11.5px; color: #8499aa; padding: 6px 0; }
+
+@media (max-width: 900px) {
+  .ecm-main { grid-template-columns: 1fr; grid-template-rows: minmax(260px, 46vh) 1fr; }
+  .ecm-sidebar { border-left: 0; border-top: 1px solid rgba(255,255,255,.14); }
+  .ecm-topbar { padding: 6px 8px; gap: 4px; }
+  .ecm-title { font-size: 11.5px; width: 100%; }
+  .ecm-btn, a.ecm-btn { padding: 4px 7px; font-size: 10.5px; }
+  .ecm-sms-float { padding: 7px 9px; left: 8px; bottom: 8px; width: calc(100% - 16px); }
+  .ecm-sms-text { font-size: 11px; margin-bottom: 5px; }
+  .ecm-guide-chip { display: none; }
+}
+
+/* Keep the actual 3D viewport and instrument frame within full available screen. */
+#app {height:100%;min-height:0;width:100%;}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoLab · Continuous World v2 (единая площадка №0–51 и облёты)</title>
+  <link rel="stylesheet" href="styles.css">
+<style id="embed-mode-css">html.is-embed .cw-top, html.is-embed .cw-events, html.is-embed .cw-stats, html.is-embed .cw-caption, html.is-embed .bar, html.is-embed .toolbar, html.is-embed #hudTop, html.is-embed .log-box { display:none!important }</style><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("is-embed")</script></head>
+<body>
+  <canvas id="c"></canvas>
+
+  <header class="cw-top">
+    <div class="cw-bar">
+      <span class="cw-badge">geolab-main-site-v1</span>
+      <span class="cw-badge vis" id="cwStatusBadge">Загрузка</span>
+      <button id="btnIntro" class="primary">▶ Вступление</button>
+      <button id="btnSkip">Пропустить</button>
+      <select id="stageSel" aria-label="Этап 0–51"></select>
+      <button id="btnFly">Облёт</button>
+      <button id="btnBefore">До</button>
+      <button id="btnAfter" class="active">После</button>
+    </div>
+    <div class="cw-bar">
+      <button id="camCommon">Общая</button>
+      <button id="camStation" class="active">Станция</button>
+      <button id="btnDay" class="active">День</button>
+      <button id="btnEve">Вечер</button>
+      <button id="btnLite">Lite</button>
+      <button id="btnReduced">Reduced</button>
+    </div>
+  </header>
+
+  <div class="cw-events" id="cwEvents" aria-label="События контракта Astra">
+    <b>Контракт Astra v2.0</b> · ожидание…
+  </div>
+  <div class="cw-stats" id="cwStats">Загрузка…</div>
+
+  <div class="cw-caption">
+    <div class="cw-caption-text" id="cwCap">Инициализация единого 3D-мира…</div>
+    <div class="cw-progress"><div id="cwProg"></div></div>
+  </div>
+
+  <script type="module">
+    import { mountContinuousWorldV2 } from '../modules/continuous-world-engine.mjs';
+
+    const params = new URLSearchParams(location.search);
+    const capEl = document.getElementById('cwCap');
+    const progEl = document.getElementById('cwProg');
+    const statsEl = document.getElementById('cwStats');
+    const evEl = document.getElementById('cwEvents');
+    const badgeEl = document.getElementById('cwStatusBadge');
+    const selEl = document.getElementById('stageSel');
+
+    const evLines = [];
+    const world = await mountContinuousWorldV2(document.getElementById('c'), {
+      root: new URL('../', location.href),
+      manifestUrl: new URL('../data/world-v2-manifest.json', location.href),
+      lite: params.get('lite') === '1',
+      shift: params.get('shift') || 'day',
+      onLoadProgress(msg) {
+        capEl.textContent = msg;
+      },
+      onCaption(txt, k) {
+        if (txt) capEl.textContent = txt;
+        progEl.style.width = `${Math.round(Math.max(0, Math.min(1, k)) * 100)}%`;
+        const s = world?.getStats?.();
+        if (s) {
+          statsEl.textContent = `${s.triangles.toLocaleString('ru')} треуг. · ${s.drawCalls} dc · город ${s.cityExteriorCount} · p50 ${s.p50Ms} мс`;
+        }
+      },
+      onEvent(ev) {
+        evLines.unshift(`<b>${ev.type.replace('geolab:scene:', '')}</b> ${ev.missionId || ''} ${ev.stationId || ''}`);
+        if (evLines.length > 5) evLines.pop();
+        evEl.innerHTML = evLines.join('<br>');
+        if (ev.runtimeStatus) {
+          badgeEl.className = ev.runtimeStatus === 'integrated_playable' ? 'cw-badge ok' : 'cw-badge vis';
+          badgeEl.textContent = ev.runtimeStatus === 'integrated_playable' ? 'ИГРОВАЯ' : 'ВИЗУАЛ';
+        }
+      },
+    });
+
+    for (const s of world.manifest.stages) {
+      const o = document.createElement('option');
+      o.value = String(s.ordinal);
+      o.textContent = s.ordinal === 0 ? '00 · До работ' : `${String(s.ordinal).padStart(2, '0')} · ${s.missionId} — ${s.title}`;
+      selEl.append(o);
+    }
+
+    let phase = 'after';
+    let curOrd = Number(params.get('stage') ?? 1);
+
+    const goStage = async (ord, playFly = false) => {
+      curOrd = ord;
+      selEl.value = String(ord);
+      await world.loadMission(ord, { phase, playFlyover: playFly });
+      const s = world.getStats();
+      statsEl.textContent = `${s.triangles.toLocaleString('ru')} треуг. · ${s.drawCalls} dc · город ${s.cityExteriorCount} · p50 ${s.p50Ms} мс`;
+    };
+
+    selEl.onchange = (e) => goStage(Number(e.target.value), false);
+    document.getElementById('btnIntro').onclick = () => world.playIntro();
+    document.getElementById('btnSkip').onclick = () => world.skipFlyover();
+    document.getElementById('btnFly').onclick = () => goStage(curOrd, true);
+    document.getElementById('btnBefore').onclick = (e) => {
+      phase = 'before';
+      e.target.classList.add('active');
+      document.getElementById('btnAfter').classList.remove('active');
+      goStage(curOrd, false);
+    };
+    document.getElementById('btnAfter').onclick = (e) => {
+      phase = 'after';
+      e.target.classList.add('active');
+      document.getElementById('btnBefore').classList.remove('active');
+      goStage(curOrd, false);
+    };
+    document.getElementById('camCommon').onclick = (e) => {
+      world.setCameraMode('common');
+      e.target.classList.add('active');
+      document.getElementById('camStation').classList.remove('active');
+    };
+    document.getElementById('camStation').onclick = (e) => {
+      world.setCameraMode('station');
+      e.target.classList.add('active');
+      document.getElementById('camCommon').classList.remove('active');
+    };
+    document.getElementById('btnDay').onclick = (e) => {
+      world.setShift('day');
+      e.target.classList.add('active');
+      document.getElementById('btnEve').classList.remove('active');
+    };
+    document.getElementById('btnEve').onclick = (e) => {
+      world.setShift('evening');
+      e.target.classList.add('active');
+      document.getElementById('btnDay').classList.remove('active');
+    };
+    let liteOn = params.get('lite') === '1';
+    document.getElementById('btnLite').classList.toggle('active', liteOn);
+    document.getElementById('btnLite').onclick = (e) => {
+      liteOn = !liteOn;
+      world.setLite(liteOn);
+      e.target.classList.toggle('active', liteOn);
+    };
+    let redOn = false;
+    document.getElementById('btnReduced').onclick = (e) => {
+      redOn = !redOn;
+      world.setReducedMotion(redOn);
+      e.target.classList.toggle('active', redOn);
+    };
+
+    if (params.get('intro') === '1') {
+      await world.playIntro();
+    } else {
+      await goStage(curOrd, params.get('flyover') === '1');
+    }
+  </script>
+</body>
+</html>

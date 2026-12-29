@@ -1,0 +1,2361 @@
+{
+  "F10": {
+    "pre": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "actual-native-focus",
+          "file": "19-22/assets/native-focus-articulated.glb",
+          "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+          "position": [
+            124,
+            125,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            124,
+            125,
+            -6.69317
+          ]
+        },
+        {
+          "id": "native-partner-prism",
+          "file": "19-22/assets/native-partner-prism.glb",
+          "sha256": "5cd28b66485a4d3f3429aa9c6b7fcd8b7ad51c7a65859cc475368e38234a6fba",
+          "position": [
+            108,
+            113,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            2.214297435588181
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        }
+      ],
+      "camera": {
+        "position": [
+          114,
+          108,
+          -1.7
+        ],
+        "target": [
+          116,
+          119,
+          -7.6
+        ],
+        "fov": 62
+      }
+    },
+    "post": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s19-pile-installation"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f10-P01",
+          "file": "19-22/assets/f10-paint.glb",
+          "sha256": "3d2ec3a894949c1a2af4d6f1c0eb54c469b8631cf073f645a2d0a7fa258bcc9b",
+          "position": [
+            108,
+            113,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "f10-P02",
+          "file": "19-22/assets/f10-paint.glb",
+          "sha256": "3d2ec3a894949c1a2af4d6f1c0eb54c469b8631cf073f645a2d0a7fa258bcc9b",
+          "position": [
+            114.4,
+            117.8,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "f10-P01A",
+          "file": "19-22/assets/f10-witness.glb",
+          "sha256": "168dcafb5717a072a60dd141d8f75b1b722696ff5702f9d73ce28e44ffb667d4",
+          "position": [
+            103.8,
+            113.6,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "f10-P01B",
+          "file": "19-22/assets/f10-witness.glb",
+          "sha256": "168dcafb5717a072a60dd141d8f75b1b722696ff5702f9d73ce28e44ffb667d4",
+          "position": [
+            108,
+            108,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "f10-P02A",
+          "file": "19-22/assets/f10-witness.glb",
+          "sha256": "168dcafb5717a072a60dd141d8f75b1b722696ff5702f9d73ce28e44ffb667d4",
+          "position": [
+            115,
+            122,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "f10-P02B",
+          "file": "19-22/assets/f10-witness.glb",
+          "sha256": "168dcafb5717a072a60dd141d8f75b1b722696ff5702f9d73ce28e44ffb667d4",
+          "position": [
+            119.2,
+            116.4,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "native-drill-montage",
+          "file": "19-22/assets/f10-installation-montage.glb",
+          "sha256": "b4d1383167deb0bfbccdfdff89fe24c82e9a9e95c31b878a50af8ef63e5e6dc7",
+          "position": [
+            104.2,
+            92.3,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "actual-native-focus",
+          "file": "19-22/assets/native-focus-articulated.glb",
+          "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+          "position": [
+            125.2,
+            113.4,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            125.2,
+            113.4,
+            -6.69317
+          ]
+        }
+      ],
+      "camera": {
+        "position": [
+          114,
+          108,
+          -1.7
+        ],
+        "target": [
+          116,
+          119,
+          -7.6
+        ],
+        "fov": 62
+      }
+    }
+  },
+  "F11": {
+    "pre": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s19-pile-installation"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "actual-native-focus",
+          "file": "19-22/assets/native-focus-articulated.glb",
+          "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+          "position": [
+            124,
+            125,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            124,
+            125,
+            -6.69317
+          ]
+        }
+      ],
+      "camera": {
+        "position": [
+          106.5,
+          110,
+          -2.5
+        ],
+        "target": [
+          111.3,
+          115.5,
+          -7.75
+        ],
+        "fov": 54
+      }
+    },
+    "post": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "actual-native-south",
+          "file": "19-22/assets/native-south-tripod-L11A.glb",
+          "sha256": "ebfac56427fd4f645f72642bcb9fd360d97b823241a937767216420218f5adb9",
+          "position": [
+            119.8,
+            105.6,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            119.8,
+            105.6,
+            -6.993
+          ],
+          "previewNote": "Exact native instrument upper body rigidly translated; only actual tripod leg geometry retracted to physical HI. No body scaling."
+        },
+        {
+          "id": "native-south-staff",
+          "file": "19-22/assets/native-south-staff.glb",
+          "sha256": "ea934fbfd0ebe7a5b04e6c4e3c67bbd02d3526d22778448e02a4f59bae439b82",
+          "position": [
+            107.976,
+            113.018,
+            -8.044
+          ],
+          "rotation": [
+            0,
+            0,
+            1.0104959453683264
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        }
+      ],
+      "camera": {
+        "position": [
+          106.5,
+          110,
+          -2.5
+        ],
+        "target": [
+          111.3,
+          115.5,
+          -7.75
+        ],
+        "fov": 54
+      }
+    }
+  },
+  "F12": {
+    "pre": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f12-pre-defect",
+          "file": "19-22/assets/f12-pre-defect.glb",
+          "sha256": "8f873c6ca06e39f1a085904538e342d7f998e72b181d129f4098dd9f989f27be",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "actual-native-focus",
+          "file": "19-22/assets/native-focus-articulated.glb",
+          "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+          "position": [
+            132.4,
+            123.8,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            132.4,
+            123.8,
+            -6.69317
+          ]
+        }
+      ],
+      "camera": {
+        "position": [
+          136,
+          128,
+          -3.0
+        ],
+        "target": [
+          124.4,
+          117.8,
+          -7.2
+        ],
+        "fov": 53
+      }
+    },
+    "corrected": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f12-pre-corrected",
+          "file": "19-22/assets/f12-pre-corrected.glb",
+          "sha256": "e2e865ef6cd24261946530bef0ae748ffebdfe0321e69b7fb0ccb2c334df2997",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "actual-native-focus",
+          "file": "19-22/assets/native-focus-articulated.glb",
+          "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+          "position": [
+            132.4,
+            123.8,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            132.4,
+            123.8,
+            -6.69317
+          ]
+        }
+      ],
+      "camera": {
+        "position": [
+          136,
+          128,
+          -3.0
+        ],
+        "target": [
+          124.4,
+          117.8,
+          -7.2
+        ],
+        "fov": 53
+      }
+    },
+    "post": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold",
+        "s21-podium-reviewed-bay"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f12-post",
+          "file": "19-22/assets/f12-post-slab.glb",
+          "sha256": "08dc36e23709262a475b0d193f9e6f28608cb8e7585e1502bcb0419a0ab27138",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "actual-native-focus",
+          "file": "19-22/assets/native-focus-articulated.glb",
+          "sha256": "ab39afce82b4402fe1601185eb2663c60eb155fda4e53307e77dd5ae5168de67",
+          "position": [
+            132.4,
+            123.8,
+            -8.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            132.4,
+            123.8,
+            -6.69317
+          ]
+        }
+      ],
+      "camera": {
+        "position": [
+          136,
+          128,
+          -3.0
+        ],
+        "target": [
+          124.4,
+          117.8,
+          -7.2
+        ],
+        "fov": 53
+      }
+    }
+  },
+  "U05": {
+    "pre": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold",
+        "s21-podium-reviewed-bay",
+        "tower.floor-10"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f12-post",
+          "file": "19-22/assets/f12-post-slab.glb",
+          "sha256": "08dc36e23709262a475b0d193f9e6f28608cb8e7585e1502bcb0419a0ab27138",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "u05-washer",
+          "file": "19-22/assets/u05-washer.glb",
+          "sha256": "8fe0c825df6d56cee577767e8c6b9df64411a444c96d412b07506d37c928b367",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "u05-edge-guards",
+          "file": "19-22/assets/u05-authored-perimeter.glb",
+          "sha256": "556b37177b0e29961ec80a140e67e3693851130e303e72f2f3ffefb9017fd97f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "u05-cell-lines",
+          "file": "19-22/assets/u05-chalk-grid.glb",
+          "sha256": "62e695a416fc6b3c22409718fa458568a15d49d3333d55d59c84c5d0514d832d",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "tower.chunk.floors-01-05",
+          "file": "common/shared-art/content/113073f8d7f669d67ef87195282966849b947d322bce0c65bb688003fc0621cf.glb",
+          "sha256": "113073f8d7f669d67ef87195282966849b947d322bce0c65bb688003fc0621cf",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "nodePrefixMask": [
+            "perm.floor-01",
+            "perm.floor-02",
+            "perm.floor-03",
+            "perm.floor-04",
+            "perm.floor-05"
+          ]
+        },
+        {
+          "id": "u05-floor",
+          "file": "19-22/assets/u05-floors-06-10-physical.glb",
+          "sha256": "e8181fd72c91fe2ddfe22ddc5d462e3b5c295bb41dcfcc6bdae9d33b2c0d21cc",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "nodePrefixMask": [
+            "perm.floor-06",
+            "perm.floor-07",
+            "perm.floor-08",
+            "perm.floor-09",
+            "perm.floor-10",
+            "temp.floor-10"
+          ]
+        },
+        {
+          "id": "actual-native-south",
+          "file": "19-22/assets/native-south-tripod-L5A.glb",
+          "sha256": "ececc6257db955300ae4957a07bfe67b8ca3640392c842890c8d20bfc15c7932",
+          "position": [
+            60.5,
+            57.5,
+            40
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            60.5,
+            57.5,
+            41.323
+          ],
+          "previewNote": "Exact native instrument upper body rigidly translated; only actual tripod leg geometry retracted to physical HI. No body scaling."
+        },
+        {
+          "id": "native-south-staff",
+          "file": "19-22/assets/native-south-staff.glb",
+          "sha256": "ea934fbfd0ebe7a5b04e6c4e3c67bbd02d3526d22778448e02a4f59bae439b82",
+          "position": [
+            69.5,
+            55.5,
+            40.003
+          ],
+          "rotation": [
+            0,
+            0,
+            -1.7894652726688385
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        }
+      ],
+      "camera": {
+        "position": [
+          79.5,
+          48.5,
+          44.5
+        ],
+        "target": [
+          71.5,
+          57.5,
+          40.0
+        ],
+        "fov": 48
+      }
+    },
+    "post": {
+      "replaceGroups": [
+        "s15-map-b-post",
+        "s16-terrain-pre-pit-cutout",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold",
+        "s21-podium-reviewed-bay",
+        "tower.floor-10",
+        "s22-floor10-slab-review"
+      ],
+      "overlays": [
+        {
+          "id": "exact-shared-terrain",
+          "file": "15-18/assets/terrain-native-f06-apron-and-pit.glb",
+          "sha256": "a50af1b4b39b54ddbbdac8037f96aba1dc0bcbe3a2c15cfc2f86c16a151ba2d2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "materialProfile": "native-clay"
+        },
+        {
+          "id": "f06-post",
+          "file": "15-18/assets/kit-f06-post-surface.glb",
+          "sha256": "742840d4bfbf2d6a092b643a1ab435ee0d43f3a102d852204051b73a9ff89379",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-common-pit",
+          "file": "15-18/assets/kit-common-pit-walls.glb",
+          "sha256": "52194b3c7abe7b2e80eac528d8b42e7520bab45af6eab6102336fa27da095f4f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f07-access",
+          "file": "15-18/assets/kit-f07-access.glb",
+          "sha256": "d4ef9c19c969b0a1c7b1daf567e3f2cf275c18ca69f1cbcc9df33b76754f20a6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f08-after",
+          "file": "15-18/assets/kit-f08-after.glb",
+          "sha256": "9295e9ee560f6a4e5ab94682ea07265a5c10e6bff8a8d1b67aafa71892716341",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f09-w-prisms",
+          "file": "15-18/assets/kit-f09-w-prisms.glb",
+          "sha256": "86dd883880c3af49d3a841469427ca97fe18a8ef42f77f7894e72e28e1fd8a7f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f11-physical-piles",
+          "file": "19-22/assets/f11-physical-piles.glb",
+          "sha256": "000e073de7f1ec1160153c115a5b36d43895056d3a044168308f39079d5d18c0",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "f12-post",
+          "file": "19-22/assets/f12-post-slab.glb",
+          "sha256": "08dc36e23709262a475b0d193f9e6f28608cb8e7585e1502bcb0419a0ab27138",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "u05-washer",
+          "file": "19-22/assets/u05-washer.glb",
+          "sha256": "8fe0c825df6d56cee577767e8c6b9df64411a444c96d412b07506d37c928b367",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "u05-edge-guards",
+          "file": "19-22/assets/u05-authored-perimeter.glb",
+          "sha256": "556b37177b0e29961ec80a140e67e3693851130e303e72f2f3ffefb9017fd97f",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder"
+        },
+        {
+          "id": "u05-cell-lines",
+          "file": "19-22/assets/u05-chalk-grid.glb",
+          "sha256": "62e695a416fc6b3c22409718fa458568a15d49d3333d55d59c84c5d0514d832d",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        },
+        {
+          "id": "tower.chunk.floors-01-05",
+          "file": "common/shared-art/content/113073f8d7f669d67ef87195282966849b947d322bce0c65bb688003fc0621cf.glb",
+          "sha256": "113073f8d7f669d67ef87195282966849b947d322bce0c65bb688003fc0621cf",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "nodePrefixMask": [
+            "perm.floor-01",
+            "perm.floor-02",
+            "perm.floor-03",
+            "perm.floor-04",
+            "perm.floor-05"
+          ]
+        },
+        {
+          "id": "u05-floor",
+          "file": "19-22/assets/u05-floors-06-10-physical.glb",
+          "sha256": "e8181fd72c91fe2ddfe22ddc5d462e3b5c295bb41dcfcc6bdae9d33b2c0d21cc",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "occluder",
+          "nodePrefixMask": [
+            "perm.floor-06",
+            "perm.floor-07",
+            "perm.floor-08",
+            "perm.floor-09",
+            "perm.floor-10",
+            "temp.floor-10"
+          ]
+        },
+        {
+          "id": "actual-native-south",
+          "file": "19-22/assets/native-south-tripod-L5B.glb",
+          "sha256": "459634953671b73e6b5e2b960d503627f7d0390385f298db0669938db5cff53c",
+          "position": [
+            81.5,
+            62.5,
+            40
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor",
+          "nativeAxisWorld": [
+            81.5,
+            62.5,
+            41.462
+          ],
+          "previewNote": "Exact native instrument upper body rigidly translated; only actual tripod leg geometry retracted to physical HI. No body scaling."
+        },
+        {
+          "id": "native-south-staff",
+          "file": "19-22/assets/native-south-staff.glb",
+          "sha256": "ea934fbfd0ebe7a5b04e6c4e3c67bbd02d3526d22778448e02a4f59bae439b82",
+          "position": [
+            73.5,
+            55.5,
+            40.012
+          ],
+          "rotation": [
+            0,
+            0,
+            2.289626326416521
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "surveyRole": "decor"
+        }
+      ],
+      "camera": {
+        "position": [
+          79.5,
+          48.5,
+          44.5
+        ],
+        "target": [
+          71.5,
+          57.5,
+          40.0
+        ],
+        "fov": 48
+      }
+    }
+  }
+}

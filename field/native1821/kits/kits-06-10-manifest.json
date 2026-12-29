@@ -1,0 +1,142 @@
+{
+  "F03": [
+    {
+      "file": "kit-f03-playable.glb",
+      "bytes": 975488,
+      "tris": 1510,
+      "nodes": [
+        "F03_CONTROL_BASE",
+        "MEAS_TRI_P0",
+        "MEAS_TRI_P1",
+        "MEAS_TRI_P2",
+        "MEAS_CHECK_2_1",
+        "OCCL_BERM",
+        "MEAS_BREAK_BOT_1",
+        "MEAS_BREAK_BOT_2",
+        "MEAS_BREAK_TOP_1",
+        "MEAS_BREAK_TOP_2",
+        "MEAS_BACKSLOPE",
+        "MEAS_SLAB_EDGE",
+        "MEAS_MANHOLE",
+        "WRONG_METAL_GLINT"
+      ]
+    },
+    {
+      "file": "kit-f03-decor.glb",
+      "bytes": 115540,
+      "tris": 554
+    }
+  ],
+  "F04": [
+    {
+      "file": "kit-f04-playable.glb",
+      "bytes": 466072,
+      "tris": 3964,
+      "nodes": [
+        "MEAS_REF_K1_PRISM",
+        "MEAS_REF_K2_PRISM",
+        "WRONG_REF_K3_HOLD",
+        "MEAS_REF_K4_PRISM",
+        "WRONG_CREW_A1"
+      ]
+    },
+    {
+      "file": "kit-f04-decor.glb",
+      "bytes": 50516,
+      "tris": 936
+    },
+    {
+      "file": "kit-f04-prism.glb",
+      "bytes": 45280,
+      "tris": 1052,
+      "nodes": [
+        "MEAS_PARTNER_PRISM"
+      ]
+    },
+    {
+      "file": "kit-f04-batterboard.glb",
+      "bytes": 84888,
+      "tris": 284,
+      "nodes": [
+        "MEAS_BATTERBOARD"
+      ]
+    }
+  ],
+  "F05": [
+    {
+      "file": "kit-f05-playable.glb",
+      "bytes": 703788,
+      "tris": 3288,
+      "nodes": [
+        "MEAS_REF_K1_PRISM",
+        "MEAS_REF_K2_PRISM",
+        "WRONG_REF_K3_HOLD",
+        "MEAS_REF_K4_PRISM",
+        "OCCL_SITE_CABIN",
+        "WRONG_DEPRECATED_ZONE"
+      ]
+    },
+    {
+      "file": "kit-f05-decor.glb",
+      "bytes": 382436,
+      "tris": 755
+    },
+    {
+      "file": "kit-f05-prism.glb",
+      "bytes": 45280,
+      "tris": 1052,
+      "nodes": [
+        "MEAS_PARTNER_PRISM"
+      ]
+    },
+    {
+      "file": "kit-f05-offset-stake.glb",
+      "bytes": 84152,
+      "tris": 260,
+      "nodes": [
+        "MEAS_OFFSET_STAKE"
+      ]
+    }
+  ],
+  "U01": [
+    {
+      "file": "kit-u01-playable.glb",
+      "bytes": 192860,
+      "tris": 4488,
+      "nodes": [
+        "MEAS_U01_P1",
+        "MEAS_U01_P2",
+        "MEAS_U01_P3",
+        "MEAS_U01_P4",
+        "MEAS_U01_EXT_CTRL",
+        "WRONG_U01_OLD_SCRATCH"
+      ]
+    },
+    {
+      "file": "kit-u01-decor.glb",
+      "bytes": 22408,
+      "tris": 100
+    },
+    {
+      "file": "kit-u01-swap.glb",
+      "bytes": 128084,
+      "tris": 2992,
+      "nodes": [
+        "WRONG_U01_SWAP_P1",
+        "WRONG_U01_SWAP_P2",
+        "WRONG_U01_SWAP_P3",
+        "WRONG_U01_SWAP_P4"
+      ]
+    }
+  ],
+  "U02": {
+    "file": "kit-u02-wall-marks.glb",
+    "bytes": 308792,
+    "tris": 232,
+    "nodes": [
+      "U02_WALL_PLAQUE",
+      "U02_LOWER_BENCH",
+      "OCCL_HOIST"
+    ]
+  }
+}

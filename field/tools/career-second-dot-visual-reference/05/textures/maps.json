@@ -1,0 +1,35 @@
+{
+  "channels": "basecolor sRGB; OpenGL tangent normal non-color; ORM non-color (R=1, G=rough, B=0)",
+  "tiles": [
+    {
+      "name": "clay_loam",
+      "physical_tile_m": 2,
+      "dimensions": [
+        512,
+        512
+      ],
+      "wrap_to_interior_mean_difference": 0.949,
+      "seed": 12061
+    },
+    {
+      "name": "crushed_granite",
+      "physical_tile_m": 1.25,
+      "dimensions": [
+        512,
+        512
+      ],
+      "wrap_to_interior_mean_difference": 1.055,
+      "seed": 80623
+    },
+    {
+      "name": "aged_asphalt",
+      "physical_tile_m": 0.8,
+      "dimensions": [
+        512,
+        512
+      ],
+      "wrap_to_interior_mean_difference": 0.948,
+      "seed": 22174
+    }
+  ]
+}

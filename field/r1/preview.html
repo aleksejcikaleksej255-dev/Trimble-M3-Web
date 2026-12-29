@@ -1,0 +1,81 @@
+<!doctype html><html lang="ru"><head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F03 R1 · Разработческий просмотр</title><style>
+html{font:16px system-ui;color:#17262c;background:#eef2f4}body{max-width:1000px;margin:auto;padding:16px}h1{font-size:clamp(22px,4vw,36px);margin:10px 0}
+.banner{background:#ffdf71;padding:12px;border:2px solid #6e5400;border-radius:8px;font-weight:700}
+.card{background:white;border-radius:10px;padding:14px;margin:12px 0;box-shadow:0 2px 6px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px}input,select,button{box-sizing:border-box;font:inherit;min-height:44px;width:100%;padding:7px;border:1px solid #718690;border-radius:6px;background:white;color:#17262c}
+button{background:#155868;color:white;font-weight:700}button[disabled]{background:#687b80}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #387aee}
+canvas{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;background:#dce1dc;border-radius:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:#f3f5f6;padding:8px}#axis-host{position:absolute;width:1px;height:1px;border:0;clip-path:inset(100%);pointer-events:none}
+</style></head><body>
+<div class="banner">РАЗРАБОТЧЕСКИЙ ПРОСМОТР · НЕ ЗАЧЁТ · PRE R1 не утверждён, F01/F02 не привязаны</div>
+<h1>F03. Пока не сняли грунт</h1>
+<p>Ручной пробный замер по физическим треугольникам R1, действительная математическая ось локального M3. Это не готовый нативный экран прибора и не разрешение на сдачу.</p>
+<section class="card"><h2>План авторской геометрии</h2><canvas id="plan" width="640" height="340" aria-label="Нейтральный план рельефа"></canvas>
+<p>Рельеф и препятствия — R1. Точки установки и ориентиры — разработческий черновик. Проверочные точки не обозначены.</p>
+<label>Установка<select id="station"></select></label><p id="orientation" role="status"></p></section>
+<section class="card"><h2>Trimble M3 · MEAS/ENT</h2>
+<canvas id="scope" width="800" height="360" style="touch-action:none;cursor:grab" aria-label="Визирование по R1"></canvas>
+<p>Ведите по окуляру для поворота. Сначала наведитесь на отражатель PR. Затем выберите DR и меняйте номер точки перед записью.</p>
+<p id="deviceState"  role="status">Запускается локальный host оптики…</p>
+<div class="grid">
+<label>Поворот ручки, °<input id="az" type="number" step="any" value="0"></label>
+<label>Наклон ручки, °<input id="el" type="number" step="any" value="0"></label>
+<label>Фокус, м<input id="focus" type="number" step="any" value="10"></label>
+<label>HI, м<input id="hi" type="number" step="any" value="1.55"></label>
+<label>HT призмы, м<input id="ht" type="number" step="any" value="1.6"></label>
+<label>Положение круга<select id="face"><option>КЛ</option><option>КП</option></select></label>
+<label>Назначение<select id="purpose"><option value="orientation">Ориентирование (PR)</option><option value="surface">Поверхность (DR)</option><option value="check">Независимый контроль (DR)</option></select></label>
+<label>Номер точки<input id="point" value="O1" maxlength="64"></label>
+<label>Код<input id="code" value="" maxlength="64"></label>
+</div><p><button id="meas" disabled>MEAS / ENT</button></p><p id="ack" role="status" aria-live="polite"></p>
+</section>
+<section class="card"><h2>Независимый контроль</h2><p id="residual"></p></section><section class="card tin-card" id="observed-tin-panel" aria-label="Рабочая поверхность">
+<style>
+.tin-card{background:#12232e;color:#e7f2ef;border:1px solid #284151;padding:20px!important}
+.tin-card h2{color:#f3f9f8;font-size:clamp(20px,3vw,30px);margin:8px 0}
+.tin-kicker{display:flex;align-items:center;gap:7px;letter-spacing:.1em;color:#a6e2d2;font-size:11px;font-weight:800;text-transform:uppercase}
+.tin-chip{display:inline-block;background:#5a4130;color:#ffdca8;font-weight:800;padding:6px 10px;border-radius:20px;letter-spacing:.05em;font-size:11px}
+.tin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}
+.tin-stat{min-width:0;background:#1a303d;border:1px solid #294652;border-radius:10px;padding:12px 10px}
+.tin-stat b{display:block;color:#86e2d0;font-size:clamp(18px,3vw,28px);font-variant-numeric:tabular-nums;line-height:1.1}
+.tin-stat span{display:block;font-size:11px;line-height:1.3;color:#b5c9c8;margin-top:5px}
+.tin-views{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.tin-view{min-width:0;background:#0a1a24;border:1px solid #294652;border-radius:10px;overflow:hidden;padding:10px}
+.tin-view-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:#91b3b4;padding:1px 5px 8px}
+.tin-card canvas{width:100%;height:auto;max-height:none;object-fit:contain;background:#0a1a24;border-radius:0}
+.tin-note{color:#b8cbd0;font-size:13px;margin:10px 0 0;line-height:1.45}
+.tin-alert{border-left:3px solid #e8ad61;background:#3c342b;color:#ffe0b6;border-radius:5px;padding:10px 12px;font-size:13px;margin:12px 0 0;line-height:1.5}
+.tin-controls{font-size:12px;color:#c5d5d4;border-top:1px solid #294652;padding-top:10px;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tin-swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+@media(max-width:620px){.tin-views{grid-template-columns:1fr}.tin-stats{grid-template-columns:1fr 1fr}.tin-card{padding:14px!important}}
+</style>
+<div class="tin-kicker">F03 / полевой журнал <span class="tin-chip">ТОЛЬКО ЧЕРНОВИК</span></div>
+<h2>Поверхность из ваших замеров</h2>
+<p class="tin-note">Рабочие XYZ после сокращения сырого журнала M3. Авторские отметки не используются как вершины поверхности.</p>
+<div class="tin-stats">
+ <div class="tin-stat"><b id="tin-points">0</b><span>рабочих пикетов</span></div>
+ <div class="tin-stat"><b id="tin-faces">0</b><span>граней в обзоре</span></div>
+ <div class="tin-stat"><b id="tin-area">0 м²</b><span>наблюдённая область</span></div>
+ <div class="tin-stat"><b id="tin-checks">0</b><span>отдельных контрольных отсчётов</span></div>
+</div>
+<div class="tin-views">
+  <div class="tin-view"><div class="tin-view-label">Рабочая TIN · локальный обзор</div><canvas id="tin-zoom" width="740" height="420" aria-label="Рабочая триангуляционная сеть только из наблюдений"></canvas></div>
+  <div class="tin-view"><div class="tin-view-label">Границы R1 · только план</div><canvas id="tin-domain" width="370" height="420" aria-label="Граница, маски и наблюдённое покрытие"></canvas></div>
+</div>
+<div class="tin-controls">
+ <span><i class="tin-swatch" style="background:#51c6b1"></i>наблюдённые грани</span>
+ <span><i class="tin-swatch" style="background:#ffcb78"></i>пикеты</span>
+ <span><i class="tin-swatch" style="background:#65717a"></i>маски / неизвестно</span>
+ <span><i class="tin-swatch" style="background:#86e2d0"></i>выше в рабочих отсчётах</span>
+</div>
+<div id="tin-warning" class="tin-alert" role="status" aria-live="polite">Снимите не менее трёх разнесённых рабочих пикетов. Контрольные наблюдения не входят в TIN.</div>
+<p class="tin-note" id="tin-detail">R1 не утверждён. Сдача PRE, решение о допусках и прогресс кампании недоступны.</p>
+</section>
+
+<section class="card"><h2>Черновой журнал</h2><p>Записей: <strong id="journalCount">0</strong>. Приёмка недоступна.</p>
+<pre id="journal"></pre><button id="new">Новый изолированный review-проект</button></section>
+<iframe id="axis-host" title="Локальный M3 host математической оси" data-src="instrument.html" tabindex="-1" aria-hidden="true"></iframe>
+<script src="f03-journal.js"></script><script src="f03.js"></script><script type="module" src="preview.mjs"></script>
+</body></html>

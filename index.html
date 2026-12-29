@@ -1238,6 +1238,19 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
 #geoTools #backupFile[hidden]{display:none}
 #geoTools #backupExport:disabled{opacity:.55;cursor:default}
 </style>
+<style id="geolab-career-entry-style">
+.geolab-career-entry{width:min(1120px,calc(100% - 40px));margin:clamp(36px,7vw,84px) auto 48px;display:grid;gap:14px}
+.geolab-career-banner{height:clamp(300px,44vw,500px);position:relative;display:flex;align-items:flex-end;text-decoration:none!important;overflow:hidden;border-radius:20px;isolation:isolate;color:#fff!important;background:#172b3b;outline:1px solid #ffffff20;box-shadow:0 12px 40px #0005}
+.geolab-career-banner>img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 0%;inset:0;z-index:-2}
+.geolab-career-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,19,29,.92) 0%,rgba(8,19,29,.72) 29%,rgba(8,19,29,.15) 70%),linear-gradient(0deg,#07111aa8,transparent 58%);z-index:-1}
+.geolab-career-copy{display:grid;gap:12px;padding:clamp(24px,6vw,64px);max-width:620px;font:500 clamp(15px,1.7vw,20px)/1.45 system-ui,sans-serif}
+.geolab-career-kicker{font-size:11px;letter-spacing:.13em;color:#eac67e;font-weight:700}
+.geolab-career-copy strong{font:650 clamp(42px,8vw,82px)/.95 system-ui,sans-serif;letter-spacing:-.055em}
+.geolab-career-cta{display:flex;align-items:center;gap:12px;border:1px solid #f4ca74;border-radius:12px;background:#f4ca74;color:#16232e;width:max-content;padding:12px 18px;font-size:15px;font-weight:700;margin-top:8px;max-width:100%}
+.geolab-career-banner:hover .geolab-career-cta{background:#ffde9a}.geolab-career-banner:focus-visible,.geolab-dev-entry:focus-visible{outline:3px solid #eac67e;outline-offset:4px}
+html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-dev-entry{font:600 14px/1.5 system-ui,sans-serif;color:#c1d8e6!important;text-decoration:underline;text-underline-offset:4px;justify-self:end}
+@media(max-width:600px){.geolab-career-entry{width:calc(100% - 24px);margin:32px auto}.geolab-career-banner{height:360px}.geolab-career-banner::after{background:linear-gradient(0deg,#07111aef 0%,#07111a8a 48%,transparent 100%)}.geolab-career-copy{gap:9px;padding:22px}.geolab-career-cta{padding:10px 12px}.geolab-career-banner>img{object-position:54% 0%}}
+</style><style>#career.geolab-career-entry{width:min(100%,var(--cat-max,1360px));margin-inline:auto;padding-inline:var(--cat-pad,20px);box-sizing:border-box}#career .geolab-career-banner{width:100%;box-sizing:border-box}</style>
 </head>
 <body><noscript><p>Для интерактивных занятий включите JavaScript.</p></noscript>
   <svg class="geolab-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1283,6 +1296,13 @@ html[data-geo-theme=light] #features{--panel:white;--paper:#f0f5f7}
     </div>
     <div class="cat-cardgrid"><a href="trimble-m3.html?v=lab6">Trimble M3</a><a href="south-dl-202.html?v=lab6">SOUTH DL-202</a><a href="focus-6plus.html?v=lab6">FOCUS 6+</a><a href="nikon-nivo-5mplus.html?v=lab6">Nikon Nivo 5.M+</a></div>
   </div>
+</section>
+<section id="career" class="geolab-career-entry cat-wrap" aria-labelledby="career-entry-title">
+  <a class="geolab-career-banner" href="./field/career/index.html">
+    <img src="./field/career-cover.webp" alt="Готовый деловой центр GeoLab" width="1920" height="1080" loading="lazy" decoding="async">
+    <span class="geolab-career-copy"><span class="geolab-career-kicker">GEOLAB</span><strong id="career-entry-title">Career</strong><span>От первых отметок до готового здания. Работа геодезиста на стройплощадке.</span><span class="geolab-career-cta">Открыть тренажёр <svg width="20" height="20" aria-hidden="true"><use href="#gl-arrow"/></svg></span></span>
+  </a>
+  
 </section>
 </main>
 <dialog id="features" aria-labelledby="featureName">

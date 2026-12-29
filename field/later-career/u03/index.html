@@ -1,0 +1,19 @@
+<!doctype html><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><script src="/Trimble-M3-Web/field/ten-visit.js"></script><html lang="ru"><meta charset="utf-8"><link rel="stylesheet" href="/Trimble-M3-Web/field/ux-clean.css"><script src="/Trimble-M3-Web/field/ux-bridge.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16 · Оси колонн — GeoLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11252d;color:#eef6f7;font:15px/1.45 system-ui;display:grid;grid-template-columns: minmax(0,1fr) 328px;height:100dvh}
+iframe{border:0;width:100%;height:100%;background:#dfebec}aside{padding:18px;overflow:auto}h1{font-size:21px;margin:6px 0}small,summary{color:#8de1cb}summary,button{cursor:pointer}summary{min-height:44px;padding:10px 0}button,input{font:inherit;border:1px solid #609196;border-radius:9px;min-height:44px;background:#1c3c46;color:inherit;padding:8px;margin:3px 2px}
+button:hover,button[aria-pressed=true]{background:#356370}button.primary{background:#acebd8;color:#11252d;font-weight:650}input{width:88px}label{display:inline-grid}#msg{color:#ffd693;margin:8px 0}#log{font:13px/1.7 monospace;white-space:pre-wrap}svg{width:100%;background:#203a44;border-radius:10px}p{margin:9px 0}
+@media(max-width:850px){body{display:flex;flex-direction:column}iframe{height:68dvh;flex:none}aside{padding:10px 14px;min-height:32dvh}h1{display:inline;font-size:16px;margin-left:10px}}
+</style>
+<iframe title="FOCUS 6+ · визир, окуляр и клавиатура"></iframe>
+<aside><small>Пробная смена · 11 · FOCUS 6+</small><h1>Оси колонн</h1>
+<p>Прораб · До установки щитов проверьте обе оси и закрепите выноски на плите.</p>
+<div id="step"></div><div id="msg" role="status"></div>
+<div id="work"></div><details open><summary>Задание и схема</summary>
+<div id="map"></div>
+<p>Север сверху. Жёлто-чёрные марки на плите снимайте клавишей MSR2. Сначала задняя марка, затем независимая проверка. Визиром найдите цель, в окуляре наведитесь точно и настройте резкость.</p>
+<p>Вызовите помощника на каждую из восьми выносок. Снимайте центр стекла клавишей MSR1. Высота призмы 1,500 м. Пересеките линии W–E и S–N каждой колонны в местных координатах.</p>
+<p>Проект K1 (12, 8), K2 (18, 8) м. Передайте бригаде обратную поправку к смещению K1. После перестановки с S2 повторите серию и закрепите каждую риску. Допуски по центру 5 мм, по расстоянию 4 мм. Щиты проверяются отдельно.</p>
+</details><details><summary>Зафиксированные измерения · u, v в метрах</summary><div id="log"></div></details>
+<details><summary>Повторить серию</summary><p>Предыдущий журнал останется в локальном архиве этой пробной смены.</p><button id="restart">Начать серию заново</button></details></aside><script src="../../src/career/f01.js"></script><script src="../../src/career/f02.js"></script><script src="../../src/career/core.js"></script><script type="module" src="field.mjs"></script></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><script src="/Trimble-M3-Web/field/ten-visit.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoLab · Общая панель разработчика (№1–10)</title>
+  <link rel="stylesheet" href="../ec/modules/dev-panel.css">
+  <style>html, body, #app { margin: 0; height: 100%; width: 100%; overflow: hidden; }</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module">
+    import { mountDevPanel } from '../ec/modules/dev-panel.mjs';
+    const params = new URLSearchParams(location.search);
+    mountDevPanel(document.getElementById('app'), {
+      baseUrl: new URL('../', location.href).href,
+      initialMission: params.get('mission') || 'F03',
+      standalone: true,
+    });
+  </script>
+</body>
+</html>

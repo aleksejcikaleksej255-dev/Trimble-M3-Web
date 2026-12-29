@@ -1,0 +1,45 @@
+/* F02 only; retain the published F01 card and the genuine SOUTH slot. */
+.fo-sheet[data-f02-order] .f02-order-sms {
+  border-inline-start: 3px solid #ffcf77;
+  padding-inline-start: 10px;
+}
+.fo-sheet[data-f02-order] .f02-order-plan svg {
+  height: min(230px,32dvh);
+  font: 600 12px system-ui, sans-serif;
+}
+.fo-sheet[data-f02-order] .f02-order-plan { min-height: 48px; }
+.cs-field-view[data-qa-instrument-dialog="F02"] .cs-actual-instrument-head .fo-link[data-f02-order] {
+  flex: 0 1 auto;
+  min-width: 88px;
+}
+@media (max-width: 600px) {
+  .cs-field-view[data-qa-instrument-dialog="F02"] .cs-actual-instrument-head .fo-link[data-f02-order] {
+    overflow-wrap: anywhere;
+    min-width: 80px;
+    max-width: 55%;
+  }
+  .fo-sheet[data-f02-order] { max-height: 88dvh; }
+}
+
+/* F02 exterior card polish. Scope follows the existing live mission aria-label.
+   No changes to F01, the SOUTH modal, buttons, order or instrument. */
+.cs-site3d.is-guided:has(canvas[aria-label="Интерактивная площадка F02 GeoLab · Нивелирный ход SOUTH DL-202"]) .cs-guided-footer {
+  box-sizing: border-box;
+  inset-inline-start: auto;
+  inset-inline-end: max(14px, env(safe-area-inset-right));
+  width: min(350px, calc(100% - 28px));
+  padding: 10px 12px;
+}
+.cs-site3d.is-guided:has(canvas[aria-label="Интерактивная площадка F02 GeoLab · Нивелирный ход SOUTH DL-202"]) .cs-guided-task {
+  font-size: 15px;
+}
+@media (max-width: 700px) {
+  .cs-site3d.is-guided:has(canvas[aria-label="Интерактивная площадка F02 GeoLab · Нивелирный ход SOUTH DL-202"]) .cs-guided-footer {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: auto;
+    inset-inline-end: max(8px, env(safe-area-inset-right));
+    width: min(310px, calc(100% - 16px));
+    max-height: calc(100% - 16px);
+    overflow: auto;
+  }
+}

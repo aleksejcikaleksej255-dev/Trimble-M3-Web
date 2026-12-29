@@ -1,0 +1,1159 @@
+{
+  "worldId": "geolab-main-site-v1",
+  "orderVersion": "variant-b-v2",
+  "rows": [
+    {
+      "ordinal": 1,
+      "legacyOrdinal": 1,
+      "missionId": "F01",
+      "instrumentId": "m3",
+      "title": "Четыре болта и один спорный знак",
+      "stationId": "K1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 4,
+      "afterCount": 5,
+      "added": [
+        "s01-network-reviewed"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 2,
+      "legacyOrdinal": 2,
+      "missionId": "F02",
+      "instrumentId": "south",
+      "title": "Откуда считать ноль?",
+      "stationId": "S1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 4,
+      "afterCount": 7,
+      "added": [
+        "s02-height-control",
+        "s02-access-road",
+        "s02-gate-before"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 3,
+      "legacyOrdinal": 3,
+      "missionId": "E01",
+      "instrumentId": "focus",
+      "title": "Ворота есть, а сколько в них чистого проезда?",
+      "stationId": "ST1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 7,
+      "afterCount": 8,
+      "added": [
+        "s03-gate-open",
+        "s03-gallery-common"
+      ],
+      "removed": [
+        "s02-gate-before"
+      ],
+      "removeReasons": {
+        "s02-gate-before": "Old gate leaf configuration replaced by opened gate posts verified in E01."
+      }
+    },
+    {
+      "ordinal": 4,
+      "legacyOrdinal": 4,
+      "missionId": "E02",
+      "instrumentId": "nikon",
+      "title": "Просвет под пешеходной галереей",
+      "stationId": "ST1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 8,
+      "afterCount": 10,
+      "added": [
+        "s04-gallery-detour",
+        "s04-fence-before"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 5,
+      "legacyOrdinal": 5,
+      "missionId": "E03",
+      "instrumentId": "focus",
+      "title": "Сохранить проход при переносе ограждения",
+      "stationId": "ST1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 10,
+      "afterCount": 11,
+      "added": [
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1"
+      ],
+      "removed": [
+        "terrain.bare",
+        "s04-fence-before"
+      ],
+      "removeReasons": {
+        "terrain.bare": "Replaced by PRE cutout terrain model so pit/earthwork cut matches survey zone.",
+        "s04-fence-before": "Temporary fence shifted to relocated alignment after E03 witness stakes."
+      }
+    },
+    {
+      "ordinal": 6,
+      "legacyOrdinal": 6,
+      "missionId": "F03",
+      "instrumentId": "focus",
+      "title": "Пока не сняли грунт",
+      "stationId": "S1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 11,
+      "afterCount": 12,
+      "added": [
+        "s06-pre-release-markers"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 7,
+      "legacyOrdinal": 7,
+      "missionId": "F04",
+      "instrumentId": "focus",
+      "title": "Оси, которые переживут котлован",
+      "stationId": "K1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 12,
+      "afterCount": 13,
+      "added": [
+        "s07-axis-batterboards"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 8,
+      "legacyOrdinal": 8,
+      "missionId": "F05",
+      "instrumentId": "focus",
+      "title": "Отступ, а не стенка",
+      "stationId": "ST1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 13,
+      "afterCount": 14,
+      "added": [
+        "s08-enclosure-offset"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 9,
+      "legacyOrdinal": 13,
+      "missionId": "E04",
+      "instrumentId": "m3",
+      "title": "Сколько места занимает реальная площадка складирования?",
+      "stationId": "ST1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 14,
+      "afterCount": 16,
+      "added": [
+        "s13-stockyard-approved",
+        "site.materials.west"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 10,
+      "legacyOrdinal": 14,
+      "missionId": "E06",
+      "instrumentId": "south",
+      "title": "Профиль временного пандуса: средний уклон обманывает",
+      "stationId": "S1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 17,
+      "afterCount": 17,
+      "added": [
+        "s14-ramp-repaired"
+      ],
+      "removed": [
+        "s13-ramp-unchecked"
+      ],
+      "removeReasons": {
+        "s13-ramp-unchecked": "Initial unchecked ramp replaced by regraded ramp after E06 survey."
+      }
+    },
+    {
+      "ordinal": 11,
+      "legacyOrdinal": 15,
+      "missionId": "F06",
+      "instrumentId": "m3",
+      "title": "Сколько вывезли из карты Б?",
+      "stationId": "S1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 18,
+      "afterCount": 17,
+      "added": [],
+      "removed": [
+        "s05-pre-R1"
+      ],
+      "removeReasons": {
+        "s05-pre-R1": "Initial PRE surface replaced by signed POST earthwork surface after F06 excavation."
+      }
+    },
+    {
+      "ordinal": 12,
+      "legacyOrdinal": 16,
+      "missionId": "F07",
+      "instrumentId": "south",
+      "title": "Отметка внизу",
+      "stationId": "L1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 19,
+      "afterCount": 21,
+      "added": [
+        "s16-sump-sealed",
+        "s16-pit-grade-initial"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 13,
+      "legacyOrdinal": 17,
+      "missionId": "F08",
+      "instrumentId": "south",
+      "title": "Дно не одинаково",
+      "stationId": "L-F08",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 21,
+      "afterCount": 21,
+      "added": [
+        "s17-pit-grade-corrected"
+      ],
+      "removed": [
+        "s16-pit-grade-initial"
+      ],
+      "removeReasons": {
+        "s16-pit-grade-initial": "Initial rough pit bottom superseded by regraded pit bottom after F08 check."
+      }
+    },
+    {
+      "ordinal": 14,
+      "legacyOrdinal": 9,
+      "missionId": "U01",
+      "instrumentId": "focus",
+      "title": "На шестой горизонт переносится система, а не просто крест",
+      "stationId": "D1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 23,
+      "afterCount": 25,
+      "added": [
+        "s09-external-controls",
+        "s09-g06-deck-controls"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 15,
+      "legacyOrdinal": 10,
+      "missionId": "U02",
+      "instrumentId": "south",
+      "title": "Высота монтажного горизонта: ошибка знака живёт четыре метра",
+      "stationId": "FWD-1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 25,
+      "afterCount": 26,
+      "added": [
+        "s10-height-release"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 16,
+      "legacyOrdinal": 11,
+      "missionId": "U03",
+      "instrumentId": "focus",
+      "title": "Разбивка ряда колонн: краска нужна там, где её можно сохранить",
+      "stationId": "S1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 26,
+      "afterCount": 27,
+      "added": [
+        "amber.work-08",
+        "s11-column-offsets"
+      ],
+      "removed": [
+        "amber.work-02"
+      ],
+      "removeReasons": {
+        "amber.work-02": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 17,
+      "legacyOrdinal": 12,
+      "missionId": "U04",
+      "instrumentId": "nikon",
+      "title": "До бетонирования: куда действительно наклонён щит",
+      "stationId": "S1",
+      "runtimeStatus": "integrated_playable",
+      "beforeCount": 27,
+      "afterCount": 29,
+      "added": [
+        "s12-verified-deck",
+        "site.workers"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 18,
+      "legacyOrdinal": 18,
+      "missionId": "F09",
+      "instrumentId": "m3",
+      "title": "Новая станция под распорками",
+      "stationId": "ST-18",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 29,
+      "afterCount": 29,
+      "added": [
+        "tower.floor-10",
+        "amber.work-12",
+        "site.materials.central",
+        "site.materials.east",
+        "s18-lower-control"
+      ],
+      "removed": [
+        "tower.floor-05",
+        "s09-g06-deck-controls",
+        "s10-height-release",
+        "amber.work-08",
+        "s11-column-offsets"
+      ],
+      "removeReasons": {
+        "tower.floor-05": "Superseded by next cumulative structural floor slice of the same tower.",
+        "s09-g06-deck-controls": "Working horizon G06 markers superseded by floor 10 construction deck.",
+        "s10-height-release": "Floor 6 benchmark handed off to upper deck checks as core climbs to floor 10.",
+        "amber.work-08": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks.",
+        "s11-column-offsets": "Column offset chalk lines enclosed by structural concrete pour."
+      }
+    },
+    {
+      "ordinal": 19,
+      "legacyOrdinal": 19,
+      "missionId": "F10",
+      "instrumentId": "m3",
+      "title": "Центры свай, не центры краски",
+      "stationId": "ST-19",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 29,
+      "afterCount": 30,
+      "added": [
+        "s19-pile-installation"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 20,
+      "legacyOrdinal": 20,
+      "missionId": "F11",
+      "instrumentId": "m3",
+      "title": "Свая на месте?",
+      "stationId": "ST-20",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 30,
+      "afterCount": 30,
+      "added": [
+        "s20-pile-executive-hold"
+      ],
+      "removed": [
+        "s19-pile-installation"
+      ],
+      "removeReasons": {
+        "s19-pile-installation": "Active drilling assembly cleared after executive pile survey (F11 HOLD recorded)."
+      }
+    },
+    {
+      "ordinal": 21,
+      "legacyOrdinal": 21,
+      "missionId": "F12",
+      "instrumentId": "m3",
+      "title": "Плита подиума: до и после",
+      "stationId": "ST-21",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 30,
+      "afterCount": 31,
+      "added": [
+        "amber.work-13",
+        "s21-podium-reviewed-bay"
+      ],
+      "removed": [
+        "amber.work-12"
+      ],
+      "removeReasons": {
+        "amber.work-12": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 22,
+      "legacyOrdinal": 22,
+      "missionId": "U05",
+      "instrumentId": "m3",
+      "title": "Не «зелёная плита», а ведомость измеренных точек",
+      "stationId": "ST-22",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 31,
+      "afterCount": 32,
+      "added": [
+        "amber.work-14",
+        "s22-floor10-slab-review"
+      ],
+      "removed": [
+        "amber.work-13"
+      ],
+      "removeReasons": {
+        "amber.work-13": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 23,
+      "legacyOrdinal": 23,
+      "missionId": "E09",
+      "instrumentId": "m3",
+      "title": "Не перепутать верх трубы и её ось",
+      "stationId": "ST-23",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 32,
+      "afterCount": 34,
+      "added": [
+        "tower.floor-11",
+        "s23-terrain-cutout",
+        "s23-trench-workface",
+        "s23-utility-crown-exposed"
+      ],
+      "removed": [
+        "s16-terrain-pre-pit-cutout",
+        "tower.floor-10"
+      ],
+      "removeReasons": {
+        "s16-terrain-pre-pit-cutout": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "tower.floor-10": "Superseded by next cumulative structural floor slice of the same tower."
+      }
+    },
+    {
+      "ordinal": 24,
+      "legacyOrdinal": 24,
+      "missionId": "E05",
+      "instrumentId": "m3",
+      "title": "Вернуть проектную дугу борта у ворот",
+      "stationId": "ST-24",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 34,
+      "afterCount": 36,
+      "added": [
+        "tower.floor-12",
+        "amber.work-15",
+        "s24-gateway-curb-arc",
+        "s24-reverse-slope-ponding"
+      ],
+      "removed": [
+        "tower.floor-11",
+        "amber.work-14"
+      ],
+      "removeReasons": {
+        "tower.floor-11": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-14": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 25,
+      "legacyOrdinal": 25,
+      "missionId": "E07",
+      "instrumentId": "m3",
+      "title": "После дождя осталась лужа: найти обратный уклон",
+      "stationId": "ST-25",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 36,
+      "afterCount": 36,
+      "added": [
+        "amber.work-16",
+        "s25-drainage-grade-repair"
+      ],
+      "removed": [
+        "amber.work-15",
+        "s24-reverse-slope-ponding"
+      ],
+      "removeReasons": {
+        "amber.work-15": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks.",
+        "s24-reverse-slope-ponding": "Reverse-slope ponding eliminated by E07 drainage grade repair."
+      }
+    },
+    {
+      "ordinal": 26,
+      "legacyOrdinal": 26,
+      "missionId": "E08",
+      "instrumentId": "m3",
+      "title": "Сколько привезти выравнивающей смеси для полосы?",
+      "stationId": "ST-26",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 36,
+      "afterCount": 38,
+      "added": [
+        "tower.floor-13",
+        "amber.work-17",
+        "s26-loading-strip-fill",
+        "s27-two-open-inspection-chambers"
+      ],
+      "removed": [
+        "tower.floor-12",
+        "amber.work-16"
+      ],
+      "removeReasons": {
+        "tower.floor-12": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-16": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 27,
+      "legacyOrdinal": 27,
+      "missionId": "E10",
+      "instrumentId": "m3",
+      "title": "Свободный сток: измерить лотки двух камер",
+      "stationId": "ST-27",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 38,
+      "afterCount": 39,
+      "added": [
+        "amber.work-18",
+        "s27-technical-opening-caps"
+      ],
+      "removed": [
+        "amber.work-17"
+      ],
+      "removeReasons": {
+        "amber.work-17": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 28,
+      "legacyOrdinal": 28,
+      "missionId": "E11",
+      "instrumentId": "m3",
+      "title": "Пересечение двух трасс: посчитать просвет, а не расстояние между осями",
+      "stationId": "ST-28",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 39,
+      "afterCount": 40,
+      "added": [
+        "tower.floor-14",
+        "s28-exposed-line-crossing"
+      ],
+      "removed": [
+        "tower.floor-13"
+      ],
+      "removeReasons": {
+        "tower.floor-13": "Superseded by next cumulative structural floor slice of the same tower."
+      }
+    },
+    {
+      "ordinal": 29,
+      "legacyOrdinal": 29,
+      "missionId": "E12",
+      "instrumentId": "m3",
+      "title": "Сохранить излом инженерной трассы до закрытия",
+      "stationId": "ST-29",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 40,
+      "afterCount": 41,
+      "added": [
+        "amber.work-19",
+        "s29-visible-asbuilt-bends"
+      ],
+      "removed": [
+        "amber.work-18"
+      ],
+      "removeReasons": {
+        "amber.work-18": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 30,
+      "legacyOrdinal": 30,
+      "missionId": "E13",
+      "instrumentId": "m3",
+      "title": "Две крышки не доказывают подземную прямую",
+      "stationId": "ST-30",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 41,
+      "afterCount": 42,
+      "added": [
+        "tower.floor-15",
+        "amber.work-20",
+        "s30-utility-unknown-hold"
+      ],
+      "removed": [
+        "tower.floor-14",
+        "amber.work-19"
+      ],
+      "removeReasons": {
+        "tower.floor-14": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-19": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 31,
+      "legacyOrdinal": 31,
+      "missionId": "U06",
+      "instrumentId": "m3",
+      "title": "Запрос с улицы: длина корпуса, ни одной наклеенной мишени",
+      "stationId": "ST-31",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 42,
+      "afterCount": 43,
+      "added": [
+        "tower.floor-18",
+        "s31-north-facade-trial-cassettes"
+      ],
+      "removed": [
+        "tower.floor-15"
+      ],
+      "removeReasons": {
+        "tower.floor-15": "Superseded by next cumulative structural floor slice of the same tower."
+      }
+    },
+    {
+      "ordinal": 32,
+      "legacyOrdinal": 32,
+      "missionId": "U07",
+      "instrumentId": "m3",
+      "title": "Лифтовая шахта: одинаковые размеры этажей не гарантируют сквозной габарит",
+      "stationId": "ST-32",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 43,
+      "afterCount": 45,
+      "added": [
+        "tower.floor-20",
+        "amber.work-22",
+        "s32-shaft-twosection-hold",
+        "s32-e15-layout-before"
+      ],
+      "removed": [
+        "tower.floor-18",
+        "amber.work-20"
+      ],
+      "removeReasons": {
+        "tower.floor-18": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-20": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 33,
+      "legacyOrdinal": 33,
+      "missionId": "E15",
+      "instrumentId": "m3",
+      "title": "Отделочник читает линию стены, а не центр координатной сетки",
+      "stationId": "ST-33",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 45,
+      "afterCount": 45,
+      "added": [
+        "amber.work-23",
+        "s33-e15-partition-track-installed"
+      ],
+      "removed": [
+        "amber.work-22",
+        "s32-e15-layout-before"
+      ],
+      "removeReasons": {
+        "amber.work-22": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks.",
+        "s32-e15-layout-before": "Initial layout mark replaced by installed partition track."
+      }
+    },
+    {
+      "ordinal": 34,
+      "legacyOrdinal": 34,
+      "missionId": "U08",
+      "instrumentId": "m3",
+      "title": "Двадцатый горизонт. Хорошие невязки на качающейся системе",
+      "stationId": "ST-34",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 45,
+      "afterCount": 47,
+      "added": [
+        "tower.floor-24",
+        "amber.work-26",
+        "s34-horizon20-released-workfront",
+        "s34-u09-bracket-review-before"
+      ],
+      "removed": [
+        "tower.floor-20",
+        "amber.work-23"
+      ],
+      "removeReasons": {
+        "tower.floor-20": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-23": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks."
+      }
+    },
+    {
+      "ordinal": 35,
+      "legacyOrdinal": 35,
+      "missionId": "U09",
+      "instrumentId": "m3",
+      "title": "Фасадная консоль: «наружу» и «вдоль стены» не одно и то же",
+      "stationId": "ST-35",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 47,
+      "afterCount": 48,
+      "added": [
+        "tower.floor-26",
+        "amber.work-28",
+        "s35-u09-corrected-panel-one-bay",
+        "s35-u10-open-technical-sleeve-before"
+      ],
+      "removed": [
+        "tower.floor-24",
+        "amber.work-26",
+        "s34-u09-bracket-review-before"
+      ],
+      "removeReasons": {
+        "tower.floor-24": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-26": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks.",
+        "s34-u09-bracket-review-before": "Unadjusted bracket replaced by corrected facade panel."
+      }
+    },
+    {
+      "ordinal": 36,
+      "legacyOrdinal": 36,
+      "missionId": "U10",
+      "instrumentId": "m3",
+      "title": "Гильза на техническом этаже: не перепутай запас диаметра с радиальным зазором",
+      "stationId": "ST-36",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 48,
+      "afterCount": 49,
+      "added": [
+        "tower.floor-29",
+        "amber.work-30",
+        "s36-u10-reviewed-pipe-installation",
+        "s36-e16-floor12-sleeve-before"
+      ],
+      "removed": [
+        "tower.floor-26",
+        "amber.work-28",
+        "s35-u10-open-technical-sleeve-before"
+      ],
+      "removeReasons": {
+        "tower.floor-26": "Superseded by next cumulative structural floor slice of the same tower.",
+        "amber.work-28": "Superseded by next cumulative facade/structure stage of the same 3 Amber blocks.",
+        "s35-u10-open-technical-sleeve-before": "Open sleeve fitted with reviewed pipe installation."
+      }
+    },
+    {
+      "ordinal": 37,
+      "legacyOrdinal": 37,
+      "missionId": "E16",
+      "instrumentId": "m3",
+      "title": "Центр закладной гильзы: привязать измерение к правильному этажу",
+      "stationId": "ST-37",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 49,
+      "afterCount": 50,
+      "added": [
+        "tower.floor-31",
+        "s37-e16-floor12-sleeve-hold",
+        "s37-e17-rotated-anchor-assembly-before"
+      ],
+      "removed": [
+        "tower.floor-29",
+        "s36-e16-floor12-sleeve-before"
+      ],
+      "removeReasons": {
+        "tower.floor-29": "Superseded by next cumulative structural floor slice of the same tower.",
+        "s36-e16-floor12-sleeve-before": "Pre-check sleeve replaced by HOLD-tagged executive assembly."
+      }
+    },
+    {
+      "ordinal": 38,
+      "legacyOrdinal": 38,
+      "missionId": "E17",
+      "instrumentId": "m3",
+      "title": "Группа болтов подходит по шагу, но не по повороту",
+      "stationId": "ST-38",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 50,
+      "afterCount": 51,
+      "added": [
+        "tower.floor-33",
+        "s38-e17-anchor-hold-frame-on-skids",
+        "s38-e18-ninepoint-physical-substrate-before"
+      ],
+      "removed": [
+        "tower.floor-31",
+        "s37-e17-rotated-anchor-assembly-before"
+      ],
+      "removeReasons": {
+        "tower.floor-31": "Superseded by next cumulative structural floor slice of the same tower.",
+        "s37-e17-rotated-anchor-assembly-before": "Rotated anchor template removed to skids for correction."
+      }
+    },
+    {
+      "ordinal": 39,
+      "legacyOrdinal": 39,
+      "missionId": "E18",
+      "instrumentId": "m3",
+      "title": "Стяжка: найдётся ли в помещении требуемая толщина?",
+      "stationId": "ST-39",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 51,
+      "afterCount": 52,
+      "added": [
+        "tower.floor-35",
+        "s39-e18-substrate-local-defect-hold",
+        "s39-e19-nonparallel-doorway-before"
+      ],
+      "removed": [
+        "tower.floor-33",
+        "s38-e18-ninepoint-physical-substrate-before"
+      ],
+      "removeReasons": {
+        "tower.floor-33": "Superseded by next cumulative structural floor slice of the same tower.",
+        "s38-e18-ninepoint-physical-substrate-before": "Defect substrate marked with HOLD tag pending repair."
+      }
+    },
+    {
+      "ordinal": 40,
+      "legacyOrdinal": 40,
+      "missionId": "E19",
+      "instrumentId": "m3",
+      "title": "Пройдёт ли заводской блок в черновой дверной проём?",
+      "stationId": "ST-40",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 52,
+      "afterCount": 52,
+      "added": [
+        "tower.floor-36",
+        "s40-e19-doorway-hold-packaged-block"
+      ],
+      "removed": [
+        "tower.floor-35",
+        "s39-e19-nonparallel-doorway-before"
+      ],
+      "removeReasons": {
+        "tower.floor-35": "Superseded by next cumulative structural floor slice of the same tower.",
+        "s39-e19-nonparallel-doorway-before": "Unchecked doorway replaced by packaged door assembly."
+      }
+    },
+    {
+      "ordinal": 41,
+      "legacyOrdinal": 41,
+      "missionId": "U11",
+      "instrumentId": "m3",
+      "title": "Монтаж металлической короны",
+      "stationId": "ST-41",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 52,
+      "afterCount": 52,
+      "added": [
+        "tower.crown-frame"
+      ],
+      "removed": [
+        "tower.floor-36"
+      ],
+      "removeReasons": {
+        "tower.floor-36": "Superseded by next cumulative structural floor slice of the same tower."
+      }
+    },
+    {
+      "ordinal": 42,
+      "legacyOrdinal": 42,
+      "missionId": "E20",
+      "instrumentId": "m3",
+      "title": "Западный корпус и ступени",
+      "stationId": "ST-42",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 52,
+      "afterCount": 51,
+      "added": [
+        "landscape.final.west"
+      ],
+      "removed": [
+        "site.materials.west",
+        "s13-stockyard-approved"
+      ],
+      "removeReasons": {
+        "site.materials.west": "West laydown stockyard cleared for final west terrace landscaping.",
+        "s13-stockyard-approved": "Temporary stockyard replaced by permanent west terrace."
+      }
+    },
+    {
+      "ordinal": 43,
+      "legacyOrdinal": 43,
+      "missionId": "E21",
+      "instrumentId": "m3",
+      "title": "Проверенные инженерные сети",
+      "stationId": "ST-43",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 51,
+      "afterCount": 46,
+      "added": [
+        "utility.fill"
+      ],
+      "removed": [
+        "s23-trench-workface",
+        "s23-utility-crown-exposed",
+        "s27-two-open-inspection-chambers",
+        "s28-exposed-line-crossing",
+        "s29-visible-asbuilt-bends",
+        "s30-utility-unknown-hold"
+      ],
+      "removeReasons": {
+        "s23-trench-workface": "Open utility trench backfilled after E09-E13 as-built survey completion.",
+        "s23-utility-crown-exposed": "Exposed utility pipe backfilled once E09-E13 clearance & bends recorded.",
+        "s27-two-open-inspection-chambers": "Temporary open inspection chambers closed and capped.",
+        "s28-exposed-line-crossing": "Exposed pipe crossing covered after clearance documentation.",
+        "s29-visible-asbuilt-bends": "Trench bends backfilled after executive record.",
+        "s30-utility-unknown-hold": "Unknown utility zone formally resolved and fenced."
+      }
+    },
+    {
+      "ordinal": 44,
+      "legacyOrdinal": 44,
+      "missionId": "E22",
+      "instrumentId": "m3",
+      "title": "Северный корпус и проход",
+      "stationId": "ST-44",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 46,
+      "afterCount": 46,
+      "added": [
+        "landscape.final.terrace-north"
+      ],
+      "removed": [
+        "s31-north-facade-trial-cassettes"
+      ],
+      "removeReasons": {
+        "s31-north-facade-trial-cassettes": "Trial facade cassettes replaced by full completed curtain wall."
+      }
+    },
+    {
+      "ordinal": 45,
+      "legacyOrdinal": 45,
+      "missionId": "E14",
+      "instrumentId": "m3",
+      "title": "Готовая плитка над коммуникацией",
+      "stationId": "ST-45",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 46,
+      "afterCount": 47,
+      "added": [
+        "utility.finish"
+      ],
+      "removed": [],
+      "removeReasons": {}
+    },
+    {
+      "ordinal": 46,
+      "legacyOrdinal": 46,
+      "missionId": "E23",
+      "instrumentId": "m3",
+      "title": "Согласованная система координат",
+      "stationId": "ST-46",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 47,
+      "afterCount": 42,
+      "added": [],
+      "removed": [
+        "s32-shaft-twosection-hold",
+        "s37-e16-floor12-sleeve-hold",
+        "s38-e17-anchor-hold-frame-on-skids",
+        "s39-e18-substrate-local-defect-hold",
+        "s40-e19-doorway-hold-packaged-block"
+      ],
+      "removeReasons": {
+        "s32-shaft-twosection-hold": "Resolved and cleared upon completion of executive rectification.",
+        "s37-e16-floor12-sleeve-hold": "Resolved and cleared upon completion of executive rectification.",
+        "s38-e17-anchor-hold-frame-on-skids": "Resolved and cleared upon completion of executive rectification.",
+        "s39-e18-substrate-local-defect-hold": "Resolved and cleared upon completion of executive rectification.",
+        "s40-e19-doorway-hold-packaged-block": "Resolved and cleared upon completion of executive rectification."
+      }
+    },
+    {
+      "ordinal": 47,
+      "legacyOrdinal": 47,
+      "missionId": "U12",
+      "instrumentId": "m3",
+      "title": "Закрытая крыша и готовое остекление",
+      "stationId": "ST-47",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 42,
+      "afterCount": 40,
+      "added": [
+        "tower.complete"
+      ],
+      "removed": [
+        "s34-horizon20-released-workfront",
+        "s35-u09-corrected-panel-one-bay",
+        "tower.crown-frame"
+      ],
+      "removeReasons": {
+        "s34-horizon20-released-workfront": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s35-u09-corrected-panel-one-bay": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "tower.crown-frame": "Superseded by next cumulative structural floor slice of the same tower."
+      }
+    },
+    {
+      "ordinal": 48,
+      "legacyOrdinal": 48,
+      "missionId": "U13",
+      "instrumentId": "m3",
+      "title": "Контроль итоговой высоты",
+      "stationId": "ST-48",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 40,
+      "afterCount": 30,
+      "added": [
+        "landscape.final.roads"
+      ],
+      "removed": [
+        "s02-access-road",
+        "s03-gate-open",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "site.crane",
+        "site.heavy-machines",
+        "s12-verified-deck",
+        "s22-floor10-slab-review",
+        "s27-technical-opening-caps"
+      ],
+      "removeReasons": {
+        "s02-access-road": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s03-gate-open": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s04-gallery-detour": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s05-fence-relocated": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s06-pre-release-markers": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s09-external-controls": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "site.crane": "Tower crane dismantled after envelope & crown completion.",
+        "site.heavy-machines": "Heavy construction equipment demobilized before final landscaping.",
+        "s12-verified-deck": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s22-floor10-slab-review": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s27-technical-opening-caps": "Temporary construction fixture removed/covered during scheduled subsequent work phase."
+      }
+    },
+    {
+      "ordinal": 49,
+      "legacyOrdinal": 49,
+      "missionId": "U14",
+      "instrumentId": "m3",
+      "title": "Мониторинг и чистая площадь",
+      "stationId": "ST-49",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 30,
+      "afterCount": 12,
+      "added": [
+        "terrain.bare",
+        "landscape.final.north",
+        "landscape.final.east"
+      ],
+      "removed": [
+        "s03-gallery-common",
+        "site.workers",
+        "site.materials.central",
+        "site.materials.east",
+        "s14-ramp-repaired",
+        "s15-map-b-post",
+        "s16-pit-deep-retained",
+        "s16-lower-benchmark",
+        "s16-sump-sealed",
+        "s17-pit-grade-corrected",
+        "s18-lower-control",
+        "s20-pile-executive-hold",
+        "s21-podium-reviewed-bay",
+        "s23-terrain-cutout",
+        "s24-gateway-curb-arc",
+        "s25-drainage-grade-repair",
+        "s26-loading-strip-fill",
+        "s36-u10-reviewed-pipe-installation",
+        "utility.fill",
+        "landscape.final.terrace-north",
+        "utility.finish"
+      ],
+      "removeReasons": {
+        "s03-gallery-common": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "site.workers": "Construction crews cleared upon site handover.",
+        "site.materials.central": "Central laydown cleared for final plaza paving & lawns.",
+        "site.materials.east": "East laydown cleared for final green forecourt.",
+        "s14-ramp-repaired": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s15-map-b-post": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s16-pit-deep-retained": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s16-lower-benchmark": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s16-sump-sealed": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s17-pit-grade-corrected": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s18-lower-control": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s20-pile-executive-hold": "Resolved and cleared upon completion of executive rectification.",
+        "s21-podium-reviewed-bay": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s23-terrain-cutout": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s24-gateway-curb-arc": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s25-drainage-grade-repair": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s26-loading-strip-fill": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s36-u10-reviewed-pipe-installation": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "utility.fill": "Replaced by subsequent cumulative construction state.",
+        "landscape.final.terrace-north": "Consolidated into unified masterplan final landscape (landscape.masterplan.final).",
+        "utility.finish": "Replaced by subsequent cumulative construction state."
+      }
+    },
+    {
+      "ordinal": 50,
+      "legacyOrdinal": 50,
+      "missionId": "U15",
+      "instrumentId": "m3",
+      "title": "Исполнительная передача · комплекс готов",
+      "stationId": "ST-50",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 12,
+      "afterCount": 5,
+      "added": [
+        "landscape.masterplan.final"
+      ],
+      "removed": [
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s33-e15-partition-track-installed",
+        "landscape.final.west",
+        "landscape.final.roads",
+        "landscape.final.north",
+        "landscape.final.east"
+      ],
+      "removeReasons": {
+        "s00-survey-pads": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s01-network-reviewed": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s02-height-control": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "s33-e15-partition-track-installed": "Temporary construction fixture removed/covered during scheduled subsequent work phase.",
+        "landscape.final.west": "Consolidated into unified masterplan final landscape (landscape.masterplan.final).",
+        "landscape.final.roads": "Consolidated into unified masterplan final landscape (landscape.masterplan.final).",
+        "landscape.final.north": "Consolidated into unified masterplan final landscape (landscape.masterplan.final).",
+        "landscape.final.east": "Consolidated into unified masterplan final landscape (landscape.masterplan.final)."
+      }
+    },
+    {
+      "ordinal": 51,
+      "legacyOrdinal": 51,
+      "missionId": "E24",
+      "instrumentId": "m3",
+      "title": "Бонус E24 · итоговая проверка",
+      "stationId": "ST-51",
+      "runtimeStatus": "visual_stage_only",
+      "beforeCount": 5,
+      "afterCount": 5,
+      "added": [],
+      "removed": [],
+      "removeReasons": {}
+    }
+  ]
+}

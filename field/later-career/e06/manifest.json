@@ -1,0 +1,959 @@
+{
+  "schema": "GeoLab-physical-11-14/v1",
+  "sharedCatalogSHA256": "c189b50ed686320f7c3cded9ed2c311ed4060476ed2a32dd5b16ea2bd670f15b",
+  "units": "m; ENU; +X east, +Y north, +Z up",
+  "missionSpecs": {
+    "U03": {
+      "number": 11,
+      "instrument": "focus",
+      "mode": "PR",
+      "deckHReference": 123.851,
+      "controlSource": {
+        "mission": "U01",
+        "physicalPoints": {
+          "B1": "MEAS_U01_P1",
+          "C1": "MEAS_U01_P4",
+          "B2": "MEAS_U01_P3",
+          "C2": "MEAS_U01_P2"
+        },
+        "heightMission": "U02",
+        "nominalH": 123.851
+      },
+      "localOrigin": [
+        45,
+        47
+      ],
+      "stations": {
+        "S1": {
+          "foot": [
+            68.5,
+            47.5,
+            20.0
+          ],
+          "hi": 1.50683,
+          "back": "B1",
+          "check": "B2"
+        },
+        "S2": {
+          "foot": [
+            68,
+            61,
+            20.0
+          ],
+          "hi": 1.50683,
+          "back": "C1",
+          "check": "C2"
+        }
+      },
+      "controls": {
+        "B1": [
+          50,
+          48,
+          20.001
+        ],
+        "C1": [
+          50,
+          59.998,
+          20.001
+        ],
+        "B2": [
+          68.002,
+          59.998,
+          20.001
+        ],
+        "C2": [
+          68.002,
+          48,
+          20.001
+        ]
+      },
+      "witnesses": {
+        "K1-W": {
+          "column": "K1",
+          "axis": "u",
+          "offset": [
+            -2,
+            0
+          ],
+          "initial": [
+            55.012,
+            54.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K1-E": {
+          "column": "K1",
+          "axis": "u",
+          "offset": [
+            2,
+            0
+          ],
+          "initial": [
+            59.012,
+            54.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K1-S": {
+          "column": "K1",
+          "axis": "v",
+          "offset": [
+            0,
+            -2
+          ],
+          "initial": [
+            57.012,
+            52.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K1-N": {
+          "column": "K1",
+          "axis": "v",
+          "offset": [
+            0,
+            2
+          ],
+          "initial": [
+            57.012,
+            56.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K2-W": {
+          "column": "K2",
+          "axis": "u",
+          "offset": [
+            -2,
+            0
+          ],
+          "initial": [
+            61.013,
+            54.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K2-E": {
+          "column": "K2",
+          "axis": "u",
+          "offset": [
+            2,
+            0
+          ],
+          "initial": [
+            65.013,
+            54.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K2-S": {
+          "column": "K2",
+          "axis": "v",
+          "offset": [
+            0,
+            -2
+          ],
+          "initial": [
+            63.013,
+            52.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        },
+        "K2-N": {
+          "column": "K2",
+          "axis": "v",
+          "offset": [
+            0,
+            2
+          ],
+          "initial": [
+            63.013,
+            56.984,
+            20.0
+          ],
+          "surface": "persistent G06 slab"
+        }
+      },
+      "design": {
+        "K1": [
+          12,
+          8
+        ],
+        "K2": [
+          18,
+          8
+        ],
+        "axisSeparation": 6.0,
+        "radialLimitMm": 5,
+        "spacingLimitMm": 4
+      },
+      "sceneGeometry": [
+        "deck",
+        "columns",
+        "g06controls"
+      ],
+      "nativeVisual": {
+        "replace": {
+          "s11-column-offsets": {
+            "assetKey": "range11-20.column-axes-shields",
+            "position": [
+              53,
+              50,
+              20.0
+            ],
+            "raycastable": true
+          }
+        },
+        "add": [
+          "assets/g06-control-marks.glb"
+        ]
+      },
+      "preGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "tower.floor-05",
+        "amber.work-08",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "s09-g06-deck-controls",
+        "s10-height-release",
+        "s11-column-offsets"
+      ],
+      "postGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "tower.floor-05",
+        "amber.work-08",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "s09-g06-deck-controls",
+        "s10-height-release",
+        "s11-column-offsets"
+      ],
+      "canonSHA256": "8d1dbcca0409a43db74f5be1a80b90ce54dbe366e511dda1e441d9f590418119",
+      "cityManifest": "../common/shared-art/catalog.json#city485",
+      "assets": {
+        "tower": {
+          "source": "approved-u02/tools/career-needle-wide-stage5-bare-candidate/needle-B-wide-stage5-bare.glb",
+          "sha256": "3b4f97190fc7477e941d3a191858c30090bb4ceb9d0df723e2ec532ec31bf49a",
+          "policy": "use exact existing approved district tower, not duplicate group"
+        },
+        "prism": {
+          "file": "assets/native-prism-f04-v2.glb",
+          "sha256": "b0a053f8571d02878ba5ab870da0be9be9e8ddd0eaed471d79d4af784c72f30e"
+        },
+        "staff": {
+          "file": "assets/native-staff-barcode.glb",
+          "sha256": "789c879982dae6baccce9cf4718d0a11fdf167420a49e49cd5071399512ba947"
+        },
+        "ground": {
+          "source": "early-career/terrain-bare-stage5-material.glb",
+          "sha256": "f44dd754b5304b0948e35616007a5157b900b97a85e7262e063398fb7d068ef3"
+        }
+      }
+    },
+    "U04": {
+      "number": 12,
+      "controlSource": {
+        "mission": "U01",
+        "physicalPoints": {
+          "B1": "MEAS_U01_P1",
+          "C1": "MEAS_U01_P4",
+          "B2": "MEAS_U01_P3",
+          "C2": "MEAS_U01_P2"
+        },
+        "heightMission": "U02"
+      },
+      "instrument": "nikon",
+      "mode": "NP",
+      "stations": {
+        "S1": {
+          "foot": [
+            51,
+            49,
+            20.0
+          ],
+          "hi": 1.50333,
+          "back": "B1",
+          "check": "C1"
+        },
+        "S2": {
+          "foot": [
+            62,
+            60,
+            20.0
+          ],
+          "hi": 1.50333,
+          "back": "B2",
+          "check": "C2"
+        }
+      },
+      "controls": {
+        "B1": [
+          50,
+          48,
+          20.001
+        ],
+        "C1": [
+          50,
+          59.998,
+          20.001
+        ],
+        "B2": [
+          68.002,
+          59.998,
+          20.001
+        ],
+        "C2": [
+          68.002,
+          48,
+          20.001
+        ]
+      },
+      "faces": {
+        "MEAS_W_LOW": {
+          "side": "W",
+          "level": "LOW",
+          "axis": "u",
+          "offset": -0.55005,
+          "z": 20.15
+        },
+        "MEAS_W_HIGH": {
+          "side": "W",
+          "level": "HIGH",
+          "axis": "u",
+          "offset": -0.55005,
+          "z": 24.15
+        },
+        "MEAS_E_LOW": {
+          "side": "E",
+          "level": "LOW",
+          "axis": "u",
+          "offset": 0.55005,
+          "z": 20.15
+        },
+        "MEAS_E_HIGH": {
+          "side": "E",
+          "level": "HIGH",
+          "axis": "u",
+          "offset": 0.55005,
+          "z": 24.15
+        },
+        "MEAS_S_LOW": {
+          "side": "S",
+          "level": "LOW",
+          "axis": "v",
+          "offset": -0.63005,
+          "z": 20.15
+        },
+        "MEAS_S_HIGH": {
+          "side": "S",
+          "level": "HIGH",
+          "axis": "v",
+          "offset": -0.63005,
+          "z": 24.15
+        },
+        "MEAS_N_LOW": {
+          "side": "N",
+          "level": "LOW",
+          "axis": "v",
+          "offset": 0.54005,
+          "z": 20.15
+        },
+        "MEAS_N_HIGH": {
+          "side": "N",
+          "level": "HIGH",
+          "axis": "v",
+          "offset": 0.54005,
+          "z": 24.15
+        }
+      },
+      "deltaBefore": [
+        0.009,
+        -0.012
+      ],
+      "deltaAfter": [
+        0.003,
+        -0.004
+      ],
+      "sectionHeight": 4.0,
+      "limitMm": 10,
+      "sceneGeometry": [
+        "deck",
+        "g06controls"
+      ],
+      "nativeVisual": {
+        "replace": {
+          "s11-column-offsets": {
+            "before": "assets/u04-shield-before.glb",
+            "after": "assets/u04-shield-after.glb"
+          }
+        },
+        "add": [
+          "assets/g06-control-marks.glb"
+        ]
+      },
+      "preGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "tower.floor-05",
+        "amber.work-08",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "s09-g06-deck-controls",
+        "s10-height-release",
+        "s11-column-offsets"
+      ],
+      "postGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "tower.floor-10",
+        "amber.work-12",
+        "s12-verified-deck",
+        "site.materials.west",
+        "site.materials.central",
+        "site.materials.east"
+      ],
+      "canonSHA256": "eda35066aae66cac8483dc8372fab942c9f076ea8b859819320661921925f3ce",
+      "cityManifest": "../common/shared-art/catalog.json#city485",
+      "assets": {
+        "tower": {
+          "source": "approved-u02/tools/career-needle-wide-stage5-bare-candidate/needle-B-wide-stage5-bare.glb",
+          "sha256": "3b4f97190fc7477e941d3a191858c30090bb4ceb9d0df723e2ec532ec31bf49a",
+          "policy": "use exact existing approved district tower, not duplicate group"
+        },
+        "prism": {
+          "file": "assets/native-prism-f04-v2.glb",
+          "sha256": "b0a053f8571d02878ba5ab870da0be9be9e8ddd0eaed471d79d4af784c72f30e"
+        },
+        "staff": {
+          "file": "assets/native-staff-barcode.glb",
+          "sha256": "789c879982dae6baccce9cf4718d0a11fdf167420a49e49cd5071399512ba947"
+        },
+        "ground": {
+          "source": "early-career/terrain-bare-stage5-material.glb",
+          "sha256": "f44dd754b5304b0948e35616007a5157b900b97a85e7262e063398fb7d068ef3"
+        }
+      }
+    },
+    "E04": {
+      "number": 13,
+      "instrument": "m3",
+      "mode": "DR",
+      "stations": {
+        "S1": {
+          "foot": [
+            100,
+            76,
+            0
+          ],
+          "hi": 1.51299168160418,
+          "back": "B1",
+          "check": "C1"
+        },
+        "S2": {
+          "foot": [
+            114,
+            93,
+            0
+          ],
+          "hi": 1.51299168160418,
+          "back": "B2",
+          "check": "C2"
+        },
+        "S3": {
+          "foot": [
+            95,
+            94,
+            0
+          ],
+          "hi": 1.51299168160418,
+          "back": "B3",
+          "check": "C3"
+        }
+      },
+      "controls": {
+        "B1": [
+          101,
+          73,
+          0.001
+        ],
+        "C1": [
+          106,
+          74,
+          0.001
+        ],
+        "B2": [
+          114,
+          89,
+          0.001
+        ],
+        "C2": [
+          111,
+          94,
+          0.001
+        ],
+        "B3": [
+          93,
+          90,
+          0.001
+        ],
+        "C3": [
+          98,
+          94,
+          0.001
+        ]
+      },
+      "points": {
+        "O1": {
+          "point": [
+            99,
+            83,
+            1.2576000047683715
+          ],
+          "ring": "outer",
+          "code": "EDGE"
+        },
+        "O2": {
+          "point": [
+            111,
+            83,
+            1.2576000047683717
+          ],
+          "ring": "outer",
+          "code": "EDGE"
+        },
+        "O3": {
+          "point": [
+            111,
+            89,
+            1.2576000047683717
+          ],
+          "ring": "outer",
+          "code": "EDGE"
+        },
+        "O4": {
+          "point": [
+            107,
+            89,
+            1.2576000047683717
+          ],
+          "ring": "outer",
+          "code": "EDGE"
+        },
+        "O5": {
+          "point": [
+            107,
+            92,
+            1.2576000047683717
+          ],
+          "ring": "outer",
+          "code": "EDGE"
+        },
+        "O6": {
+          "point": [
+            99,
+            92,
+            0.7401000214576723
+          ],
+          "ring": "outer",
+          "code": "EDGE"
+        },
+        "H1": {
+          "point": [
+            104,
+            85,
+            0.38510000238418596
+          ],
+          "ring": "hole",
+          "code": "KEEP_CLEAR"
+        },
+        "H2": {
+          "point": [
+            106,
+            85,
+            0.3830999983310701
+          ],
+          "ring": "hole",
+          "code": "KEEP_CLEAR"
+        },
+        "H3": {
+          "point": [
+            106,
+            88,
+            0.3830999983310701
+          ],
+          "ring": "hole",
+          "code": "KEEP_CLEAR"
+        },
+        "H4": {
+          "point": [
+            104,
+            88,
+            0.3830999983310701
+          ],
+          "ring": "hole",
+          "code": "KEEP_CLEAR"
+        }
+      },
+      "origin": [
+        99,
+        83,
+        0.2
+      ],
+      "sceneGeometry": [
+        "ground",
+        "stock",
+        "e04marks"
+      ],
+      "nativeVisual": {
+        "replace": {
+          "s13-stockyard-approved": {
+            "assetKey": "range11-20.stockyard-l-and-clear-passage",
+            "position": [
+              99,
+              83,
+              0.2
+            ],
+            "raycastable": true
+          }
+        },
+        "add": [
+          "assets/e04-actual-corner-witnesses.glb"
+        ]
+      },
+      "preGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "tower.floor-10",
+        "amber.work-12",
+        "s12-verified-deck",
+        "site.materials.west",
+        "site.materials.central",
+        "site.materials.east",
+        "s13-stockyard-approved"
+      ],
+      "postGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "tower.floor-10",
+        "amber.work-12",
+        "s12-verified-deck",
+        "site.materials.west",
+        "site.materials.central",
+        "site.materials.east",
+        "s13-stockyard-approved",
+        "s13-ramp-unchecked"
+      ],
+      "canonSHA256": "39c3b71f5c9dfbd663189b6bced71930870a94e49e8f73613a779ce8f8848a99",
+      "cityManifest": "../common/shared-art/catalog.json#city485",
+      "assets": {
+        "tower": {
+          "source": "approved-u02/tools/career-needle-wide-stage5-bare-candidate/needle-B-wide-stage5-bare.glb",
+          "sha256": "3b4f97190fc7477e941d3a191858c30090bb4ceb9d0df723e2ec532ec31bf49a",
+          "policy": "use exact existing approved district tower, not duplicate group"
+        },
+        "prism": {
+          "file": "assets/native-prism-f04-v2.glb",
+          "sha256": "b0a053f8571d02878ba5ab870da0be9be9e8ddd0eaed471d79d4af784c72f30e"
+        },
+        "staff": {
+          "file": "assets/native-staff-barcode.glb",
+          "sha256": "789c879982dae6baccce9cf4718d0a11fdf167420a49e49cd5071399512ba947"
+        },
+        "ground": {
+          "source": "early-career/terrain-bare-stage5-material.glb",
+          "sha256": "f44dd754b5304b0948e35616007a5157b900b97a85e7262e063398fb7d068ef3"
+        }
+      }
+    },
+    "E06": {
+      "number": 14,
+      "instrument": "south",
+      "mode": "LEVEL",
+      "stations": {
+        "LS1": {
+          "foot": [
+            123,
+            75.5,
+            0.13335711000000217
+          ],
+          "hi": 1.54864289,
+          "axisH": 101.5
+        },
+        "LS2": {
+          "foot": [
+            124,
+            83.5,
+            0.08335711000000501
+          ],
+          "hi": 1.54864289,
+          "axisH": 101.45
+        }
+      },
+      "points": {
+        "P0": {
+          "foot": [
+            118,
+            79.725,
+            0.2820000034570693
+          ],
+          "picket": 0
+        },
+        "P4": {
+          "foot": [
+            122,
+            79.725,
+            0.44200001478195183
+          ],
+          "picket": 4
+        },
+        "P10": {
+          "foot": [
+            128,
+            79.725,
+            0.5319999885559081
+          ],
+          "picket": 10
+        },
+        "BM": {
+          "foot": [
+            116,
+            76,
+            0.18200000000000216
+          ],
+          "knownH": 100.0
+        }
+      },
+      "datumH0": 99.818,
+      "limitPercent": 3.0,
+      "sceneGeometry": [
+        "ground",
+        "ramp",
+        "e06bm"
+      ],
+      "nativeVisual": {
+        "replace": {
+          "s13-ramp-unchecked": {
+            "assetKey": "range11-20.observed-original-ramp",
+            "position": [
+              118,
+              78,
+              0.17
+            ],
+            "raycastable": true
+          }
+        },
+        "after": {
+          "assetKey": "range11-20.checked-ramp-after-review",
+          "position": [
+            118,
+            78,
+            0.17
+          ],
+          "notMeasured": true
+        },
+        "add": [
+          "assets/e06-real-benchmark.glb"
+        ]
+      },
+      "preGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "tower.floor-10",
+        "amber.work-12",
+        "s12-verified-deck",
+        "site.materials.west",
+        "site.materials.central",
+        "site.materials.east",
+        "s13-stockyard-approved",
+        "s13-ramp-unchecked"
+      ],
+      "postGroups": [
+        "city.exterior",
+        "s00-survey-pads",
+        "s01-network-reviewed",
+        "s02-height-control",
+        "s02-access-road",
+        "s03-gate-open",
+        "s03-gallery-common",
+        "s04-gallery-detour",
+        "s05-fence-relocated",
+        "s05-terrain-pre-cutout",
+        "s05-pre-R1",
+        "s06-pre-release-markers",
+        "s09-external-controls",
+        "site.crane",
+        "site.heavy-machines",
+        "site.workers",
+        "tower.floor-10",
+        "amber.work-12",
+        "s12-verified-deck",
+        "site.materials.west",
+        "site.materials.central",
+        "site.materials.east",
+        "s13-stockyard-approved",
+        "s14-ramp-repaired"
+      ],
+      "canonSHA256": "ce8de6704dc3ed00261e7cf19a170b98e7ac0c4f006f3e6665a7ff708e51c946",
+      "cityManifest": "../common/shared-art/catalog.json#city485",
+      "assets": {
+        "tower": {
+          "source": "approved-u02/tools/career-needle-wide-stage5-bare-candidate/needle-B-wide-stage5-bare.glb",
+          "sha256": "3b4f97190fc7477e941d3a191858c30090bb4ceb9d0df723e2ec532ec31bf49a",
+          "policy": "use exact existing approved district tower, not duplicate group"
+        },
+        "prism": {
+          "file": "assets/native-prism-f04-v2.glb",
+          "sha256": "b0a053f8571d02878ba5ab870da0be9be9e8ddd0eaed471d79d4af784c72f30e"
+        },
+        "staff": {
+          "file": "assets/native-staff-barcode.glb",
+          "sha256": "789c879982dae6baccce9cf4718d0a11fdf167420a49e49cd5071399512ba947"
+        },
+        "ground": {
+          "source": "early-career/terrain-bare-stage5-material.glb",
+          "sha256": "f44dd754b5304b0948e35616007a5157b900b97a85e7262e063398fb7d068ef3"
+        }
+      }
+    }
+  },
+  "generatedAssets": {
+    "assets/e04-actual-corner-witnesses.glb": {
+      "sha256": "e418f3230848a6526dbbae53968f2413dded2395b6aea947b3b44831ca934be1",
+      "bytes": 13220
+    },
+    "assets/e06-real-benchmark.glb": {
+      "sha256": "1faad2e5cd7e5a625eaafe905a42fb4144afa3c433f1b98fbb3892830cd64ec4",
+      "bytes": 5632
+    },
+    "assets/g06-control-marks.glb": {
+      "sha256": "01097408e2717f78e0d6d9652872a71eecf5e3193d9261e3245d7d52a8398212",
+      "bytes": 3460
+    },
+    "assets/native-prism-f04-v2.glb": {
+      "sha256": "b0a053f8571d02878ba5ab870da0be9be9e8ddd0eaed471d79d4af784c72f30e",
+      "bytes": 45284
+    },
+    "assets/native-staff-barcode.glb": {
+      "sha256": "789c879982dae6baccce9cf4718d0a11fdf167420a49e49cd5071399512ba947",
+      "bytes": 226992
+    },
+    "assets/u03-after-cpu-review-marks.glb": {
+      "sha256": "444997e7d083656cac7cbc19cd5c8bdbaf6702407e6ba5d806f92d9f559d33fd",
+      "bytes": 6960
+    },
+    "assets/u04-shield-after.glb": {
+      "sha256": "415fa8d22e052dfebb95b2bceb555be4fe6cd1e48132d61b145f85f30daec113",
+      "bytes": 405024
+    },
+    "assets/u04-shield-before.glb": {
+      "sha256": "54bf96ece7a93cb543439a821aa3852e07f21ec375ec11222cf7962715a7f5db",
+      "bytes": 405004
+    }
+  },
+  "warnings": [
+    "CPU physical local workface, not native live measurement or visual acceptance. Native optics must include all actual site/stage occluders.",
+    "E06 source art paint has 12mm relief; physical benchmark and survey datum all bind the actual stripe-top foot, no hidden numeric correction.",
+    "Stage post-gate growth and ramp repairs only after actual accepted receipt; later ramp repaired heights not measured in E06."
+  ]
+}

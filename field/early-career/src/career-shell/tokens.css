@@ -1,0 +1,164 @@
+/* GeoLab · Карьера геодезиста — design tokens synced with GeoLab dark/light themes.
+   No edits to src/shared/geolab/* until Astra approves the contract. */
+
+:root {
+  --cs-font: "Helvetica Neue", Arial, sans-serif;
+  --cs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cs-radius-lg: 20px;
+  --cs-radius-md: 14px;
+  --cs-radius-sm: 10px;
+  --cs-radius-pill: 999px;
+  --cs-gutter: clamp(16px, 4vw, 56px);
+  --cs-ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* Light theme default (matches GeoLab .cat-root) */
+  --cs-bg: #f5f7f8;
+  --cs-bg-top: #edf2f4;
+  --cs-surface: #ffffff;
+  --cs-surface-2: #eef3f5;
+  --cs-surface-3: #e3ecee;
+  --cs-line: #d4e0e4;
+  --cs-line-strong: #b6c9cf;
+  --cs-ink: #14212c;
+  --cs-muted: #526470;
+  --cs-accent: #126560;
+  --cs-accent-hover: #0e524e;
+  --cs-accent-ink: #ffffff;
+  --cs-accent-soft: #e0f2ef;
+  --cs-accent-text: #0f5752;
+  --cs-amber: #8f5200;
+  --cs-amber-soft: #fff2dc;
+  --cs-danger: #a32620;
+  --cs-danger-soft: #fdeceb;
+  --cs-focus: #157498;
+  --cs-shadow: 0 10px 30px rgba(20, 33, 44, .08);
+  --cs-radio-bg: #11222e;
+  --cs-radio-ink: #eff7fa;
+  --cs-radio-muted: #bdd0db;
+  --cs-radio-line: #2f4b5c;
+
+  /* Architectural map palette — light */
+  --cs-map-bg: #e9eff1;
+  --cs-map-grid: #ced9dd;
+  --cs-map-plot: #f4f7f8;
+  --cs-map-excavation: #dce2df;
+  --cs-map-concrete: #c2ccd1;
+  --cs-map-wing: #d5dde1;
+  --cs-map-tower: #b7c8cf;
+  --cs-map-glass: #91cfc7;
+  --cs-map-road: #e1e6e8;
+  --cs-map-route: #c97f19;
+  --cs-map-crane: #c86d10;
+  --cs-map-label: #1c313f;
+  --cs-map-dim: #5c717e;
+  color-scheme: light;
+}
+
+html[data-geo-theme="dark"] {
+  --cs-bg: #0e1720;
+  --cs-bg-top: #0b131b;
+  --cs-surface: #112330;
+  --cs-surface-2: #182e3e;
+  --cs-surface-3: #1f394b;
+  --cs-line: #304b5c;
+  --cs-line-strong: #46667a;
+  --cs-ink: #eff7fa;
+  --cs-muted: #b3c8d4;
+  --cs-accent: #126e69;
+  --cs-accent-hover: #147b75;
+  --cs-accent-ink: #ffffff;
+  --cs-accent-soft: #143d44;
+  --cs-accent-text: #9de3d8;
+  --cs-amber: #f2be6b;
+  --cs-amber-soft: #3a2b14;
+  --cs-danger: #ff9c94;
+  --cs-danger-soft: #3f1d1d;
+  --cs-focus: #9de3d8;
+  --cs-shadow: 0 14px 36px rgba(4, 10, 16, .42);
+  --cs-radio-bg: #0c1822;
+  --cs-radio-ink: #eff7fa;
+  --cs-radio-muted: #b3c8d4;
+  --cs-radio-line: #345266;
+
+  /* Architectural map palette — dark */
+  --cs-map-bg: #0b1721;
+  --cs-map-grid: #1b3140;
+  --cs-map-plot: #10212e;
+  --cs-map-excavation: #15252e;
+  --cs-map-concrete: #2c4352;
+  --cs-map-wing: #1d3544;
+  --cs-map-tower: #264857;
+  --cs-map-glass: #3f9c96;
+  --cs-map-road: #162936;
+  --cs-map-route: #e09f43;
+  --cs-map-crane: #eea84a;
+  --cs-map-label: #e5f1f5;
+  --cs-map-dim: #88a4b4;
+  color-scheme: dark;
+}
+
+/* Subtle shift atmosphere (day / evening / night) without global black filter */
+[data-cs-shift="evening"] {
+  --cs-shift-accent: #d9822b;
+  --cs-map-bg: #18222e;
+  --cs-map-plot: #1e2a38;
+  --cs-map-grid: #2d3e50;
+  --cs-map-label: #f3ece2;
+  --cs-map-dim: #a9b4c2;
+  --cs-map-wing: #2b3848;
+  --cs-map-tower: #344a5d;
+  --cs-map-glass: #59a8a2;
+  --cs-map-concrete: #3a4654;
+  --cs-map-road: #222e3c;
+  --cs-map-excavation: #1b242c;
+}
+
+[data-cs-shift="night"] {
+  --cs-shift-accent: #f0b857;
+  --cs-map-bg: #091119;
+  --cs-map-plot: #0d1822;
+  --cs-map-grid: #172838;
+  --cs-map-label: #eef4f7;
+  --cs-map-dim: #88a2b2;
+  --cs-map-wing: #162533;
+  --cs-map-tower: #1c3344;
+  --cs-map-glass: #4db3a8;
+  --cs-map-concrete: #233442;
+  --cs-map-road: #101c27;
+  --cs-map-excavation: #0c171f;
+}
+
+[data-cs-shift="day"] {
+  --cs-shift-accent: var(--cs-accent-text);
+}
+
+/* Reduced motion: OS preference or explicit toggle */
+@media (prefers-reduced-motion: reduce) {
+  .cs-root,
+  .cs-root *,
+  .cs-root *::before,
+  .cs-root *::after,
+  .cs-card,
+  .cs-card *,
+  .cs-card *::before,
+  .cs-card *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-cs-reduced="true"] .cs-root,
+[data-cs-reduced="true"] .cs-root *,
+[data-cs-reduced="true"] .cs-root *::before,
+[data-cs-reduced="true"] .cs-root *::after,
+[data-cs-reduced="true"] .cs-card,
+[data-cs-reduced="true"] .cs-card *,
+[data-cs-reduced="true"] .cs-card *::before,
+[data-cs-reduced="true"] .cs-card *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
