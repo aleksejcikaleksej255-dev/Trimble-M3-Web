@@ -2058,6 +2058,11 @@ header button:disabled{opacity:.55;cursor:default}
 @container(max-width:265px){#dlMark,#dlBearing{font-size:11px;padding:2px 4px}#dlMark{left:3px;top:4px}#dlBearing{top:4px;right:3px}#dlLocation{font-size:10px}}
 @container(max-width:200px){#dlBearing{top:auto;bottom:24px;right:auto;left:4px}}
 #dlPanel.field #dlViews{isolation:isolate}
+/* F02 optical GPU only: leave the firmware keypad and viewport geometry intact. */
+#dlPanel.career-dl #dlOpticalGpuNotice{position:absolute;inset:0;z-index:8;display:grid;place-content:center;text-align:center;padding:8px;overflow:auto;border-radius:10px;background:#143443;color:#fff;font:600 clamp(12px,1.5vw,15px)/1.35 system-ui,sans-serif}
+#dlOpticalGpuNotice[hidden]{display:none!important}
+#dlPanel.career-dl #dlViews[data-optical-gpu=lost] :is(#dlOverview,#dlScope,#dlExpand),
+#dlPanel.career-dl #dlViews[data-optical-gpu=restoring] :is(#dlOverview,#dlScope,#dlExpand){visibility:hidden}
 #dlPanel.field #dlViews.magnify{grid-template-columns:1fr min(34vw,52dvh,518px)}
 #dlPanel.field #dlExpand{position:absolute;box-sizing:border-box;right:0;bottom:0;display:grid;place-items:center;z-index:4;font:24px/1 system-ui;min-height:0;width:33px;height:33px;padding:0;background:#153646;color:white}
 #dlPanel.field #dlExpand[aria-pressed=true]{background:#ffd450;color:#18323c}
@@ -2479,6 +2484,7 @@ const dl=(()=>{
  const $=id=>document.getElementById('dl'+id),panel=$('Panel'),face=$('Face'),display=$('Display')
  const careerF02 = parent !== window && new URLSearchParams(location.search).get('career') === 'F02'
  let careerRun = null, careerMove = null
+ const careerOpticalError='Изображение недоступно. Отсчёт не записан'
  function careerDLHelp(){return !careerF02 || careerRun?.mode==='training' || (careerRun?.mode==='practice' && careerRun.help===true)}
  const storeKey='southDL.state.v1'
  let db={rows:[],n:1,step:.0005,unit:'m',save:0,inv:false,off:true,contrast:6,light:true,correction:0}
@@ -2699,6 +2705,41 @@ const dl=(()=>{
   // F02 shared parent world optics v1
  // F02 bridge into the real SOUTH field. No synthetic image, camera or reading.
  let sharedF02=null,sharedF02State='idle',sharedF02Reason='',sharedF02Generation=0,sharedF02Station=null;
+ // Only the active shared SOUTH optics owns this readiness and transient epoch.
+ // A new/failed snapshot or context loss invalidates a sampled but unrecorded reading.
+ let opticalGpuPhase='waiting',opticalEpoch=0,opticalNotice=null;
+ function opticalUi(){
+   if(!careerRun)return;
+   const views=$('Views');
+   if(!opticalNotice){opticalNotice=document.createElement('div');opticalNotice.id='dlOpticalGpuNotice';opticalNotice.setAttribute('role','status');opticalNotice.setAttribute('aria-live','assertive');views.append(opticalNotice);}
+   views.dataset.opticalGpu=opticalGpuPhase;
+   const recovering=opticalGpuPhase==='lost'||opticalGpuPhase==='restoring';
+   opticalNotice.hidden=!(recovering||opticalGpuPhase==='waiting'&&sharedF02State==='ready');
+   if(!opticalNotice.hidden)opticalNotice.textContent=opticalGpuPhase==='lost'?'Графический контекст окуляра потерян. Измерения временно недоступны. Незавершённый отсчёт повторите после восстановления.':sharedF02State==='error'?'Оптика недоступна. Обновите страницу карьеры. Сохранённые отсчёты останутся.':opticalGpuPhase==='restoring'?'Восстанавливаем изображение окуляра. Незавершённый отсчёт нужно повторить.':'Подготовка изображения окуляра…';
+ }
+ function opticalInvalidate(phase){
+   opticalEpoch++;opticalGpuPhase=phase;frameKey='';
+   if(phase==='lost'){if(raf){cancelAnimationFrame(raf);raf=0;}blankF02Frames();}
+   opticalUi();
+ }
+ function opticalContextLost(){
+   if(!careerRun||!gl?.getContext().isContextLost())return false;
+   if(opticalGpuPhase!=='lost')opticalInvalidate('lost');
+   return true;
+ }
+ function opticalUsable(){return !careerRun||!!gl&&!opticalContextLost()&&opticalGpuPhase==='ready';}
+ function opticalToken(){return careerRun&&opticalUsable()?opticalEpoch:null;}
+ function opticalValid(token){return Number.isSafeInteger(token)&&opticalUsable()&&token===opticalEpoch&&sharedF02Active(sharedF02Generation,sharedF02Station);}
+ function bindOpticalGpu(){
+   if(!careerF02)return;
+   gl.domElement.addEventListener('webglcontextlost',event=>{
+     event.preventDefault();if(careerRun&&opticalGpuPhase!=='lost')opticalInvalidate('lost');
+   });
+   gl.domElement.addEventListener('webglcontextrestored',()=>{
+     if(!careerRun)return;
+     opticalInvalidate('restoring');gl.shadowMap.needsUpdate=true;update();
+   });
+ }
  function sharedF02Active(generation,id){
    const c=parent.__shell?.getWorldContext?.(),dlg=parent.document.querySelector('[data-qa-instrument-dialog=F02]');
    return generation===sharedF02Generation&&careerRun?.stationId===id&&c?.mission==='F02'&&c.stationId===id&&dlg?.open;
@@ -2707,10 +2748,12 @@ const dl=(()=>{
    sharedF02State=state;sharedF02Reason=reason;
    $('Views').dataset.f02Shared=state;
    $('Location').textContent=state==='ready'?'F02: общий геодезический полигон':state==='loading'?'F02: загрузка общего полигона…':'F02: общий полигон недоступен. '+reason;
+   opticalUi();
  }
  async function startSharedF02(){
    if(!careerRun)return;
    const id=careerRun.stationId,generation=++sharedF02Generation;
+   opticalInvalidate(opticalContextLost()?'lost':opticalGpuPhase==='restoring'?'restoring':'waiting');
    sharedF02Msg('loading');sharedF02Station=null;frameKey='';
    try{
      if(!sharedF02){
@@ -2743,33 +2786,38 @@ const dl=(()=>{
  }
  if(careerF02){
    window.__geoSharedF02=Object.freeze({
-      diag:()=>({state:sharedF02State,station:sharedF02Station,geometry:sharedF02?.diagnostics()||null,reason:sharedF02Reason})
+      diag:()=>({state:sharedF02State,station:sharedF02Station,geometry:sharedF02?.diagnostics()||null,reason:sharedF02Reason,gpu:opticalContextLost()?'lost':opticalGpuPhase,opticalEpoch})
    });
    window.addEventListener('message',e=>{
      if(e.source!==parent||e.origin!==location.origin||!careerRun)return;
      if(e.data?.type==='career:f02-world-refresh')startSharedF02();
-     if(e.data?.type==='career:f02-world-close'){sharedF02Generation++;sharedF02Station=null;sharedF02State='idle';frameKey='';}
+     if(e.data?.type==='career:f02-world-close'){sharedF02Generation++;sharedF02Station=null;sharedF02State='idle';opticalInvalidate(opticalContextLost()?'lost':'waiting');}
    });
  }
  function f02Guard(sight){
    if(!careerRun)return {ok:true};
+   if(!opticalUsable())return {ok:false,reason:careerOpticalError};
    if(sharedF02State!=='ready'||sharedF02Station!==careerRun.stationId||!sharedF02?.scene())return {ok:false,reason:'Общий полигон ещё не готов.'};
    const c=parent.__shell?.getWorldContext?.();
    if(c?.mission!=='F02'||c.stationId!==sharedF02Station)return {ok:false,reason:'Станция общего полигона изменилась.'};
    const d=new T.Vector3();cam.getWorldDirection(d);
    return sharedF02.canMeasure(sight.t.name,[station.x,station.h,station.z],d.toArray(),sight.d);
  }
- function f02Blank(){
-   if(!careerRun||sharedF02State==='ready')return false;
+ function blankF02Frames(){
    for(const name of ['Wide','Zoom']){
      const canvas=$(name),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#182a32';ctx.fillRect(0,0,canvas.width,canvas.height);
    }
-   return true;
+ }
+ function f02Blank(){
+   if(!careerRun||sharedF02State==='ready')return false;
+   blankF02Frames();return true;
  }
 
   let frameKey=''
   function capture(){
+   if(careerRun&&opticalContextLost()){diagnosis=null;return {error:careerOpticalError};}
    if(raf){cancelAnimationFrame(raf);render()}
+   if(careerRun&&!opticalUsable()){diagnosis=null;return {error:careerOpticalError};}
    const canvas=$('Zoom'),ctx=canvas.getContext('2d',{willReadFrequently:true})
    const result=decode(ctx.getImageData(0,0,canvas.width,canvas.height)),sight=check()
 
@@ -3547,6 +3595,7 @@ function createSite(site){
   function setup(){
    if(world)return
    gl=new T.WebGLRenderer({antialias:GeoPrefs.aa,alpha:false})
+   bindOpticalGpu();
    gl.outputColorSpace=T.SRGBColorSpace
    world=new T.Scene();world.background=new T.Color(0xb9dbef);world.fog=new T.FogExp2(0xcadbdf,.0058)
    cam=new T.PerspectiveCamera(45,1,.04,270)
@@ -3809,6 +3858,7 @@ function createSite(site){
   }
   function render(){
    raf=0;if(!enabled||!panel.open||!world||flight)return
+   const career=!!careerRun;if(career&&(opticalContextLost()||opticalGpuPhase==='lost'))return;
    if(f02Blank())return
    cam.position.set(station.x,station.h,station.z);cam.rotation.set(mode===7?collimation:0,-az,0,'YXZ')
    for(const t of targets){
@@ -3816,21 +3866,34 @@ function createSite(site){
     t.label.scale.setScalar(d*.088);t.label.position.y=t.inverse?-.63:3.1+d*.05
    }
    const side=GeoPrefs.q===3?1280:1024
-   const signature=[careerDLHelp(),az,station.x,station.z,station.h,mode,$('Focus').value,$('Views').clientWidth,$('Wide').clientHeight,...targets.map(t=>[t.x,t.z,t.h,t.group.visible])].join(':')
-   if(signature===frameKey)return
-   frameKey=signature
+   const signature=[careerDLHelp(),az,station.x,station.z,station.h,mode,$('Focus').value,$('Views').clientWidth,$('Wide').clientHeight,...(career?[$('Wide').clientWidth,$('Zoom').clientWidth,$('Zoom').clientHeight]:[]),...targets.map(t=>[t.x,t.z,t.h,t.group.visible])].join(':')
+   const prove=career&&opticalGpuPhase!=='ready';
+   if(signature===frameKey&&!prove)return
+   if(!career)frameKey=signature;
+   let copies=0;
+   try{
    if(gl.domElement.width!==side||gl.domElement.height!==side)gl.setSize(side,side,false)
    for(const wide of [true,false]){
     const canvas=wide?$('Wide'):$('Zoom'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)continue
     for(const t of targets)t.label.visible=careerDLHelp()&&wide&&GeoPrefs.s.arrows&&!independent
     cam.aspect=w/h;cam.fov=wide?Math.max(39,2*Math.atan(Math.min(.86,Math.tan(.475)/cam.aspect))/rad):4/3;cam.near=careerRun ? .2 : .04;cam.updateProjectionMatrix()
     viewSite(wide);const fieldScene=careerRun?sharedF02?.scene():world;if(!fieldScene)return;GeoPrefs.graphics(gl,fieldScene,true);gl.render(fieldScene,cam)
+    if(career&&opticalContextLost())return;
+    if(prove){const g=gl.getContext();if(gl.info.render.calls<=0||gl.info.render.triangles<=0||g.getError()!==g.NO_ERROR)return;}
     if(canvas.width!==side)canvas.width=canvas.height=side
     const ctx=canvas.getContext('2d',{willReadFrequently:!wide})
     const c=check(),delta=Math.abs(+$('Focus').value-c.d)/Math.max(.35,c.d*.055)
     const blur=wide?0:Math.min(24,Math.max(0,delta-.75)*7)
     ctx.clearRect(0,0,side,side);ctx.filter=blur?'blur('+blur+'px)':'none'
     ctx.drawImage(gl.domElement,0,0);ctx.filter='none'
+    copies++;
+   }
+   }finally{
+    if(career){
+     if(copies===2&&!opticalContextLost()&&sharedF02State==='ready'&&sharedF02Station===careerRun.stationId){
+      frameKey=signature;if(opticalGpuPhase!=='ready'){opticalGpuPhase='ready';opticalUi();}
+     }else{frameKey='';if(opticalGpuPhase==='ready'){opticalGpuPhase='waiting';opticalUi();}}
+    }
    }
   }
   function setTarget(name=''){expected=name;update()}
@@ -4581,7 +4644,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   $('TopTask').onclick=()=>details(mode,variant)
   $('Pick').onclick=()=>{open(true);library()}
 
-  return {get exam(){return enabled&&independent},inspectFailure,launch,library,brief:()=>details(mode,variant),get completed(){return course.slice(1).filter((_,i)=>marks[i+1]).length},stopFly,careerLayout,careerBearing,get flying(){return !!flight},capture,recordScan,checkStake,checkLevel,adjusted,enter,startExercise,get opticalLocked(){return mode===11&&!optical},update,check,setTarget,get on(){return enabled},get mode(){return mode},get station(){return station},get bs(){return mobilePoint||targets[0]},
+  return {get exam(){return enabled&&independent},inspectFailure,launch,library,brief:()=>details(mode,variant),get completed(){return course.slice(1).filter((_,i)=>marks[i+1]).length},stopFly,careerLayout,careerBearing,get flying(){return !!flight},capture,opticalToken,opticalValid,recordScan,checkStake,checkLevel,adjusted,enter,startExercise,get opticalLocked(){return mode===11&&!optical},update,check,setTarget,get on(){return enabled},get mode(){return mode},get station(){return station},get bs(){return mobilePoint||targets[0]},
    next(t){if(enabled&&mode===5){transfer=targets.find(a=>a.name===t);$('Shift').hidden=!savedMark||!!mobilePoint}},
    relocate(){if(enabled&&mode===7){$('Shift').hidden=false;$('Goal').textContent='Нажмите «Сменить станцию», затем ENT.'}},
    get shifted(){return shifted},get transfer(){return transfer},get correction(){return exerciseCorr},setCorrection(v){exerciseCorr=v}}
@@ -4817,13 +4880,17 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   function fail(msg){repeat=false;notice('No reading','ENT / ESC',()=>restore(prev),msg+'. ENT — повторить наведение.')}
   const first=get()
   if(first.error)return fail(first.error)
+  const opticalEpoch=careerRun&&real?field.opticalToken():null
+  if(careerRun&&real&&opticalEpoch===null)return fail(careerOpticalError)
   if(!Number.isFinite(first.d)||first.d<1.5||first.d>100||!Number.isFinite(first.r)||first.r<0||first.r>5)return fail('Значение вне рабочего диапазона')
   const n=once?1:db.n||1;let i=0,sum=0,total=0
   function tick(){
    show(['Measuring...', (i+1)+'/'+n],'Измерение','Не перемещайте рейку. ESC — прервать.',k=>{if(k==='ESC'){clearTimeout(timer);repeat=false;restore(prev)}},{busy:true})
    timer=setTimeout(()=>{
+    if(careerRun&&real&&!field.opticalValid(opticalEpoch))return fail(careerOpticalError)
     const next=real?get():first
     if(next.error)return fail(next.error)
+    if(careerRun&&real&&!field.opticalValid(opticalEpoch))return fail(careerOpticalError)
     if(real&&(first.target!==next.target||Math.abs(first.r-next.r)>.00035||Math.abs(first.d-next.d)>.003))return fail(field.inspectFailure(field.check(),'Рейка переместилась').error)
     const activeCorr=field.on?(field.mode===7?(field.correction||0):0):db.correction
     const rod=next.r+(real&&!careerRun?GeoPrefs.noise():0),distance=next.d+(real&&!careerRun?GeoPrefs.noise():0)
@@ -4834,7 +4901,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
      field.recordScan(result,once,prev,first.count)
      if(GeoPrefs.s.measureSound)GeoPrefs.tone(910,.08,'measureVolume')
     }
-    done(result)
+    if(careerRun&&real)done(result,opticalEpoch);else done(result)
    },n>1?260:480)
   }tick()
  }
@@ -4888,12 +4955,16 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   if(db.save)ask('Save Data?',name,go,'Сохранить данные в проект?');else go()
   function enable(mode){db.save=mode;persist();name()}
  }
- function record(row,next){
+ function record(row,next,guard=null){
+  if(guard&&!guard())return
   if(!write||!db.save)return next()
   const save=()=>{
+   if(guard&&!guard())return
+   const priorRows=guard?db.rows:null
    const stored=store({job,session,...row})
    if(!stored){repeat=false;return notice('Not saved','ENT',next,warning)}
-   next()
+   const committed=next()
+   if(guard&&committed===false){db.rows=priorRows;paint()}
   }
   if(db.save===2)ask('Save Data?',save,next,'Записать точку?');else save()
  }
@@ -5227,16 +5298,19 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    show(['Meas '+kind+' Pt','Press MEAS'],'Нивелирование','Наведитесь на рейку и нажмите MEAS. ESC — выйти из программы.',k=>{
     if(k==='ESC'){back();return}
     if(k!=='MEAS')return
-    sample(r=>{
+    sample((r,opticalEpoch)=>{
+     const fresh=()=>{if(field.opticalValid(opticalEpoch))return true;notice('No reading','ENT / ESC',next,'Изображение было недоступно. Отсчёт не записан. Повторите измерение.');return false;}
+     if(!fresh())return;
      if(r.target!==target)return notice('Check staff','ENT',next,'Проверьте точку установки рейки.')
      const gh0=index<2?101.250:db.rows[1].gh
      const hd=kind==='FS'?db.rows.at(-1).rod-r.rod:0
      const row={...r,type:'L',kind,pn:['P1','P2','P2','P3'][index],gh:gh0+hd,hd,station:index<2?1:2}
      pages([reading(r,kind),['GH:'+val(row.gh),'HD:'+val(hd)]],name,next,()=>record(row,()=>{
+      if(!fresh())return false;
       careerSend('career:f02-row',{row:db.rows.at(-1)})
       index++
-      next()
-     }))
+      next();return true
+     },fresh))
     })
    },{sight:true})
   }

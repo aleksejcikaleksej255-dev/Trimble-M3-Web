@@ -107,7 +107,7 @@ function showAfterFeedback(text, ms = 1500) {
 function missionUrl(mid, pid, lvl) {
   const q = `careerProject=${encodeURIComponent(pid)}&level=${encodeURIComponent(lvl)}`;
   if (mid === 'F01') return `../play.html?rev=station-map1-ground1-range-gpu1-outer-loss1&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
-  if (mid === 'F02') return `../play.html?rev=station-map1-ground1-outer-loss1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F02') return `../play.html?rev=station-map1-ground1-outer-loss1-optical-gpu1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
@@ -354,7 +354,7 @@ function warmPanel(b){
  if(warmed.has(url))return;
  warmed.add(url);
  // F01's large native HTML is loaded once by its iframe; keep the small wrapper prefetch.
- const nativePage={F02:'south-dl-202.html?career=F02'}[b.id];
+ const nativePage={F02:'south-dl-202.html?career=F02&v=optical-gpu1'}[b.id];
  if(nativePage){
    const hint=document.createElement('link');
    hint.rel='prefetch';hint.as='document';hint.href='../'+nativePage;document.head.append(hint);
@@ -399,7 +399,7 @@ function readyPanel(b){
           if(state?.state!=='ready'||state.geometry?.station!==ctx.stationId||state.geometry?.freeze!==true||native.__geoF01Gpu?.usable?.()!==true)return false;
         }else{
           const state=native.__geoSharedF02?.diag?.();
-          if(state?.state!=='ready'||state.station!==ctx.stationId||state.geometry?.station!==ctx.stationId||state.geometry?.freeze!==true||
+          if(state?.state!=='ready'||state.gpu!=='ready'||state.station!==ctx.stationId||state.geometry?.station!==ctx.stationId||state.geometry?.freeze!==true||
              f.contentDocument.documentElement.dataset.southReady!=='true'||f.contentDocument.querySelector('.webglLost'))return false;
         }
       }
