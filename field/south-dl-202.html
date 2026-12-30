@@ -4955,7 +4955,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   if(db.save)ask('Save Data?',name,go,'Сохранить данные в проект?');else go()
   function enable(mode){db.save=mode;persist();name()}
  }
- function record(row,next,guard=null){
+ function record(row,next,guard=null,decline=next){
   if(guard&&!guard())return
   if(!write||!db.save)return next()
   const save=()=>{
@@ -4966,7 +4966,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    const committed=next()
    if(guard&&committed===false){db.rows=priorRows;paint()}
   }
-  if(db.save===2)ask('Save Data?',save,next,'Записать точку?');else save()
+  if(db.save===2)ask('Save Data?',save,decline,'Записать точку?');else save()
  }
 
  function standard(back,quick=false){
@@ -5310,7 +5310,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
       careerSend('career:f02-row',{row:db.rows.at(-1)})
       index++
       next();return true
-     },fresh))
+     },fresh,()=>{if(fresh())next()}))
     })
    },{sight:true})
   }
