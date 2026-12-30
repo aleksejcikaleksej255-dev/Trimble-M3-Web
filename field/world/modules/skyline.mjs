@@ -24,8 +24,8 @@ void main(){
   color=vec4(texel.rgb*tint,1.);
 }`;
 
-export async function makeSkyline(gl,program){
-  const res=await fetch(new URL('./skyline.webp',import.meta.url));
+export async function makeSkyline(gl,program,{signal,strict=false}={}){
+  const res=await fetch(new URL('./skyline.webp',import.meta.url),{signal});
   if(!res.ok)throw Error('skyline HTTP '+res.status);
   const width=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE));
   const image=await createImageBitmap(await res.blob(),{
@@ -34,15 +34,18 @@ export async function makeSkyline(gl,program){
   const texture=gl.createTexture();
   let shader;
   try{
+    if(signal?.aborted)throw new DOMException('Skyline cancelled','AbortError');
+    if(strict&&(!texture||gl.isContextLost()))throw Error('Skyline texture unavailable');
     shader=program(gl,vertex,fragment,'city:panorama');
     gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.generateMipmap(gl.TEXTURE_2D);
+    if(strict&&(gl.isContextLost()||gl.getError()!==gl.NO_ERROR))throw Error('Skyline upload failed');
     const vpLoc=gl.getUniformLocation(shader,'vp');
     const eveningLoc=gl.getUniformLocation(shader,'evening');
-    return (vp,evening)=>{
+    const draw=(vp,evening)=>{
       gl.useProgram(shader);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -50,6 +53,8 @@ export async function makeSkyline(gl,program){
       gl.uniform1i(eveningLoc,evening);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,194);
     };
+    draw.dispose=()=>{gl.deleteTexture(texture);gl.deleteProgram(shader);};
+    return draw;
   }catch(error){
     gl.deleteTexture(texture);
     if(shader)gl.deleteProgram(shader);

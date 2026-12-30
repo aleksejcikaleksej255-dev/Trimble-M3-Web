@@ -3,7 +3,7 @@
    verified GLB load inventory, day/evening/night lighting rig, opt-in live construction motion,
    honest 2D SVG fallback diagnostics, and authoritative projectWorld stage projection.
    Strictly read-only wrt window.GeoCareer: never duplicates core logic or mutates saves. */
-import { createRenderer } from '../career-final-early-immersive/renderer-final.mjs';
+import { createRenderer } from '../career-final-early-immersive/renderer-final.mjs?v=station-map1';
 import {fromPinnedCore, CORE as OPTIC_CORE} from '../career-optical-live-reference/target-placement.mjs';
 const SHARED_F01=true;
 const OPTIC_MARKER='src/career-optical-live-reference/f01-prism.glb';
@@ -767,6 +767,7 @@ function createSiteMount(stage, authoredManifest) {
     window.fieldModelFailed=true;
     closeWorld({ restoreFocus: false, force: true });
     disposed = true;
+    renderer?.disposeStationBackdrop();
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (anim) { clearTimeout(anim.mid); clearTimeout(anim.end); anim = null; }
     motion?.dispose?.();
@@ -976,6 +977,22 @@ function createSiteMount(stage, authoredManifest) {
     }
   }
 
+  let stationBackdropRequested=false;
+  function stationBackdropVisible(view){
+    const id=preset?.id,frame=window.frameElement?.getBoundingClientRect();
+    return !disposed&&ready&&isWorld&&!isOverview&&!instrumentLocked&&!guideSequence&&!f02FlightActive&&!anim&&!document.hidden&&
+      ['K1','K4','S1','S2'].includes(id)&&worldContext?.stationId===id&&worldContext.started&&!worldContext.accepted&&
+      view?.position[2]>=0&&view.position[2]<4&&canvas.clientWidth>0&&canvas.clientHeight>0&&
+      (!frame||(frame.width>0&&frame.height>0));
+  }
+  function requestStationBackdrop(view){
+    const visible=stationBackdropVisible(view);
+    if(visible&&!stationBackdropRequested){
+      stationBackdropRequested=true;
+      renderer.loadStationBackdrop().then(ok=>{if(ok&&!disposed)requestDraw();});
+    }
+    return visible;
+  }
   function render(stamp = performance.now()) {
     raf = 0;
     if (disposed || !ready || !renderer || document.hidden || instrumentLocked) return;
@@ -987,7 +1004,7 @@ function createSiteMount(stage, authoredManifest) {
     const far = ['K1','K4'].includes(preset?.id);
     const fieldView=stationView(far); observer=fieldView; cityLife?.cull(fieldView,Math.max(.25,canvas.clientWidth/Math.max(1,canvas.clientHeight)));
     renderer.render(far && !guideSequence ? {...fieldView,id:preset.id,visualOnly:true,notInstrumentOcular:true} : fieldView,
-      {forceShadow:Boolean(reason)&&!guideSequence,macroProfile:far&&!guideSequence ? EARLY_FAR_PROFILE : null});
+      {forceShadow:Boolean(reason)&&!guideSequence,macroProfile:far&&!guideSequence ? EARLY_FAR_PROFILE : null,stationBackdrop:requestStationBackdrop(fieldView)});
     if (anim || (!reason && motion)) {
       raf = requestAnimationFrame(render);
     }
@@ -1741,7 +1758,7 @@ function createSiteMount(stage, authoredManifest) {
           const stationMacro=['K1','K4'].includes(preset?.id),view=stationView(stationMacro); observer=view;
           f02World?.sync(worldContext,{flyover:f02FlightActive});
           renderer.render(stationMacro&&!guideSequence?{...view,id:preset.id,visualOnly:true,notInstrumentOcular:true}:view,
-            {forceShadow:true,macroProfile:stationMacro&&!guideSequence?EARLY_FAR_PROFILE:null});
+            {forceShadow:true,macroProfile:stationMacro&&!guideSequence?EARLY_FAR_PROFILE:null,stationBackdrop:requestStationBackdrop(view)});
         },
       });
       guidePhase='idle';guideMessage='';
@@ -1767,6 +1784,7 @@ function createSiteMount(stage, authoredManifest) {
     dispose() {
       closeWorld({ restoreFocus: false, force: true });
       disposed = true;
+      renderer?.disposeStationBackdrop();
       if (raf) cancelAnimationFrame(raf);
       if (anim) { clearTimeout(anim.mid); clearTimeout(anim.end); }
       motion?.dispose?.();
