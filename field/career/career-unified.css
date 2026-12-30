@@ -460,3 +460,19 @@ button:disabled{opacity:.55;cursor:default}
   background:linear-gradient(#07111a33,#07111a88),url(../career-cover.webp) center/cover;
 }
 .cu-cover #cuWorldFrame {display:none}
+
+/* Keep the reset action on the site overview, away from the measurement controls. */
+@media (max-width: 780px) {
+  .ten:has(#cuMissionLayer:not([hidden])) .cu-topbar {
+    display:flex;
+    flex-wrap:nowrap;
+    gap:4px;
+    padding:3px 6px;
+  }
+  .ten:has(#cuMissionLayer:not([hidden])) :is(#cuBtnReset,.cu-mode) {display:none}
+  .ten:has(#cuMissionLayer:not([hidden])) .cu-btn {padding:0 6px;font-size:12px}
+  .ten:has(#cuMissionLayer:not([hidden])) .cu-home {min-width:32px}
+}
+@media (max-width:360px) {
+  .ten:has(#cuMissionLayer:not([hidden])) .cu-meta {display:none}
+}

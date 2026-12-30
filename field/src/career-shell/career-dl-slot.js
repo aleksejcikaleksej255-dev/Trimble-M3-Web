@@ -56,7 +56,7 @@
       if (event.source !== iframe.contentWindow || event.origin !== origin || event.data?.token !== token) return;
       const { type, row, rows, job } = event.data;
       if (type === 'career:f02-ready') {
-        status.textContent = 'SOUTH DL-202 готов.';
+        status.textContent = '';
         status.classList.remove('is-err');
       } else if (type === 'career:f02-row') {
         if (row && typeof row === 'object' && !Array.isArray(row) && typeof opts.onRow === 'function') {

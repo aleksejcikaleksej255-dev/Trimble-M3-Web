@@ -84,7 +84,7 @@
       if (event.source !== iframe.contentWindow || event.origin !== origin || event.data?.session !== session) return;
       const { type, row, message } = event.data;
       if (type === 'career:range-ready') {
-        status.textContent = 'Trimble готов. Наведите трубу, настройте фокус и нажмите MEAS / ENT.';
+        status.textContent = '';
         status.classList.remove('is-err');
       } else if (type === 'career:range-error') {
         status.textContent = message || 'Ошибка запуска полигона Trimble.';

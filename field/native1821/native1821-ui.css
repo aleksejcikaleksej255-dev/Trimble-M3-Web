@@ -121,3 +121,10 @@ body {
   .n18-controls { margin-left: 0; width: 100%; }
   .n18-bar input { width: 78px; }
 }
+@media (max-width:720px) {
+  .n18-bar {padding:4px 8px;gap:4px;max-height:32dvh;overflow:auto}
+  .n18-badge {display:none}
+  .n18-title {font-size:13px}
+  .n18-controls:empty {display:none}
+  .n18-frame {min-height:0}
+}

@@ -47,7 +47,7 @@
     if (!existing) {
       const box = document.createElement('details');
       box.id = 'jobStep';
-      box.open = mode === 'training';
+      box.open = false;
       const sum = document.createElement('summary');
       sum.textContent = 'Создайте проект в ' + device;
       const body = document.createElement('div');

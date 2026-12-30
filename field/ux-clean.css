@@ -94,3 +94,26 @@ html[data-level="practice"] .ecm-arrows {
   outline: 3px solid #ffc352 !important;
   outline-offset: 2px !important;
 }
+
+/* Keep job instructions available on demand, and give the instrument the main viewport. */
+.cs-actual-instrument-dialog .cs-m3-head:has(.cs-m3-status:empty) {display:none}
+.cs-field-view .cs-actual-instrument-head #jobStep {
+  margin:0;
+  padding:6px 8px;
+  flex:1;
+  min-width:120px;
+}
+.cs-field-view .cs-actual-instrument-head #jobStep[open] {flex-basis:100%}
+.cs-field-view .cs-actual-instrument-head:has(#jobStep) .cs-guided-instrument-objective {display:none}
+@media (max-width:900px) {
+  .ecm-root:has(.mode-instrument) .ecm-main {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) clamp(86px,19dvh,160px);
+  }
+  .ecm-root:has(.mode-instrument) .ecm-topbar {padding:3px 6px;gap:4px}
+  .ecm-root:has(.mode-instrument) :is(.ecm-title,.ecm-badge) {display:none}
+  body:has(> iframe + aside) > iframe {height:78dvh;flex:none}
+  body:has(> iframe + aside) > aside {min-height:22dvh;padding:6px 10px}
+  body:has(> main > iframe) {padding:6px;gap:6px}
+  body:has(> main > iframe) main iframe {max-width:none}
+}

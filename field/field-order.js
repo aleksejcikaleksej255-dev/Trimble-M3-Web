@@ -74,7 +74,7 @@ window.fieldOrder=(()=>{
    link.onclick=show
   }
   const objective=head?.querySelector('.cs-guided-instrument-objective')
-  if(objective&&clue)objective.textContent='Цель: '+id+' · наведите перекрестие на призму, настройте фокус и нажмите MEAS / ENT.'
+  if(objective&&clue)objective.textContent='Цель: '+id
  }
  return {orders,update}
 })()
