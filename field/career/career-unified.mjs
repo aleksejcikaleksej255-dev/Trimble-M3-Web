@@ -555,7 +555,7 @@ function finishStartupMovie(s,skipped=false) {
     // Keep the actual last frame visible until the first live cinema frame.
     // On a slow cold load, yield to the normal progress/retry loader instead.
     s.caption.hidden=true;s.retry.hidden=true;s.retry.style.display='none';s.status.hidden=false;
-    s.statusText.textContent='Подготовка первой станции…';s.skip.textContent='Продолжить к станции';
+    s.statusText.textContent='Подготовка первой станции…';s.skip.textContent='К станции';s.skip.setAttribute('aria-label','Продолжить к станции');
     s.transitionTimer=setTimeout(()=>releaseStartupTransition(s),60000);
   }
   maybeLaunchStartupApproach(s);
@@ -576,14 +576,14 @@ function startStartupMovie(deferWorld) {
   video.preload='auto';video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;
   video.setAttribute('aria-hidden','true');
   const skip=document.createElement('button');skip.id='cuBtnSkipIntro';skip.type='button';
-  skip.textContent='Пропустить вступление';
+  skip.textContent='Пропустить';skip.setAttribute('aria-label','Пропустить вступление');
   const status=document.createElement('div');status.className='cu-startup-status';status.setAttribute('role','status');
   const statusText=document.createElement('span');statusText.textContent='Подготовка вступления…';
   const retry=document.createElement('button');retry.id='cuBtnRetryIntro';retry.type='button';retry.hidden=true;retry.textContent='Повторить воспроизведение';
   status.append(statusText,retry);
   const caption=document.createElement('div');caption.className='cu-startup-caption';caption.hidden=true;
-  const title=document.createElement('strong');title.textContent='Будущий комплекс';
-  const detail=document.createElement('span');detail.textContent='Каждая стройка начинается с точных измерений.';
+  const title=document.createElement('strong');title.textContent='Будущий объект';
+  const detail=document.createElement('span');detail.textContent='Каждая стройка начинается с измерений.';
   caption.append(title,detail);overlay.append(video,caption,status,skip);document.body.append(overlay);
   // Keep old cached CSS usable, including recovery actions.
   if(getComputedStyle(overlay).position!=='fixed'){
@@ -623,7 +623,7 @@ function startStartupMovie(deferWorld) {
       if(t>=.75)startStartupPreload(state);
     }
     if(Number.isFinite(video.duration)&&video.duration>0&&t/video.duration>=.48){
-      title.textContent='Назад, к началу стройки';detail.textContent='На этой площадке предстоит закрепить первые точки.';
+      title.textContent='Начало строительства';detail.textContent='Закрепите первые опорные точки.';
     }
   };
   setRetry(false);resetClock();
