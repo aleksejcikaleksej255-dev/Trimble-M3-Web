@@ -7,7 +7,7 @@ const key=career?'geolab.ec0610.career.'+encodeURIComponent(project)+'.U03':'geo
 let deckH=spec.deckHReference, baseline;
 if(career){
  if(!project || !await career.canEnterLate(project,'U03')){
-  say('Завершите нивелирование № 10 в своём проекте.');throw Error('Missing U02');
+  say('Завершите нивелирование № 15 в своём проекте.');throw Error('Missing U02');
  }
  const p=career.snapshot(project);
  baseline=JSON.stringify(p.lateReceipts.U02);
@@ -23,7 +23,7 @@ async function advance(){
   const r={projectId:project,missionId:'U03',storageScope:'career',journal:s};
   await career.acceptLate(project,'U03',r);
   if(JSON.stringify(career.snapshot(project).lateReceipts.U03)!==JSON.stringify(r))throw Error('Сохранение не подтверждено');
-  $('#step').textContent='Оси закреплены · принято 11 из 50';
+  $('#step').textContent='Оси закреплены · принято 16 из 20';
   const next=await career.nextLate(project,'U03');
   if(next){
     const u=new URL('../production/'+next.toLowerCase()+'.html',location.href);
