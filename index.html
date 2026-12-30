@@ -2142,6 +2142,128 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   'station.v1.focus','station.v1.focus.lessons','station.v1.focus.checks'
  ]
  const allowedSet=new Set(ALLOWED)
+ const LIMIT=16*1024*1024, MAX_ENTRIES=8192
+ const CORE='geo.career.v1.project.'
+ const UUID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+ const uuid=new RegExp('^'+UUID+'$')
+ const mid=['F01','F02','E01','E02','E03','F03','F04','F05','E04','E06','F06','F07','F08','U01','U02','U03','U04','F09','F10','F11']
+ const early=['E01','E02','E03'],late=['F03','F04','F05','E04','E06','F06','F07','F08','U01','U02','U03','U04'],native=['F09','F10','F11']
+ const modes=['training','practice','pro']
+ const careerPrefs=new Set(['geolab.career.cuQuality','geolab.career.cuFlight'])
+ const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)
+ const str=(v,max=120)=>typeof v==='string'&&v.length>0&&v.length<=max
+ const date=v=>str(v,50)&&Number.isFinite(Date.parse(v))
+ const objArray=x=>Array.isArray(x)&&x.every(isObj)
+ // Exact project ownership. Standalone previews, unknown keys and session storage are excluded.
+ function careerKey(k){
+  if(typeof k!=='string'||k.length>512)return null
+  if(k.startsWith(CORE)&&uuid.test(k.slice(CORE.length)))return {id:k.slice(CORE.length),kind:'project'}
+  let m=k.match(new RegExp('^ten\\.pending\\.('+UUID+')$'))
+  if(m)return {id:m[1],kind:'pending'}
+  m=k.match(new RegExp('^geolab\\.ec\\.(e01\\.v2|e02\\.v1|e03\\.v1):career:('+UUID+')$'))
+  if(m)return {id:m[2],kind:'early',mission:m[1].slice(0,3).toUpperCase()}
+  m=k.match(new RegExp('^station\\.v1\\.(focus\\.ec\\.E0[13]|nivo\\.ec\\.E02)\\.('+UUID+')$'))
+  if(m)return {id:m[2],kind:'instrument',base:'station.v1.'+m[1].split('.')[0]}
+  m=k.match(new RegExp('^guide\\.(job|db)\\.('+UUID+')\\.(M3|FOCUS|Nikon|SOUTH)$'))
+  if(m)return {id:m[2],kind:m[1]==='job'?'job':'instrument',base:({M3:'trimbleMenuM3v1',FOCUS:'station.v1.focus',Nikon:'station.v1.nivo',SOUTH:'southDL.state.v1'})[m[3]]}
+  m=k.match(new RegExp('^geolab\\.ec(0610|1114)\\.career\\.('+UUID+')\\.(.+)$'))
+  if(m){
+   const id=m[2],suffix=m[3],parts=suffix.split('.')
+   const section=parts[0],mission=parts[1],base=parts.slice(2).join('.')
+   if(section==='inst'&&late.includes(mission)&&base){
+    if(allowedSet.has(base)||base==='geoStatic')return {id,kind:'instrument',base}
+    if(base.startsWith('guide.')){
+     const child=careerKey(base)
+     if(child&&child.id===id)return child
+    }
+   }
+   if(suffix==='service'&&m[1]==='1114')return {id,kind:'events'}
+   const archive=suffix.match(new RegExp('^(U03|U04):archive:('+UUID+')$'))
+   if((late.includes(suffix)||archive)&&m[1]==='0610')return {id,kind:'late',mission:archive?archive[1]:suffix}
+   if(late.includes(suffix)&&m[1]==='1114')return {id,kind:['F06','F07','F08'].includes(suffix)?'events':'late',mission:suffix}
+   return null
+  }
+  for(const [prefix,kind,base] of [['geo.native1821.','native',null],['native1821.focus.','instrument','station.v1.focus'],['native1821.south.','instrument','southDL.state.v1']]){
+   if(!k.startsWith(prefix))continue
+   const raw=k.slice(prefix.length)
+   try{
+    const t=JSON.parse(raw)
+    if(!Array.isArray(t)||JSON.stringify(t)!==raw||!uuid.test(t[0]))return null
+    if(kind==='native'&&t.length===2&&native.includes(t[1]))return {id:t[0],kind,mission:t[1]}
+    if(kind==='instrument'&&t.length===3&&str(t[1])&&native.includes(t[2]))return {id:t[0],kind,base}
+   }catch{}
+   return null
+  }
+  return null
+ }
+ function localCareerEntries(){
+  const entries=new Map()
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i),meta=k&&careerKey(k)
+   if(meta){const value=localStorage.getItem(k);if(value!==null)entries.set(k,{meta,value})}
+  }
+  return entries
+ }
+ // Check the transfer envelope and basic durable-state schemas. The career
+ // engine still performs its full measurement/receipt checks when opening tasks.
+ function safeJSON(v){
+  let d
+  try{d=JSON.parse(v)}catch{return null}
+  const stack=[[d,0]];let count=0
+  while(stack.length){
+   const [x,depth]=stack.pop()
+   if(++count>500000||depth>100)return null
+   if(x&&typeof x==='object'){
+    if(Array.isArray(x)&&x.length>500000-count-stack.length)return null
+    const keys=Object.keys(x)
+    if(keys.length>500000-count-stack.length)return null
+    for(const k of keys){
+     if(k==='__proto__'||k==='prototype'||k==='constructor')return null
+     stack.push([x[k],depth+1])
+    }
+   }else if(typeof x==='number'&&!Number.isFinite(x))return null
+  }
+  return d
+ }
+ const finite=Number.isFinite
+ function earlyState(d,m){
+  return isObj(d)&&d.missionId===m&&(m==='E01'?[2,3].includes(d.schema):d.schema===1)&&isObj(d[m.toLowerCase()])&&objArray(d.observations)&&objArray(d.rejected)&&typeof d.passed==='boolean'
+ }
+ function attemptOK(a){
+  return isObj(a)&&typeof a.accepted==='boolean'&&objArray(a.observations)&&objArray(a.rejected)&&a.observations.every(r=>str(r.stationId)&&str(r.pointId)&&[r.n,r.e,r.deviationMm].every(finite))&&(!a.accepted||isObj(a.decision))
+ }
+ function projectOK(d,id){
+  if(!isObj(d)||d.schemaVersion!==1||d.projectId!==id||!str(d.name,80)||d.name!==d.name.trim()||!modes.includes(d.mode)||!date(d.updatedAt)||!mid.includes(d.missionId)||typeof d.checkCompleted!=='boolean'||!(d.attempt===null||attemptOK(d.attempt))||d.checkCompleted!==Boolean(d.attempt?.accepted))return false
+  if(d.history!==undefined&&!objArray(d.history))return false
+  if(d.f02!==undefined){
+   const f=d.f02,order=[['A','BS'],['B','FS'],['B','BS'],['C','FS']]
+   if(!isObj(f)||!Array.isArray(f.rows)||f.rows.length>4||!f.rows.every((r,i)=>isObj(r)&&r.station===(i<2?1:2)&&r.target===order[i][0]&&r.kind===order[i][1]&&finite(r.rod)&&finite(r.dist)&&r.dist>0&&(!i||r.job===f.rows[0].job)))return false
+   if(f.stationId!==undefined&&(!['S1','S2'].includes(f.stationId)||(f.rows.length<2&&f.stationId!=='S1')||(f.rows.length>2&&f.stationId!=='S2')))return false
+   if(f.result!=null&&(!isObj(f.result)||f.rows.length!==4||!finite(f.result.adjusted)||!finite(f.result.misclosureMm)))return false
+  }
+  for(const m of early)if(d[m.toLowerCase()]!==undefined&&!earlyState(d[m.toLowerCase()],m))return false
+  if(d.lateReceipts!==undefined&&(!isObj(d.lateReceipts)||!Object.entries(d.lateReceipts).every(([m,r])=>[...late,...native].includes(m)&&isObj(r)&&r.missionId===m&&(r.projectId===undefined||r.projectId===id))))return false
+  return true
+ }
+ function validateCareer(meta,v){
+  if(meta.kind==='job')return str(v,80)&&v.trim()?null:'повреждено имя проекта прибора'
+  // Existing fixed-key checks also apply inside a mission's isolated instrument storage.
+  if(meta.kind==='instrument'){
+   if(meta.base==='geoStatic')return ['0','1'].includes(v)?null:'повреждён режим прибора'
+   if(['m3.graphics','m3.studio61','dl.checks.1.0','dl.checks.1.1'].includes(meta.base))return validateEntry(meta.base,v)
+   return safeJSON(v)===null?'повреждены данные прибора':validateEntry(meta.base,v)
+  }
+  const d=safeJSON(v)
+  const ok=meta.kind==='project'?projectOK(d,meta.id):
+   meta.kind==='pending'?isObj(d)&&mid.includes(d.mid)&&(mid.includes(d.next)||d.next==='DONE'):
+   meta.kind==='early'?earlyState(d,meta.mission):
+   meta.kind==='events'?objArray(d):
+   meta.kind==='native'?isObj(d)&&d.id===meta.mission&&d.projectId===meta.id&&str(d.jobId)&&str(d.sha,128)&&objArray(d.events):
+   meta.kind==='late'?isObj(d)&&d.missionId===meta.mission&&((d.schema==='geolab.ec0610/v1'&&d.storageScope==='career'&&objArray(d.observations))||(d.schema==='GeoLab-11-14-state/v1'&&d.projectId===meta.id&&objArray(d.events))):
+   false
+  return ok?null:'повреждён или несовместим раздел карьеры'
+ }
+ function validatePrefs(k,v){return (k==='geolab.career.cuQuality'?['lite','high']:['off','short']).includes(v)?null:'недопустимая настройка карьеры'}
  const summary=document.getElementById('backupSummary')
  const status=document.getElementById('backupStatus')
  const exp=document.getElementById('backupExport')
@@ -2150,9 +2272,12 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  function setStatus(msg,err=false){status.textContent=msg;status.classList.toggle('err',err)}
  function collect(){
   const entries={}
-  for(const key of ALLOWED){
+  for(const key of [...ALLOWED,...careerPrefs]){
    const v=localStorage.getItem(key);if(v!==null)entries[key]=v
   }
+  const scoped=localCareerEntries()
+  const ids=new Set([...scoped.values()].filter(x=>x.meta.kind==='project').map(x=>x.meta.id))
+  for(const [k,{meta,value}] of scoped)if(ids.has(meta.id))entries[k]=value
   return entries
  }
  function updateSummary(){
@@ -2165,8 +2290,15 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  exp.onclick=()=>{
   if(window.geoTemporary)return setStatus("Хранилище недоступно. Постоянные данные не прочитаны.",true);let entries;try{entries=collect()}catch{return setStatus('Нет доступа к хранилищу. Копия не создана.',true)}const keys=Object.keys(entries)
   if(!keys.length)return setStatus('Сохранённых данных в этом браузере пока нет.',false)
-  const payload=JSON.stringify({format:'geodesy-backup-v1',exportedAt:new Date().toISOString(),entries},null,2)
-  const url=URL.createObjectURL(new Blob([payload],{type:'application/json;charset=utf-8'}))
+  if(keys.length>MAX_ENTRIES)return setStatus('Слишком много разделов для одной копии. Данные не изменены.',true)
+  for(const [k,v] of Object.entries(entries)){
+   const meta=careerKey(k),err=meta?validateCareer(meta,v):careerPrefs.has(k)?validatePrefs(k,v):null
+   if(err)return setStatus('Копия не создана: '+k+' — '+err+'. Исходные данные не изменены.',true)
+  }
+  const payload=JSON.stringify({format:'geodesy-backup-v2',exportedAt:new Date().toISOString(),entries},null,2)
+  const blob=new Blob([payload],{type:'application/json;charset=utf-8'})
+  if(blob.size>LIMIT)return setStatus('Копия больше 16 МБ. Данные не изменены.',true)
+  const url=URL.createObjectURL(blob)
   const a=document.createElement('a')
   a.href=url;a.download='geodesy-backup-'+new Date().toISOString().slice(0,10)+'.json'
   a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
@@ -2231,29 +2363,57 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  }
  fileInput.onchange=async()=>{
   const file=fileInput.files[0];if(!file)return
-  if(file.size>16*1024*1024)return setStatus('Файл больше 16 МБ — восстановление отменено.',true)
+  if(file.size>LIMIT)return setStatus('Файл больше 16 МБ — восстановление отменено.',true)
   let data
   try{data=JSON.parse((await file.text()).replace(/^\uFEFF/,''))}catch{return setStatus('Файл не является корректным JSON.',true)}
-  if(!data||data.format!=='geodesy-backup-v1'||!data.entries||typeof data.entries!=='object'||Array.isArray(data.entries)){
-   return setStatus('Неверный формат файла. Ожидается geodesy-backup-v1.',true)
+  if(!isObj(data)||!['geodesy-backup-v1','geodesy-backup-v2'].includes(data.format)||!isObj(data.entries)){
+   return setStatus('Неверный формат файла. Ожидается geodesy-backup-v1 или geodesy-backup-v2.',true)
   }
-  const toWrite=[]
-  for(const [k,v] of Object.entries(data.entries)){
-   if(!allowedSet.has(k))continue
+  const v2=data.format==='geodesy-backup-v2',ids=new Set(),toWrite=[],career=new Map()
+  const names=Object.keys(data.entries)
+  if(names.length>MAX_ENTRIES)return setStatus('Слишком много разделов в файле. Данные не изменены.',true)
+  const incoming=names.map(k=>[k,data.entries[k]])
+  for(const [k,v] of incoming){
+   const meta=v2?careerKey(k):null
+   if(!allowedSet.has(k)&&!(v2&&(meta||careerPrefs.has(k)))){
+    if(v2)return setStatus('Неподдерживаемый раздел: '+k.slice(0,180)+'. Данные не изменены.',true)
+    continue
+   }
    if(typeof v!=='string')return setStatus('Повреждено значение для ключа '+k+'.',true)
-   const err=validateEntry(k,v)
+   const err=meta?validateCareer(meta,v):careerPrefs.has(k)?validatePrefs(k,v):validateEntry(k,v)
    if(err)return setStatus('Ошибка в разделе '+k+': '+err+'.',true)
+   if(meta){career.set(k,{meta,value:v});if(meta.kind==='project')ids.add(meta.id)}
    toWrite.push([k,v])
   }
+  for(const {meta} of career.values())if(!ids.has(meta.id))return setStatus('Отсутствует проект для данных карьеры. Данные не изменены.',true)
   if(!toWrite.length)return setStatus('В файле нет поддерживаемых разделов для восстановления.',true)
-  const sections=[...new Set(toWrite.map(([k])=>k==='geo.settings.1'?'Настройки':k==='geolab.saved'?'Избранное':k==='geoAttempts'?'Журнал':k==='geoResume'?'Последний урок':k.includes('nivo')?'Nikon':k.includes('focus')?'FOCUS':/^(dl|south)/i.test(k)?'SOUTH':'Trimble'))]
-  if(!window.confirm('Восстановить разделы «'+sections.join('», «')+'»? Данные этих разделов будут заменены. Чтобы сохранить текущую копию, отмените восстановление и нажмите «Скачать копию».')){
+  // Never combine two different versions of the same Career project.
+  // Exact duplicates are harmless, and unrelated existing projects are kept.
+  let prev,changes,existing
+  try{
+   existing=localCareerEntries()
+   for(const [k,{meta,value}] of existing){
+    if(!ids.has(meta.id))continue
+    if(!career.has(k)||career.get(k).value!==value)return setStatus('Конфликт проекта карьеры: '+meta.id+'. Восстановление отменено, локальные данные сохранены.',true)
+   }
+   for(const {meta} of existing.values())if(ids.has(meta.id)&&!existing.has(CORE+meta.id))return setStatus('Конфликт данных карьеры: '+meta.id+'. Восстановление отменено.',true)
+   changes=toWrite.filter(([k,v])=>!career.has(k)||localStorage.getItem(k)!==v)
+   prev=changes.map(([k])=>[k,localStorage.getItem(k)])
+  }catch{return setStatus('Хранилище недоступно. Данные не изменены.',true)}
+  if(!changes.length)return setStatus('Эти данные карьеры уже сохранены. Повторных проектов нет.')
+  const sections=[...new Set(changes.map(([k])=>career.has(k)?'Карьера':careerPrefs.has(k)?'Настройки карьеры':k==='geo.settings.1'?'Настройки':k==='geolab.saved'?'Избранное':k==='geoAttempts'?'Журнал':k==='geoResume'?'Последний урок':k.includes('nivo')?'Nikon':k.includes('focus')?'FOCUS':/^(dl|south)/i.test(k)?'SOUTH':'Trimble'))]
+  if(!window.confirm('Восстановить разделы «'+sections.join('», «')+'»? Данные обычных разделов будут заменены. Новые проекты карьеры будут добавлены; существующие проекты не заменяются. Чтобы сохранить текущую копию, отмените восстановление и нажмите «Скачать копию».')){
    return setStatus('Восстановление отменено.')
   }
-  let prev;try{prev=toWrite.map(([k])=>[k,localStorage.getItem(k)])}catch{return setStatus('Хранилище недоступно. Данные не изменены.',true)}
+  try{
+   const current=localCareerEntries()
+   for(const [k,{meta,value}] of current)if(ids.has(meta.id)&&existing.get(k)?.value!==value)return setStatus('Проект карьеры изменился во время подтверждения. Повторите восстановление.',true)
+   for(const [k,{meta}] of existing)if(ids.has(meta.id)&&!current.has(k))return setStatus('Проект карьеры изменился во время подтверждения. Повторите восстановление.',true)
+   if(prev.some(([k,v])=>localStorage.getItem(k)!==v))return setStatus('Данные изменились во время подтверждения. Повторите восстановление.',true)
+  }catch{return setStatus('Хранилище недоступно. Данные не изменены.',true)}
   let written=0
   try{
-   for(const [k,v] of toWrite){localStorage.setItem(k,v);written++}
+   for(const [k,v] of changes){localStorage.setItem(k,v);written++}
   }catch{
    let restored=true;for(let i=written-1;i>=0;i--){
     const [k,oldVal]=prev[i]
