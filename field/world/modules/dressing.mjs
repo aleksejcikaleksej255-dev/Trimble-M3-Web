@@ -228,6 +228,28 @@ export function dress(m){
   s20.activeGroups=fixRetained(s20.activeGroups);
  }
 
+ // The verified upper anchors were authored at the tenth-floor deck. The
+ // retained five-storey exterior has no support there; keep the original
+ // group for a future real tenth floor, but do not mount it in these shots.
+ const upperAnchors='s12-verified-deck';
+ const hasTowerFloor=(groups,floor)=>groups.some(id=>(g[id]||[]).some(row=>
+  row.id.startsWith('tower.chunk.')&&row.nodePrefixMask?.includes(floor)));
+ for(const st of m.stages.slice(1,21)){
+  let suppressed=false;
+  for(const key of ['beforeGroups','activeGroups']){
+   const groups=st[key];
+   if(groups.includes(upperAnchors)&&hasTowerFloor(groups,'perm.floor-05')&&!hasTowerFloor(groups,'perm.floor-10')){
+    st[key]=groups.filter(id=>id!==upperAnchors);suppressed=true;
+   }
+  }
+  if(suppressed&&st.changes){
+   const changes=st.changes;
+   st.changes={...changes,
+    add:(changes.add||[]).filter(id=>id!==upperAnchors||st.activeGroups.includes(upperAnchors)),
+    remove:(changes.remove||[]).filter(id=>id!==upperAnchors||st.beforeGroups.includes(upperAnchors))};
+  }
+ }
+
  const cameras=[
   [[-3.1,-3.6,1.65],[.45,.4,.86]],
   [[-88,-23,1.9],[-81.6,-17.8,.85]],
