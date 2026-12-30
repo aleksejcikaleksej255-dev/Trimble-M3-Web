@@ -168,6 +168,9 @@ async function boot() {
 
   function draw() {
     active?.abort();
+    // While placing the pole, binding a mark or reviewing a report the
+    // previous native sight is only visual context, not a live input surface.
+    frame.inert = true;
     active = new AbortController();
     clearControls();
     setStatus('');
@@ -276,7 +279,6 @@ async function boot() {
 
     const hintText = 'Наведите на центр стекла призмы и нажмите MSR1.';
     if (mode === 'practice') addButton('Подсказка', () => setStatus(hintText), { ghost: true });
-    frame.inert = false;
     connectTS({
       frame,
       field,
@@ -284,7 +286,10 @@ async function boot() {
       stationId,
       signal: active.signal,
       complete: draw,
-      status: (text) => setStatus(text === 'Прибор готов' && mode === 'training' ? hintText : text),
+      status: (text) => {
+        if (text === 'Прибор готов') frame.inert = false;
+        setStatus(text === 'Прибор готов' && mode === 'training' ? hintText : text);
+      },
     }).catch((err) => setStatus(err.message, 'err'));
   }
 

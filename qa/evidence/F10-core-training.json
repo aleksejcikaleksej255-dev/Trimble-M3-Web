@@ -1,0 +1,159 @@
+{
+  "scope": "Single real project continued through native mission wrappers. Public optical controls, real hit/strip geometry, native device records, and original production receipt chain. Cloud software Chromium; not an Iris Xe frame-rate or aesthetics test.",
+  "productionReadOnlyReplay": 19,
+  "mission": {
+    "mission": "F10",
+    "ordinal": 19,
+    "strictCareerReceipt": true,
+    "storedNativeRows": {
+      "FOCUS": 9,
+      "SOUTH": 0
+    },
+    "rows": [
+      {
+        "station": "S",
+        "target": "W2",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 323.13008291,
+        "vaDeg": 89.08862787,
+        "hd": 8.99999848,
+        "sd": 9.00113717,
+        "vd": 0.14317005,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 233.13010235,
+        "vaDeg": 90.01956651,
+        "hd": 20,
+        "sd": 20.00000117,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 240.56151033,
+        "vaDeg": 90.01687144,
+        "hd": 23.19482701,
+        "sd": 23.19482802,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 223.26429541,
+        "vaDeg": 90.01676274,
+        "hd": 23.34523506,
+        "sd": 23.34523606,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 233.13010235,
+        "vaDeg": 90.03261084,
+        "hd": 12.0,
+        "sd": 12.00000194,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 251.56505118,
+        "vaDeg": 90.04124982,
+        "hd": 9.48683298,
+        "sd": 9.48683544,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 209.16761338,
+        "vaDeg": 90.03973355,
+        "hd": 9.8488578,
+        "sd": 9.84886017,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "marking"
+      },
+      {
+        "station": "S2",
+        "target": "W4",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 34.69515528,
+        "vaDeg": 89.74059883,
+        "hd": 31.62276985,
+        "sd": 31.62309395,
+        "vd": 0.14317005,
+        "focused": true,
+        "epoch": "paint-lost"
+      },
+      {
+        "station": "S2",
+        "target": "PARTNER",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 292.16634582,
+        "vaDeg": 90.03355628,
+        "hd": 11.66190379,
+        "sd": 11.66190579,
+        "vd": -0.00683,
+        "focused": true,
+        "epoch": "paint-lost"
+      }
+    ],
+    "report": {
+      "spacingM": 8,
+      "recovered": "P02",
+      "scope": "plan-centres-not-bearing-capacity"
+    },
+    "reportSubmissionCount": 2,
+    "securedMarks": [
+      "P01",
+      "P02"
+    ],
+    "tieMarks": [
+      "P01A",
+      "P01B",
+      "P02A",
+      "P02B"
+    ],
+    "lostMark": "P02",
+    "recoveredMark": "P02"
+  }
+}
