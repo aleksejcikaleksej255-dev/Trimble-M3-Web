@@ -890,15 +890,15 @@
     {
       "key": "tools/career-rough-ground-props/long-earth-berm.glb",
       "file": "tools/career-rough-ground-props/long-earth-berm.glb",
-      "sha256": "80ebbdfea57d8b9ca75c0e83a740127099f17334bf1ac9e5c918994ec58e3c0b",
-      "bytes": 409476,
+      "sha256": "61aed0aeefffa666de5b3df711a817804b291f9c453c316b909d7686dfab97ac",
+      "bytes": 408296,
       "sourceRef": "career-city-latest-living-reference@9057aea020a01047edb5ad0d9215bf421e5b7138"
     },
     {
       "key": "tools/career-rough-ground-props/raised-muddy-ruts.glb",
       "file": "tools/career-rough-ground-props/raised-muddy-ruts.glb",
-      "sha256": "2b8489ce75171678e2de2858cda930ee927a45082232860fe2879f7fb8334572",
-      "bytes": 422096,
+      "sha256": "711e43264f83091817a347ae356e6d98f1986b73c40ad3c535f8bd06d4443e1f",
+      "bytes": 411948,
       "sourceRef": "career-city-latest-living-reference@9057aea020a01047edb5ad0d9215bf421e5b7138"
     },
     {
@@ -1904,8 +1904,8 @@
     {
       "key": "career_unified_17_v2/assets/landscape-masterplan-final.glb",
       "file": "career_unified_17_v2/assets/landscape-masterplan-final.glb",
-      "bytes": 5137612,
-      "sha256": "8af6b9a74b2ac3ad4a6fa026b40dc062945477cea4c7372b589672bbf2fc2ea5",
+      "bytes": 9356340,
+      "sha256": "8aaf7d6284ad8110615afa81ef435a18ede59bc835b18cb1a11b92d9cbbdcf06",
       "sourceRef": "unified-17-v2-masterplan"
     },
     {

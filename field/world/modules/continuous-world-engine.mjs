@@ -1,3 +1,4 @@
+import {bakedRow} from './skyline.mjs';
 import {fitLegs,bindArrivals,bindFronts} from './arrivals.mjs';
 import {views as fieldViews} from './targets.mjs';
 /* Unified Continuous World v2 WebGL2 engine (single cached renderer, 52 states #00..#51 + Intro).
@@ -157,6 +158,10 @@ export async function mountContinuousWorldV2(canvas, {
     bootWaterfall.manifestMs = Math.round(performance.now() - bootStart);
     return j;
   });
+  const skylineReady = cityArt && renderer.loadSkyline && renderer.loadSkyline().catch(error=>{
+    console.warn('Using original distant city',error);
+    return false;
+  });
   const extraPromise = cityArt
     ? fetch(new URL('./outer-blocks.json', import.meta.url)).then((r) => r.ok ? r.json() : []).catch(() => [])
     : Promise.resolve([]);
@@ -239,6 +244,12 @@ export async function mountContinuousWorldV2(canvas, {
         excludeFromShadowCastingNearSite: true,
       });
     }
+  }
+  if(await skylineReady){
+    // The distant forest is baked too. Keep only the ground skirt and turf.
+    const forest=assetMap.get('/world/modules/rim.glb');
+    if(forest)forest.file='modules/rim-base.glb';
+    manifest.groups['city.exterior']=manifest.groups['city.exterior'].filter(row=>!bakedRow(row));
   }
   let cam = { ...manifest.commonOverviewCamera };
   let camMode = 'station'; // 'common' | 'station' | 'orbit'
@@ -380,6 +391,11 @@ export async function mountContinuousWorldV2(canvas, {
   }
 
   function applyGroupRows(rows) {
+    // Stages 9–13 include the identical west tracks in two consecutive work packages.
+    // Keep the early instance on its own and prefer the permanent one when both exist.
+    if(rows.some(r=>r.id==='rough-ruts-west')){
+      rows=rows.filter(r=>r.id!=='vis-early-mob-ruts-west');
+    }
     const nextIds = new Set(rows.map((r) => r.id));
     for (const id of activeIds) {
       if (!nextIds.has(id)) {
@@ -613,12 +629,14 @@ export async function mountContinuousWorldV2(canvas, {
     renderer.setFlight(r);
 
     // Keep terrain.bare gently recessed beneath the plaza until pavers peel back (ZERO pop-in!).
-    const wantBare = r >= 0 && instances.has('terrain.bare');
+    const wantBare = instances.has('terrain.bare');
     const wantProps = r > 0.78;
     if (wantBare) {
-      const tRise = Math.max(0, Math.min(1, (r - 0.34) / 0.16));
+      // Avoid coplanar surfaces while the asphalt slab (base Z=0) is present.
+      const tRise = Math.min(1, r / DISASSEMBLY_CUTOFFS['landscape.masterplan.final']);
       const eRise = tRise * tRise * (3 - 2 * tRise);
-      const nextZ = -0.05 * (1 - eRise);
+      const nextZ = r < DISASSEMBLY_CUTOFFS['landscape.masterplan.final']
+        ? -0.025 - 0.015 * (1 - eRise) : 0;
       if (lastTerrainZ === null || Math.abs(nextZ - lastTerrainZ) > 0.002) {
         lastTerrainZ = nextZ;
         const tRec = instances.get('terrain.bare');

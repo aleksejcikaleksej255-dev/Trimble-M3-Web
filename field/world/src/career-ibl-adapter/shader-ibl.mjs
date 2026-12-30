@@ -71,7 +71,7 @@ void main(){vec2 p=vUV*2.-1.;vec3 ray=normalize(uForward+uRight*p.x*uTanHalfFov*
  if(uUseDome==1){
    vec2 st=vec2(atan(ray.y,ray.x)*.15915494+.24,.5-asin(clamp(ray.z,-1.,1.))*.31830989);
    vec3 clouds=textureLod(uDome,st,.35).rgb;
-   c=mix(c,clouds*vec3(.94,.98,1.04),.96*smoothstep(.065,.19,ray.z));
+   c=mix(c,clouds*vec3(.94,.98,1.04),.96*smoothstep(.025,.135,ray.z));
  }
  frag=vec4(clamp(encodeSRGB(c),0.,1.),1.);
 }

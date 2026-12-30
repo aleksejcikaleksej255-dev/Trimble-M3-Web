@@ -390,14 +390,16 @@ export async function loadGroundDetail(gl,url,opts){
     cast.close()
     // Reuse the trainer's equirectangular sky. Decoding it is optional on low-memory devices.
     let dome=null
-    if(gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096){
+    {
+      const skyWidth=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096?3072:1536;
       try{
-        const res=await fetch(new URL('../../geo/terrain/kloofendal_48d_partly_cloudy.jpg',import.meta.url),opts)
+        const res=await fetch(new URL('../../transport/kloofendal_48d_partly_cloudy-007125ab85f0.webp',import.meta.url),opts)
         if(res.ok){
-          const img=await createImageBitmap(await res.blob(),{resizeWidth:3072,resizeHeight:1536,resizeQuality:'high'})
+          const img=await createImageBitmap(await res.blob(),{resizeWidth:skyWidth,resizeHeight:skyWidth/2,resizeQuality:'high'})
           dome=gl.createTexture();textures.push(dome)
           gl.bindTexture(gl.TEXTURE_2D,dome)
           gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,img)
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
           gl.generateMipmap(gl.TEXTURE_2D);img.close()
         }
       }catch(e){if(opts?.signal?.aborted)throw e}
