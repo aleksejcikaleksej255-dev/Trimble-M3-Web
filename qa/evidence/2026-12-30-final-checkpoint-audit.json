@@ -1,0 +1,168 @@
+{
+  "scope": "Read-only replay of production validators on a private native checkpoint; not a new gameplay run or FPS proof",
+  "mode": "training",
+  "consecutiveAccepted": 20,
+  "total": 20,
+  "missions": [
+    {
+      "ordinal": 1,
+      "mission": "F01",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 2,
+      "mission": "F02",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 3,
+      "mission": "E01",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 4,
+      "mission": "E02",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 5,
+      "mission": "E03",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 6,
+      "mission": "F03",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 7,
+      "mission": "F04",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 8,
+      "mission": "F05",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 9,
+      "mission": "E04",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 10,
+      "mission": "E06",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 11,
+      "mission": "F06",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 12,
+      "mission": "F07",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 13,
+      "mission": "F08",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 14,
+      "mission": "U01",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 15,
+      "mission": "U02",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 16,
+      "mission": "U03",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 17,
+      "mission": "U04",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 18,
+      "mission": "F09",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 19,
+      "mission": "F10",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    },
+    {
+      "ordinal": 20,
+      "mission": "F11",
+      "present": true,
+      "validated": true,
+      "inSequence": true,
+      "reason": "verified"
+    }
+  ]
+}

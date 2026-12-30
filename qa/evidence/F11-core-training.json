@@ -1,0 +1,223 @@
+{
+  "scope": "Single real project continued through native mission wrappers. Public optical controls, real hit/strip geometry, native device records, and original production receipt chain. Cloud software Chromium; not an Iris Xe frame-rate or aesthetics test.",
+  "productionReadOnlyReplay": 20,
+  "mission": {
+    "mission": "F11",
+    "ordinal": 20,
+    "strictCareerReceipt": true,
+    "storedNativeRows": {
+      "FOCUS": 9,
+      "SOUTH": 7
+    },
+    "rows": [
+      {
+        "station": "S",
+        "target": "W2",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 323.13008291,
+        "vaDeg": 89.08862787,
+        "hd": 8.99999848,
+        "sd": 9.00113717,
+        "vd": 0.14317005,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S",
+        "target": "P01_Xplus",
+        "type": "measure",
+        "edmMode": "DR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 234.3729535,
+        "vaDeg": 93.91975153,
+        "hd": 19.71452893,
+        "sd": 19.76075383,
+        "vd": -1.35082967,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S",
+        "target": "P01_Xminus",
+        "type": "measure",
+        "edmMode": "DR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 232.08629177,
+        "vaDeg": 93.80504056,
+        "hd": 20.31069624,
+        "sd": 20.35556736,
+        "vd": -1.35082967,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S",
+        "target": "P01_Yplus",
+        "type": "measure",
+        "edmMode": "DR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 232.34038113,
+        "vaDeg": 93.94031872,
+        "hd": 19.61130286,
+        "sd": 19.65777049,
+        "vd": -1.35082967,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S",
+        "target": "P01_Yminus",
+        "type": "measure",
+        "edmMode": "DR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 234.05064045,
+        "vaDeg": 93.78673024,
+        "hd": 20.40919505,
+        "sd": 20.45385009,
+        "vd": -1.35082967,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S2",
+        "target": "W4",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 34.69515528,
+        "vaDeg": 89.74059883,
+        "hd": 31.62276985,
+        "sd": 31.62309395,
+        "vd": 0.14317005,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S2",
+        "target": "P02-CENTRE",
+        "type": "measure",
+        "edmMode": "DR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 292.17897684,
+        "vaDeg": 96.62434865,
+        "hd": 11.66603304,
+        "sd": 11.7444409,
+        "vd": -1.35483034,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S3",
+        "target": "W3",
+        "type": "measure",
+        "edmMode": "PR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 104.47029195,
+        "vaDeg": 89.57297465,
+        "hd": 19.20936938,
+        "sd": 19.2099029,
+        "vd": 0.14317005,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "S3",
+        "target": "P02-CENTRE",
+        "type": "measure",
+        "edmMode": "DR",
+        "source": "native-ts:first-hit:v1",
+        "haDeg": 323.13010094,
+        "vaDeg": 96.43890809,
+        "hd": 12.00498537,
+        "sd": 12.08119361,
+        "vd": -1.35483034,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11A",
+        "target": "RB-L",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 0.657,
+        "dist": 13.343,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11A",
+        "target": "P01",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 1.051,
+        "dist": 13.958,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11A",
+        "target": "P02",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 1.055,
+        "dist": 13.346,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11A",
+        "target": "RB-L",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 0.657,
+        "dist": 13.343,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11B",
+        "target": "RB-L",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 0.638,
+        "dist": 9.014,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11B",
+        "target": "P01",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 1.032,
+        "dist": 9.033,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      },
+      {
+        "station": "L11B",
+        "target": "RB-L",
+        "type": "measure",
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "rod": 0.638,
+        "dist": 9.014,
+        "focused": true,
+        "epoch": "as-built-piles-v1"
+      }
+    ],
+    "report": {
+      "plan": "HOLD",
+      "height": "IN",
+      "p02": "ACCEPT",
+      "radialMm": 29.9739899,
+      "deltaXmm": 18.057835,
+      "deltaYmm": -23.923935,
+      "deltaHmm": 6.0,
+      "H": 91.956
+    },
+    "reportSubmissionCount": 2
+  },
+  "negativeEvidence": "Removing one authentic FOCUS row from F10 or F11, or a SOUTH row from F11, invalidated F11; original unchanged. Wrong split verdict rejected and persisted before correction."
+}
