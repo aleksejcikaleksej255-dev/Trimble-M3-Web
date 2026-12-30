@@ -5,6 +5,13 @@ const marker=new URL('.geo-ready',base).href
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
 // Keep installed packages intact; only a completed explicit download replaces them.
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
+self.addEventListener('message',event=>{
+ if(event.data==='geolab:offline:probe-south-photo'&&event.ports?.[0]){
+  const port=event.ports[0]
+  port.postMessage('geolab:offline:south-photo-ready')
+  port.close()
+ }
+})
 
 async function fallback(url,navigation){
  // The query identifies the lesson or the variant. The HTML for each
@@ -33,7 +40,7 @@ self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url)
  if(request.method!=='GET'||!url.href.startsWith(base.href)||request.cache==='no-store')return
  const file=url.pathname.slice(base.pathname.length)
- if(!/^(?:index\.html|trimble-m3\.html|south-dl-202\.html|focus-6plus\.html|nikon-nivo-5mplus\.html|offline\.js|geo-qr\.js|app\.webmanifest|focus-6plus\.webp|nikon-nivo-5mplus\.webp|dl-terrain\/01\.webp|geo\/terrain\/[\w-]+\.jpg|geo\/meadow\.mp3|geo\/.+\.webp)?$/.test(file))return
+ if(!/^(?:index\.html|trimble-m3\.html|south-dl-202\.html|focus-6plus\.html|nikon-nivo-5mplus\.html|offline\.js|geo-qr\.js|app\.webmanifest|focus-6plus\.webp|nikon-nivo-5mplus\.webp|dl202\.webp|dl-terrain\/01\.webp|geo\/terrain\/[\w-]+\.jpg|geo\/meadow\.mp3|geo\/.+\.webp)?$/.test(file))return
  event.respondWith((async()=>{
   let response
   try{

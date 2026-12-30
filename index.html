@@ -2624,7 +2624,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  async function offline(){
    show('Работа без интернета','offline')
    const box=el('div','Загрузка списка…')
-   try{await load('offline.js?v=pack2');box.replaceChildren();window.geoOffline(box)}catch{box.textContent='Список недоступен. Проверьте подключение к интернету.'}
+   try{await load('offline.js?v=pack3');box.replaceChildren();window.geoOffline(box)}catch{box.textContent='Список недоступен. Проверьте подключение к интернету.'}
  }
  function backup(){
    show('Резервная копия','backup')

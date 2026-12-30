@@ -31,6 +31,7 @@
    ...Object.keys(sizes).map(id=>'geo/'+id+'-stage-a.webp'),
    ...Object.keys(sizes).map(id=>'geo/'+id+'-stage-b.webp'),page]
   if(item.id==='focus'||item.id==='nikon')files.push(page.replace('.html','.webp'))
+  if(item.id==='south')files.push('dl202.webp')
   return {page,files}
  }
  // Compute a per-package version from the deployed resources, not a manually
@@ -77,9 +78,56 @@
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(values)))
   return {revision:'pack2-'+Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''),validators:new Map(values)}
  }
+ // A ready registration may still control this page with an older worker.
+ // Require the current worker to confirm support of the new SOUTH photo.
+ function southPhotoGuard(registration){
+  const service=navigator.serviceWorker
+  let updated=false
+  function probe(deadline){
+   const worker=service.controller
+   if(!worker||worker.state!=='activated'||registration.active!==worker||Date.now()>=deadline)return Promise.resolve(false)
+   return new Promise(resolve=>{
+    const channel=new MessageChannel()
+    let finished=false
+    const finish=ok=>{
+     if(finished)return
+     finished=true
+     clearTimeout(timer)
+     channel.port1.onmessage=null
+     channel.port1.close()
+     try{channel.port2.close()}catch{}
+     resolve(ok&&service.controller===worker&&registration.active===worker&&worker.state==='activated')
+    }
+    const timer=setTimeout(()=>finish(false),Math.min(500,Math.max(0,deadline-Date.now())))
+    channel.port1.onmessage=e=>finish(e.data==='geolab:offline:south-photo-ready')
+    try{worker.postMessage('geolab:offline:probe-south-photo',[channel.port2])}catch{finish(false)}
+   })
+  }
+  return async()=>{
+   const deadline=Date.now()+15000
+   if(await probe(deadline))return
+   if(!updated){
+    updated=true
+    let timeout
+    try{
+     await Promise.race([registration.update(),new Promise((_,reject)=>{
+      timeout=setTimeout(()=>reject(Error('offline worker update timeout')),Math.max(0,deadline-Date.now()))
+     })])
+    }catch{/* An in-flight worker may still activate. Check the controller below. */}
+    finally{clearTimeout(timeout)}
+   }
+   while(Date.now()<deadline){
+    if(await probe(deadline))return
+    await new Promise(resolve=>setTimeout(resolve,150))
+   }
+   throw Error('SOUTH offline worker not active')
+  }
+ }
  async function install(item,name,version,notify){
-  await navigator.serviceWorker.register(absolute('sw.js'))
+  const registration=await navigator.serviceWorker.register(absolute('sw.js'))
   await navigator.serviceWorker.ready
+  const verifyWorker=item.id==='south'?southPhotoGuard(registration):null
+  if(verifyWorker)await verifyWorker()
   const {page,files}=packageFiles(item)
   const cache=await caches.open(name)
   let bytes=0
@@ -119,6 +167,7 @@
     await Promise.allSettled(workers)
     throw error
    }
+   if(verifyWorker)await verifyWorker()
    await cache.put(marker,new Response(JSON.stringify({bytes,revision:version?.revision||null,completedAt:Date.now()})))
   }catch(e){await caches.delete(name);throw e}
  }
