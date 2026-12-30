@@ -27,7 +27,7 @@
     if (!project?.attempt?.accepted || !project.checkCompleted || !project.f02?.result || !project.f02?.restored) return false
     if (project.attempt.fieldVersion === 1 && window.CareerF01.evaluate(project.attempt, project.attempt.decision)) return false
     const r=window.CareerF02.report(project.f02.rows || [])
-    return Boolean(r && Number.isFinite(r.adjusted) && Math.abs(r.misclosureMm)<=4 && Math.abs(r.adjusted-project.f02.result.adjusted)<1e-8)
+    return window.CareerF02.acceptedResult(r, project.f02.result)
   }
   const {toleranceMm} = window.CareerF01
   const modes = ['training', 'practice', 'pro']

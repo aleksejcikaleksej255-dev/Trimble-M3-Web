@@ -1647,7 +1647,7 @@
           if (state.result) return;
           if (!state.restored) throw new Error('Сначала проверьте выгрузку.');
           const report = f02.report(state.rows);
-          if (!report || Math.abs(report.misclosureMm) > 4) throw new Error('Ход не замкнулся в пределах допуска 4 мм.');
+          if (!f02.withinTolerance(report)) throw new Error('Ход не замкнулся в пределах допуска 4 мм.');
           const height = Number(f02Height.value.trim().replace(',', '.'));
           if (!Number.isFinite(height) || Math.abs(height - Number(report.adjusted.toFixed(3))) > 1e-8) {
             throw new Error('Проверьте поправку на первый участок и округление до миллиметра.');
@@ -1985,7 +1985,7 @@
           ? window.CareerF02.report(f02State.rows || [])
           : (f02State.result || null);
         ws.f02Report.textContent = rep
-          ? `ΣBS ${rep.bs.toFixed(3)} м · ΣFS ${rep.fs.toFixed(3)} м · H(T) по измерениям ${rep.turn.toFixed(3)} м · Замыкание ${rep.misclosureMm} мм. Участки ${rep.length1.toFixed(1)} и ${rep.length2.toFixed(1)} м.`
+          ? `ΣBS ${rep.bs.toFixed(3)} м · ΣFS ${rep.fs.toFixed(3)} м · H(T) по измерениям ${rep.turn.toFixed(3)} м · Замыкание ${Number(rep.misclosureMm.toFixed(8))} мм. Участки ${rep.length1.toFixed(1)} и ${rep.length2.toFixed(1)} м.`
           : '';
         ws.f02Restore.disabled = !f02State.exported || Boolean(f02State.result);
         ws.f02Finish.disabled = !f02State.restored || Boolean(f02State.result);

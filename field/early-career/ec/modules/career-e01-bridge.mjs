@@ -4,8 +4,7 @@ import { validateCompletedE01 } from './e01-epoch.mjs';
 export function canEnterE01(project, f02 = window.CareerF02) {
   if (!project?.attempt?.accepted || !project.checkCompleted || !project.f02?.result || !project.f02?.restored) return false;
   const r = f02?.report(project.f02.rows || []);
-  return Boolean(r && Number.isFinite(r.adjusted) && Math.abs(r.misclosureMm) <= 4 &&
-    Math.abs(r.adjusted - project.f02.result.adjusted) < 1e-8);
+  return Boolean(f02?.acceptedResult(r, project.f02.result));
 }
 
 export async function connectCareerE01(options = {}) {
