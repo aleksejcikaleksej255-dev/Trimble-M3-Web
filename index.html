@@ -1462,7 +1462,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   "version": "3.0"
 }
 ;</script>
-<script defer src="geo/studio/scrub.js?v=hz120"></script>
+<script defer src="geo/studio/scrub.js?v=lazy1"></script>
 <script>;(()=>{
  const hero=document.getElementById('hero'), belt=document.getElementById('belt')
  const film=hero.querySelector('video'), still=hero.querySelector('.still')
@@ -1499,12 +1499,29 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   show(Math.round(film.currentTime/period))
   loop=requestAnimationFrame(sync)
  }
- // The MP4 has its index at the front. Let the browser play the first
- // buffered frames while the interactive angle sheets load independently.
- let videoSource,backupTimer
+ // The MP4 is the default automatic preview. Decode the interactive angle
+ // sheets only for actual manipulation or when video playback has failed.
+ let videoSource,backupTimer,angleRequestPending=false
+ const anglesAllowed=()=>!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData&&navigator.onLine!==false
+ const fallbackAnglesAllowed=()=>{
+  const connection=navigator.connection
+  return anglesAllowed()&&!['slow-2g','2g','3g'].includes(connection?.effectiveType)&&
+   !(Number.isFinite(connection?.downlink)&&connection.downlink<1.5)
+ }
+ function requestAngles(){
+  if(!anglesAllowed())return
+  if(window.geoScrub){window.geoScrub.prepare();return}
+  if(!angleRequestPending&&(document.readyState==='loading'||document.readyState==='interactive')){
+   angleRequestPending=true
+   document.addEventListener('DOMContentLoaded',()=>{
+    angleRequestPending=false
+    if(anglesAllowed())window.geoScrub?.prepare()
+   },{once:true})
+  }
+ }
  function prepareAngles(){
   clearTimeout(backupTimer)
-  if(!canPlay()||coasting)return
+  if(!canPlay()||coasting||!fallbackAnglesAllowed())return
   if(window.geoScrub?.angles){film.pause();play();return}
   if(!window.geoScrub){
    if(document.readyState==='loading'||document.readyState==='interactive')
@@ -1532,9 +1549,11 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  }
  window.addEventListener('geo:motion',()=>choose(active,0))
  film.addEventListener('error',()=>{
-  if(!window.geoScrub?.angles){hero.classList.remove('running');prepareAngles()}
+  if(!window.geoScrub?.angles){
+   hero.classList.remove('running')
+   if(film.error?.code!==1)prepareAngles()
+  }
  })
- film.addEventListener('waiting',prepareAngles)
  // Keep the decoded orbit on screen during braking, holding and acceleration.
  let motion=0
  function cancelMotion(){
@@ -1568,8 +1587,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   preload().then(()=>{
    if(!canPlay())return
    clearTimeout(backupTimer)
-   backupTimer=setTimeout(prepareAngles,900)
-   film.play().catch(prepareAngles)
+   film.play().catch(error=>{if(error?.name!=='AbortError')prepareAngles()})
   })
  }
  film.addEventListener('playing',()=>{
@@ -1583,7 +1601,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   }
   if(!loop)sync()
  })
- function choose(n,wait=5000){
+ function choose(n,wait=5000,interactive=true){
   drag=null
   cancelMotion()
   clearTimeout(timer)
@@ -1592,10 +1610,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   const from=window.geoScrub?.time??film.currentTime
   show(n)
   const target=active*period
-  if(wait&&!window.geoStatic&&!reduced.matches&&!navigator.connection?.saveData&&navigator.onLine!==false){
-   if(window.geoScrub)window.geoScrub.prepare()
-   else document.addEventListener('DOMContentLoaded',()=>window.geoScrub?.prepare(),{once:true})
-  }
+  if(wait&&interactive)requestAngles()
   if(wait&&hero.classList.contains('running')&&(film.readyState>=1||window.geoScrub?.angles)&&!window.geoStatic&&!reduced.matches){
    const duration=period*4
    const distance=target-from-Math.round((target-from)/duration)*duration
@@ -1698,7 +1713,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
    pos:window.geoScrub?.time??(running?film.currentTime:active*period),scale:secondsPerPixel(),live}
   if(live){
    film.playbackRate=.125
-   if(!running){preload();window.geoScrub?.prepare()}
+   if(!running)preload()
    show(Math.round(drag.pos/period))
   }
   belt.setPointerCapture(e.pointerId)
@@ -1713,10 +1728,18 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   d.time=time;d.last=x
   seek(d.pos+(d.x-x)*d.scale)
  }
+ // Do not mistake scrolling or a simple tap for a studio rotation.
+ function requestDragAngles(d,e){
+  const dx=Math.abs(e.clientX-d.x),dy=Math.abs(e.clientY-d.y)
+  if(d.live&&!d.anglesRequested&&dx>10&&dx>=dy){
+   d.anglesRequested=true;requestAngles()
+  }
+ }
  // Sample the newest sensor position. Paint at most once per display refresh.
  function sample(e){
   if(drag?.id!==e.pointerId)return
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=true
+  requestDragAngles(drag,e)
   if(e.timeStamp>=drag.time)move(e.clientX,e.timeStamp)
  }
  belt.onpointermove=sample
@@ -1724,6 +1747,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  belt.onpointerup=e=>{
   const d=drag
   if(d?.id!==e.pointerId)return
+  requestDragAngles(d,e)
   move(e.clientX,e.timeStamp)
   drag=null
   const previous=tap
@@ -1767,7 +1791,7 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
  reduced.addEventListener('change',()=>choose(active,0))
  document.querySelector('.site-logo').addEventListener('click',()=>choose(0,0))
  const initial=order.indexOf(new URLSearchParams(location.search).get('show'))
- choose(Math.max(0,initial),initial<0?0:5000)
+ choose(Math.max(0,initial),initial<0?0:5000,false)
  window.beltReady=Promise.resolve()
 })()
 </script>

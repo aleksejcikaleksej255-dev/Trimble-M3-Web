@@ -114,6 +114,4 @@
  }
  resize()
  new ResizeObserver(resize).observe(video)
- if(!video.paused)prepare()
- video.addEventListener('playing',prepare)
 })()
