@@ -5,7 +5,7 @@
  const prefix='geolab-pack:'+root.pathname+':'
  const revision='audit09-1'
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(prefix):null
- const sizes={m3:22.5,south:17.4,focus:11.5,nikon:11.5}
+ const sizes={m3:19.6,south:14.1,focus:8.4,nikon:8.5}
  const mb=n=>(n/1e6).toFixed(1).replace('.',',')+' МБ'
  const pending=new Map()
  const absolute=file=>new URL(file,root).href
@@ -19,7 +19,7 @@
   await navigator.serviceWorker.register(absolute('sw.js'))
   await navigator.serviceWorker.ready
   const page=item.link.split('?')[0]
-  const terrain={"trimble-m3.html": ["geo/terrain/aerial_grass_rock.jpg", "geo/terrain/asphalt_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/grass_path_2.jpg", "geo/terrain/kloofendal_48d_partly_cloudy.jpg", "geo/terrain/metal_plate.jpg"], "south-dl-202.html": ["geo/terrain/asphalt_02.jpg", "geo/terrain/bark_brown_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/grass_path_2.jpg", "geo/terrain/kloofendal_48d_partly_cloudy.jpg", "geo/terrain/leafy_grass.jpg", "geo/terrain/red_brick_03.jpg"], "focus-6plus.html": ["geo/terrain/aerial_grass_rock.jpg", "geo/terrain/asphalt_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/metal_plate.jpg"], "nikon-nivo-5mplus.html": ["geo/terrain/aerial_grass_rock.jpg", "geo/terrain/asphalt_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/metal_plate.jpg"]}
+  const terrain={"trimble-m3.html": ["geo/terrain/aerial_grass_rock.jpg", "geo/terrain/asphalt_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/grass_path_2.jpg", "geo/terrain/kloofendal_48d_partly_cloudy.jpg", "geo/terrain/metal_plate.jpg"], "south-dl-202.html": ["geo/terrain/asphalt_02.jpg", "geo/terrain/bark_brown_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/grass_path_2.jpg", "geo/terrain/kloofendal_48d_partly_cloudy.jpg", "geo/terrain/leafy_grass.jpg", "geo/terrain/red_brick_03.jpg"], "focus-6plus.html": ["dl-terrain/01.webp", "geo/terrain/aerial_grass_rock.jpg", "geo/terrain/asphalt_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/metal_plate.jpg"], "nikon-nivo-5mplus.html": ["dl-terrain/01.webp", "geo/terrain/aerial_grass_rock.jpg", "geo/terrain/asphalt_02.jpg", "geo/terrain/concrete_wall_004.jpg", "geo/terrain/metal_plate.jpg"]}
   const files=[...(terrain[page]||[]),'index.html','app.webmanifest','offline.js','geo/meadow.mp3','geo-qr.js','geo/m3.webp',
    ...[0,1,2,3].map(n=>'geo/studio/'+n+'.webp'),
    ...Object.keys(sizes).map(id=>'geo/'+id+'-stage-a.webp'),
@@ -28,26 +28,38 @@
   const cache=await caches.open(name)
   let bytes=0
   try{
-   for(const file of files){
-    const url=absolute(file)
-    const res=await fetch(url,{cache:'no-store',redirect:'error'})
-    if(!res.ok||res.status!==200)throw Error(file)
-    const headers=new Headers(res.headers)
-    // The browser decodes compressed responses before exposing the stream.
-    headers.delete('content-encoding');headers.delete('content-length')
-    const reader=res.body.getReader(),pieces=[]
-    for(;;){
-     const {done,value}=await reader.read()
-     if(done)break
-     pieces.push(value);bytes+=value.byteLength;notify(bytes)
+   const queue=files.values()
+   const controller=new AbortController()
+   async function download(){
+    for(const file of queue){
+     const url=absolute(file)
+     const res=await fetch(url,{signal:controller.signal,cache:'no-store',redirect:'error'})
+     if(!res.ok||res.status!==200)throw Error(file)
+     const headers=new Headers(res.headers)
+     // The browser decodes compressed responses before exposing the stream.
+     headers.delete('content-encoding');headers.delete('content-length')
+     const reader=res.body.getReader(),pieces=[]
+     for(;;){
+      const {done,value}=await reader.read()
+      if(done)break
+      pieces.push(value);bytes+=value.byteLength;notify(bytes)
+     }
+     const body=new Blob(pieces)
+     if(!body.size)throw Error(file)
+     if(file.endsWith('.html')){
+      const head=await body.slice(0,262144).text()
+      if(file===page?!head.includes('data-instrument="'+item.id+'"'):!head.includes('<title>GeoLab'))throw Error(file)
+     }
+     await cache.put(url,new Response(body,{headers}))
     }
-    const body=new Blob(pieces)
-    if(!body.size)throw Error(file)
-    if(file.endsWith('.html')){
-     const head=await body.slice(0,262144).text()
-     if(file===page?!head.includes('data-instrument="'+item.id+'"'):!head.includes('<title>GeoLab'))throw Error(file)
-    }
-    await cache.put(url,new Response(body,{headers}))
+   }
+   // Stop the other workers before removing a partial package.
+   const workers=Array.from({length:3},download)
+   try{await Promise.all(workers)}
+   catch(error){
+    controller.abort()
+    await Promise.allSettled(workers)
+    throw error
    }
    await cache.put(marker,new Response(JSON.stringify({bytes})))
   }catch(e){await caches.delete(name);throw e}
