@@ -963,7 +963,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  const rebuildEnabledAssets=()=>{enabledAssets.length=0;for(const a of assetInstances.values()){if(a.enabled)enabledAssets.push(a);}visDirty=false;};
  const colorPool=[],opqSingles=[],transPool=[],instGroups=new Map(),instBatches=[],shadowSingles=[],shadowInstGroups=new Map();
  const ZERO_SEED=[0,0,0,0];
- const uniformNames=['uPitReceiver','uFinish','uAtlas','uFlight','uSceneFlight','uKind','uInstanced','uVehSh[0]','uVehSz[0]','uModel','uVP','uLightVP','uNormal','uEye','uSun','uBase','uEmissive','uMetal','uRough','uCutoff','uUnlit','uShadowTexel','uMap','uShadow','uAlphaMode','uInstSeed','uMRMap','uNormMap','uAOMap','uHasMR','uHasNorm','uHasAO','uNormScale','uAOStrength','uSunColor','uMoon','uMoonColor','uSkyTop','uSkyGround','uFogColor','uAmbient','uSunGain','uMoonGain','uFogNear','uFogFar','uFogStrength','uSpotCount','uShadows','uSpotPositions[0]','uSpotDirections[0]','uSpotColors[0]','uSpotParams[0]'];
+ const uniformNames=['uFarRimFeather','uFarRimBlueHour','uPitReceiver','uFinish','uAtlas','uFlight','uSceneFlight','uKind','uInstanced','uVehSh[0]','uVehSz[0]','uModel','uVP','uLightVP','uNormal','uEye','uSun','uBase','uEmissive','uMetal','uRough','uCutoff','uUnlit','uShadowTexel','uMap','uShadow','uAlphaMode','uInstSeed','uMRMap','uNormMap','uAOMap','uHasMR','uHasNorm','uHasAO','uNormScale','uAOStrength','uSunColor','uMoon','uMoonColor','uSkyTop','uSkyGround','uFogColor','uAmbient','uSunGain','uMoonGain','uFogNear','uFogFar','uFogStrength','uSpotCount','uShadows','uSpotPositions[0]','uSpotDirections[0]','uSpotColors[0]','uSpotParams[0]'];
  const getUniforms=(p,more=[])=>Object.fromEntries([...uniformNames,...more].map(name=>[name,gl.getUniformLocation(p,name)]));
  const kpcExt=gl.getExtension('KHR_parallel_shader_compile'),shaderTimings={},pendingGround=new Map();let _baseProg=null,flightShadowObj=null,pendingFlightShadow=null;const staticSh={prog:staticShadowShader,duLVP:gl.getUniformLocation(staticShadowShader,'uLVP'),duModel:gl.getUniformLocation(staticShadowShader,'uModel'),duInst:gl.getUniformLocation(staticShadowShader,'uInstanced'),cut:gl.getUniformLocation(staticShadowShader,'uCut'),leaf:gl.getUniformLocation(staticShadowShader,'uLeaf')};const ensureFlightShadow=()=>{if(flightShadowObj)return flightShadowObj;const p=pendingFlightShadow?finishProg(gl,pendingFlightShadow,shaderTimings):program(gl,DV,DF,'shadow:flight',shaderTimings);pendingFlightShadow=null;flightShadowObj={prog:p,duLVP:gl.getUniformLocation(p,'uLVP'),duModel:gl.getUniformLocation(p,'uModel'),duSFlight:gl.getUniformLocation(p,'uFlight'),duSKind:gl.getUniformLocation(p,'uKind'),duInst:gl.getUniformLocation(p,'uInstanced'),cut:gl.getUniformLocation(p,'uCut'),leaf:gl.getUniformLocation(p,'uLeaf')};return flightShadowObj;};
  const white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,white);gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -1000,10 +1000,26 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
           .replace('vec3 lit=indirect*uIblGain+','vec3 lit=indirect*uIblGain*gAO+')
           .replace(/float beam=0\.;\s*for\(int i=0;i<7;i\+\+\)\{[\s\S]*?\}\s*float phase=[\s\S]*?lit=lit\*\(1\.-extinction\*\.48\)[^;]*;/,'float phase=.48+2.2*pow(max(dot(dir,uSun),0.),5.);float beam=mix(.42,1.,shade)*exp(-max(0.,uEye.z+dir.z*rangeM*.5)*.085);float extinction=1.-exp(-.00165*rangeM);lit=lit*(1.-extinction*.40)+extinction*(vec3(.074,.100,.138)+beam*(phase*.22)*vec3(.95,.78,.54));')
           .replace('col=max(col,vec3(0.));col=col/(1.+col);','col=max(col,vec3(0.));vec3 fc=col*.68;col=clamp((fc*(2.51*fc+.03))/(fc*(2.43*fc+.59)+.14),0.,1.);');}
+ // Blend only the authored, visual-only circular far terrain into the
+ // matching IBL sky at its finite outer edge. Reuse macro fog's existing
+ // ray and cube sample; no extra texture fetch, geometry or near-world fog.
+ function rimFeatherFragment(code,usingIbl,macro){
+   if(!usingIbl||!macro)return code;
+   const decl='vec3 encodeSRGB(vec3 c)';
+   const out='frag=vec4(clamp(encodeSRGB(col),0.,1.),uAlphaMode==2?base.a:1.);';
+   if(code.split(decl).length!==2||code.split(out).length!==2||!code.includes('vec3 fogSky=textureLod(uIblSpec,toIbl(ray),0.).rgb*uIblGain;'))throw Error('rim feather: shader contract changed');
+   return code.replace(decl,'uniform float uFarRimFeather;uniform int uFarRimBlueHour;\n'+decl).replace(out,`if(uFarRimFeather>.5&&ray.z<=.025){
+     float edge=smoothstep(500.,850.,length(vPos.xy-vec2(30.,60.)))*(1.-smoothstep(.015,.025,ray.z));
+     vec3 skyLinear=max(fogSky,vec3(0.));skyLinear=skyLinear/(1.+skyLinear);
+     if(uFarRimBlueHour==0)skyLinear=mix(skyLinear,vec3(.11,.51,.98),.24+.29*smoothstep(.02,.48,ray.z));
+     col=mix(col,skyLinear,edge);
+   }
+   `+out);
+ }
         function ensureGroundProgram(usingIbl,macro,opaqueOnly=false){
    const key=`${usingIbl}:${Boolean(macro)}:${Boolean(opaqueOnly)}`;if(groundPrograms.has(key))return groundPrograms.get(key);
    let f=usingIbl?sceneFragmentWithIbl(F):F;if(macro)f=macroFogFragment(f,usingIbl);
-   let code=artFinal(groundDetailFragment(f,usingIbl),usingIbl);
+   let code=rimFeatherFragment(artFinal(groundDetailFragment(f,usingIbl),usingIbl),usingIbl,macro);
    if(opaqueOnly){
      const alphaDiscard='if(uAlphaMode==1&&base.a<uCutoff)discard;';
      if(code.split(alphaDiscard).length!==2)throw Error('opaque depth pilot alpha contract changed');
@@ -1037,7 +1053,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  function ensureMacro(usingIbl){
   const key=usingIbl?'ibl':'scalar';if(macroPrograms[key])return macroPrograms[key];
   const fragment=macroFogFragment(usingIbl?sceneFragmentWithIbl(F):F,usingIbl);
-  const scene=program(gl,V,artFinal(fragment,usingIbl));
+  const scene=program(gl,V,rimFeatherFragment(artFinal(fragment,usingIbl),usingIbl,true));
   const extra=usingIbl?['uIblSpec','uIblBrdf','uIblSH[0]','uIblMaxLod','uIblGain','uF0','uCoat','uCoatRough']:['uMacroSkyHorizon','uMacroViewHeight'];
   return macroPrograms[key]={scene,uni:getUniforms(scene,extra)};
  }
@@ -1402,7 +1418,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_CUBE_MAP,current.value.specular);
    gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,current.value.brdf);
    gl.uniform1i(uni.uIblSpec,5);gl.uniform1i(uni.uIblBrdf,6);gl.uniform3fv(uni['uIblSH[0]'],current.value.irradianceSH);
-   gl.uniform1f(uni.uIblMaxLod,current.value.maxLod);gl.uniform1f(uni.uIblGain,iblGain);
+   gl.uniform1f(uni.uIblMaxLod,current.value.maxLod);gl.uniform1f(uni.uIblGain,iblGain);gl.uniform1i(uni.uFarRimBlueHour,current.key==='blue-hour'?1:0);
   }
   gl.uniformMatrix4fv(uni.uVP,false,vp);gl.uniformMatrix4fv(uni.uLightVP,false,lightVP);gl.uniform3fv(uni.uEye,camera.position);gl.uniform3fv(uni.uSun,lighting.sunDirection);gl.uniform3fv(uni.uSunColor,lighting.sunColor);gl.uniform3fv(uni.uMoon,lighting.moonDirection);gl.uniform3fv(uni.uMoonColor,lighting.moonColor);gl.uniform3fv(uni.uSkyTop,lighting.skyTop);gl.uniform3fv(uni.uSkyGround,lighting.skyGround);gl.uniform3fv(uni.uFogColor,lighting.fogColor);
   lastF=-9;lastK=-9;lastFl=-9;gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(uni.uAtlas,14);gl.activeTexture(gl.TEXTURE0);
@@ -1412,12 +1428,14 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   if(macro&&!usingIbl){gl.uniform3fv(uni.uMacroSkyHorizon,lighting.skyHorizon);gl.uniform1f(uni.uMacroViewHeight,h);}
   gl.uniform1i(uni.uSpotCount,lighting.spotCount);gl.uniform1i(uni.uShadows,+lighting.shadowEnabled);gl.uniform3fv(uni['uSpotPositions[0]'],lighting.spotPositions);gl.uniform3fv(uni['uSpotDirections[0]'],lighting.spotDirections);gl.uniform3fv(uni['uSpotColors[0]'],lighting.spotColors);gl.uniform4fv(uni['uSpotParams[0]'],lighting.spotParams);gl.uniform1i(uni.uMap,0);gl.uniform1i(uni.uShadow,1);gl.uniform1f(uni.uShadowTexel,1/shadowSize);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow);gl.activeTexture(gl.TEXTURE0);
   };bindFrameProgram((opaqueProg??groundProg??macroProg??fallbackProg).scene);
-  let dotCityBound=false,groundBound=false,lastTex=null,lastVao=null,lastAlpha=-1,lastPitReceiver=-1;
+  let dotCityBound=false,groundBound=false,lastTex=null,lastVao=null,lastAlpha=-1,lastPitReceiver=-1,lastRimFeather=-1;
   const resetMaterialBindings=()=>{
-   dotCityBound=false;groundBound=false;lastTex=null;lastVao=null;lastAlpha=-1;lastPitReceiver=-1;
+   dotCityBound=false;groundBound=false;lastTex=null;lastVao=null;lastAlpha=-1;lastPitReceiver=-1;lastRimFeather=-1;
    if(groundProg){gl.uniform1i(uni.uGroundMap,7);gl.uniform4fv(uni.uGroundParams,[1,0,0,1]);activeGround.bind(uni,null,"",0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,white);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(uni.uHasMR,0);gl.uniform1i(uni.uHasNorm,0);gl.uniform1i(uni.uHasAO,0);}
   };resetMaterialBindings();
   const bindMat=(p,isInst)=>{const m=usingIbl?p.mat.ibl:p.mat;
+    const rimFeather=+(Boolean(macro&&usingIbl&&p.macroOnly&&p.assetId==='forest-horizon'&&/^Stand[0-3]$/.test(p.artName)));
+    if(rimFeather!==lastRimFeather){gl.uniform1f(uni.uFarRimFeather,rimFeather);lastRimFeather=rimFeather;}
    if(groundProg&&p.mat.dotCity){
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,p.mat.mrTex||white);
     gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,p.mat.normTex||white);
@@ -1534,7 +1552,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    lighting=frame;if(changed){sun=Array.from(direction);updateShadowMatrix();}
    if(changed||wasShadow!==frame.shadowEnabled){shadowDirty=true;shadowTime=-Infinity;}
  }
- return {async loadSkyline(){skyline=await makeSkyline(gl,program);return true},async loadArt(){atlas=await surfaceAtlas(gl)},kickBootProgram(macro=true){const key=`true:${Boolean(macro)}:false`;if(groundPrograms.has(key)||pendingGround.has(key))return;let f=sceneFragmentWithIbl(F);if(macro)f=macroFogFragment(f,true);pendingGround.set(key,startProg(gl,V,artFinal(groundDetailFragment(f,true),true),'ground:'+key));},kickDeferredPrograms(){if(!flightShadowObj&&!pendingFlightShadow)pendingFlightShadow=startProg(gl,DV,DF,'shadow:flight');},getBootShaderTimings(){return {kpcAvailable:Boolean(kpcExt),timings:{...shaderTimings}};},setFlight(k){const v=Math.max(0,Number(k)||0);if((flight===0)!==(v===0)||(v>0&&Math.abs(v-lastShadowFlight)>=0.0025)){shadowDirty=true;lastShadowFlight=v;}else if(v===0){lastShadowFlight=-1;}flight=v},setVehicleShadows(sh,sz){if(sh)vehSh.set(sh);if(sz)vehSz.set(sz);},getLastGpuMs(){return lastGpuMs;},hasGpuTimer(){return Boolean(tqExt);},prewarmPrograms(){ensureGroundProgram(Boolean(activeIbl),true);tryOpaqueDepthProgram(Boolean(activeIbl),true);},setCityBudgetEnabled(v){cityBudgetOn=Boolean(v);shadowDirty=true;shadowTime=-Infinity;},prepare,instance,removeMacroAsset,render,setLighting,setEnvironment,disableEnvironment,setGroundDetail,disableGroundDetail,updateAssetTransform,getAssetTransform,frozenF01Geometry,setDynamicAssets,setDynamicShadows(on){const v=Boolean(on);if(v!==dynamicShadows){dynamicShadows=v;shadowDirty=true;shadowTime=-Infinity;}},readPixels(){const bytes=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;},setPixelRatio(v){ratio=Math.max(.5,Math.min(2,v));},setAssetVisible(id,value){const v=Boolean(value),a=assetInstances.get(id);if(!a)return;let changed=false;if(a.enabled!==v){a.enabled=v;changed=true;}for(const p of a.draws)if(p.enabled!==v){p.enabled=v;changed=true;}if(changed){visDirty=true;if(!a.macroOnly&&!(flight>0&&/^(tower\.|amber[.-]|landscape\.masterplan)/.test(id)))shadowDirty=true;}},
+ return {async loadSkyline(){skyline=await makeSkyline(gl,program);return true},async loadArt(){atlas=await surfaceAtlas(gl)},kickBootProgram(macro=true){const key=`true:${Boolean(macro)}:false`;if(groundPrograms.has(key)||pendingGround.has(key))return;let f=sceneFragmentWithIbl(F);if(macro)f=macroFogFragment(f,true);pendingGround.set(key,startProg(gl,V,rimFeatherFragment(artFinal(groundDetailFragment(f,true),true),true,macro),'ground:'+key));},kickDeferredPrograms(){if(!flightShadowObj&&!pendingFlightShadow)pendingFlightShadow=startProg(gl,DV,DF,'shadow:flight');},getBootShaderTimings(){return {kpcAvailable:Boolean(kpcExt),timings:{...shaderTimings}};},setFlight(k){const v=Math.max(0,Number(k)||0);if((flight===0)!==(v===0)||(v>0&&Math.abs(v-lastShadowFlight)>=0.0025)){shadowDirty=true;lastShadowFlight=v;}else if(v===0){lastShadowFlight=-1;}flight=v},setVehicleShadows(sh,sz){if(sh)vehSh.set(sh);if(sz)vehSz.set(sz);},getLastGpuMs(){return lastGpuMs;},hasGpuTimer(){return Boolean(tqExt);},prewarmPrograms(){ensureGroundProgram(Boolean(activeIbl),true);tryOpaqueDepthProgram(Boolean(activeIbl),true);},setCityBudgetEnabled(v){cityBudgetOn=Boolean(v);shadowDirty=true;shadowTime=-Infinity;},prepare,instance,removeMacroAsset,render,setLighting,setEnvironment,disableEnvironment,setGroundDetail,disableGroundDetail,updateAssetTransform,getAssetTransform,frozenF01Geometry,setDynamicAssets,setDynamicShadows(on){const v=Boolean(on);if(v!==dynamicShadows){dynamicShadows=v;shadowDirty=true;shadowTime=-Infinity;}},readPixels(){const bytes=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;},setPixelRatio(v){ratio=Math.max(.5,Math.min(2,v));},setAssetVisible(id,value){const v=Boolean(value),a=assetInstances.get(id);if(!a)return;let changed=false;if(a.enabled!==v){a.enabled=v;changed=true;}for(const p of a.draws)if(p.enabled!==v){p.enabled=v;changed=true;}if(changed){visDirty=true;if(!a.macroOnly&&!(flight>0&&/^(tower\.|amber[.-]|landscape\.masterplan)/.test(id)))shadowDirty=true;}},
   setNodeVisible(assetId,nodePrefix,value){if(typeof nodePrefix!=='string'||!nodePrefix)throw Error('node prefix required');const a=assetInstances.get(assetId);if(!a)return 0;const v=Boolean(value);let n=0,anyOn=false;for(const p of a.draws){if(p.node.startsWith(nodePrefix)){p.enabled=v;n++;}if(p.enabled)anyOn=true;}a.enabled=anyOn;visDirty=true;shadowDirty=true;return n;},
   diagnostics(){const rendered=lastColourItems??items.filter(i=>i.enabled&&(!i.macroOnly||lastMacro)),forest=[...prepared.values()].filter(x=>x.transientMacro);
     return {fieldFX:{...fx.stats},cityBudget:{...lastCityBudget,enabled:cityBudgetOn,assetGpuBytes:[...prepared.values()].reduce((s,p)=>s+p.resources.geometryBytes+p.resources.textureBytes,0),textureGpuBytes:[...prepared.values()].reduce((s,p)=>s+p.resources.textureBytes,0)},groundDetail:activeGround?{networkBytes:activeGround.loadedBytes,gpuBytes:activeGround.gpuBytes,draws:lastGroundDraws}:null,groundError,lastGroundRelease,drawCalls:lastActualDraws||rendered.length,logicalPrimitives:rendered.length,instancedBatches:lastInstBatches,triangles:rendered.reduce((s,p)=>s+p.count/3,0),uniqueGLBs:prepared.size,warnings:[...warnings],gpuError:gl.getError(),shadowSize:lighting.shadowEnabled?shadowSize:0,
