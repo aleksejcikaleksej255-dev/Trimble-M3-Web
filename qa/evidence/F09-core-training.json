@@ -1,0 +1,200 @@
+{
+  "scope": "Genuine same-project F09 after U04; native DL-202 and FOCUS observations, direct production route on Linux software WebGL. No fabricated receipt.",
+  "mission": "F09",
+  "ordinal": 18,
+  "accepted": true,
+  "strictValidator": true,
+  "heightObservations": [
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "L-F09",
+      "epoch": "F09-height",
+      "role": "BS",
+      "pointId": "RB-L",
+      "rod": 1.05,
+      "dist": 16.13,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        111.2,
+        95.4,
+        -7.65
+      ],
+      "firstHitKind": "staff"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "L-F09",
+      "epoch": "F09-height",
+      "role": "FS",
+      "pointId": "S-height",
+      "rod": 1.6,
+      "dist": 18.436,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        124,
+        125,
+        -8.2
+      ],
+      "firstHitKind": "staff"
+    }
+  ],
+  "polarObservations": [
+    {
+      "epoch": "F09-evening-1",
+      "source": "FOCUS-6plus-native-PR",
+      "stationId": "S",
+      "targetId": "W1",
+      "mode": "PR",
+      "focused": true,
+      "rawSD": 31.9457,
+      "sd": 32.00032027406326,
+      "haDeg": 233.1300999103206,
+      "zenithDeg": 89.74351499215473,
+      "hitWorld": [
+        98.44366983140242,
+        105.8327506703432,
+        -6.550165148818454
+      ],
+      "measuredWorld": [
+        98.40000110259592,
+        105.79999912082802,
+        -6.54992079291825
+      ],
+      "firstHitKind": "measurement",
+      "firstHitNode": "MEAS_F09_W1_GLASS",
+      "firstHitMaterial": "PrismGlass"
+    },
+    {
+      "epoch": "F09-evening-1",
+      "source": "FOCUS-6plus-native-PR",
+      "stationId": "S",
+      "targetId": "W2",
+      "mode": "PR",
+      "focused": true,
+      "rawSD": 8.9457,
+      "sd": 9.001138686238164,
+      "haDeg": 323.13010096830817,
+      "zenithDeg": 89.08864483499335,
+      "hitWorld": [
+        118.6332832140488,
+        132.15562202069037,
+        -6.550885016425862
+      ],
+      "measuredWorld": [
+        118.59999980112391,
+        132.199999902354,
+        -6.550002590531187
+      ],
+      "firstHitKind": "measurement",
+      "firstHitNode": "MEAS_F09_W2_GLASS",
+      "firstHitMaterial": "PrismGlass"
+    },
+    {
+      "epoch": "F09-evening-1",
+      "source": "FOCUS-6plus-native-PR",
+      "stationId": "S",
+      "targetId": "W3",
+      "mode": "PR",
+      "focused": true,
+      "rawSD": 26.9448,
+      "sd": 27.000379583288492,
+      "haDeg": 143.1301038383258,
+      "zenithDeg": 89.69600614810017,
+      "hitWorld": [
+        140.1666377216031,
+        103.44448187459885,
+        -6.5502099425328035
+      ],
+      "measuredWorld": [
+        140.19999916966665,
+        103.39999994144696,
+        -6.549914930384051
+      ],
+      "firstHitKind": "measurement",
+      "firstHitNode": "MEAS_F09_W3_GLASS",
+      "firstHitMaterial": "PrismGlass"
+    },
+    {
+      "epoch": "F09-evening-1",
+      "source": "FOCUS-6plus-native-PR",
+      "stationId": "S",
+      "targetId": "W4",
+      "mode": "PR",
+      "focused": true,
+      "rawSD": 23.9459,
+      "sd": 24.00042703054904,
+      "haDeg": 53.13010368724861,
+      "zenithDeg": 89.65824384028369,
+      "hitWorld": [
+        143.15635853105314,
+        139.36726820187076,
+        -6.550339212331146
+      ],
+      "measuredWorld": [
+        143.20000040097244,
+        139.39999960272365,
+        -6.550013816319904
+      ],
+      "firstHitKind": "measurement",
+      "firstHitNode": "MEAS_F09_W4_GLASS",
+      "firstHitMaterial": "PrismGlass"
+    }
+  ],
+  "grade": {
+    "passed": true,
+    "metrics": {
+      "canonicalENU": [
+        49.99999999484602,
+        43.999999560109025
+      ],
+      "X": 1043.999999560109,
+      "Y": 2049.999999994846,
+      "orientation": 1.3692487641492335e-06,
+      "errors": [
+        {
+          "targetId": "W1",
+          "hdErrorM": -8.651575456042337e-08,
+          "angleErrorDeg": 1.6991471056826413e-06
+        },
+        {
+          "targetId": "W2",
+          "hdErrorM": -3.076115486777553e-07,
+          "angleErrorDeg": 1.723107743600849e-06
+        },
+        {
+          "targetId": "W3",
+          "hdErrorM": -1.0253718230046616e-07,
+          "angleErrorDeg": 3.4222548492834903e-06
+        }
+      ],
+      "independent": {
+        "predictedHD": 24.000000268057768,
+        "predictedAz": 53.13010152140862,
+        "observedHD": 24.00000008241215,
+        "observedAz": 53.13010505649737,
+        "hdErrorM": -1.8564561798939394e-07,
+        "angleErrorDeg": 3.535088808348519e-06
+      },
+      "conditionDet": -4608.000000000001,
+      "usedIds": [
+        "W1",
+        "W2",
+        "W3"
+      ],
+      "controlId": "W4",
+      "passesInternal": true,
+      "passesIndependent": true
+    },
+    "heightH": 91.8,
+    "summary": "Нижняя станция принята: три цели в решении, W4 независим, высота передана от RB-L."
+  },
+  "blockedRayNotRecordedAsObservation": true,
+  "safetyDecision": "observed-strut",
+  "negativeControl": "S0 physical steel occlusion rejected, wrong X rejected and corrected after reload.",
+  "next": "F10",
+  "productionReadOnlyReplay": 18
+}
