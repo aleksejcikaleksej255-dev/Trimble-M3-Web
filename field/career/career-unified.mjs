@@ -336,7 +336,8 @@ function warmPanel(b){
  const url=missionUrl(b.id,projectId,mode);
  if(warmed.has(url))return;
  warmed.add(url);
- const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1',F02:'south-dl-202.html?career=F02'}[b.id];
+ // F01's large native HTML is loaded once by its iframe; keep the small wrapper prefetch.
+ const nativePage={F02:'south-dl-202.html?career=F02'}[b.id];
  if(nativePage){
    const hint=document.createElement('link');
    hint.rel='prefetch';hint.as='document';hint.href='../'+nativePage;document.head.append(hint);
