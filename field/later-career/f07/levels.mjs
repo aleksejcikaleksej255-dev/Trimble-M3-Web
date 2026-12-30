@@ -11,6 +11,7 @@ const say=v=>$('#msg').textContent=v;
 const access=await levelEntryStatus(api,projectId,'F07','Сначала завершите баланс земляных работ.');
 if(!access.ok)showBlockedLevel(access,work,say);
 else {
+try {
 let raw=localStorage.getItem(key),s=createF07({projectId}),dl,pose,token,loaded;
 for(const ev of raw?JSON.parse(raw):[]){
  const result=applyF07(s,ev);
@@ -94,4 +95,7 @@ window.southReading=(w,r)=>{
  try{act({type:'shot',row})}catch(e){say(e.message)}
 };
 if(s.passed)render();else frame.src='../instruments/south-f07.html?ecMission=F07';
+}catch{
+ showBlockedLevel({reason:'Не удалось прочитать сохранённый журнал задания. Данные не изменены.'},work,say);
+}
 }
