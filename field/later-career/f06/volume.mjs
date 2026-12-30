@@ -27,7 +27,7 @@ function act(event){
 async function send(){
  if(!validateCompletedF06(s,verify))throw Error('Контрольный журнал не подтверждён');
  await api.acceptLate(projectId,'F06',{missionId:'F06',projectId,storageScope:'career',journal:s});
- say('Принято 15 из 50 · участок без покрытия остаётся на контроле');
+ say('Задание 11 из 20 принято · участок без покрытия остаётся на контроле');
  const next=await api.nextLate(projectId,'F06');
  if(!window.__geolabNotifyAccepted?.('F06',next,projectId)&&next)location.replace('../production/'+next.toLowerCase()+'.html?careerProject='+encodeURIComponent(projectId));
 }
