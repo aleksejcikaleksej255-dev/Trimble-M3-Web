@@ -492,3 +492,9 @@ button:disabled{opacity:.55;cursor:default}
 .cu-startup-caption{position:absolute;left:0;right:0;bottom:0;padding:24px 6vw max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#071018e0);text-shadow:0 2px 8px #000a;pointer-events:none}
 .cu-startup-caption strong,.cu-startup-caption span{display:block;max-width:36em}.cu-startup-caption strong{font-size:clamp(22px,3vw,42px);line-height:1.15;margin-bottom:6px}.cu-startup-caption span{font-size:clamp(14px,1.6vw,20px);line-height:1.35}
 @media (orientation:portrait){.cu-startup-caption{bottom:8%;text-align:center}.cu-startup-caption strong,.cu-startup-caption span{margin-left:auto;margin-right:auto}}
+
+/* Intro playback recovery and live transition. */
+.cu-startup-reveal::backdrop{background:transparent}
+@media (orientation:portrait){.cu-startup-movie.portrait-media video{object-fit:cover}}
+.cu-startup-status #cuBtnRetryIntro[hidden]{display:none!important}
+.cu-startup-status #cuBtnRetryIntro:not([hidden]){position:static;display:block;margin:12px auto 0;min-height:44px;max-width:100%}
