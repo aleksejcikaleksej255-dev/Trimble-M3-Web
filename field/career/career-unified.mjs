@@ -1,5 +1,5 @@
 import {markers} from '/Trimble-M3-Web/field/world/modules/targets.mjs';
-import {jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
+import {lines,jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
 /* Unified GeoLab Career 1–20 host controller.
  *
  * Single origin, ONE persistent continuous-world-v2 3D scene (`worldFrame`),
@@ -49,7 +49,7 @@ const readyWaiters = new Map(); // requestId -> resolve()
 let finalSceneRequestId = null, finalSceneReady = false;
 let activeInstrumentView = false;
 let advancing = false;
-let startupMovie = null;
+
 
 function markRequestDispatched(requestId) {
   if (!requestId) return true;
@@ -137,12 +137,17 @@ bootRetry.type='button';
 bootRetry.id='retryScene';
 bootRetry.textContent='Повторить загрузку';bootRetry.hidden=true;
 bootRetry.onclick=()=>{
- if(skippedId&&expectedDispatch?.requestId===skippedId){bootRetry.hidden=true;flyTo(curMissionId,false);return}
+ if(expectedDispatch?.intro&&worldReady&&!bootFailure){continueWithoutIntro();return}
+ if(!expectedDispatch?.intro&&skippedId&&expectedDispatch?.requestId===skippedId){bootRetry.hidden=true;flyTo(curMissionId,false);return}
  const u=new URL(location.href);u.searchParams.delete('intro');if(projectId){u.searchParams.set('careerProject',projectId);u.searchParams.set('autostart','1')}location.replace(u.href)};
-loader.append(bootRetry);
+const loaderSkipIntro=document.createElement('button');
+loaderSkipIntro.type='button';loaderSkipIntro.id='cuBtnSkipIntro';loaderSkipIntro.textContent='Пропустить';loaderSkipIntro.setAttribute('aria-label','Пропустить вступление');loaderSkipIntro.hidden=true;
+loaderSkipIntro.onclick=()=>continueWithoutIntro();
+loader.append(bootRetry,loaderSkipIntro);
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
  const d=e.data;
+ if(d?.type==='field:ready'&&expectedDispatch?.intro){worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);return}
  if(d?.type==='field:mounted'){flushWorldQueue();return}
  if(d?.type==='field:failure'){
   console.error('World loading',d.message);
@@ -150,10 +155,10 @@ window.addEventListener('message',e=>{
  }else if(d?.type==='field:progress'){
   bootLabel='Загрузка площадки · файлов получено: '+d.completed;
   bootFailure=false;
-  if(startupMovie?.movieDone&&!startupMovie.disposed)startupMovie.statusText.textContent=bootLabel;
+
  }else return;
  if(!loader.hidden && skippedId!==expectedDispatch?.requestId)setLoader(true,bootLabel);
- if(d.type==='field:failure'&&startupMovie?.movieDone)maybeLaunchStartupApproach(startupMovie);
+
 });
 function setLoader(visible, text = '') {
   clearTimeout(bootTimeout);
@@ -164,6 +169,7 @@ function setLoader(visible, text = '') {
       bootRetry.hidden = false;
     }, 60000);
   }
+  loaderSkipIntro.hidden=!visible||!expectedDispatch?.intro;
   loader.hidden = !visible;
   if (text) loaderText.textContent = text;
 }
@@ -194,7 +200,7 @@ const text=[
 ];
 for(const mid of ORDER.slice(10))text.push(getMissionBrief(mid).task);
 const nextBtn=$('startNext'),film=$('filmText');
-function hideFilm(){markers(null);$("panelWait").hidden=true;film.hidden=true;document.body.classList.remove('flying');flyHud.hidden=true}
+function hideFilm(){document.body.classList.remove('live-intro');$('cuBtnSkipFly').textContent='Пропустить облёт';$('cuBtnSkipFly').removeAttribute('aria-label');markers(null);$("panelWait").hidden=true;film.hidden=true;document.body.classList.remove('flying');flyHud.hidden=true}
 function message(title,body,detail=''){
  $('cuDispatchEyebrow').textContent='Сообщения · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
  $('cuDispatchTitle').textContent=title;
@@ -303,22 +309,25 @@ $('messages').onclick=()=>{if(!expectedDispatch&&(pendingDispatch||awaiting))dis
 window.addEventListener('message',e=>{
  const d=e.data;
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
- if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly)setLoader(false);
+ if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly && !expectedDispatch.intro)setLoader(false);
  if(d.type!=='cinema-frame'||skippedId===d.requestId)return;
  document.body.classList.remove('waiting-flight');setLoader(false);document.body.classList.add('flying');
- revealStartupApproach(d.requestId,true);
+
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
- const k=d.k;
- markers(d.vp,curOrdinal,k);
- if(k>0)warmPanel(getMissionBrief(curMissionId));
+ const intro=d.kind==='intro'&&expectedDispatch.intro===true,k=d.k;
+ if(!Number.isFinite(k))return;
+ if(intro){expectedDispatch.started=true;if(k>.87)markers(d.vp,1,(k-.87)/.13);else markers(null);}
+ else markers(d.vp,curOrdinal,k);
+ if(k>0&&(!intro||k>.87))warmPanel(getMissionBrief(curMissionId));
  const brief=getMissionBrief(curOrdinal);
- const line=jobs[curOrdinal-1]||[brief.title,brief.task];
+ const line=intro?lines.findLast(x=>x[0]<=k).slice(1):jobs[curOrdinal-1]||[brief.title,brief.task];
  if(film.children[1].textContent!==line[0]){
-  film.children[0].textContent='Задание '+curOrdinal+' из 20';
+  film.children[0].textContent=intro?'Карьера геодезиста':'Задание '+curOrdinal+' из 20';
   film.children[1].textContent=line[0];film.children[2].textContent=line[1];
   film.hidden=false;film.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420});
  }
  film.hidden=k>.978;
+ if(intro&&k>=1){const id=d.requestId;setTimeout(()=>{if(expectedDispatch?.requestId===id&&!expectedDispatch.sceneReady)setLoader(true,'Подготовка первой станции…');},2200);}
 });
 
 function openBriefModal() {
@@ -498,174 +507,37 @@ async function handleMissionAccepted(mid) {
   }
 }
 
-// Only a new project with short flights selected starts the recorded intro.
-// Weak/touch devices play it before loading WebGL. On other devices the normal
-// F01 scene can preload after genuine playback begins, never before the movie.
-function currentStartup(s) {
-  return startupMovie===s && s.projectId===projectId && s.generation===generation;
-}
-function stopStartupWatch(s) {
-  clearInterval(s.watchTimer);s.watchTimer=null;
-  if(s.visibilityHandler)document.removeEventListener('visibilitychange',s.visibilityHandler);
-}
-function disposeStartupMedia(s) {
-  stopStartupWatch(s);clearTimeout(s.transitionTimer);clearTimeout(s.fadeTimer);
-  if(s.disposed)return;s.disposed=true;
-  s.video.pause();s.video.removeAttribute('src');s.video.load();if(s.overlay.open)s.overlay.close();s.overlay.remove();
-}
-function releaseStartupTransition(s,fade=false) {
-  if(!s||s.disposed)return;
-  clearTimeout(s.transitionTimer);
-  const close=()=>{disposeStartupMedia(s);if(startupMovie===s&&s.approachRequestId)startupMovie=null;};
-  if(fade&&s.overlay.open&&!s.fading&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    s.fading=true;s.overlay.classList.add('cu-startup-reveal');s.overlay.style.pointerEvents='none';
-    s.overlay.style.transition='opacity 450ms ease-out';s.overlay.style.opacity='0';
-    s.fadeTimer=setTimeout(close,470);
-  }else if(!s.fading||!fade)close();
-}
-function revealStartupApproach(requestId,fade=false) {
-  const s=startupMovie;
-  if(s&&currentStartup(s)&&s.movieDone&&s.approachRequestId===requestId)releaseStartupTransition(s,fade);
-}
-function startStartupPreload(s) {
-  if(!currentStartup(s)||s.movieDone||s.deferWorld||s.preloadStarted)return;
-  s.preloadStarted=true;
-  if(!worldFrame.hasAttribute('src'))mountWorld();
-  setLoader(true,'Подготовка площадки…');
-  sendWorld({type:'geolab:scene:load-mission',missionId:'F01',phase:'before',playFlyover:false,requestId:s.requestId});
-}
-function maybeLaunchStartupApproach(s) {
-  if(!currentStartup(s)||!s.movieDone)return;
-  if(bootFailure){releaseStartupTransition(s);setLoader(true,bootLabel);return;}
-  if(s.approachRequestId)return;
-  // Wait for an exact F01-before acknowledgement only if a real preload was
-  // started. Otherwise issue the ordinary short approach as the sole request.
-  if(s.preloadStarted&&!s.sceneReady){setLoader(true,'Подготовка первой станции…');return;}
-  if(!worldFrame.hasAttribute('src'))mountWorld();
-  flyTo('F01',true);
-  s.generation=generation;s.approachRequestId=expectedDispatch?.requestId;
-  if(s.disposed||!s.approachRequestId)startupMovie=null;
-}
-function finishStartupMovie(s,skipped=false) {
-  if(!currentStartup(s))return;
-  if(s.movieDone){releaseStartupTransition(s);return;}
-  s.movieDone=true;stopStartupWatch(s);s.video.pause();
-  if(skipped)releaseStartupTransition(s);
-  else{
-    // Keep the actual last frame visible until the first live cinema frame.
-    // On a slow cold load, yield to the normal progress/retry loader instead.
-    s.caption.hidden=true;s.retry.hidden=true;s.retry.style.display='none';s.status.hidden=false;
-    s.statusText.textContent='Подготовка первой станции…';s.skip.textContent='К станции';s.skip.setAttribute('aria-label','Продолжить к станции');
-    s.transitionTimer=setTimeout(()=>releaseStartupTransition(s),60000);
-  }
-  maybeLaunchStartupApproach(s);
-}
-function startStartupMovie(deferWorld) {
-  const requestId=nextRequestId('startup-preload-F01');
+// Restore the original live 71-second scene only for an explicitly new project.
+// The persistent renderer also supplies the subsequent F01-before world.
+function startLiveIntro(){
   arrivedAt=dispatchShownAt=null;curOrdinal=1;curMissionId='F01';
-  expectedDispatch=null;pendingDispatch=null;activeInstrumentView=false;
+  pendingDispatch=null;activeInstrumentView=false;
   dispatchCard.hidden=true;missionLayer.hidden=true;worldLayer.hidden=false;
-  flyHud.hidden=true;document.body.classList.add('waiting-flight');updateTopbar();
-  const overlay=document.createElement('dialog');
-  overlay.id='cuStartupMovie';overlay.className='cu-startup-movie';
-  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
-  overlay.setAttribute('aria-label','Вступление в карьеру');
-  const portrait=matchMedia('(orientation: portrait)').matches;
-  const video=document.createElement('video');video.id='cuStartupVideo';
-  if(portrait)overlay.classList.add('portrait-media');
-  video.preload='auto';video.autoplay=true;video.muted=true;video.defaultMuted=true;video.playsInline=true;
-  video.setAttribute('aria-hidden','true');
-  const skip=document.createElement('button');skip.id='cuBtnSkipIntro';skip.type='button';
-  skip.textContent='Пропустить';skip.setAttribute('aria-label','Пропустить вступление');
-  const status=document.createElement('div');status.className='cu-startup-status';status.setAttribute('role','status');
-  const statusText=document.createElement('span');statusText.textContent='Подготовка вступления…';
-  const retry=document.createElement('button');retry.id='cuBtnRetryIntro';retry.type='button';retry.hidden=true;retry.textContent='Повторить воспроизведение';
-  status.append(statusText,retry);
-  const caption=document.createElement('div');caption.className='cu-startup-caption';caption.hidden=true;
-  const title=document.createElement('strong');title.textContent='Будущий объект';
-  const detail=document.createElement('span');detail.textContent='Каждая стройка начинается с измерений.';
-  caption.append(title,detail);overlay.append(video,caption,status,skip);document.body.append(overlay);
-  // Keep old cached CSS usable, including recovery actions.
-  if(getComputedStyle(overlay).position!=='fixed'){
-    Object.assign(overlay.style,{position:'fixed',inset:'0',width:'100%',height:'100%',maxWidth:'none',maxHeight:'none',margin:'0',padding:'0',border:'0',zIndex:'1000',background:'#0b1821',color:'#fff',overflow:'hidden'});
-    Object.assign(video.style,{width:'100%',height:'100%',objectFit:'contain',display:'block'});
-    Object.assign(skip.style,{position:'absolute',top:'12px',right:'12px',minHeight:'44px',zIndex:'2'});
-    Object.assign(status.style,{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',textAlign:'center',maxWidth:'90%'});
-    Object.assign(caption.style,{position:'absolute',bottom:'24px',left:'16px',right:'16px',textAlign:'center'});
-    title.style.display='block';detail.style.display='block';
-  }
-  // The old cinematic CSS positions every button at the top-right. Override
-  // explicitly so recovery remains usable during a mixed-cache upgrade.
-  Object.assign(retry.style,{position:'static',display:'block',margin:'12px auto 0',minHeight:'44px',maxWidth:'100%',width:'auto'});
-  const state={projectId,generation,requestId,overlay,video,skip,status,statusText,retry,caption,deferWorld,sceneReady:false,preloadStarted:false,movieDone:false,attempt:0,seenProgress:false,lastTime:0};
-  startupMovie=state;
-  const active=()=>currentStartup(state)&&!state.movieDone&&!state.disposed;
-  const now=()=>performance.now();
-  const resetClock=()=>{state.started=state.lastProgress=now();state.lastTime=video.currentTime||0;};
-  const showStatus=text=>{statusText.textContent=text;status.hidden=false;};
-  const setRetry=visible=>{retry.hidden=!visible;retry.style.display=visible?'block':'none';};
-  const recovery=(text,reload=false)=>{
-    if(!active()||document.hidden)return;
-    state.recovering=true;state.reload=reload;state.attempt++;video.pause();
-    showStatus(text);setRetry(true);
-  };
-  const play=()=>{
-    if(!active()||document.hidden)return;
-    const attempt=++state.attempt;
-    try{video.play()?.catch(()=>{if(active()&&attempt===state.attempt&&!document.hidden)recovery('Нажмите, чтобы воспроизвести вступление.');});}
-    catch{if(active()&&attempt===state.attempt)recovery('Нажмите, чтобы воспроизвести вступление.');}
-  };
-  const progress=()=>{
-    if(!active()||state.recovering||document.hidden)return;
-    const t=video.currentTime;
-    if(t>state.lastTime+.04){
-      state.lastTime=t;state.lastProgress=now();state.seenProgress=true;status.hidden=true;caption.hidden=false;
-      if(t>=.75)startStartupPreload(state);
-    }
-    if(Number.isFinite(video.duration)&&video.duration>0&&t/video.duration>=.48){
-      title.textContent='Начало строительства';detail.textContent='Закрепите первые опорные точки.';
-    }
-  };
-  setRetry(false);resetClock();
-  skip.onclick=()=>finishStartupMovie(state,true);overlay.oncancel=e=>{e.preventDefault();finishStartupMovie(state,true);};
-  retry.onclick=()=>{
-    if(!active())return;
-    const reload=state.reload||!!video.error;state.recovering=false;state.reload=false;setRetry(false);resetClock();
-    showStatus('Подготовка вступления…');
-    if(reload){video.load();state.lastTime=0;state.seenProgress=false;}
-    play();
-  };
-  video.addEventListener('playing',()=>{if(active()&&!state.recovering){status.hidden=true;caption.hidden=false;}});
-  video.addEventListener('timeupdate',progress);
-  video.addEventListener('ended',()=>finishStartupMovie(state));
-  video.addEventListener('error',()=>recovery('Не удалось загрузить вступление. Попробуйте ещё раз или пропустите его.',true));
-  state.visibilityHandler=()=>{
-    if(!active())return;
-    if(document.hidden){state.attempt++;video.pause();return;}
-    resetClock();if(!state.recovering)play();
-  };
-  document.addEventListener('visibilitychange',state.visibilityHandler);
-  // Genuine playback progress, not repeated media events or total wall time,
-  // controls the watchdog. A slow connection can still finish the whole clip.
-  state.watchTimer=setInterval(()=>{
-    if(!active()||state.recovering||document.hidden)return;
-    progress();const idle=now()-state.lastProgress;
-    if(idle>=(state.seenProgress?12000:18000)){
-      recovery('Воспроизведение остановилось. Можно повторить или пропустить вступление.');
-    }else if(idle>=1500)showStatus(state.seenProgress?'Загрузка видео…':'Подготовка вступления…');
-  },500);
-  setLoader(true,'Подготовка площадки…');
-  try{
-    overlay.showModal();video.src=portrait?'../media/career-startup-intro-portrait.mp4?v=career-intro3':'../media/career-startup-intro.mp4?v=career-intro3';
-    skip.focus({preventScroll:true});play();
-  }catch{if(overlay.open)recovery('Не удалось открыть вступление. Попробуйте повторить или пропустить его.',true);else finishStartupMovie(state,true);}
+  document.body.classList.add('waiting-flight','live-intro');updateTopbar();
+  const requestId=nextRequestId('intro-F01');
+  expectedDispatch={missionId:'F01',stationId:'K1',requestId,intro:true,started:false,sceneReady:false};
+  $('cuBtnSkipFly').textContent='Пропустить';$('cuBtnSkipFly').setAttribute('aria-label','Пропустить вступление');flyHud.hidden=false;
+  if(!worldFrame.hasAttribute('src'))mountWorld();
+  worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);
+  setLoader(true,'Подготовка вступления…');
+  sendWorld({type:'geolab:scene:play-intro',instant:false,requestId});
+}
+
+function continueWithoutIntro(){
+  if(!expectedDispatch?.intro)return;
+  if(bootFailure){bootRetry.onclick();return;}
+  // Cancel a queued intro or supersede an in-flight one with a new request.
+  skippedId=expectedDispatch.requestId;
+  worldQueue=worldQueue.filter(msg=>msg.requestId!==skippedId);
+  bootFailure=false;hideFilm();
+  flyTo('F01',false);
 }
 
 function startWithProject(pid, chosenMode, { freshIntro = false, cinematicIntro = false, resolvedNext = null } = {}) {
-  if(startupMovie){const previous=startupMovie;startupMovie=null;disposeStartupMedia(previous);}
+
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cinematic=freshIntro&&cinematicIntro&&flight.value==='short'&&!reduced;
-  const deferWorld=matchMedia('(pointer: coarse), (max-width: 760px)').matches||navigator.connection?.saveData||/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType||'');
+
   if (!worldFrame.hasAttribute('src')) {
     if(flight.value==='off')worldLayer.classList.add('cu-cover');
     else if(!cinematic)mountWorld();
@@ -686,7 +558,7 @@ function startWithProject(pid, chosenMode, { freshIntro = false, cinematicIntro 
   updateTopbar();
 
   if (freshIntro) {
-    if(cinematic)startStartupMovie(deferWorld);
+    if(cinematic)startLiveIntro();
     else flyTo('F01',!reduced);
   } else {
     Promise.resolve(resolvedNext ?? resolveNextUnaccepted(pid)).then(next=>{
@@ -710,10 +582,9 @@ window.addEventListener('message', (e) => {
   }
   if (d.type === 'geolab:scene:ready') {
     flushWorldQueue();
-    const startup=startupMovie;
-    if(startup&&currentStartup(startup)&&d.requestId===startup.requestId){
+    if(expectedDispatch?.intro&&d.requestId===expectedDispatch.requestId){
       if(d.missionId==='F01'&&d.stationId==='K1'&&d.phase==='before'&&d.sceneReady===true){
-        startup.sceneReady=true;bootFailure=false;maybeLaunchStartupApproach(startup);
+        expectedDispatch.sceneReady=true;bootFailure=false;
       }
       return;
     }
@@ -729,6 +600,10 @@ window.addEventListener('message', (e) => {
     }
     return;
   }
+  if(d.type==='geolab:scene:error'&&expectedDispatch?.intro&&d.requestId===expectedDispatch.requestId){
+    bootFailure=true;bootLabel='Не удалось загрузить вступление';
+    hideFilm();setLoader(true,bootLabel);return;
+  }
   if (d.type === 'geolab:scene:flyover-started') {
     if(!expectedDispatch||expectedDispatch.requestId===skippedId)return;
     if (expectedDispatch?.requestId && d.requestId && d.requestId !== expectedDispatch.requestId) return;
@@ -742,7 +617,7 @@ window.addEventListener('message', (e) => {
     if (!expectedDispatch) return;
     if (d.missionId !== expectedDispatch.missionId || d.stationId !== expectedDispatch.stationId) return;
     if (d.requestId !== expectedDispatch.requestId) return;
-    revealStartupApproach(d.requestId);
+    if(expectedDispatch.intro&&!expectedDispatch.sceneReady)return;
     hideFilm();
     setLoader(false);
     document.body.classList.remove('waiting-flight');
@@ -756,9 +631,9 @@ window.addEventListener('message', (e) => {
     if (!expectedDispatch) return;
     if (d.missionId !== expectedDispatch.missionId || d.stationId !== expectedDispatch.stationId) return;
     if (d.requestId !== expectedDispatch.requestId) return;
+    if(expectedDispatch.intro&&(!expectedDispatch.sceneReady||d.fromIntro!==true))return;
     if (!markRequestDispatched(d.requestId)) return;
-    revealStartupApproach(d.requestId);
-    const held = d.fromIntro===true && expectedDispatch.fly===undefined ? d.settledHoldMs : 0;
+    const held = d.fromIntro===true && expectedDispatch.intro===true ? d.settledHoldMs : 0;
     expectedDispatch=null; showDispatchFor(d.missionId, d.stationId, held);
     return;
   }
@@ -783,6 +658,7 @@ window.addEventListener('storage', (e) => {
 const skipFlyover=()=>{
  const id=expectedDispatch?.requestId;
  if(!id||skippedId===id||flyHud.hidden)return;
+ if(expectedDispatch.intro&&!expectedDispatch.started){continueWithoutIntro();return;}
  skippedId=id;
  warmPanel(getMissionBrief(curMissionId));
  hideFilm();
@@ -828,7 +704,7 @@ for(const select of [quality,flight]){
 if(params.has('lite'))quality.value=params.get('lite')==='1'?'lite':'high';
 function worldUrl(){
   const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
-    lite:quality.value==='lite'?1:0,missionOnly:1});
+    lite:quality.value==='lite'?1:0,missionOnly:1,rev:'liveintro1'});
   return '../world/preview/index.html?'+query;
 }
 

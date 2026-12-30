@@ -86,6 +86,7 @@ export function createFlyoverDirector({
   const stop = () => {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    active = null;
   };
 
   const evalPose = (spec, k) => {
@@ -145,8 +146,8 @@ export function createFlyoverDirector({
   };
 
   const seek = (kRaw, specOverride = null) => {
-    stop();
     const spec = specOverride || active;
+    stop();
     if (!spec) return null;
     progress = Math.max(0, Math.min(1, kRaw));
     const pose = evalPose(spec, progress);

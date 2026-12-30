@@ -29,7 +29,7 @@ import {
 import {
   createFlyoverDirector,
   computeDisassemblyTransform,
-} from './flyover-director.mjs?v=5';
+} from './flyover-director.mjs?v=liveintro1';
 import {
   retainedExterior,
   RETAINED_EXTERIOR_MISSIONS,
@@ -501,7 +501,7 @@ export async function mountContinuousWorldV2(canvas, {
     return r.id === 'forest-horizon' || r.assetKey === ORIGINAL_CITY_GROUND;
   }
 
-  async function ensureIntroCriticalReady(label = 'Загрузка вступления') {
+  async function ensureIntroCriticalReady(label = 'Загрузка вступления', seq = loadSeq) {
     const compRows = [];
     for (const gn of manifest.intro.completedGroups) {
       for (const r of (manifest.groups[gn] || [])) {
@@ -523,6 +523,7 @@ export async function mountContinuousWorldV2(canvas, {
 
     const t0 = performance.now();
     for (let i = 0; i < missing.length; i += 10) {
+      if(seq !== loadSeq)return null;
       const chunk = missing.slice(i, i + 10);
       await Promise.all(chunk.map(async (row) => {
         let data;
@@ -544,6 +545,7 @@ export async function mountContinuousWorldV2(canvas, {
           });
         }
       }));
+      if(seq !== loadSeq)return null;
       if (label) onLoadProgress(`${label} (${Math.min(i + 10, missing.length)}/${missing.length})`);
     }
     if (bootWaterfall.criticalGlbMs === null) {
@@ -905,6 +907,27 @@ export async function mountContinuousWorldV2(canvas, {
     try { renderer.dispose?.(); } catch {}
   });
 
+  // Intro's last frame is not a verified mission state. Complete real F01-before
+  // loading before any dispatch, without replaying the original final approach.
+  async function finishLiveIntro(pose,spec,skipped){
+    if(spec.seq!==loadSeq)return;
+    const seq=spec.seq,requestId=spec.requestId??activeRequestId;
+    skipRequested=true;
+    try{
+      await startIntroBackgroundStreaming();
+      if(seq!==loadSeq)return;
+      const st=await loadMission('F01',{phase:'before',playFlyover:false,requestId,introArrivalPose:pose});
+      if(!st||seq+1!==loadSeq||activeRequestId!==requestId||curOrdinal!==1||curPhase!=='before'||!sceneReady)return;
+      const meta={seq:loadSeq,requestId};
+      emitter.emit(skipped?SCENE_EVENTS.FLYOVER_SKIPPED:SCENE_EVENTS.FLYOVER_COMPLETED,{missionId:'INTRO',stationId:'K1',skipped,...meta});
+      emitter.emit(SCENE_EVENTS.READY_FOR_DISPATCH,{missionId:'F01',stationId:'K1',fromIntro:true,settledHoldMs:skipped?0:Number(spec.stillnessHoldMs)||0,autoNavigateInstrument:false,...meta});
+    }catch(error){
+      if(activeRequestId!==requestId)return;
+      introActive=false;sceneReady=false;
+      emitter.emit('geolab:scene:error',{missionId:'F01',stationId:'K1',seq:loadSeq,requestId,message:String(error)});
+    }
+  }
+
   const director = createFlyoverDirector({
     onFrame: (k, pose, spec) => {
       setCameraPose(pose, false);
@@ -933,13 +956,8 @@ export async function mountContinuousWorldV2(canvas, {
       onCaption('Станция K1 · Готово к первому заданию F01', 1.0);
       applyIntroDisassembly(1.0);
       draw(false);
-      emitter.emit(SCENE_EVENTS.STATION_ARRIVED, {
-        missionId: spec.missionId || 'F01',
-        stationId: spec.stationId || 'K1',
-        stillnessHoldMs: holdMs,
-        seq: spec.seq ?? loadSeq,
-        requestId: spec.requestId ?? activeRequestId,
-      });
+      // Keep the genuine one-second final cinematic hold visible. The actual
+      // station-arrived event follows verified F01-before loading.
     },
     onComplete: (pose, spec) => {
       if ((spec.seq ?? loadSeq) !== loadSeq) return; // Reject stale completion
@@ -947,9 +965,7 @@ export async function mountContinuousWorldV2(canvas, {
       const sid = spec.stationId || manifest.stages[curOrdinal]?.stationId || 'K1';
       const meta = { seq: spec.seq ?? loadSeq, requestId: spec.requestId ?? activeRequestId };
       if (spec.kind === 'intro') {
-        introActive = false;
-        emitter.emit(SCENE_EVENTS.FLYOVER_COMPLETED, { missionId: 'INTRO', stationId: 'K1', skipped: false, ...meta });
-        emitter.emit(SCENE_EVENTS.READY_FOR_DISPATCH, { missionId: 'F01', stationId: 'K1', fromIntro: true, settledHoldMs: Number(spec.stillnessHoldMs)||0, autoNavigateInstrument: false, ...meta });
+        void finishLiveIntro(pose,spec,false);
       } else {
         emitter.emit(SCENE_EVENTS.FLYOVER_COMPLETED, { missionId: mid, stationId: sid, skipped: false, ...meta });
         emitter.emit(SCENE_EVENTS.STATION_ARRIVED, { missionId: mid, stationId: sid, skipped: false, ...meta });
@@ -962,23 +978,7 @@ export async function mountContinuousWorldV2(canvas, {
       const sid = spec.stationId || manifest.stages[curOrdinal]?.stationId || 'K1';
       const meta = { seq: spec.seq ?? loadSeq, requestId: spec.requestId ?? activeRequestId };
       if (spec.kind === 'intro') {
-        skipRequested=true;
-        const finalizeSkip = () => {
-          if ((spec.seq ?? loadSeq) !== loadSeq) return;
-          introActive = false;
-          bareVisible=propsVisible=lastTerrainZ=null;
-          applyIntroDisassembly(1.0);
-          draw(true);
-          onCaption('Пропущено · Станция K1 (Trimble M3 готов)', 1.0);
-          emitter.emit(SCENE_EVENTS.FLYOVER_SKIPPED, { missionId: 'INTRO', stationId: 'K1', skipped: true, ...meta });
-          emitter.emit(SCENE_EVENTS.STATION_ARRIVED, { missionId: 'F01', stationId: 'K1', skipped: true, ...meta });
-          emitter.emit(SCENE_EVENTS.READY_FOR_DISPATCH, { missionId: 'F01', stationId: 'K1', fromIntro: true, settledHoldMs: 0, autoNavigateInstrument: false, ...meta });
-        };
-        if (bareStreamPromise && introBareRows.some((r) => !instances.has(r.id))) {
-          bareStreamPromise.then(finalizeSkip, finalizeSkip);
-        } else {
-          finalizeSkip();
-        }
+        void finishLiveIntro(pose,spec,true);
       } else {
         if (!missionOnly) draw(true);
         emitter.emit(SCENE_EVENTS.FLYOVER_SKIPPED, { missionId: mid, stationId: sid, skipped: true, ...meta });
@@ -994,6 +994,8 @@ export async function mountContinuousWorldV2(canvas, {
     const seq = ++loadSeq;
     activeRequestId = requestId;
     pendingSkip = false;
+    skipRequested=false;
+    sceneReady=false;
     standbyPending = false;
     finished = bareVisible = propsVisible = null;
     lastTerrainZ = null;
@@ -1002,7 +1004,8 @@ export async function mountContinuousWorldV2(canvas, {
     introActive = true;
     currentTimelapseGroups = [];
 
-    const compRows = await ensureIntroCriticalReady('Загрузка вступления');
+    const compRows = await ensureIntroCriticalReady('Загрузка вступления',seq);
+    if(!compRows||seq!==loadSeq)return null;
     window.dispatchEvent(new Event('field:first-draw'));
     await visualsReadyPromise;
     if (seq !== loadSeq) return null; // Stale request aborted safely!
@@ -1070,7 +1073,7 @@ export async function mountContinuousWorldV2(canvas, {
     });
   }
 
-  async function loadMission(ordinalOrId, { phase = 'after', playFlyover = false, instantFlyover = false, requestId = null } = {}) {
+  async function loadMission(ordinalOrId, { phase = 'after', playFlyover = false, instantFlyover = false, requestId = null, introArrivalPose = null } = {}) {
     // Intro Standby Boot: intercept ONLY the very first boot load behind the mode selector
     // so Frame 1 of Intro pre-warms immediately instead of downloading unused stage=1 assets!
     if (standbyPending && !playFlyover) {
@@ -1119,6 +1122,8 @@ export async function mountContinuousWorldV2(canvas, {
     resetAdaptiveTransient();
     const seq = ++loadSeq;
     activeRequestId = requestId;
+    pendingSkip=false;
+    sceneReady=false;
     introActive = false;
     renderer.setFlight(0);
     for(const row of introBareRows)if(instances.has(row.id))renderer.setAssetVisible(row.id,false);
@@ -1156,10 +1161,11 @@ export async function mountContinuousWorldV2(canvas, {
     const startingFlyover = playFlyover && st.flyover?.posKeys?.length && st.flyover?.targetKeys?.length;
     const nextCam = startingFlyover
       ? {position:st.flyover.posKeys[0],target:st.flyover.targetKeys[0],fov:st.flyover.fov}
-      : camMode === 'common' ? manifest.commonOverviewCamera : st.stationCamera;
+      : introArrivalPose || (camMode === 'common' ? manifest.commonOverviewCamera : st.stationCamera);
     setCameraPose(nextCam, false);
     if (cityArt) updateMovingVehicles(manualFleetTime !== null ? manualFleetTime : fleetClockSec);
     draw(true);
+    if(introArrivalPose && canvas.getContext('webgl2')?.isContextLost())throw Error('WebGL context lost during intro arrival');
     sceneReady = true;
     bootWaterfall.shaderTimings = renderer.getBootShaderTimings?.() || null;
     if (missionOnly) window.dispatchEvent(new Event('field:first-draw'));
@@ -1305,8 +1311,16 @@ export async function mountContinuousWorldV2(canvas, {
     const d = e.data;
     if (d.type === SCENE_COMMANDS.LOAD_MISSION) loadMission(d.missionId ?? d.ordinal, { phase: d.phase, playFlyover: Boolean(d.playFlyover), requestId: d.requestId ?? null });
     else if (d.type === SCENE_COMMANDS.SET_PHASE) loadMission(curOrdinal, { phase: d.phase, playFlyover: false, requestId: d.requestId ?? null });
-    else if (d.type === SCENE_COMMANDS.PLAY_INTRO) playIntro({ instant: Boolean(d.instant), requestId: d.requestId ?? null });
+    else if (d.type === SCENE_COMMANDS.PLAY_INTRO) {
+      const requestId=d.requestId??null;
+      playIntro({instant:Boolean(d.instant),requestId}).catch(error=>{
+        if(activeRequestId!==requestId)return;
+        introActive=false;sceneReady=false;
+        emitter.emit('geolab:scene:error',{missionId:'F01',stationId:'K1',seq:loadSeq,requestId,message:String(error)});
+      });
+    }
     else if (d.type === SCENE_COMMANDS.SKIP_FLYOVER) {
+      if(d.requestId!=null&&d.requestId!==activeRequestId)return;
       if (director.isPlaying()) director.skip();
       else pendingSkip = true;
     }
