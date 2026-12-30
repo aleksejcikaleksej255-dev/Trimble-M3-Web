@@ -704,7 +704,7 @@ for(const select of [quality,flight]){
 if(params.has('lite'))quality.value=params.get('lite')==='1'?'lite':'high';
 function worldUrl(){
   const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
-    lite:quality.value==='lite'?1:0,missionOnly:1,rev:'liveintro1-animcull1'});
+    lite:quality.value==='lite'?1:0,missionOnly:1,rev:'liveintro1-animcull1-prepared1'});
   return '../world/preview/index.html?'+query;
 }
 

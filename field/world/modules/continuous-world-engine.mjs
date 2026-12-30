@@ -271,6 +271,7 @@ export async function mountContinuousWorldV2(canvas, {
   let frameTimes = [];
 
   const prepared = new Map();
+  const preparing = new Map();
   const instances = new Map(); // id -> { assetKey, row, basePos, baseRot, baseScale }
   const activeIds = new Set();
   const artWarnings = new Set();
@@ -282,6 +283,17 @@ export async function mountContinuousWorldV2(canvas, {
     const isMacro = Boolean(row.visualOnly && row.excludeFromSurveyRays && row.excludeFromShadowCastingNearSite);
     const cacheKey = (row.legRise?row.id+"|":"")+`${key}|${isMacro ? 'macro' : 'solid'}` + (row.surface ? '|'+row.surface : '') + (row.cityFineEarth ? '|city-grain' : '');
     if (prepared.has(cacheKey)) return prepared.get(cacheKey);
+    // Concurrent rows sharing a visual asset must also share its unfinished upload.
+    let pending = preparing.get(cacheKey);
+    if (!pending) {
+      pending = prepareAsset(row, key, isMacro, cacheKey);
+      preparing.set(cacheKey, pending);
+    }
+    try { return await pending; }
+    finally { if (preparing.get(cacheKey) === pending) preparing.delete(cacheKey); }
+  }
+
+  async function prepareAsset(row, key, isMacro, cacheKey) {
     const a = assetMap.get(key);
     if (!a) throw new Error(`Unknown assetKey: ${key}`);
     const url = new URL(a.file, root);
