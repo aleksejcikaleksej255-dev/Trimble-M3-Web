@@ -25,6 +25,8 @@ import {daylight} from '../career-bright-day-lookdev/bright-config.mjs';
 import { projectWorld, diffWorld } from '../career-world-state/world-state.mjs';
 
 const SITE_CFG = typeof window !== 'undefined' && window.GeoCareerSiteConfig ? window.GeoCareerSiteConfig : {};
+// Capture the frame contract before the shell can change its mission URL.
+const scopedF01=window.parent!==window&&new URLSearchParams(location.search).get('missionScope')==='F01'&&new URLSearchParams(location.search).get('mission')==='F01';
 const SITE_ROOT = new URL(SITE_CFG.siteRoot || '../../', import.meta.url);
 const MANIFEST_URL = new URL(SITE_CFG.manifestUrl || 'tools/career-early-construction-courtyard/manifest-stage5-early-workface.json', SITE_ROOT);
 const VIEWER_FULL_URL = SITE_CFG.viewerUrl
@@ -997,6 +999,43 @@ function createSiteMount(stage, authoredManifest) {
 
   // Keep the survey axis untouched. Only the observer stands behind the tripod.
   let activeSetup=null, rigMesh, rigPose, observer, tap, lastVisualRig='';
+  let deferredSouth=null, deferredSouthPending=false;
+  // A scoped F01 iframe normally hands off to a separate F02 iframe on acceptance.
+  // If that handoff fails and the F02 station remains visible, load its rig on demand.
+  function visibleF02Frame(){
+    const rect=window.frameElement?.getBoundingClientRect();
+    return !disposed&&rect?.width>0&&rect?.height>0&&window.__shell?.getWorldContext?.()?.mission==='F02';
+  }
+  function loadDeferredSouth(){
+    if(!deferredSouth||deferredSouthPending||!visibleF02Frame())return;
+    deferredSouthPending=true;
+    // Allow the unified host to hide the accepted F01 panel before fetching F02 assets.
+    setTimeout(async()=>{
+      if(!visibleF02Frame()){deferredSouthPending=false;return;}
+      const n=deferredSouth;
+      try{
+        const resp=await fetch(new URL(n.file,SITE_ROOT),{cache:'no-cache'});
+        if(!resp.ok)throw Error('HTTP '+resp.status);
+        const raw=await resp.arrayBuffer();
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)), b=>b.toString(16).padStart(2,'0')).join('');
+        if(digest!==n.assetSHA256)throw Error('SOUTH asset pin mismatch');
+        if(disposed)return;
+        const parsed=parseGLB(raw);parsed.sourceBytes=raw;parsed.digest=digest;
+        const data=await renderer.prepare(n.file,parsed,{sourceSHA256:digest});
+        if(disposed)return;
+        renderer.instance(n,data);renderer.setAssetVisible(n.id,false);
+        rigMesh.set(n.id,{data:parsed});
+        scene.nodes.push(n);
+        assetInventory.expectedUniqueGLBs++;assetInventory.loadedUniqueGLBs++;
+        assetInventory.expectedInstances++;assetInventory.loadedInstances++;
+        assetInventory.totalBytes+=raw.byteLength;
+        assetInventory.files.push({file:n.file,bytes:raw.byteLength,instances:1});
+        deferredSouth=null;activeSetup=null;lastVisualRig='';requestDraw();
+      }catch(e){
+        if(visibleF02Frame())fallbackToSvg(Object.assign(Error('Не удалось загрузить GLB ('+n.file+'): '+String(e?.message||e)),{failedFile:n.file,url:new URL(n.file,SITE_ROOT).href}));
+      }finally{deferredSouthPending=false;}
+    },1000);
+  }
   function pickInstrument(e) {
     if(!rigPose || !observer || !activeSetup || !worldContext?.canInstrument || anim || instrumentLocked || guideSequence || isOverview)return;
     const rect=canvas.getBoundingClientRect(),aspect=canvas.width/canvas.height;
@@ -1018,7 +1057,9 @@ function createSiteMount(stage, authoredManifest) {
     const isF02Mode=F02_VISUAL_ENABLED&&c?.mission==='F02';
     const st=f02FlightActive?f02FlightStation:(!isOverview&&isWorld&&c?.started&&!c.accepted?c.stationId:null);
     const m3=!f02FlightActive && far && st===preset?.id && c?.mission==='F01';
-    const dl=st==='S1'||st==='S2';
+    const wantsDl=st==='S1'||st==='S2';
+    if(wantsDl&&deferredSouth)loadDeferredSouth();
+    const dl=wantsDl&&rigMesh.has('dl-site');
     const key=(m3||dl)?st:'';
     if(key!==activeSetup){
       activeSetup=key;
@@ -1510,7 +1551,14 @@ function createSiteMount(stage, authoredManifest) {
   async function init() {
     try {
       renderer = createRenderer(canvas);
-      const lookManifest=new URLSearchParams(location.search).get('nativefirst')==='off'?authoredManifest:applyAntigravityCity(authoredManifest);
+      const query=new URLSearchParams(location.search);
+      let lookManifest=query.get('nativefirst')==='off'?authoredManifest:applyAntigravityCity(authoredManifest);
+      // The unified host gives each mission its own instrument iframe. Keep
+      // complete assets for standalone/legacy views and explicit F02 entry.
+      if(scopedF01){
+        deferredSouth=lookManifest.nodes.find(n=>n.id==='dl-site')||null;
+        if(deferredSouth)lookManifest={...lookManifest,nodes:lookManifest.nodes.filter(n=>n!==deferredSouth)};
+      }
       const { manifest, glbs, assets } = await ensureAssetsLoaded(lookManifest, (done, total, name) => {
         if (!disposed) {
           badge.textContent = name
@@ -1520,7 +1568,7 @@ function createSiteMount(stage, authoredManifest) {
         }
       });
       if (disposed) return;
-      scene = { ...manifest, cameras: [...manifest.cameras.slice(), ...(F02_VISUAL_ENABLED ? F02_CAMERAS : [])] };
+      scene = { ...manifest, nodes: [...manifest.nodes], cameras: [...manifest.cameras.slice(), ...(F02_VISUAL_ENABLED ? F02_CAMERAS : [])] };
       const groups = new Map();
       for (const n of scene.nodes) {
         if (!groups.has(n.file)) groups.set(n.file, []);
