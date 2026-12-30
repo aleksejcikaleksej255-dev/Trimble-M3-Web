@@ -1,0 +1,146 @@
+{
+  "kind": "redacted-native-playthrough-evidence",
+  "scope": "Tracking one genuine training project through production progression. Fresh browser context after each accepted mission. Direct native routes, cloud Chromium software graphics; U02 duplicate outside renderer omitted, original instrument scene and optical capture unmodified. Not a complete visual playthrough or laptop frame-rate measurement.",
+  "mode": "training",
+  "consecutiveAccepted": 15,
+  "productionReplayed": true,
+  "missions": [
+    {
+      "mission": "U02",
+      "ordinal": 15,
+      "strictNativeReceipt": true,
+      "observations": [
+        {
+          "setupId": "FWD-1",
+          "role": "BS",
+          "pointId": "RP-N",
+          "rod": 2.345,
+          "dist": 6.767,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "FWD-1",
+          "role": "FS",
+          "pointId": "TP1",
+          "rod": 1.143,
+          "dist": 6.767,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "FWD-2",
+          "role": "BS",
+          "pointId": "TP1",
+          "rod": 2.344,
+          "dist": 7,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "FWD-2",
+          "role": "FS",
+          "pointId": "TP2",
+          "rod": 1.143,
+          "dist": 7,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "FWD-3",
+          "role": "BS",
+          "pointId": "TP2",
+          "rod": 2.342,
+          "dist": 13.336,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "FWD-3",
+          "role": "FS",
+          "pointId": "RP-6",
+          "rod": 1.143,
+          "dist": 13.336,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "BWD-1",
+          "role": "BS",
+          "pointId": "RP-6",
+          "rod": 1.106,
+          "dist": 13.336,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "BWD-1",
+          "role": "FS",
+          "pointId": "TP3",
+          "rod": 2.306,
+          "dist": 13.336,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "BWD-2",
+          "role": "BS",
+          "pointId": "TP3",
+          "rod": 1.106,
+          "dist": 7,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "BWD-2",
+          "role": "FS",
+          "pointId": "TP4",
+          "rod": 2.306,
+          "dist": 7,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "BWD-3",
+          "role": "BS",
+          "pointId": "TP4",
+          "rod": 1.106,
+          "dist": 10.478,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        },
+        {
+          "setupId": "BWD-3",
+          "role": "FS",
+          "pointId": "RP-N",
+          "rod": 2.306,
+          "dist": 10.478,
+          "source": "SOUTH-DL202:pixel-decoder:v2",
+          "focused": true,
+          "levelled": true
+        }
+      ],
+      "metrics": {
+        "dhFwd": 3.602,
+        "dhBwd": -3.6,
+        "misclosureMm": 2,
+        "wallH": 123.851,
+        "diffG06Mm": -149
+      },
+      "unsafeStreetRejected": true,
+      "wrongGradingRejected": true,
+      "observationCount": 12
+    }
+  ]
+}

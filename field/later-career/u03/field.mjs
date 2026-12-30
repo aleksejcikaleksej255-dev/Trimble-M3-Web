@@ -1,3 +1,4 @@
+import {surveyPlanPoints} from './plan-points.mjs';
 import {SPECS,createState,dispatch,restore,stationOrigin,movingTarget} from './missions.mjs';
 import {capture} from './capture.mjs';
 import {readSurveyState,nextSurveyPage,requireSurveyEntry,offerLocalRecovery} from '../u03/mission-entry.mjs';
@@ -123,8 +124,7 @@ function form(names,action,submit){
  })),true);
 }
 function plan(){
- const entries={...spec.controls,[s.station]:spec.stations[s.station].foot};
- for(const [k,p] of Object.entries(spec.design))entries[k]=[p[0]+45,p[1]+47];
+ const entries=surveyPlanPoints(spec,s.station);
  const xy=([x,y])=>[24+(x-50)*13,197-(y-47)*12];
  const [a,b]=xy(entries[s.station]);
  const st=spec.stations[s.station], goal=!s.orientation?st.back:!s.check?st.check:null;
