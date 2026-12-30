@@ -489,7 +489,7 @@ async function handleMissionAccepted(mid) {
   }
 }
 
-function startWithProject(pid, chosenMode, { freshIntro = false } = {}) {
+function startWithProject(pid, chosenMode, { freshIntro = false, resolvedNext = null } = {}) {
   if (!worldFrame.hasAttribute('src')) {
     if(flight.value==='off')worldLayer.classList.add('cu-cover');
     else mountWorld();
@@ -511,7 +511,7 @@ function startWithProject(pid, chosenMode, { freshIntro = false } = {}) {
   if (freshIntro) {
     flyTo('F01');
   } else {
-    resolveNextUnaccepted(pid).then(next=>{
+    Promise.resolve(resolvedNext ?? resolveNextUnaccepted(pid)).then(next=>{
       let saved;
       try{saved=JSON.parse(localStorage.getItem(pendingKey))}catch{}
       const idx=next==='DONE'?ORDER.length:VARIANT_B_ORDER.indexOf(next);
@@ -645,21 +645,108 @@ function worldUrl(){
   return '../world/preview/index.html?'+query;
 }
 
-// Check existing projects for Resume vs New Project
-const existingProjects = window.GeoCareer?.list?.() || [];
-const savedPid = projectId || sessionStorage.getItem('geolab.activeProjectId');
-const resumeProj = existingProjects.find((p) => p.projectId === savedPid) || existingProjects[0] || null;
-if (resumeProj && params.get('fresh') !== '1') {
-  $('cuResumeBox').hidden = false;
-  $('cuResumeText').textContent = `Найден проект «${resumeProj.name}» (${MODE_LABELS[resumeProj.mode] || resumeProj.mode}).`;
-  $('cuBtnResume').onclick = () => {
-    startDlg.close();
-    startWithProject(resumeProj.projectId, resumeProj.mode, { freshIntro: false });
-  };
+// Choose any saved project without writing state until Resume is confirmed.
+const resumeText=$('cuResumeText');
+let resumeSelect=$('cuResumeSelect'), resumeStatus=$('cuResumeStatus');
+// Old cached entry markup remains compatible during a deployment.
+if(!resumeSelect){
+  const label=document.createElement('label');
+  label.htmlFor='cuResumeSelect';label.textContent='Сохранённые проекты';
+  resumeSelect=document.createElement('select');resumeSelect.id='cuResumeSelect';
+  resumeSelect.setAttribute('aria-describedby','cuResumeText');
+  const box=$('cuResumeBox');
+  box.insertBefore(label,resumeText);
+  box.insertBefore(resumeSelect,resumeText);
+  Object.assign(box.style,{minWidth:'0',gridTemplateColumns:'minmax(0, 1fr)'});
+  Object.assign(resumeText.style,{minWidth:'0',overflowWrap:'anywhere'});
+  Object.assign(resumeSelect.style,{display:'block',width:'100%',minWidth:'0',maxWidth:'100%',minHeight:'44px',font:'inherit',fontSize:'16px',padding:'10px 6px',border:'1px solid #637385',borderRadius:'9px',background:'#162231',color:'#fff'});
 }
+if(!resumeStatus){
+  resumeStatus=document.createElement('div');resumeStatus.id='cuResumeStatus';
+  resumeStatus.setAttribute('role','status');resumeStatus.hidden=true;
+  Object.assign(resumeStatus.style,{minWidth:'0',overflowWrap:'anywhere',margin:'0 0 14px',color:'#ffd693',fontSize:'13px'});
+  $('cuResumeBox').after(resumeStatus);
+}
+const resumeBtn=$('cuBtnResume'), modeButtons=[...startDlg.querySelectorAll('[data-mode]')];
+const requestedPid=projectId;
+let resumeProjects=[], resumeBusy=false, resumeRefreshTimer;
+function rememberedProject(){
+  try{return sessionStorage.getItem('geolab.activeProjectId')}catch{return null}
+}
+function setResumeStatus(message=''){
+  resumeStatus.textContent=message;
+  resumeStatus.hidden=!message;
+}
+function showSelectedProject(){
+  const p=resumeProjects.find(p=>p.projectId===resumeSelect.value);
+  resumeText.textContent=p?`Выбран проект «${p.name}» (${MODE_LABELS[p.mode]}).`:'';
+  resumeBtn.disabled=resumeBusy||!p;
+}
+function renderResume(preferredId=null){
+  try{resumeProjects=window.GeoCareer?.list?.()||[]}
+  catch{resumeProjects=[];setResumeStatus('Не удалось прочитать сохранённые проекты.')}
+  resumeSelect.replaceChildren();
+  for(const p of resumeProjects){
+    const option=document.createElement('option');
+    option.value=p.projectId;
+    const date=new Date(p.updatedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+    option.textContent=`${p.name} · ${MODE_LABELS[p.mode]} · ${date} · ${p.projectId.slice(0,8)}`;
+    resumeSelect.append(option);
+  }
+  const preferred=[preferredId,requestedPid,rememberedProject()].find(id=>resumeProjects.some(p=>p.projectId===id));
+  resumeSelect.value=preferred||resumeProjects[0]?.projectId||'';
+  $('cuResumeBox').hidden=!resumeProjects.length||params.get('fresh')==='1';
+  showSelectedProject();
+}
+function setResumeBusy(value){
+  resumeBusy=value;
+  resumeSelect.disabled=value;
+  for(const btn of modeButtons)btn.disabled=value;
+  showSelectedProject();
+}
+async function resumeSavedProject(id,{freshIntro=false}={}){
+  if(resumeBusy)return;
+  setResumeBusy(true);
+  setResumeStatus('Проверяем сохранение…');
+  let error='Не удалось открыть сохранение. Исходные данные не изменены.';
+  try{
+    const p=window.GeoCareer.list().find(p=>p.projectId===id);
+    if(!p){
+      error='Проект недоступен. Выберите другое сохранение или начните новый проект.';
+      throw Error(error);
+    }
+    const next=freshIntro?null:await resolveNextUnaccepted(p.projectId);
+    if(!freshIntro&&next!=='DONE'&&!VARIANT_B_ORDER.includes(next))throw Error(error);
+    const current=window.GeoCareer.snapshot(p.projectId);
+    if(JSON.stringify(current)!==JSON.stringify(p)){
+      error='Проект изменился в другой вкладке. Попробуйте продолжить снова.';
+      throw Error(error);
+    }
+    setResumeStatus();
+    startDlg.close();
+    startWithProject(p.projectId,p.mode,{freshIntro,resolvedNext:next});
+  }catch{
+    renderResume(id);
+    setResumeStatus(error);
+    if(!startDlg.open)startDlg.showModal();
+  }finally{setResumeBusy(false)}
+}
+resumeSelect.onchange=()=>{setResumeStatus();showSelectedProject()};
+resumeBtn.onclick=()=>resumeSavedProject(resumeSelect.value);
+window.addEventListener('storage',e=>{
+  if(!startDlg.open||resumeBusy||(e.key!==null&&!e.key?.startsWith('geo.career.v1.project.')))return;
+  clearTimeout(resumeRefreshTimer);
+  resumeRefreshTimer=setTimeout(()=>{
+    if(startDlg.open&&!resumeBusy)renderResume(resumeSelect.value);
+  },50);
+});
 
+renderResume(requestedPid);
+if(requestedPid&&!resumeProjects.some(p=>p.projectId===requestedPid)&&params.get('fresh')!=='1'){
+  setResumeStatus('Проект из ссылки недоступен. Выберите сохранение или начните новый проект.');
+}
 startDlg.oncancel = (e) => e.preventDefault();
-for (const btn of startDlg.querySelectorAll('[data-mode]')) {
+for (const btn of modeButtons) {
   btn.onclick = () => {
     const chosen = btn.getAttribute('data-mode');
     const created = window.GeoCareer.create({ name: `Стройка (${MODE_LABELS[chosen]})`, mode: chosen });
@@ -668,14 +755,9 @@ for (const btn of startDlg.querySelectorAll('[data-mode]')) {
   };
 }
 
-// Auto-launch if explicitly specified via URL
-if (projectId && params.get('autostart') === '1') {
-  try {
-    const p = window.GeoCareer.snapshot(projectId);
-    startWithProject(p.projectId, p.mode, { freshIntro: params.get('intro') === '1' });
-  } catch {
-    startDlg.showModal();
-  }
+// An explicit autostart opens only the requested project, never a fallback.
+if (requestedPid && params.get('autostart') === '1') {
+  void resumeSavedProject(requestedPid,{freshIntro:params.get('intro')==='1'});
 } else {
   startDlg.showModal();
 }

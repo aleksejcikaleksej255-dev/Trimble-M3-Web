@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Career · GeoLab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./career-unified.css?v=launch3">
+  <link rel="stylesheet" href="./career-unified.css?v=project-picker1">
   <script src="../src/career/f01.js"></script>
   <script src="../src/career/f02.js"></script>
-  <script src="../src/career/core.js"></script>
+  <script src="../src/career/core.js?v=project-picker1"></script>
 </head>
 <body class="ten">
   <header class="cu-topbar">
@@ -80,9 +80,12 @@
       </label>
     </div>
     <div id="cuResumeBox" class="cu-resume" hidden>
+      <label for="cuResumeSelect">Сохранённые проекты</label>
+      <select id="cuResumeSelect" aria-describedby="cuResumeText"></select>
       <div id="cuResumeText"></div>
       <button id="cuBtnResume" class="cu-primary" type="button">Продолжить проект</button>
     </div>
+    <div id="cuResumeStatus" role="status" hidden></div>
     <div class="cu-modes">
       <button type="button" data-mode="training">
         <strong>Лёгкий</strong>
@@ -124,6 +127,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./career-unified.mjs?v=station5"></script>
+  <script type="module" src="./career-unified.mjs?v=project-picker1"></script>
 </body>
 </html>

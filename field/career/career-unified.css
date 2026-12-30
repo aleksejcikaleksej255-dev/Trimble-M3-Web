@@ -254,6 +254,8 @@ body {
   font-size: 14px;
 }
 .cu-resume {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   padding: 12px;
   margin-bottom: 14px;
   border-radius: 12px;
@@ -263,6 +265,9 @@ body {
   gap: 8px;
   font-size: 13px;
 }
+#cuResumeText, #cuResumeStatus { min-width: 0; overflow-wrap: anywhere; }
+#cuResumeStatus { margin: 0 0 14px; color: #ffd693; font-size: 13px; }
+.cu-resume select { min-width: 0; max-width: 100%; min-height: 44px; }
 .cu-modes {
   display: grid;
   gap: 8px;
@@ -444,7 +449,7 @@ button:disabled{opacity:.55;cursor:default}
   margin:12px 0 16px;
   font-size:13px;
 }
-.cu-graphics select {
+.cu-graphics select, .cu-resume select {
   display:block;
   width:100%;
   margin-top:5px;

@@ -127,12 +127,16 @@
         const key = localStorage.key(i)
         if (!key?.startsWith(prefix)) continue
         try {
-          projects.push(snapshot(key.slice(prefix.length)))
+          const project = snapshot(key.slice(prefix.length))
+          if (!project.projectId || typeof project.name !== 'string' || nameOf(project.name) !== project.name ||
+              !modes.includes(project.mode) || typeof project.updatedAt !== 'string' ||
+              !Number.isFinite(Date.parse(project.updatedAt))) continue
+          projects.push(project)
         } catch {
           // A damaged record must not prevent opening other projects.
         }
       }
-      return projects.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      return projects.sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
     },
     snapshot,
     create({name, mode}) {
