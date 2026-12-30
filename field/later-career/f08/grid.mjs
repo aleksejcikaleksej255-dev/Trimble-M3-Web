@@ -11,6 +11,7 @@ const say=v=>$('#msg').textContent=v;
 const access=await levelEntryStatus(api,projectId,'F08','Сначала завершите обслуживание M3.');
 if(!access.ok)showBlockedLevel(access,work,say);
 else {
+try {
 const project=api.snapshot(projectId),f07=project.lateReceipts.F07.journal,g=LAYOUT.F08;
 $('#datum').textContent='RB-L = '+f07.trace.H.toFixed(3)+' м · из принятого хода A';
 let raw=localStorage.getItem(key),s=createF08({projectId,f07,...verifiedService(project)}),dl,token;
@@ -102,4 +103,7 @@ window.southReading=(w,r)=>{
  try{act({type:'shot',row})}catch(e){say(e.message)}
 };
 if(s.passed)render();else open();
+}catch{
+ showBlockedLevel({reason:'Не удалось прочитать сохранённый журнал задания. Данные не изменены.'},work,say);
+}
 }

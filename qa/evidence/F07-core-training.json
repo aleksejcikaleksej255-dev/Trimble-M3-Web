@@ -1,0 +1,541 @@
+{
+  "scope": "Genuine same-project F07 continuation after F06, Linux Chromium SwiftShader; first two readings through full career shell, remaining direct production native entry. No substitute optical geometry or fake receipts.",
+  "mission": "F07",
+  "ordinal": 12,
+  "accepted": true,
+  "strictValidator": true,
+  "nativeServiceVerified": true,
+  "measurements": [
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A1",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "RP-A",
+      "rod": 1.12,
+      "dist": 8,
+      "cross": 0.003577510470701131,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        116,
+        89,
+        1.25
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A1",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "ATP1",
+      "rod": 2.5,
+      "dist": 8,
+      "cross": 0.005934343577648169,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        128.8,
+        98.6,
+        -0.13
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A2",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "ATP1",
+      "rod": 1.01,
+      "dist": 8,
+      "cross": 0.003577510470729546,
+      "focusError": 1.1546319456101628e-14,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        128.8,
+        98.6,
+        -0.13
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A2",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "ATP2",
+      "rod": 2.46,
+      "dist": 8,
+      "cross": 0.0012545548709846234,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        141.6,
+        108.2,
+        -1.58
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A3",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "ATP2",
+      "rod": 0.98,
+      "dist": 8,
+      "cross": 0.003577510470701131,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        141.6,
+        108.2,
+        -1.58
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A3",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "ATP3",
+      "rod": 2.51,
+      "dist": 8,
+      "cross": 0.005934343577648169,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        154.4,
+        117.8,
+        -3.11
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A4",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "ATP3",
+      "rod": 1.05,
+      "dist": 8.944,
+      "cross": 0.006799218876575243,
+      "focusError": 0.044271909999144654,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        154.4,
+        117.8,
+        -3.11
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A4",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "ATP4",
+      "rod": 2.57,
+      "dist": 8.944,
+      "cross": 0.005997487411993289,
+      "focusError": 0.04427190999916952,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        136.8,
+        114.6,
+        -4.63
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A5",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "ATP4",
+      "rod": 1,
+      "dist": 8,
+      "cross": 0.0012545548709846234,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        136.8,
+        114.6,
+        -4.63
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A5",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "ATP5",
+      "rod": 2.56,
+      "dist": 8,
+      "cross": 0.0028733743503990723,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        124,
+        105,
+        -6.19
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A6",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "ATP5",
+      "rod": 0.95,
+      "dist": 8,
+      "cross": 0.0012545548709846234,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        124,
+        105,
+        -6.19
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "A6",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "RB-L",
+      "rod": 2.41,
+      "dist": 8,
+      "cross": 0.0028733743504061734,
+      "focusError": 7.993605777301127e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        111.2,
+        95.4,
+        -7.65
+      ],
+      "firstHitKind": "staff",
+      "leg": "A"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B1",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "RP-B",
+      "rod": 1.11,
+      "dist": 8,
+      "cross": 0.0012545548709730781,
+      "focusError": 1.0658141036401503e-14,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        138,
+        143,
+        0.526
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B1",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "BTP1",
+      "rod": 2.51,
+      "dist": 8,
+      "cross": 0.0028733743503955127,
+      "focusError": 1.5987211554602254e-14,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        125.2,
+        133.4,
+        -0.874
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B2",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "BTP1",
+      "rod": 1.08,
+      "dist": 8,
+      "cross": 0.0012545548709641946,
+      "focusError": 0,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        125.2,
+        133.4,
+        -0.874
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B2",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "BTP2",
+      "rod": 2.43,
+      "dist": 8,
+      "cross": 0.0028733743503990723,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        112.4,
+        123.8,
+        -2.224
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B3",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "BTP2",
+      "rod": 1.04,
+      "dist": 8,
+      "cross": 0.0012545548709846234,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        112.4,
+        123.8,
+        -2.224
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B3",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "BTP3",
+      "rod": 2.39,
+      "dist": 8,
+      "cross": 0.0028733743503990723,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        99.6,
+        114.2,
+        -3.574
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B4",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "BTP3",
+      "rod": 1.06,
+      "dist": 7.762,
+      "cross": 0.002360924851513908,
+      "focusError": 0.03791265186998327,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        99.6,
+        114.2,
+        -3.574
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B4",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "BTP4",
+      "rod": 2.41,
+      "dist": 7.762,
+      "cross": 0.0076472660219095885,
+      "focusError": 0.03791265186998327,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        105.4,
+        99.8,
+        -4.924
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B5",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "BTP4",
+      "rod": 1.03,
+      "dist": 8,
+      "cross": 0.003577510470701131,
+      "focusError": 3.552713678800501e-15,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        105.4,
+        99.8,
+        -4.924
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B5",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "BTP5",
+      "rod": 2.38,
+      "dist": 8,
+      "cross": 0.005934343577668594,
+      "focusError": 0,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        118.2,
+        109.4,
+        -6.274
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B6",
+      "epoch": "F07-transfer",
+      "role": "BS",
+      "pointId": "BTP5",
+      "rod": 1.09,
+      "dist": 7.826,
+      "cross": 0.0027475200995111444,
+      "focusError": 0.026237921249264495,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        118.2,
+        109.4,
+        -6.274
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    },
+    {
+      "source": "SOUTH-DL202:pixel-decoder:v2",
+      "setupId": "B6",
+      "epoch": "F07-transfer",
+      "role": "FS",
+      "pointId": "RB-L",
+      "rod": 2.463,
+      "dist": 7.826,
+      "cross": 0.0038384274673181774,
+      "focusError": 0.026237921249264495,
+      "focused": true,
+      "levelled": true,
+      "nativeDecoded": true,
+      "footWorld": [
+        111.2,
+        95.4,
+        -7.65
+      ],
+      "firstHitKind": "staff",
+      "leg": "B"
+    }
+  ],
+  "trace": {
+    "pointId": "RB-L",
+    "H": 92.35,
+    "checkH": 92.353,
+    "checkMm": 3.0000000000001137,
+    "sourceRoutes": [
+      "A",
+      "B"
+    ],
+    "epoch": "F07-transfer",
+    "physicalENU": [
+      111.2,
+      95.4,
+      -7.65
+    ]
+  },
+  "negativeControl": "Incorrect height (50 mm above measured) rejected before correct report; corrupt journal independently rejected without mutation.",
+  "nativeBackupBytes": 15698,
+  "serviceEventTypes": [
+    "export",
+    "inspect-backup",
+    "confirm-service",
+    "restore",
+    "verify-restore"
+  ],
+  "next": "F08",
+  "productionReadOnlyReplay": 12
+}
