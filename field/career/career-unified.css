@@ -481,3 +481,14 @@ button:disabled{opacity:.55;cursor:default}
 @media (max-width:360px) {
   .ten:has(#cuMissionLayer:not([hidden])) .cu-meta {display:none}
 }
+
+/* Silent, skippable startup film; the ordinary F01 world loads behind it. */
+.cu-startup-movie{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:1000;isolation:isolate;overflow:hidden;background:#0b1821;color:#f5f7f8;font-family:system-ui,sans-serif}
+.cu-startup-movie::backdrop{background:#0b1821}
+.cu-startup-movie video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#0b1821}
+.cu-startup-movie button{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));z-index:2;min-height:44px;padding:8px 14px;border:1px solid #ffffff5c;border-radius:10px;background:#0d1925e8;color:#fff;font:600 14px/1.3 system-ui;cursor:pointer;max-width:calc(100% - 28px)}
+.cu-startup-movie button:focus-visible{outline:2px solid #ffcd68;outline-offset:3px}
+.cu-startup-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,28em);padding:14px;text-align:center;background:#0b1821d9;border-radius:10px;font:600 15px/1.4 system-ui}
+.cu-startup-caption{position:absolute;left:0;right:0;bottom:0;padding:24px 6vw max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#071018e0);text-shadow:0 2px 8px #000a;pointer-events:none}
+.cu-startup-caption strong,.cu-startup-caption span{display:block;max-width:36em}.cu-startup-caption strong{font-size:clamp(22px,3vw,42px);line-height:1.15;margin-bottom:6px}.cu-startup-caption span{font-size:clamp(14px,1.6vw,20px);line-height:1.35}
+@media (orientation:portrait){.cu-startup-caption{bottom:8%;text-align:center}.cu-startup-caption strong,.cu-startup-caption span{margin-left:auto;margin-right:auto}}
