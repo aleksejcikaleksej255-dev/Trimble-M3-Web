@@ -1616,24 +1616,29 @@ function createSiteMount(stage, authoredManifest) {
           const data = prepared[j];
           for (const n of nodes) {
             const skin=manifest.citySkins?.[n.id];let visual=data;
-            if(skin){const alt=glbs.get(skin.replacement);if(n.file!==skin.source||glbs.get(n.file).digest!==skin.sourceSHA256||alt?.digest!==skin.sha256)throw Error('City facade pin mismatch');visual=await renderer.prepare(skin.replacement,alt,{sourceSHA256:alt.digest});}
+            if(skin){const alt=glbs.get(skin.replacement);if(n.file!==skin.source||glbs.get(n.file).digest!==skin.sourceSHA256||alt?.digest!==skin.sha256)throw Error('City facade pin mismatch');visual=await renderer.prepare(skin.replacement,alt,{sourceSHA256:alt.digest});if(disposed)return;}
             renderer.instance(n, visual);
             loadedInstances++;
           }
         }
       }
       nativeFirstWorld=await installNativeFirstWorld({renderer,manifest:authoredManifest,root:SITE_ROOT,parseGLB});
+      if(disposed)return;
       const onlyM3=window.parent!==window&&new URLSearchParams(location.search).get('mission')==='F01';
       if(!onlyM3)f02World=await installF02World({renderer,root:SITE_ROOT,parseGLB});
+      if(disposed)return;
       nativeFirstWorld.sync(window.__shell?.getWorldContext?.());
       f02World?.sync(window.__shell?.getWorldContext?.());
       if (disposed) return;
       rigMesh=new Map(scene.nodes.filter(n=>['m3-site','dl-site'].includes(n.id)).map(n=>[n.id,{data:glbs.get(n.file)}]));
       if(SHARED_F01){
         const raw=await (await fetch(new URL(OPTIC_MARKER,SITE_ROOT))).arrayBuffer();
+        if(disposed)return;
         const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(x=>x.toString(16).padStart(2,'0')).join('');
+        if(disposed)return;
         if(digest!==OPTIC_MARKER_SHA)throw Error('Marker asset hash mismatch');
         const pdata=await renderer.prepare(OPTIC_MARKER,parseGLB(raw),{sourceSHA256:digest});
+        if(disposed)return;
         opticTargets=fromPinnedCore(window.CareerF01,'K1',{mission:'F01',coreCommit:OPTIC_CORE,assetUrl:OPTIC_MARKER}).map((p,i)=>({...p.node,id:'physical-f01-'+i}));
         for(const n of opticTargets){renderer.instance(n,pdata);renderer.setAssetVisible(n.id,false);}
         for(const id of ['K2','K3','K4'])renderer.setAssetVisible('sight-'+id,false);
@@ -1672,21 +1677,28 @@ function createSiteMount(stage, authoredManifest) {
       // Retain original motion proof and verify every reviewed source, including the flat base.
       try {
         const base=await (await fetch(new URL('motion-base.json',SITE_ROOT))).json();
+        if(disposed)return;
         const buffers=new Map([...glbs].map(([file,g])=>[file,g.sourceBytes]));
         const extra=[...new Set(base.nodes.map(n=>n.file))].filter(file=>!buffers.has(file));
-        for(let i=0;i<extra.length;i+=6)await Promise.all(extra.slice(i,i+6).map(async file=>{
-          buffers.set(file,await (await fetch(new URL(file,SITE_ROOT))).arrayBuffer());
-        }));
+        for(let i=0;i<extra.length;i+=6){
+          await Promise.all(extra.slice(i,i+6).map(async file=>{
+            buffers.set(file,await (await fetch(new URL(file,SITE_ROOT))).arrayBuffer());
+          }));
+          if(disposed)return;
+        }
         motion=await createEarlyStage5Motion({manifest:base,assetBuffers:buffers,enabled:true});
+        if(disposed){motion?.dispose?.();motion=null;return;}
         if(!motion.ready)throw Error(motion.reason);
         motion.setPaused(true);
         applyMotionRecords(motion.snapshots());
       } catch (e) {
+        if(disposed)return;
         motion?.dispose?.();
         motion = null;
         motionState.error = String(e?.message || e);
       }
 
+      if(disposed)return;
       const initialPreset = getDesiredStationPreset() || 'hero';
       lastSyncedPreset = initialPreset;
       commit(initialPreset);
@@ -1695,7 +1707,9 @@ function createSiteMount(stage, authoredManifest) {
       if (shellQualityTier() !== 'mobile') {
         await renderer.setEnvironment(new URL('tools/career-sky-ibl/assets/manifest.json',SITE_ROOT),'day',
           {lightingFrame:daylight(true),gain:.38});
+        if(disposed)return;
         await renderer.setGroundDetail(new URL(DETAIL,SITE_ROOT));
+        if(disposed)return;
       }
       syncWorldFromCore();
       syncMotionUi();

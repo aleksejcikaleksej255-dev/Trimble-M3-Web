@@ -106,8 +106,8 @@ function showAfterFeedback(text, ms = 1500) {
 
 function missionUrl(mid, pid, lvl) {
   const q = `careerProject=${encodeURIComponent(pid)}&level=${encodeURIComponent(lvl)}`;
-  if (mid === 'F01') return `../play.html?rev=station-map1-ground1-range-gpu1&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
-  if (mid === 'F02') return `../play.html?rev=station-map1-ground1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F01') return `../play.html?rev=station-map1-ground1-range-gpu1-outer-loss1&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F02') return `../play.html?rev=station-map1-ground1-outer-loss1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
@@ -387,6 +387,22 @@ function readyPanel(b){
     for(const f of doc.querySelectorAll('iframe[src]')){
       if(f.clientWidth<50||!f.contentDocument?.body||f.contentDocument.readyState!=='complete'||f.contentWindow.location.href==='about:blank')continue;
       if(b.id==='E06')return !!f.contentDocument.querySelector('#dlPanel[open]');
+      // A failed exterior must not admit a not-yet-built optical scene. A
+      // correctly frozen independent native scene can still measure safely.
+      if((child.fieldModelFailed||child.GeoCareerSite3D?.mode==='fallback-2d')&&(b.id==='F01'||b.id==='F02')){
+        const ctx=child.__shell?.getWorldContext?.(),native=f.contentWindow;
+        if(ctx?.mission!==b.id||ctx.projectId!==projectId||ctx.canInstrument!==true||
+           !(b.id==='F01'?['K1','K4']:['S1','S2']).includes(ctx.stationId)||
+           f.hidden||f.id!==(b.id==='F01'?'m3Field':'f02Field'))return false;
+        if(b.id==='F01'){
+          const state=native.__geoSharedF01?.diag?.();
+          if(state?.state!=='ready'||state.geometry?.station!==ctx.stationId||state.geometry?.freeze!==true||native.__geoF01Gpu?.usable?.()!==true)return false;
+        }else{
+          const state=native.__geoSharedF02?.diag?.();
+          if(state?.state!=='ready'||state.station!==ctx.stationId||state.geometry?.station!==ctx.stationId||state.geometry?.freeze!==true||
+             f.contentDocument.documentElement.dataset.southReady!=='true'||f.contentDocument.querySelector('.webglLost'))return false;
+        }
+      }
       if(b.id==='F01')return !!f.contentDocument.querySelector('#copy24')?.clientWidth && !doc.querySelector('.cs-field-booting');
       if(b.id==='F02')return !!f.contentDocument.querySelector('#dlPanel.career-dl[open] #careerSouthAim, #careerSouthAim')&&!!f.contentDocument.querySelector('#dlPanel.career-dl[open]');
       return true;
@@ -417,8 +433,9 @@ async function enterInstrument(){
     const secs=Math.floor((performance.now()-start)/1000);
     const win=missionFrame.contentWindow, p=win?.fieldModelProgress;
     label.textContent=p&&p.done<p.total?'Загрузка площадки прибора · '+p.done+' из '+p.total:'Подготовка прибора · '+secs+' с';
-    if(win?.fieldModelFailed||secs>=35){
-      if(win?.fieldModelFailed)label.textContent='Не удалось загрузить сцену прибора';
+    const failed=win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d';
+    if(failed||secs>=35){
+      if(failed)label.textContent='Не удалось загрузить сцену прибора';
       if(!wait.querySelector('[data-retry]')){
         const retry=document.createElement('button');
         retry.type='button';retry.dataset.retry='1';retry.textContent='Повторить';
