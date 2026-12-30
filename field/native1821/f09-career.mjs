@@ -177,6 +177,9 @@ async function boot() {
 
   function draw() {
     const s = field.state;
+    // The old native panel may remain visible behind a catalogue or report.
+    // It must not receive keys/pointer input for a stale setup or ticket.
+    frame.inert = true;
     handle = null;
     clearControls();
     setStatus('');
@@ -340,6 +343,7 @@ async function boot() {
       }
       if (!active || active.ticket !== d.ticket) return;
       if (d.type === 'armed') {
+        frame.inert = false;
         if (retry) return;
         setStatus(mode === 'training' ? helpText : 'Прибор готов');
         return;
@@ -386,6 +390,7 @@ async function boot() {
         const r = field.receive(e, w);
         if (!r.ok) return fail(r.reason);
         handle = null;
+        frame.inert = true;
         setStatus('Луч перекрыт распоркой.', 'err');
         addButton('Перенести на S', draw, { next: true });
         return;
