@@ -46,6 +46,7 @@ let dispatchShownAt = null;
 let dispatchCount = 0;
 let reqCounter = 0;
 const readyWaiters = new Map(); // requestId -> resolve()
+let finalSceneRequestId = null, finalSceneReady = false;
 let activeInstrumentView = false;
 let advancing = false;
 
@@ -256,12 +257,14 @@ async function verifiedEnd(pid){
 async function offer(mid,next,restore=false){
  const id=++generation;
  clearTimeout(noticeTimer);awaiting=next;expectedDispatch=null;pendingDispatch=null;
+ finalSceneRequestId=null;finalSceneReady=false;
  const b=getMissionBrief(mid);
  curOrdinal=b.ordinal;curMissionId=b.id;activeInstrumentView=false;
  missionLayer.hidden=true;worldLayer.hidden=false;dispatchCard.hidden=true;
  hideFilm();updateTopbar();setLoader(false);
  if(worldFrame.hasAttribute('src')){
   const requestId=nextRequestId('accepted-'+mid);
+  if(next==='DONE')finalSceneRequestId=requestId;
   const ready=waitForWorldReady(requestId);
   sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:'after',playFlyover:false,requestId});
   await ready;
@@ -424,12 +427,17 @@ function mountWorld(){
   worldLayer.classList.remove('cu-cover');
   worldFrame.src=worldUrl();
 }
-function showWorldOverview() {
+function showWorldOverview(phase='before') {
+  const final=phase==='after'&&awaiting==='DONE'&&curMissionId==='F11';
   if(!worldFrame.hasAttribute('src')){
     mountWorld();
     setLoader(true,'Подготовка площадки…');
-    sendWorld({type:'geolab:scene:load-mission',missionId:curMissionId,phase:'before',
-      playFlyover:false,requestId:nextRequestId('overview-'+curMissionId)});
+    const requestId=nextRequestId('overview-'+curMissionId);
+    if(final){finalSceneRequestId=requestId;finalSceneReady=false;}
+    sendWorld({type:'geolab:scene:load-mission',missionId:curMissionId,phase:final?'after':'before',
+      playFlyover:false,requestId});
+  }else if(final&&!finalSceneReady){
+    setLoader(true,bootFailure?bootLabel:'Подготовка площадки…');
   }
   activeInstrumentView = false;
   missionLayer.hidden = true;
@@ -487,6 +495,7 @@ function startWithProject(pid, chosenMode, { freshIntro = false } = {}) {
     else mountWorld();
   }
   generation++;clearTimeout(noticeTimer);awaiting=null;
+  finalSceneRequestId=null;finalSceneReady=false;
   pendingKey='ten.pending.'+pid;
   if(freshIntro)localStorage.removeItem(pendingKey);
   projectId = pid;
@@ -528,7 +537,8 @@ window.addEventListener('message', (e) => {
       if(arrivedAt===null)arrivedAt=performance.now();
       expectedDispatch=null;showDispatchFor(d.missionId,d.stationId);
     }
-    if(!document.body.classList.contains('waiting-flight'))setLoader(false);
+    if(awaiting==='DONE'&&finalSceneRequestId&&d.requestId===finalSceneRequestId&&d.missionId==='F11'&&d.phase==='after'&&d.sceneReady===true)finalSceneReady=true;
+    if(!document.body.classList.contains('waiting-flight')&&(awaiting!=='DONE'||finalSceneReady))setLoader(false);
     if (d.requestId && readyWaiters.has(d.requestId)) {
       readyWaiters.get(d.requestId)(d);
     }
@@ -607,7 +617,7 @@ $('cuBtnHelp').onclick = () => openBriefModal();
 $('cuBtnWorld').onclick = () => showWorldOverview();
 $('cuBtnCloseBrief').onclick = () => briefDlg.close();
 $('cuBtnBriefBack').onclick = () => briefDlg.close();
-$('cuBtnDoneClose').onclick = () => doneDlg.close();
+$('cuBtnDoneClose').onclick = () => { doneDlg.close(); showWorldOverview('after'); };
 
 $('cuBtnReset').onclick = () => {
   if (!projectId) return;
