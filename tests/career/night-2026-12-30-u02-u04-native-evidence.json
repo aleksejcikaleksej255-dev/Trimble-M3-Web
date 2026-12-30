@@ -2,7 +2,7 @@
   "kind": "redacted-native-playthrough-evidence",
   "scope": "Tracking one genuine training project through production progression. Fresh browser context after each accepted mission. Direct native routes, cloud Chromium software graphics; U02 duplicate outside renderer omitted, original instrument scene and optical capture unmodified. Not a complete visual playthrough or laptop frame-rate measurement.",
   "mode": "training",
-  "consecutiveAccepted": 16,
+  "consecutiveAccepted": 17,
   "productionReplayed": true,
   "missions": [
     {
@@ -453,6 +453,378 @@
         "before"
       ],
       "observationCount": 20
+    },
+    {
+      "mission": "U04",
+      "ordinal": 17,
+      "strictNativeReceipt": true,
+      "observations": [
+        {
+          "station": "S1",
+          "target": "B1",
+          "epoch": "before",
+          "point": [
+            50.000021923852074,
+            48.000026613716244,
+            20.00103465155892
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 225.00013435797234,
+          "vertDeg": 136.73056391564666,
+          "sd": 2.0632
+        },
+        {
+          "station": "S1",
+          "target": "C1",
+          "epoch": "before",
+          "point": [
+            49.99998087580869,
+            59.99811099438161,
+            20.000998696154564
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 354.80458498070004,
+          "vertDeg": 97.74683890025408,
+          "sd": 11.1452
+        },
+        {
+          "station": "S1",
+          "target": "W_LOW",
+          "epoch": "before",
+          "point": [
+            56.44991845635375,
+            54.99992826407245,
+            20.150005764984858
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 42.24982910062414,
+          "vertDeg": 99.4787652079102,
+          "sd": 8.2178
+        },
+        {
+          "station": "S1",
+          "target": "W_HIGH",
+          "epoch": "before",
+          "point": [
+            56.45892568111266,
+            54.987960114585825,
+            24.14997785799282
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 42.35387536250522,
+          "vertDeg": 71.91123701489518,
+          "sd": 8.5241
+        },
+        {
+          "station": "S1",
+          "target": "S_LOW",
+          "epoch": "before",
+          "point": [
+            56.99996178290025,
+            54.369938312194364,
+            20.150020675801137
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 48.171602939080515,
+          "vertDeg": 99.54052571395158,
+          "sd": 8.165
+        },
+        {
+          "station": "S1",
+          "target": "S_HIGH",
+          "epoch": "before",
+          "point": [
+            57.008989758254216,
+            54.35796006219401,
+            24.149996988332678
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 48.27797238042285,
+          "vertDeg": 71.80197666088648,
+          "sd": 8.4747
+        },
+        {
+          "station": "S2",
+          "target": "B2",
+          "epoch": "before",
+          "point": [
+            68.0020353884131,
+            59.99798249122705,
+            20.000994829042792
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 90.01925925556691,
+          "vertDeg": 104.05265018342551,
+          "sd": 6.1872
+        },
+        {
+          "station": "S2",
+          "target": "C2",
+          "epoch": "before",
+          "point": [
+            68.00196154470366,
+            48.00014782954908,
+            20.000996314288713
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 153.42717437218323,
+          "vertDeg": 96.388861265442,
+          "sd": 13.501
+        },
+        {
+          "station": "S2",
+          "target": "E_LOW",
+          "epoch": "before",
+          "point": [
+            57.55007959694019,
+            55.000077297039034,
+            20.15000416678482
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 221.66901354391644,
+          "vertDeg": 101.43050130045931,
+          "sd": 6.8288
+        },
+        {
+          "station": "S2",
+          "target": "E_HIGH",
+          "epoch": "before",
+          "point": [
+            57.559045821511575,
+            54.9879838618263,
+            24.149992136588757
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 221.54291475736295,
+          "vertDeg": 68.4343887171932,
+          "sd": 7.2005
+        },
+        {
+          "station": "S2",
+          "target": "N_LOW",
+          "epoch": "before",
+          "point": [
+            57.000005298973036,
+            55.54003290045956,
+            20.150023079630827
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 228.26721803413602,
+          "vertDeg": 101.41915414232999,
+          "sd": 6.8354
+        },
+        {
+          "station": "S2",
+          "target": "N_HIGH",
+          "epoch": "before",
+          "point": [
+            57.00898184550982,
+            55.52804392218337,
+            24.14999065630415
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 228.13963587804835,
+          "vertDeg": 68.44885820023005,
+          "sd": 7.2051
+        },
+        {
+          "station": "S1",
+          "target": "B1",
+          "epoch": "after",
+          "point": [
+            50.000021923852074,
+            48.000026613716244,
+            20.00103465155892
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 225.00013435797234,
+          "vertDeg": 136.73056391564666,
+          "sd": 2.0632
+        },
+        {
+          "station": "S1",
+          "target": "C1",
+          "epoch": "after",
+          "point": [
+            49.99998087580869,
+            59.99811099438161,
+            20.000998696154564
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 354.80458498070004,
+          "vertDeg": 97.74683890025408,
+          "sd": 11.1452
+        },
+        {
+          "station": "S1",
+          "target": "W_LOW",
+          "epoch": "after",
+          "point": [
+            56.44991845635375,
+            54.99992826407245,
+            20.150005764984858
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 42.24982910062414,
+          "vertDeg": 99.4787652079102,
+          "sd": 8.2178
+        },
+        {
+          "station": "S1",
+          "target": "W_HIGH",
+          "epoch": "after",
+          "point": [
+            56.45293320039709,
+            54.99595758582228,
+            24.150022832768364
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 42.284478774201375,
+          "vertDeg": 71.91487009934583,
+          "sd": 8.5259
+        },
+        {
+          "station": "S1",
+          "target": "S_LOW",
+          "epoch": "after",
+          "point": [
+            56.99995999399722,
+            54.36993937873591,
+            20.150016976662748
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 48.17158879491336,
+          "vertDeg": 99.54055203576841,
+          "sd": 8.165
+        },
+        {
+          "station": "S1",
+          "target": "S_HIGH",
+          "epoch": "after",
+          "point": [
+            57.00299422612012,
+            54.36594331939655,
+            24.14999070061728
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 48.20717728758791,
+          "vertDeg": 71.80379929193663,
+          "sd": 8.4755
+        },
+        {
+          "station": "S2",
+          "target": "B2",
+          "epoch": "after",
+          "point": [
+            68.0020353884131,
+            59.99798249122705,
+            20.000994829042792
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 90.01925925556691,
+          "vertDeg": 104.05265018342551,
+          "sd": 6.1872
+        },
+        {
+          "station": "S2",
+          "target": "C2",
+          "epoch": "after",
+          "point": [
+            68.00196154470366,
+            48.00014782954908,
+            20.000996314288713
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 153.42717437218323,
+          "vertDeg": 96.388861265442,
+          "sd": 13.501
+        },
+        {
+          "station": "S2",
+          "target": "E_LOW",
+          "epoch": "after",
+          "point": [
+            57.55007959694019,
+            55.000077297039034,
+            20.15000416678482
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 221.66901354391644,
+          "vertDeg": 101.43050130045931,
+          "sd": 6.8288
+        },
+        {
+          "station": "S2",
+          "target": "E_HIGH",
+          "epoch": "after",
+          "point": [
+            57.55306802657019,
+            54.996012000743505,
+            24.149977329544427
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 221.62677552464095,
+          "vertDeg": 68.42853833603866,
+          "sd": 7.1986
+        },
+        {
+          "station": "S2",
+          "target": "N_LOW",
+          "epoch": "after",
+          "point": [
+            57.00000120914264,
+            55.54003673268371,
+            20.15002556063155
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 228.2672657707003,
+          "vertDeg": 101.4191329260792,
+          "sd": 6.8354
+        },
+        {
+          "station": "S2",
+          "target": "N_HIGH",
+          "epoch": "after",
+          "point": [
+            57.00299078321365,
+            55.53603219050416,
+            24.149993706090584
+          ],
+          "source": "Nikon-Nivo-native",
+          "focused": true,
+          "hzDeg": 228.2246953634958,
+          "vertDeg": 68.44631932221918,
+          "sd": 7.2043
+        }
+      ],
+      "epochs": [
+        "after",
+        "before"
+      ],
+      "observationCount": 24
     }
   ]
 }
