@@ -889,14 +889,14 @@
     },
     {
       "key": "tools/career-rough-ground-props/long-earth-berm.glb",
-      "file": "tools/career-rough-ground-props/long-earth-berm.glb",
+      "file": "modules/long-earth-berm-61aed0aeefff.glb",
       "sha256": "61aed0aeefffa666de5b3df711a817804b291f9c453c316b909d7686dfab97ac",
       "bytes": 408296,
       "sourceRef": "career-city-latest-living-reference@9057aea020a01047edb5ad0d9215bf421e5b7138"
     },
     {
       "key": "tools/career-rough-ground-props/raised-muddy-ruts.glb",
-      "file": "tools/career-rough-ground-props/raised-muddy-ruts.glb",
+      "file": "modules/raised-muddy-ruts-711e43264f83.glb",
       "sha256": "711e43264f83091817a347ae356e6d98f1986b73c40ad3c535f8bd06d4443e1f",
       "bytes": 411948,
       "sourceRef": "career-city-latest-living-reference@9057aea020a01047edb5ad0d9215bf421e5b7138"
