@@ -1,10 +1,10 @@
 // F01 frozen Three scene appearance bridge. No geometry, ray list, targets or focus changes.
-const SKY_FILE='geo/terrain/kloofendal_48d_partly_cloudy.jpg';
+const SKY_FILE='world/transport/kloofendal_48d_partly_cloudy-007125ab85f0.webp';
 export const isNativeCity=d=>!d.targetId&&typeof d.file==='string'&&d.file.startsWith('v8-city/');
 let skyPromise;
 async function loadDaySky(T){
   if(!skyPromise)skyPromise=(async()=>{
-    // Original exterior's own sky JPG. Match its u=.24+atan(worldY,worldX)/2pi.
+    // Original exterior's own sky panorama. Match its u=.24+atan(worldY,worldX)/2pi.
     // Three native coordinates are (worldX, worldZ,-worldY) and use u=.5+atan(z,x)/2pi.
     // Remap the equirectangular longitude, without adding any visible or physical mesh.
     const url=new URL(SKY_FILE,location.href);if(url.origin!==location.origin)throw Error('sky origin');

@@ -2818,7 +2818,7 @@ function createSite(site){
  const root=new T.Group();root.position.y=99.48;world.add(root)
  let seed=9875321+1733*(site-1)
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),rng=(a,b)=>a+(b-a)*rnd(),sin=Math.sin,cos=Math.cos,PI=Math.PI,tau=PI*2
- const lib={"leafy_grass": "geo/terrain/leafy_grass.jpg", "red_brick_03": "geo/terrain/red_brick_03.jpg", "bark_brown_02": "geo/terrain/bark_brown_02.jpg", "kloofendal_48d_partly_cloudy": "geo/terrain/kloofendal_48d_partly_cloudy.jpg"},loader=new T.TextureLoader(),wait=[]
+ const lib={"leafy_grass": "geo/terrain/leafy_grass.jpg", "red_brick_03": "geo/terrain/red_brick_03.jpg", "bark_brown_02": "geo/terrain/bark_brown_02.jpg", "kloofendal_48d_partly_cloudy": new URLSearchParams(location.search).has("career") ? "world/transport/kloofendal_48d_partly_cloudy-007125ab85f0.webp" : "geo/terrain/kloofendal_48d_partly_cloudy.jpg"},loader=new T.TextureLoader(),wait=[]
  function surface(name){
   if(commons?.has(name)){
    const cached=commons.get(name);wait.push(cached.ready);return cached.map

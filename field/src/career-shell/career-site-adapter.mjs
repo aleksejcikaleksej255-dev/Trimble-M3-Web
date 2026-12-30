@@ -1575,10 +1575,9 @@ function createSiteMount(stage, authoredManifest) {
         groups.get(n.file).push(n);
       }
       let loadedInstances = 0;
-      for (const [file, nodes] of groups) {
-        let data;
+      async function prepareGroup([file, nodes]) {
         try {
-          data = await renderer.prepare(file, glbs.get(file), {
+          return await renderer.prepare(file, glbs.get(file), {
             transientMacro:nodes.length===1 && Object.hasOwn(FAR_ASSETS,nodes[0].id),
             sourceSHA256:glbs.get(file).digest
           });
@@ -1588,12 +1587,22 @@ function createSiteMount(stage, authoredManifest) {
           err.url = new URL(file, SITE_ROOT).href;
           throw err;
         }
+      }
+      // Bound concurrent texture decoding and preserve manifest draw order.
+      const entries = [...groups];
+      const batchSize = navigator.deviceMemory <= 2 ? 2 : 4;
+      for (let i = 0; i < entries.length; i += batchSize) {
+        const batch = entries.slice(i, i + batchSize);
+        const prepared = await Promise.all(batch.map(prepareGroup));
         if (disposed) return;
-        for (const n of nodes) {
-          const skin=manifest.citySkins?.[n.id];let visual=data;
-          if(skin){const alt=glbs.get(skin.replacement);if(n.file!==skin.source||glbs.get(n.file).digest!==skin.sourceSHA256||alt?.digest!==skin.sha256)throw Error('City facade pin mismatch');visual=await renderer.prepare(skin.replacement,alt,{sourceSHA256:alt.digest});}
-          renderer.instance(n, visual);
-          loadedInstances++;
+        for (const [j, [, nodes]] of batch.entries()) {
+          const data = prepared[j];
+          for (const n of nodes) {
+            const skin=manifest.citySkins?.[n.id];let visual=data;
+            if(skin){const alt=glbs.get(skin.replacement);if(n.file!==skin.source||glbs.get(n.file).digest!==skin.sourceSHA256||alt?.digest!==skin.sha256)throw Error('City facade pin mismatch');visual=await renderer.prepare(skin.replacement,alt,{sourceSHA256:alt.digest});}
+            renderer.instance(n, visual);
+            loadedInstances++;
+          }
         }
       }
       nativeFirstWorld=await installNativeFirstWorld({renderer,manifest:authoredManifest,root:SITE_ROOT,parseGLB});
@@ -1680,6 +1689,10 @@ function createSiteMount(stage, authoredManifest) {
         mode: 'live-3d',
         fallbackReason: null,
         get ready() { return ready && !disposed; },
+        copyModelBytes(file, hash) {
+          const model = glbs.get(file);
+          return !disposed && hash && model?.digest === hash ? model.sourceBytes.slice(0) : null;
+        },
         get assets() {
           return JSON.parse(JSON.stringify(assetInventory));
         },

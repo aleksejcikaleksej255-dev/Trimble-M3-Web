@@ -1,3 +1,4 @@
+import {modelBuffer} from './model-buffer.mjs';
 import {applyFrozenGroundMaterial,applyFrozenGroundUV} from './f01-optics-ground.mjs';
 // F01 optical environment appearance hook
 import {isNativeCity,applyFrozenDaylight,applyFrozenCityMaterial} from './f01-optical-environment.mjs';
@@ -23,8 +24,7 @@ export function createSharedNative(T){
   if(typeof file!=='string'||file.includes('..')||file.startsWith('/')||!file.endsWith('.glb')||!/^[a-f0-9]{64}$/.test(hash))throw Error('Неутверждённый GLB');
   const key=file+'|'+hash;if(files.has(key))return files.get(key);
   const promise=(async()=>{const url=new URL(file,location.href);if(url.origin!==location.origin)throw Error('Внешний GLB запрещён');
-   const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw Error('Нет бинарника сцены: '+file);
-   const ab=await r.arrayBuffer();if(await digest(ab)!==hash)throw Error('Изменилась модель сцены: '+file);return parseGLB(ab)})();
+   const ab=await modelBuffer(url,file,hash);if(await digest(ab)!==hash)throw Error('Изменилась модель сцены: '+file);return parseGLB(ab)})();
   files.set(key,promise);try{return await promise}catch(e){files.delete(key);throw e}
  }
  function geom(glb,prim,key) {

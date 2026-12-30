@@ -105,8 +105,8 @@ function showAfterFeedback(text, ms = 1500) {
 
 function missionUrl(mid, pid, lvl) {
   const q = `careerProject=${encodeURIComponent(pid)}&level=${encodeURIComponent(lvl)}`;
-  if (mid === 'F01') return `../play.html?rev=station5&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
-  if (mid === 'F02') return `../play.html?rev=station4&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F01') return `../play.html?rev=station6&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F02') return `../play.html?rev=station6&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
@@ -218,6 +218,10 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
  noticeTimer=setTimeout(()=>{
    if(id!==generation||awaiting||advancing)return;
    pendingDispatch={missionId:mid,stationId:stationId||b.stationId};
+   // Start only after landing. Entry reuses this frame, including an in-flight load.
+   if ((mid==='F01'||mid==='F02') && !navigator.connection?.saveData && !(navigator.deviceMemory<=2)) {
+     loadPanel(b);
+   }
    dispatchShownAt=performance.now();
    dispatchCount+=1;
    updateTopbar();
@@ -236,7 +240,7 @@ function flyTo(mid,fly=true){
  curOrdinal=b.ordinal;curMissionId=mid;pendingDispatch=null;activeInstrumentView=false;
  dispatchCard.hidden=true;missionLayer.hidden=true;worldLayer.hidden=false;
  updateTopbar();$('cuBtnEnterInstrument').hidden=true;
- warmPanel(b);
+ if(fly || (mid!=='F01' && mid!=='F02'))warmPanel(b);
  // Without a flight, the briefing and instrument do not depend on the 3D overview.
  if(!worldFrame.hasAttribute('src')){
    expectedDispatch=null;

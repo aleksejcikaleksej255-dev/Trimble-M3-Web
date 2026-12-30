@@ -10237,7 +10237,7 @@ function grain(color,amp,repeat){
  let m=new Sn(c);m.wrapS=m.wrapT=1000;m.repeat.set(repeat,repeat);m.colorSpace=vt
  return new bi({color:0xffffff,map:m,roughness:.96})
 }
-const pics36={"grass_path_2":"geo/terrain/grass_path_2.jpg","aerial_grass_rock": "geo/terrain/aerial_grass_rock.jpg", "asphalt_02": "geo/terrain/asphalt_02.jpg", "concrete_wall_004": "geo/terrain/concrete_wall_004.jpg", "kloofendal_48d_partly_cloudy": "geo/terrain/kloofendal_48d_partly_cloudy.jpg", "metal_plate": "geo/terrain/metal_plate.jpg"}
+const pics36={"grass_path_2":"geo/terrain/grass_path_2.jpg","aerial_grass_rock": "geo/terrain/aerial_grass_rock.jpg", "asphalt_02": "geo/terrain/asphalt_02.jpg", "concrete_wall_004": "geo/terrain/concrete_wall_004.jpg", "kloofendal_48d_partly_cloudy": new URLSearchParams(location.search).has("career") ? "world/transport/kloofendal_48d_partly_cloudy-007125ab85f0.webp" : "geo/terrain/kloofendal_48d_partly_cloudy.jpg", "metal_plate": "geo/terrain/metal_plate.jpg"}
 const photo36={}
 function surface36(key,u,v,tint=0xffffff,lit=true){
  let tex=new Sn(document.createElement('canvas')),im=new Image
