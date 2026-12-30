@@ -2040,6 +2040,13 @@ header button:disabled{opacity:.55;cursor:default}
 @media(max-height:500px) and (orientation:landscape){
  #dlPanel.field #dlViews.magnify{grid-template-columns:1fr min(34vw,54dvh)}
 }
+
+/* Optical failure is local to the detached field renderer; keep firmware controls usable. */
+#dlPanel.field #dlOpticalGpuNotice{position:absolute;inset:0;z-index:8;display:grid;place-content:center;text-align:center;padding:10px;overflow:auto;border-radius:10px;background:#143443;color:#fff;font:600 clamp(12px,1.3vw,16px)/1.4 system-ui}
+#dlOpticalGpuNotice[hidden]{display:none!important}
+#dlPanel.field #dlViews[data-optical-gpu=waiting] :is(#dlOverview,#dlScope,#dlExpand),
+#dlPanel.field #dlViews[data-optical-gpu=lost] :is(#dlOverview,#dlScope,#dlExpand),
+#dlPanel.field #dlViews[data-optical-gpu=restoring] :is(#dlOverview,#dlScope,#dlExpand){visibility:hidden}
 </style>
 <style>#dlChecks{margin-left:auto;background:#106b68}
 header #dlPick{margin-left:0}
@@ -2641,8 +2648,51 @@ const dl=(()=>{
    return {...ref,r:mean('r'),d:mean('d')}
   }
   let frameKey=''
+  // The detached optical renderer is independent of the instrument-body WebGL.
+  let opticalGpuPhase='waiting',opticalEpoch=0,opticalNotice=null;
+  const opticalError='Изображение недоступно. Отсчёт не записан';
+  function opticalUi(){
+   if(!opticalNotice){
+    opticalNotice=document.createElement('div');opticalNotice.id='dlOpticalGpuNotice';
+    opticalNotice.setAttribute('role','status');opticalNotice.setAttribute('aria-live','assertive');$('Views').append(opticalNotice);
+   }
+   $('Views').dataset.opticalGpu=opticalGpuPhase;
+   opticalNotice.hidden=!enabled||opticalGpuPhase==='ready';
+   if(!opticalNotice.hidden){
+    opticalNotice.textContent=opticalGpuPhase==='lost'?'Графический контекст окуляра потерян. Измерения временно недоступны.':opticalGpuPhase==='restoring'?'Восстанавливаем изображение. Измерения временно недоступны.':'Подготавливаем изображение окуляра…';
+   }
+  }
+  function blankOpticalFrames(){
+   for(const name of ['Wide','Zoom']){
+    const canvas=$(name),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#182a32';ctx.fillRect(0,0,canvas.width,canvas.height);
+   }
+  }
+  function opticalInvalidate(phase){
+   opticalEpoch++;opticalGpuPhase=phase;frameKey='';
+   if(phase==='lost'){if(raf){cancelAnimationFrame(raf);raf=0;}blankOpticalFrames();}
+   opticalUi();
+  }
+  function opticalContextLost(){
+   if(!gl?.getContext().isContextLost())return false;
+   if(opticalGpuPhase!=='lost')opticalInvalidate('lost');
+   return true;
+  }
+  function opticalUsable(){return !!gl&&!opticalContextLost()&&opticalGpuPhase==='ready'&&enabled&&panel.open&&!flight;}
+  function opticalFresh(epoch){return opticalUsable()&&epoch===opticalEpoch;}
+  function bindOpticalGpu(){
+   gl.domElement.addEventListener('webglcontextlost',event=>{
+    event.preventDefault();if(opticalGpuPhase!=='lost')opticalInvalidate('lost');
+    if(flight)stopFly();if(enabled&&panel.open)update();
+   });
+   gl.domElement.addEventListener('webglcontextrestored',()=>{
+    opticalInvalidate('restoring');gl.shadowMap.needsUpdate=true;if(enabled&&panel.open)update();
+   });
+  }
   function capture(){
+   if(opticalContextLost()){diagnosis=null;return {error:opticalError};}
    if(raf){cancelAnimationFrame(raf);render()}
+   if(!opticalUsable()){diagnosis=null;return {error:opticalError};}
+   const epoch=opticalEpoch;
    const canvas=$('Zoom'),ctx=canvas.getContext('2d',{willReadFrequently:true})
    const result=decode(ctx.getImageData(0,0,canvas.width,canvas.height)),sight=check()
 
@@ -2650,8 +2700,9 @@ const dl=(()=>{
    if(sight.error&&!(sight.error.startsWith('Нужна рейка')&&[1,8].includes(mode)))return inspectFailure(sight,sight.error)
    if(!result)return inspectFailure(sight,'Штрихкод не распознан')
    if((result.dir<0)!==flip)return inspectFailure(sight,'Проверьте режим инверсии рейки')
+   if(!opticalFresh(epoch)){diagnosis=null;return {error:opticalError};}
    diagnosis=null
-   return {...result,target:sight.t.name}
+   return {...result,target:sight.t.name,opticalFresh:()=>opticalFresh(epoch)}
   }
 
 // The same scene, staff and camera are used in flight, viewfinder and telescope.
@@ -3419,6 +3470,7 @@ function createSite(site){
   function setup(){
    if(world)return
    gl=new T.WebGLRenderer({antialias:GeoPrefs.aa,alpha:false})
+   bindOpticalGpu();
    gl.outputColorSpace=T.SRGBColorSpace
    world=new T.Scene();world.background=new T.Color(0xb9dbef);world.fog=new T.FogExp2(0xcadbdf,.0058)
    cam=new T.PerspectiveCamera(45,1,.04,270)
@@ -3641,31 +3693,42 @@ function createSite(site){
    else if(independent)$('Aim').textContent=passed?'Задание выполнено · откройте «Итоги»':'Зачёт без подсказок'
    if(!GeoPrefs.s.arrows&&!failed&&!independent&&c.error)$('Aim').textContent='Цель · '+c.wanted.t.name
    if(independent||failed)$('Aim').classList.remove('good')
+   if(opticalContextLost()||opticalGpuPhase!=='ready'){$('Aim').classList.remove('good');$('Aim').textContent=opticalGpuPhase==='lost'?'Изображение недоступно · измерение невозможно':opticalGpuPhase==='restoring'?'Восстанавливаем изображение…':'Подготавливаем изображение…';}
    if(!flight&&!raf)raf=requestAnimationFrame(render)
   }
   function render(){
    raf=0;if(!enabled||!panel.open||!world||flight)return
+   if(opticalContextLost()||opticalGpuPhase==='lost')return;
    cam.position.set(station.x,station.h,station.z);cam.rotation.set(mode===7?collimation:0,-az,0,'YXZ')
    for(const t of targets){
     t.shadow.visible=t.pedestal.visible=t.group.visible;const {d,bearing}=info(t);t.group.rotation.y=-bearing
     t.label.scale.setScalar(d*.088);t.label.position.y=t.inverse?-.63:3.1+d*.05
    }
    const side=GeoPrefs.q===3?1280:1024
-   const signature=[az,station.x,station.z,station.h,mode,$('Focus').value,$('Views').clientWidth,$('Wide').clientHeight,...targets.map(t=>[t.x,t.z,t.h,t.group.visible])].join(':')
-   if(signature===frameKey)return
-   frameKey=signature
+   const signature=[az,station.x,station.z,station.h,mode,$('Focus').value,$('Views').clientWidth,$('Wide').clientWidth,$('Wide').clientHeight,$('Zoom').clientWidth,$('Zoom').clientHeight,...targets.map(t=>[t.x,t.z,t.h,t.group.visible])].join(':')
+   const prove=opticalGpuPhase!=='ready';
+   if(signature===frameKey&&!prove)return;
+   let copies=0;
+   try{
    if(gl.domElement.width!==side||gl.domElement.height!==side)gl.setSize(side,side,false)
    for(const wide of [true,false]){
     const canvas=wide?$('Wide'):$('Zoom'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)continue
     for(const t of targets)t.label.visible=wide&&GeoPrefs.s.arrows&&!independent
     cam.aspect=w/h;cam.fov=wide?Math.max(39,2*Math.atan(Math.min(.86,Math.tan(.475)/cam.aspect))/rad):4/3;cam.updateProjectionMatrix()
     viewSite(wide);GeoPrefs.graphics(gl,world,true);gl.render(world,cam)
+    if(opticalContextLost())return;
+    if(prove){const g=gl.getContext();if(gl.info.render.calls<=0||gl.info.render.triangles<=0||g.getError()!==g.NO_ERROR)return;}
     if(canvas.width!==side)canvas.width=canvas.height=side
     const ctx=canvas.getContext('2d',{willReadFrequently:!wide})
     const c=check(),delta=Math.abs(+$('Focus').value-c.d)/Math.max(.35,c.d*.055)
     const blur=wide?0:Math.min(24,Math.max(0,delta-.75)*7)
     ctx.clearRect(0,0,side,side);ctx.filter=blur?'blur('+blur+'px)':'none'
-    ctx.drawImage(gl.domElement,0,0);ctx.filter='none'
+    ctx.drawImage(gl.domElement,0,0);ctx.filter='none';copies++;
+   }
+   }finally{
+    if(copies===2&&!opticalContextLost()){
+     frameKey=signature;if(opticalGpuPhase!=='ready'){opticalGpuPhase='ready';opticalUi();update();}
+    }else{frameKey='';if(opticalGpuPhase==='ready')opticalInvalidate('waiting');}
    }
   }
   function setTarget(name=''){expected=name;update()}
@@ -3708,7 +3771,7 @@ function createSite(site){
     layout(targets[1],mode===4?between(-.26,.26):mode===1?between(.26,.39):between(.19,.57),mode===4?meters(20,29):mode===1?meters(17.5,23.2):meters(16,25),meters(99.59,100.8))
     layout(targets[2],between(.96,1.21),meters(13,20),meters(99.7,100.6))
    }
-   changeSite();frameKey='';$('Goal').textContent=taskHint(mode);$('Shift').hidden=true;$('Zero').hidden=mode!==10
+   changeSite();opticalInvalidate(opticalContextLost()?'lost':opticalGpuPhase==='restoring'?'restoring':'waiting');$('Goal').textContent=taskHint(mode);$('Shift').hidden=true;$('Zero').hidden=mode!==10
    $('Move').hidden=![2,3,4].includes(mode);$('MoveTitle').textContent=mode===4?'Дальность B':'Высота B'
    if(previousMode!==mode)$('Step').value=mode===4?'1':'.1'
    updateStepLabels()
@@ -3774,6 +3837,7 @@ function createSite(site){
   function enter(on){
    if(!on){GeoPrefs.end();$('Help').hidden=false;panel.classList.remove('dlExam')}
    enabled=on;panel.classList.toggle('field',on)
+   if(!on&&gl)opticalInvalidate(opticalContextLost()?'lost':'waiting');
    if(on){setup();if(openingField)openingField();else reset()}else main()
   }
 
@@ -4021,6 +4085,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   }
   function runFly(auto=false){
    if(!mode||!enabled||flight||!panel.open||auto&&!GeoPrefs.flight||auto&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   if(opticalContextLost()||opticalGpuPhase==='lost')return;
    if(raf)cancelAnimationFrame(raf);raf=0
    const lead=targets[mode===4?1:0],bearing=info(lead).bearing
    const heading=mode===7?bearing-.24:mode===4?bearing-.12:0
@@ -4649,13 +4714,17 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   function fail(msg){repeat=false;notice('No reading','ENT / ESC',()=>restore(prev),msg+'. ENT — повторить наведение.')}
   const first=get()
   if(first.error)return fail(first.error)
+  const fresh=real?first.opticalFresh:null;
+  if(real&&(!fresh||!fresh()))return fail('Изображение недоступно. Отсчёт не записан');
   if(!Number.isFinite(first.d)||first.d<1.5||first.d>100||!Number.isFinite(first.r)||first.r<0||first.r>5)return fail('Значение вне рабочего диапазона')
   const n=once?1:db.n||1;let i=0,sum=0,total=0
   function tick(){
    show(['Measuring...', (i+1)+'/'+n],'Измерение','Не перемещайте рейку. ESC — прервать.',k=>{if(k==='ESC'){clearTimeout(timer);repeat=false;restore(prev)}},{busy:true})
    timer=setTimeout(()=>{
+    if(fresh&&!fresh())return fail('Изображение недоступно. Отсчёт не записан');
     const next=real?get():first
     if(next.error)return fail(next.error)
+    if(fresh&&!fresh())return fail('Изображение недоступно. Отсчёт не записан');
     if(real&&(first.target!==next.target||Math.abs(first.r-next.r)>.00035||Math.abs(first.d-next.d)>.003))return fail(field.inspectFailure(field.check(),'Рейка переместилась').error)
     const activeCorr=field.on?(field.mode===7?(field.correction||0):0):db.correction
     const rod=next.r+(real?GeoPrefs.noise():0),distance=next.d+(real?GeoPrefs.noise():0)
@@ -4666,7 +4735,8 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
      field.recordScan(result,once,prev,first.count)
      if(GeoPrefs.s.measureSound)GeoPrefs.tone(910,.08,'measureVolume')
     }
-    done(result)
+    if(fresh&&!fresh())return fail('Изображение недоступно. Отсчёт не записан');
+    if(real)done(result,fresh);else done(result)
    },n>1?260:480)
   }tick()
  }
@@ -4682,13 +4752,14 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   show([title,pn?'PN: '+pn:'Press MEAS'],'Измерение',desc+(field.on?' Совместите вертикальную нить с серединой штрихкода.':' Задайте отсчёт и расстояние в «Учебной рейке», затем нажмите POW / MEAS.'),k=>{if(k==='MEAS')sample(done);if(k==='ESC')back()},{sight:true})
  }
  const virtualCapacity=16*1024*1024
- function store(row,replace=false){
+ function store(row,replace=false,guard=null){
   const keep=replace?db.rows.filter(r=>!(r.type===row.type&&r.pn===row.pn)):db.rows
   const rows=[...keep,row]
   if(new Blob([JSON.stringify(rows)]).size>virtualCapacity){
    warning='Виртуальная память заполнена. Запись отклонена. Скачайте проект через Data Manage → File Output.'
    paint();return false
   }
+  if(guard&&!guard())return null;
   db.rows=rows
   return persist()
  }
@@ -4719,21 +4790,35 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   if(db.save)ask('Save Data?',name,go,'Сохранить данные в проект?');else go()
   function enable(mode){db.save=mode;persist();name()}
  }
- function record(row,next){
-  if(!write||!db.save)return next()
+ function readingGuard(fresh,retry,rollback=null){
+  if(!fresh)return null;
+  let rejected=false;
+  return ()=>{
+   if(fresh())return true;
+   if(!rejected){rejected=true;rollback?.();}
+   notice('No reading','ENT / ESC',retry,'Изображение было недоступно. Отсчёт не записан. Повторите измерение.');return false;
+  };
+ }
+ function record(row,next,guard=null){
+  if(guard&&!guard())return;
+  const advance=()=>{if(!guard||guard())next()};
+  if(!write||!db.save)return advance()
   const save=()=>{
-   const stored=store({job,session,...row})
-   if(!stored){repeat=false;return notice('Not saved','ENT',next,warning)}
+   if(guard&&!guard())return;
+   const stored=store({job,session,...row},false,guard)
+   if(stored===null)return;
+   if(!stored){repeat=false;return notice('Not saved','ENT',advance,warning)}
    next()
   }
-  if(db.save===2)ask('Save Data?',save,next,'Записать точку?');else save()
+  if(db.save===2)ask('Save Data?',save,advance,'Записать точку?');else save()
  }
 
  function standard(back,quick=false){
   const ready=()=>sight('Standard Mode','Наведитесь на рейку.',result,back)
-  function result(r){
-   const pn='P'+String(seq++).padStart(2,'0')
+  function result(r,fresh){
+   const pn='P'+String(seq).padStart(2,'0')
    record({type:'M',pn,...r},()=>{
+    seq++;
     let alt=false
     const draw=()=>show(alt?['Pn Num:',pn]:reading(r),'Отсчёт и расстояние','3 / 8 — номер точки. MEAS — ещё раз. ENT — продолжить.',k=>{
      if(k==='ESC'||k==='ENT'){clearTimeout(timer);repeat=false;return ready()}
@@ -4742,7 +4827,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     },{sight:true})
     draw()
     if(!db.n&&powered){repeat=true;timer=setTimeout(()=>sample(result),850)}
-   })
+   },readingGuard(fresh,ready))
   }
   startJob('B',quick?()=>{ready();sample(result)}:ready,back)
  }
@@ -4750,13 +4835,15 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   function run(mode,exit){
    let base=0,target,bs
    const again=()=>mode===2?sight('S.O Dist','Вынос расстояния.',r=>{field.checkStake(r.dist,target-r.dist);answer(['Dist: '+val(r.dist,3),'ΔRod: '+val(target-r.dist,3)],'Плюс — отодвиньте рейку, минус — приблизьте.')},exit):
-    sight('Meas SO Pt','Установите рейку в точке выноса.',r=>pages([reading(r,'S')],'Точка выноса',exit,()=>{
+    sight('Meas SO Pt','Установите рейку в точке выноса.',(r,fresh)=>pages([reading(r,'S')],'Точка выноса',exit,()=>{
+     const guard=readingGuard(fresh,again);if(guard&&!guard())return;
      const gh=base+bs.rod-r.rod
      field.checkStake(gh,gh-target,base);answer(['GH:'+val(gh),'HD:'+val(gh-target)],'Минус — поднимите точку, плюс — опустите.')
     }),exit)
    function answer(lines,help){show(lines,'Вынос',help+' ENT — продолжить.',k=>{if(k==='ESC')exit();if(k==='ENT')show(['ENT: Continue','ESC: New Meas'],'Вынос','ENT — повторить. ESC — задать новые значения.',k=>{if(k==='ENT')again();if(k==='ESC')run(mode,exit)})})}
    if(mode===2)return number('Input Dist?',x=>{target=x;again()},exit,v=>v>0)
-   number('BS GH?',x=>{base=x;number(mode?'SO HD?':'SO GH?',y=>{target=mode?base+y:y;sight('Meas BS Pt','Задняя рейка.',r=>{bs=r;pages([reading(r,'B')],'Задняя точка',exit,again)},exit)},exit)},exit)
+   const rear=()=>sight('Meas BS Pt','Задняя рейка.',(r,fresh)=>{bs=r;pages([reading(r,'B')],'Задняя точка',exit,()=>{const guard=readingGuard(fresh,rear);if(!guard||guard())again()})},exit)
+   number('BS GH?',x=>{base=x;number(mode?'SO HD?':'SO GH?',y=>{target=mode?base+y:y;rear()},exit)},exit)
   }
   menu('Вынос',[['1.S.O GH','Отметка'],['2.S.O HD','Превышение'],['3.S.O Dist','Расстояние']].map(([l,h],i)=>[l,h,b=>run(i,b)]),back)
  }
@@ -4765,12 +4852,14 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   let bsStation
   const sameStation=()=>!field.on||field.mode!==5||(bsStation===field.station&&bs?.target===field.bs.name)
   let base=0,bpn='P1',bs,last,total=0,balance=0,report=[],id=2
-  function leave(){const prev=view;ask('Exit?',()=>report.length?pages(report,'Итоги хода',back,back):back(),()=>restore(prev),'Завершить измерения?')}
-  const rear=()=>sight(ghOnly?'Meas BS Pt':'Meas the BS Pt','Задняя рейка.',r=>{
+  function leave(guard=null){if(guard&&!guard())return;const prev=view;ask('Exit?',()=>{if(!guard||guard())return report.length?pages(report,'Итоги хода',back,back):back()},()=>{if(!guard||guard())restore(prev)},'Завершить измерения?')}
+  const rear=()=>sight(ghOnly?'Meas BS Pt':'Meas the BS Pt','Задняя рейка.',(r,fresh)=>{
+   const prior={bs,bsStation,total,reportLength:report.length};
+   const guard=readingGuard(fresh,rear,()=>{bs=prior.bs;bsStation=prior.bsStation;total=prior.total;report.length=prior.reportLength;});
    bs=r;bsStation=field.station;total+=r.dist
    const row={type:ghOnly?'H':'L',pn:bpn,kind:'BS',gh:base,...r}
    report.push(reading(r,'B'),['GH:'+val(base),'PN:'+bpn])
-   pages([reading(r,'B')],'Задняя рейка',leave,()=>record(row,()=>ghOnly?forward('FS','P'+id++):choose()))
+   pages([reading(r,'B')],'Задняя рейка',()=>leave(guard),()=>record(row,()=>ghOnly?forward('FS','P'+id++):choose(),guard))
   },leave,ghOnly?'':bpn)
   function choose(){
    let inter=false
@@ -4786,7 +4875,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    })}draw()
   }
   function forward(kind,pn){
-   sight(ghOnly?'Meas FS Pt':'Meas the '+kind+' Pt',kind==='FS'?'Передняя рейка.':'Промежуточная рейка.',r=>{
+   sight(ghOnly?'Meas FS Pt':'Meas the '+kind+' Pt',kind==='FS'?'Передняя рейка.':'Промежуточная рейка.',(r,fresh)=>{
     if(!sameStation())return notice('BS required','ENT',choose,'Повторите задний отсчёт на текущей станции.')
     const hd=bs.rod-r.rod,gh=base+hd,row={type:ghOnly?'H':'L',kind,pn,gh,hd,...r}
     if(kind==='FS'&&!ghOnly){row.legDiff=bs.dist-r.dist;row.balance=balance+row.legDiff;row.total=total+r.dist}
@@ -4798,7 +4887,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
      if(row.balance!=null)report.push(balancePage(row))
      if(ghOnly)pages([['GH:'+val(gh),'HD:'+val(hd)]],'Отметка и превышение',leave,()=>forward('FS','P'+id++))
      else choose()
-    }))
+    },readingGuard(fresh,()=>forward(kind,pn))))
    },leave,ghOnly?'':pn)
   }
   function enter(){number('BS GH?',x=>{base=x;rear()},back)}
@@ -4824,7 +4913,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    const station=i<2?'A':'B',pt=i%2?'b':'a'
    show(['Adjust',i%2?'a----'+station+'------>b':'a<------'+station+'----b'],'Юстировка '+station+pt,'Створ 48 м. Наведитесь на рейку '+pt+' и нажмите MEAS.',k=>{
     if(k==='ESC')back()
-    if(k==='MEAS')sample(r=>pages([['Adjust '+station+pt,'Rod: '+val(r.rod)]],'Отсчёт',back,()=>{readings.push(r);i++;if(i===2){field.relocate();notice('Relocate','A----------->B',()=>{if(field.on&&field.mode===7&&!field.shifted){field.relocate();return}step()},'Перенесите прибор на вторую станцию. ENT — продолжить.')}else step()}))
+    if(k==='MEAS')sample((r,fresh)=>pages([['Adjust '+station+pt,'Rod: '+val(r.rod)]],'Отсчёт',back,()=>{const guard=readingGuard(fresh,step);if(guard&&!guard())return;readings.push(r);i++;if(i===2){field.relocate();notice('Relocate','A----------->B',()=>{if(field.on&&field.mode===7&&!field.shifted){field.relocate();return}step()},'Перенесите прибор на вторую станцию. ENT — продолжить.')}else step()}))
    },{sight:true})
   }step()
  }
