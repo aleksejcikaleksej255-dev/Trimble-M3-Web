@@ -103,7 +103,7 @@ export function createSharedOpticsWorld(T, { rootUrl, quality = 1 } = {}) {
   sun.castShadow = false;
   scene.add(sun);
 
-  const camera = new T.PerspectiveCamera(46, 1, 0.08, 950);
+  const camera = new T.PerspectiveCamera(46, 1, 0.2, 950);
   const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.shadowMap.enabled = false;
