@@ -2,7 +2,7 @@
   "kind": "redacted-native-playthrough-evidence",
   "scope": "Tracking one genuine training project through production progression. Fresh browser context after each accepted mission. Direct native routes, cloud Chromium software graphics; U02 duplicate outside renderer omitted, original instrument scene and optical capture unmodified. Not a complete visual playthrough or laptop frame-rate measurement.",
   "mode": "training",
-  "consecutiveAccepted": 15,
+  "consecutiveAccepted": 16,
   "productionReplayed": true,
   "missions": [
     {
@@ -141,6 +141,318 @@
       "unsafeStreetRejected": true,
       "wrongGradingRejected": true,
       "observationCount": 12
+    },
+    {
+      "mission": "U03",
+      "ordinal": 16,
+      "strictNativeReceipt": true,
+      "observations": [
+        {
+          "station": "S1",
+          "target": "B1",
+          "epoch": "before",
+          "point": [
+            50.00021574961373,
+            47.99994327959621,
+            20.00100042918311
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 271.54800020438734,
+          "vertDeg": 94.65176281709266,
+          "sd": 18.5677
+        },
+        {
+          "station": "S1",
+          "target": "B2",
+          "epoch": "before",
+          "point": [
+            68.00196997910315,
+            59.99836576189676,
+            20.000994238659352
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 357.71810729144886,
+          "vertDeg": 96.86463525590513,
+          "sd": 12.5986
+        },
+        {
+          "station": "S1",
+          "target": "K1-W",
+          "epoch": "before",
+          "point": [
+            55.01199528097019,
+            54.98399149466763,
+            19.99999948191312
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 299.0242626714165,
+          "vertDeg": 90.02537148027736,
+          "sd": 15.425188707072765
+        },
+        {
+          "station": "S1",
+          "target": "K1-E",
+          "epoch": "before",
+          "point": [
+            59.01200302920594,
+            54.984003793556965,
+            19.999949119571543
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 308.26589937461245,
+          "vertDeg": 90.0326243589017,
+          "sd": 12.084388550782686
+        },
+        {
+          "station": "S1",
+          "target": "K1-S",
+          "epoch": "before",
+          "point": [
+            57.01200787595586,
+            52.98401649077813,
+            19.999993677942157
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 295.518383938415,
+          "vertDeg": 90.0307696623932,
+          "sd": 12.729825083186574
+        },
+        {
+          "station": "S1",
+          "target": "K1-N",
+          "epoch": "before",
+          "point": [
+            57.01199512078311,
+            56.98399406951827,
+            19.999971976454667
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 309.5415892693594,
+          "vertDeg": 90.02637685188695,
+          "sd": 14.896994550850037
+        },
+        {
+          "station": "S1",
+          "target": "K2-W",
+          "epoch": "before",
+          "point": [
+            61.01302292089743,
+            54.98402292975977,
+            19.99999979710262
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 314.988694122831,
+          "vertDeg": 90.03696752335223,
+          "sd": 10.5860980369468
+        },
+        {
+          "station": "S1",
+          "target": "K2-E",
+          "epoch": "before",
+          "point": [
+            65.01296968690671,
+            54.98398585196217,
+            19.99997359552082
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 335.01767048726833,
+          "vertDeg": 90.04757996829382,
+          "sd": 8.25648058479421
+        },
+        {
+          "station": "S1",
+          "target": "K2-S",
+          "epoch": "before",
+          "point": [
+            63.01302295711704,
+            52.98402292916745,
+            19.999967780956595
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 314.984572213614,
+          "vertDeg": 90.05068224733539,
+          "sd": 7.757671792929189
+        },
+        {
+          "station": "S1",
+          "target": "K2-N",
+          "epoch": "before",
+          "point": [
+            63.01301749099623,
+            56.984010117271325,
+            19.999997001783964
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 329.94843387599394,
+          "vertDeg": 90.03573111808922,
+          "sd": 10.956891513950604
+        },
+        {
+          "station": "S2",
+          "target": "C1",
+          "epoch": "after",
+          "point": [
+            50.00044480205326,
+            59.99808660744788,
+            20.001001898956222
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 266.8140195710066,
+          "vertDeg": 94.77482512970481,
+          "sd": 18.0902
+        },
+        {
+          "station": "S2",
+          "target": "C2",
+          "epoch": "after",
+          "point": [
+            68.00202174465372,
+            47.999720348871676,
+            20.000998420769676
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 179.99108961975548,
+          "vertDeg": 96.60716662893734,
+          "sd": 13.0872
+        },
+        {
+          "station": "S2",
+          "target": "K1-W",
+          "epoch": "after",
+          "point": [
+            55.00199419913509,
+            54.997012517068825,
+            20.00003826241313
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 245.21066001254235,
+          "vertDeg": 90.02717962756364,
+          "sd": 14.317264391190296
+        },
+        {
+          "station": "S2",
+          "target": "K1-E",
+          "epoch": "after",
+          "point": [
+            59.00203440715629,
+            54.996948431526164,
+            19.99999616604579
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 236.29050550366946,
+          "vertDeg": 90.03619878901542,
+          "sd": 10.816656583484662
+        },
+        {
+          "station": "S2",
+          "target": "K1-S",
+          "epoch": "after",
+          "point": [
+            57.001983833626824,
+            52.99702223562926,
+            19.999977640857136
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 233.9575669456584,
+          "vertDeg": 90.02886503832666,
+          "sd": 13.601619743532172
+        },
+        {
+          "station": "S2",
+          "target": "K1-N",
+          "epoch": "after",
+          "point": [
+            57.00200032794632,
+            56.996999030905556,
+            20.000040138148968
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 249.99974030764804,
+          "vertDeg": 90.03323953344524,
+          "sd": 11.70384807007028
+        },
+        {
+          "station": "S2",
+          "target": "K2-W",
+          "epoch": "after",
+          "point": [
+            61.00299454927963,
+            54.99700637813801,
+            19.99997822438258
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 229.3724679190184,
+          "vertDeg": 90.04258253432407,
+          "sd": 9.219222562036096
+        },
+        {
+          "station": "S2",
+          "target": "K2-E",
+          "epoch": "after",
+          "point": [
+            65.00301790541482,
+            54.99699106864714,
+            19.999993093862127
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 206.5305097192006,
+          "vertDeg": 90.0583833370978,
+          "sd": 6.709550256794559
+        },
+        {
+          "station": "S2",
+          "target": "K2-S",
+          "epoch": "after",
+          "point": [
+            63.00295752438267,
+            52.99702650261262,
+            20.00002243939124
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 211.9805826438012,
+          "vertDeg": 90.04134044171904,
+          "sd": 9.4349385077959
+        },
+        {
+          "station": "S2",
+          "target": "K2-N",
+          "epoch": "after",
+          "point": [
+            63.00298993320957,
+            56.997012555766844,
+            20.000006342065774
+          ],
+          "source": "FOCUS-6+-native",
+          "focused": true,
+          "hzDeg": 231.3026016363674,
+          "vertDeg": 90.06106318761806,
+          "sd": 6.402660747579931
+        }
+      ],
+      "epochs": [
+        "after",
+        "before"
+      ],
+      "observationCount": 20
     }
   ]
 }
