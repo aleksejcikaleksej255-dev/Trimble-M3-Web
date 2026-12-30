@@ -13,7 +13,7 @@ import {EARLY_FAR_PROFILE, FAR_ASSETS, DETAIL} from '../career-final-early-immer
 import {compileCollider,poseCollider,firstHit} from './living-collider.mjs';
 import {norm,cross as vectorCross,place,mul,trs,point} from '../career-live-viewer/math.mjs';
 import { parseGLB,collectMeshes,accessor } from '../career-live-viewer/glb.mjs';
-import {visualM3Pose} from './m3-articulation.mjs';
+import {visualM3Pose} from './m3-articulation.mjs?v=m3-ground1';
 import {installNativeFirstWorld} from '../../dot-props/native-f01/native-first-world.mjs';
 import {applyAntigravityCity} from '../../dot-props/native-f01-look/city-antigravity.mjs';
 import {installF02World, F02_POINTS, F02_RIG_AXIS_M, F02_VISUAL_ENABLED} from '../../f02-visual/f02-world.mjs';

@@ -54,7 +54,11 @@ export function visualInstrumentPose(kind, camera, preset) {
 }
 
 export function visualM3Pose(camera, preset) {
-  return visualInstrumentPose('m3', camera, preset);
+  const pose = visualInstrumentPose('m3', camera, preset);
+  // The pinned F01 terrain at K1/K4 is flat ENU Z=0. The M3_FIXED
+  // model is authored with ground-level feet and a 1.513m telescope axis.
+  // preset.position[2] is a contextual camera, not the tripod base.
+  return { ...pose, position: [pose.position[0], pose.position[1], 0] };
 }
 
 export function visualDLPose(camera, preset) {
