@@ -1000,16 +1000,26 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
           .replace('vec3 lit=indirect*uIblGain+','vec3 lit=indirect*uIblGain*gAO+')
           .replace(/float beam=0\.;\s*for\(int i=0;i<7;i\+\+\)\{[\s\S]*?\}\s*float phase=[\s\S]*?lit=lit\*\(1\.-extinction\*\.48\)[^;]*;/,'float phase=.48+2.2*pow(max(dot(dir,uSun),0.),5.);float beam=mix(.42,1.,shade)*exp(-max(0.,uEye.z+dir.z*rangeM*.5)*.085);float extinction=1.-exp(-.00165*rangeM);lit=lit*(1.-extinction*.40)+extinction*(vec3(.074,.100,.138)+beam*(phase*.22)*vec3(.95,.78,.54));')
           .replace('col=max(col,vec3(0.));col=col/(1.+col);','col=max(col,vec3(0.));vec3 fc=col*.68;col=clamp((fc*(2.51*fc+.03))/(fc*(2.43*fc+.59)+.14),0.,1.);');}
- // Blend only the authored, visual-only circular far terrain into the
- // matching IBL sky at its finite outer edge. Reuse macro fog's existing
- // ray and cube sample; no extra texture fetch, geometry or near-world fog.
+ // Feather only the authored visual-only far terrain boundaries into the
+ // matching IBL sky. Reuse macro fog's existing ray and cube sample.
+ // Square atlas mode affects only its far base plane in aerial views;
+ // preserve roads, vegetation, foreground, station/pit and survey optics.
  function rimFeatherFragment(code,usingIbl,macro){
    if(!usingIbl||!macro)return code;
    const decl='vec3 encodeSRGB(vec3 c)';
    const out='frag=vec4(clamp(encodeSRGB(col),0.,1.),uAlphaMode==2?base.a:1.);';
    if(code.split(decl).length!==2||code.split(out).length!==2||!code.includes('vec3 fogSky=textureLod(uIblSpec,toIbl(ray),0.).rgb*uIblGain;'))throw Error('rim feather: shader contract changed');
    return code.replace(decl,'uniform float uFarRimFeather;uniform int uFarRimBlueHour;\n'+decl).replace(out,`if(uFarRimFeather>.5&&ray.z<=.025){
-     float edge=smoothstep(500.,850.,length(vPos.xy-vec2(30.,60.)))*(1.-smoothstep(.015,.025,ray.z));
+     float radial=length(vPos.xy-vec2(30.,60.));
+     float edge=smoothstep(500.,850.,radial);
+     if(uFarRimFeather>1.5){
+       // The 8 square atlas base triangles stop at |X|/|Y|=520 m.
+       // Fade only beyond 420 m, at their authored z=-.14; match the
+       // existing rim's radial haze rather than overfade its green mid-ring.
+       edge*=smoothstep(420.,518.,max(abs(vPos.x),abs(vPos.y)))*smoothstep(15.,35.,uEye.z);
+       edge*=1.-step(.005,abs(vPos.z+.14));
+     }
+     edge*=1.-smoothstep(.015,.025,ray.z);
      vec3 skyLinear=max(fogSky,vec3(0.));skyLinear=skyLinear/(1.+skyLinear);
      if(uFarRimBlueHour==0)skyLinear=mix(skyLinear,vec3(.11,.51,.98),.24+.29*smoothstep(.02,.48,ray.z));
      col=mix(col,skyLinear,edge);
@@ -1434,7 +1444,10 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    if(groundProg){gl.uniform1i(uni.uGroundMap,7);gl.uniform4fv(uni.uGroundParams,[1,0,0,1]);activeGround.bind(uni,null,"",0);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,white);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(uni.uHasMR,0);gl.uniform1i(uni.uHasNorm,0);gl.uniform1i(uni.uHasAO,0);}
   };resetMaterialBindings();
   const bindMat=(p,isInst)=>{const m=usingIbl?p.mat.ibl:p.mat;
-    const rimFeather=+(Boolean(macro&&usingIbl&&p.macroOnly&&p.assetId==='forest-horizon'&&/^Stand[0-3]$/.test(p.artName)));
+    const rimFeather=macro&&usingIbl&&p.macroOnly?(
+      p.assetId==='forest-horizon'&&/^Stand[0-3]$/.test(p.artName)?1:
+      p.assetId==='city.outer-ground-skirt'&&p.artName==='City / quarters atlas'&&camera.position[2]>15?2:0
+    ):0;
     if(rimFeather!==lastRimFeather){gl.uniform1f(uni.uFarRimFeather,rimFeather);lastRimFeather=rimFeather;}
    if(groundProg&&p.mat.dotCity){
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,p.mat.mrTex||white);
