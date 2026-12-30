@@ -11,7 +11,7 @@ import {views as fieldViews} from './targets.mjs';
  */
 import {dress} from './dressing.mjs';
 import { SITE_FLEET_IDS, updateSiteFleet } from './site-fleet.mjs';
-import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=be34157';
+import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=evening1';
 import { EARLY_FAR_PROFILE, DETAIL } from '../../src/career-final-early-immersive/final-config.mjs';
 import {shots as targetShot} from './targets.mjs';
 import { daylight } from '../../src/career-bright-day-lookdev/bright-config.mjs';
@@ -148,7 +148,9 @@ export async function mountContinuousWorldV2(canvas, {
     };
   }
 
-  let curShift = shift;
+  const normalizeShift = value => value === 'day' ? 'day' : value === 'evening' || value === 'blue-hour' ? 'evening' : null;
+  const skyKey = value => value === 'evening' ? 'blue-hour' : 'day';
+  let curShift = normalizeShift(shift) || 'day', shiftRequest = null;
   onLoadProgress('Загрузка окружения и неба…');
   renderer.setLighting({ ...lightingFor(curShift), shadowEnabled: false });
   renderer.setDynamicShadows(false);
@@ -173,13 +175,18 @@ export async function mountContinuousWorldV2(canvas, {
         return response.json();
       }))
     : Promise.resolve([null, null]);
-  const envPromise = renderer.setEnvironment(envUrl, curShift === 'evening' ? 'evening' : 'day', {
-    lightingFrame: lightingFor(curShift),
-    gain: curShift === 'evening' ? 0.85 : 1.04,
-  }).catch(() => renderer.setEnvironment(envUrl, 'day', {
-    lightingFrame: lightingFor(curShift),
-    gain: 1.04,
-  })).then(() => { bootWaterfall.envMs = Math.round(performance.now() - bootStart); });
+  const loadShiftSky = (value, signal) => renderer.setEnvironment(envUrl, skyKey(value), {
+    lightingFrame: lightingFor(value),
+    gain: value === 'evening' ? 0.85 : 1.04,
+    signal,
+  }).catch(error => { console.warn('IBL shift unavailable', error); return false; });
+  const envPromise = (async () => {
+    if (!await loadShiftSky(curShift) && curShift === 'evening') {
+      curShift = 'day';
+      await loadShiftSky(curShift);
+    }
+    bootWaterfall.envMs = Math.round(performance.now() - bootStart);
+  })();
   const detailPromise = renderer.setGroundDetail(new URL(DETAIL, root).href).catch(() => {})
     .then(() => { bootWaterfall.groundDetailMs = Math.round(performance.now() - bootStart); });
   const atlasPromise = renderer.loadArt().then(() => { bootWaterfall.atlasMs = Math.round(performance.now() - bootStart); });
@@ -1229,10 +1236,25 @@ export async function mountContinuousWorldV2(canvas, {
     else if (mode === 'station') setCameraPose(st.stationCamera, true);
   }
 
-  function setShift(nextShift) {
-    curShift = nextShift === 'evening' ? 'evening' : 'day';
-    renderer.setLighting(lightingFor(curShift));
-    draw(true);
+  async function setShift(nextShift) {
+    const next = normalizeShift(nextShift);
+    if (!next) return false;
+    shiftRequest?.abort();
+    const request = new AbortController();
+    shiftRequest = request;
+    try {
+      await envPromise;
+      if (request.signal.aborted) return false;
+      if (next === curShift && renderer.diagnostics?.().ibl === skyKey(next)) return true;
+      const ready = await loadShiftSky(next, request.signal);
+      if (!ready || request.signal.aborted || shiftRequest !== request) return false;
+      curShift = next;
+      renderer.setLighting(lightingFor(curShift));
+      draw(true);
+      return true;
+    } finally {
+      if (shiftRequest === request) shiftRequest = null;
+    }
   }
 
   function setLite(nextLite) {
@@ -1302,6 +1324,7 @@ export async function mountContinuousWorldV2(canvas, {
       phase: curPhase,
       lite: isLite,
       shift: curShift,
+      ibl: d.ibl || 'scalar',
       triangles: Math.round(d.triangles || 0),
       drawCalls: Math.round(d.drawCalls || 0),
       logicalPrimitives: Math.round(d.logicalPrimitives ?? d.drawCalls ?? 0),

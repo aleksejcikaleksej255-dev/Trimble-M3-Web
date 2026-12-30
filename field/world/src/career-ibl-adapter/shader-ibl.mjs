@@ -64,10 +64,10 @@ vec3 lit=indirect*uIblGain+direct+sunSpec+moonSpec+uEmissive;`);
 
 export const SKY_FRAGMENT_IBL=`#version 300 es
 precision highp float;precision highp samplerCube;in vec2 vUV;out vec4 frag;
-uniform sampler2D uDome;uniform int uUseDome;uniform samplerCube uSpec;uniform vec3 uRight,uUp,uForward;uniform float uTanHalfFov,uAspect,uIblGain;
+uniform sampler2D uDome;uniform int uUseDome,uBlueHour;uniform samplerCube uSpec;uniform vec3 uRight,uUp,uForward;uniform float uTanHalfFov,uAspect,uIblGain;
 vec3 encodeSRGB(vec3 c){return mix(12.92*c,1.055*pow(max(c,vec3(0)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
 void main(){vec2 p=vUV*2.-1.;vec3 ray=normalize(uForward+uRight*p.x*uTanHalfFov*uAspect+uUp*p.y*uTanHalfFov);
- vec3 c=max(textureLod(uSpec,vec3(ray.x,ray.z,-ray.y),0.).rgb*uIblGain,vec3(0.));c=c/(1.+c);c=mix(c,vec3(.11,.51,.98),.24+.29*smoothstep(.02,.48,ray.z));
+ vec3 c=max(textureLod(uSpec,vec3(ray.x,ray.z,-ray.y),0.).rgb*uIblGain,vec3(0.));c=c/(1.+c);if(uBlueHour==0)c=mix(c,vec3(.11,.51,.98),.24+.29*smoothstep(.02,.48,ray.z));
  if(uUseDome==1){
    vec2 st=vec2(atan(ray.y,ray.x)*.15915494+.24,.5-asin(clamp(ray.z,-1.,1.))*.31830989);
    vec3 clouds=textureLod(uDome,st,.35).rgb;

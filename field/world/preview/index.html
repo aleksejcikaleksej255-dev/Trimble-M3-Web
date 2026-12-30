@@ -41,7 +41,7 @@
   </div>
 
   <script type="module">
-    import { mountContinuousWorldV2 } from '../modules/continuous-world-engine.mjs?v=station5';
+    import { mountContinuousWorldV2 } from '../modules/continuous-world-engine.mjs?v=evening1';
 
     const params = new URLSearchParams(location.search);
     const capEl = document.getElementById('cwCap');
@@ -86,6 +86,23 @@
       selEl.append(o);
     }
 
+    const dayButton = document.getElementById('btnDay');
+    const eveningButton = document.getElementById('btnEve');
+    function syncShiftButtons() {
+      const evening = world.getStats().shift === 'evening';
+      dayButton.classList.toggle('active', !evening);
+      eveningButton.classList.toggle('active', evening);
+    }
+    let shiftUiRequest = 0;
+    async function selectShift(next) {
+      const request = ++shiftUiRequest;
+      const ready = await world.setShift(next);
+      if (request !== shiftUiRequest) return;
+      syncShiftButtons();
+      if (!ready) capEl.textContent = 'Не удалось сменить небо. Прежнее освещение сохранено.';
+    }
+    syncShiftButtons();
+
     let phase = 'after';
     let curOrd = Number(params.get('stage') ?? 1);
 
@@ -93,6 +110,7 @@
       curOrd = ord;
       selEl.value = String(ord);
       await world.loadMission(ord, { phase, playFlyover: playFly });
+      syncShiftButtons();
       const s = world.getStats();
       statsEl.textContent = `${s.triangles.toLocaleString('ru')} треуг. · ${s.drawCalls} dc · город ${s.cityExteriorCount} · p50 ${s.p50Ms} мс`;
     };
@@ -123,16 +141,8 @@
       e.target.classList.add('active');
       document.getElementById('camCommon').classList.remove('active');
     };
-    document.getElementById('btnDay').onclick = (e) => {
-      world.setShift('day');
-      e.target.classList.add('active');
-      document.getElementById('btnEve').classList.remove('active');
-    };
-    document.getElementById('btnEve').onclick = (e) => {
-      world.setShift('evening');
-      e.target.classList.add('active');
-      document.getElementById('btnDay').classList.remove('active');
-    };
+    dayButton.onclick = () => selectShift('day');
+    eveningButton.onclick = () => selectShift('evening');
     let liteOn = params.get('lite') === '1';
     document.getElementById('btnLite').classList.toggle('active', liteOn);
     document.getElementById('btnLite').onclick = (e) => {
@@ -152,6 +162,7 @@
       parent.postMessage({type:'field:mounted'},location.origin);
     } else if (params.get('intro') === '1') {
       await world.playIntro();
+      syncShiftButtons();
     } else {
       await goStage(curOrd, params.get('flyover') === '1');
     }

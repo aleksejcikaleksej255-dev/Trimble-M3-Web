@@ -5,7 +5,7 @@ import {branchTexture} from './surface.mjs';
 import {mul,place,trs,point,normalMatrix,lookAt,perspective,ortho,norm,add,sub,dot,scale} from '../career-live-viewer/math.mjs';
 import {accessor,collectMeshes} from '../career-live-viewer/glb.mjs';
 import {loadIbl} from '../../tools/career-sky-ibl/webgl-ibl.mjs';
-import {sceneFragmentWithIbl,SKY_FRAGMENT_IBL} from '../career-ibl-adapter/shader-ibl.mjs';
+import {sceneFragmentWithIbl,SKY_FRAGMENT_IBL} from '../career-ibl-adapter/shader-ibl.mjs?v=evening1';
 import {macroFogFragment} from '../career-horizon-ibl-viewer/macro-fog.mjs';
 import {validateEarlyFarProfile as validateMacroProfile} from './final-config.mjs';
 import {groundSelection,groundDetailFragment,GROUND_UNIFORMS,loadGroundDetail} from './surface.mjs';
@@ -1060,7 +1060,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  function ensureIblPrograms(){
    if(iblPrograms)return iblPrograms;
    const sky=program(gl,SKYV,SKY_FRAGMENT_IBL,'sky:ibl',shaderTimings);
-   const skyUni=Object.fromEntries(['uSpec','uDome','uUseDome','uRight','uUp','uForward','uTanHalfFov','uAspect','uIblGain'].map(n=>[n,gl.getUniformLocation(sky,n)]));
+   const skyUni=Object.fromEntries(['uSpec','uDome','uUseDome','uBlueHour','uRight','uUp','uForward','uTanHalfFov','uAspect','uIblGain'].map(n=>[n,gl.getUniformLocation(sky,n)]));
    return iblPrograms={scene:null,sky,uni:null,skyUni};
  }
  function ensureIblScene(){
@@ -1353,7 +1353,8 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   if(usingIbl){
     const sky=iblPrograms.skyUni;gl.useProgram(iblPrograms.sky);
     gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,activeGround?.dome||white);
-    gl.uniform1i(sky.uDome,4);gl.uniform1i(sky.uUseDome,activeGround?.dome?1:0);
+    gl.uniform1i(sky.uDome,4);gl.uniform1i(sky.uUseDome,current.key==='day'&&activeGround?.dome?1:0);
+    gl.uniform1i(sky.uBlueHour,current.key==='blue-hour'?1:0);
     gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_CUBE_MAP,current.value.specular);gl.uniform1i(sky.uSpec,5);
     gl.uniform3fv(sky.uRight,[view[0],view[4],view[8]]);gl.uniform3fv(sky.uUp,[view[1],view[5],view[9]]);
     gl.uniform3fv(sky.uForward,[-view[2],-view[6],-view[10]]);gl.uniform1f(sky.uTanHalfFov,Math.tan(fov/2));gl.uniform1f(sky.uAspect,w/h);gl.uniform1f(sky.uIblGain,iblGain);
