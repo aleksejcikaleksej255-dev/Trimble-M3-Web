@@ -1152,10 +1152,11 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
     const vao=gl.createVertexArray();resources.vaos.push(vao);gl.bindVertexArray(vao);
     const bufs=[];
     for(const [loc,values,size] of [[0,pos.values,3],[1,normal,3],[2,uv,2],[3,color,4]]){const b=attr(gl,loc,values,size);resources.buffers.push(b);resources.geometryBytes+=values.byteLength;bufs.push([loc,b,size]);}
-    if(/needle-b|amber-blocks|landscape-masterplan|hero-rooftops/i.test(key)){const centers=pivots(pos.values,idx);resources.buffers.push(attr(gl,4,centers,3));resources.geometryBytes+=centers.byteLength;}
+    let pivotClipBox=null;
+    if(/needle-b|amber-blocks|landscape-masterplan|hero-rooftops/i.test(key)){const centers=pivots(pos.values,idx);pivotClipBox=localBox(centers);resources.buffers.push(attr(gl,4,centers,3));resources.geometryBytes+=centers.byteLength;}
     const maxIndex=idx.reduce((a,b)=>Math.max(a,b),0),element=maxIndex<=65535?new Uint16Array(idx):idx,ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,element,gl.STATIC_DRAW);resources.buffers.push(ib);resources.geometryBytes+=element.byteLength;
     const center=[0,0,0];for(let i=0;i<count;i++)for(let j=0;j<3;j++)center[j]+=pos.values[i*3+j]/count;
-    prim.push({artName:rawEntry.artName,vao,_bufs:bufs,_ib:ib,_res:resources,_tmplId:nextTmplId++,count:idx.length,type:element instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,mat,center,vertices:count,localClipBox:localBox(pos.values)});
+    prim.push({artName:rawEntry.artName,vao,_bufs:bufs,_ib:ib,_res:resources,_tmplId:nextTmplId++,count:idx.length,type:element instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,mat,center,vertices:count,localClipBox:localBox(pos.values),pivotClipBox});
    }
   }out.push(prim);}
   const rawNodes=collectMeshes(glb);let finalNodes=rawNodes;
@@ -1229,6 +1230,40 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    if(!b||m.some(v=>!Number.isFinite(v)))return null;const c=point(m,b.c),e=b.e;
    return {c,e:[0,1,2].map(k=>Math.abs(m[k])*e[0]+Math.abs(m[k+4])*e[1]+Math.abs(m[k+8])*e[2]+.025)};
  }
+ // Skip a moving primitive only after every vertex has completed V/DV's
+ // reverse-construction schedule (t >= .999 collapses to one point).
+ // Bound the latest finish from real uploaded pivots and their model matrix.
+ // The world AABB is inflated .025 m; .003 extra progress also covers Float32.
+ // Never change instance visibility or use this for static/ray geometry.
+ function collapsedAt(kind,pivotBox,model){
+   const b=transformedBox(pivotBox,model);
+   if(!b||!Number.isFinite(kind))return Infinity;
+   const lo=b.c.map((v,i)=>v-b.e[i]),hi=b.c.map((v,i)=>v+b.e[i]);
+   const clamp01=v=>Math.max(0,Math.min(1,v));
+   const x=hi[0],z=lo[2];
+   let end=0;
+   if(kind===16)end=.47+.25;
+   else if(kind===17)end=.58+.18;
+   else if(kind===13)end=.58+.18;
+   else if(kind===7)end=.48+.14*clamp01((x+85)/195)+.16;
+   else if(kind===8)end=.50+.14*clamp01((x+80)/185)+.16;
+   else if(kind>=11)end=.52+.14*clamp01((x+85)/195)+.16;
+   else {
+     // Mixed Amber/Main primitives must satisfy both possible schedules.
+     if(lo[0]<34||hi[1]>88){
+       const band=Math.min(z<4.15?0:1+Math.floor((z-4.15)/3.3),6);
+       end=Math.max(end,.22+.34*(1-clamp01(band/10))+.24);
+     }
+     if(hi[0]>=34&&lo[1]<=88){
+       const band=Math.floor(Math.max(0,Math.min(176,z))/4.2);
+       // .015 is the maximum deterministic bay-wave delay.
+       const offset=kind===2?0:kind===4?.048:.095;
+       const duration=kind===2?.24:kind===4?.25:.27;
+       end=Math.max(end,.40*(1-clamp01(band/41))+.015+offset+duration);
+     }
+   }
+   return end>0?end+.003:Infinity;
+ }
  function outsideBox(m,b){ // exact support function for an AABB and all 6 homogeneous clip planes
    if(!b)return false;
    for(let k=0;k<3;k++)for(let sign=-1;sign<=1;sign+=2){
@@ -1244,7 +1279,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   if(macroOnly!==data.transientMacro)throw Error('macro asset not prepared for dedicated ownership');
   const outer=place(asset),draws=[],a={id:asset.id,placement:{...asset},base:{...asset},draws,patches:{},dynamic:false,macroOnly,enabled:true,worldClipBox:null,data};
   for(const n of data.nodes){const matrix=mul(outer,n.matrix),normal=normalMatrix(matrix),prims=data.meshes[n.mesh];if(!prims)throw Error('invalid mesh index');
-   for(const [primitive,p] of prims.entries()){const it={...p,finish:finish(asset.id,p.artName),motionKind:motionKind(asset.id,p.artName),moving:/^(tower\.|amber[.-]|landscape\.masterplan)/.test(asset.id),opticMesh:n.mesh,opticPrimitive:primitive,model:matrix,normal,center:point(matrix,p.center),localCenter:p.center,worldClipBox:transformedBox(p.localClipBox,matrix),chain:n.chain,assetId:asset.id,node:n.node,enabled:true,macroOnly,instSeed:p.mat.dotCity?dotCitySeed(asset.id):null};draws.push(it);items.push(it);}
+   for(const [primitive,p] of prims.entries()){const it={...p,finish:finish(asset.id,p.artName),motionKind:motionKind(asset.id,p.artName),moving:/^(tower\.|amber[.-]|landscape\.masterplan)/.test(asset.id),opticMesh:n.mesh,opticPrimitive:primitive,model:matrix,normal,center:point(matrix,p.center),localCenter:p.center,worldClipBox:transformedBox(p.localClipBox,matrix),chain:n.chain,assetId:asset.id,node:n.node,enabled:true,macroOnly,instSeed:p.mat.dotCity?dotCitySeed(asset.id):null};it.motionCollapsedAt=it.moving?collapsedAt(it.motionKind,it.pivotClipBox,matrix):Infinity;draws.push(it);items.push(it);}
   }
   a.worldClipBox=unionClipBox(draws);a.hasMoving=draws.some(d=>d.moving);assetInstances.set(asset.id,a);visDirty=true;if(!macroOnly)shadowDirty=true;
  }
@@ -1260,7 +1295,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    const nodeModels=new Map();
    for(const p of a.draws){
      let matrix=nodeModels.get(p.chain);if(!matrix){let m=outer;for(const n of p.chain)m=mul(m,overrides.has(n.name)?trs({...n.raw,...overrides.get(n.name)}):n.local);matrix=m;nodeModels.set(p.chain,matrix);}
-     p.model=matrix;p.normal=normalMatrix(matrix);p.center=point(matrix,p.localCenter);p.worldClipBox=transformedBox(p.localClipBox,matrix);
+     p.model=matrix;p.normal=normalMatrix(matrix);p.center=point(matrix,p.localCenter);p.worldClipBox=transformedBox(p.localClipBox,matrix);if(p.moving)p.motionCollapsedAt=collapsedAt(p.motionKind,p.pivotClipBox,matrix);
    }
    a.worldClipBox=unionClipBox(a.draws);
    if(dynamicShadows&&!a.macroOnly&&!id.startsWith('city-moving-')&&!id.startsWith('site-moving-'))shadowDirty=true;
@@ -1295,7 +1330,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  function drawShadow(){gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,shadowSize,shadowSize);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);const useFlightSh=flight>0,sh=useFlightSh?ensureFlightShadow():staticSh;gl.useProgram(sh.prog);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
  gl.activeTexture(gl.TEXTURE0);gl.uniform1i(sh.leaf,0);gl.bindTexture(gl.TEXTURE_2D,white);
  if(visDirty)rebuildEnabledAssets();
- lastCityBudget.shadowSavedDraws=lastCityBudget.shadowSavedTris=0;lastShadowDraws=0;
+ lastCityBudget.shadowSavedDraws=lastCityBudget.shadowSavedTris=0;lastCityBudget.flightCollapsedShadowDraws=lastCityBudget.flightCollapsedShadowTris=0;lastShadowDraws=0;
  shadowSingles.length=0;for(const arr of shadowInstGroups.values())arr.length=0;
  gl.uniformMatrix4fv(sh.duLVP,false,lightVP);
  for(const a of enabledAssets){
@@ -1303,6 +1338,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   if(cityBudgetOn&&!(flight>0&&a.hasMoving)&&a.worldClipBox&&outsideBox(lightVP,a.worldClipBox)){lastCityBudget.shadowSavedDraws+=a.draws.length;continue;}
   for(const p of a.draws){
    if(!p.enabled||p.mat.mode===2)continue;
+   if(p.moving&&flight>0&&flight>=p.motionCollapsedAt){lastCityBudget.flightCollapsedShadowDraws++;lastCityBudget.flightCollapsedShadowTris+=p.count/3;continue;}
    if(cityBudgetOn&&!(flight>0&&p.moving)&&outsideBox(lightVP,p.worldClipBox)){lastCityBudget.shadowSavedDraws++;lastCityBudget.shadowSavedTris+=p.count/3;continue;}
    if(flight>0&&p.moving){shadowSingles.push(p);continue;}
    let b=shadowInstGroups.get(p._tmplId);if(!b){b=[];shadowInstGroups.set(p._tmplId,b);}b.push(p);
@@ -1412,13 +1448,14 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   if(visDirty)rebuildEnabledAssets();
   colorPool.length=0;opqSingles.length=0;transPool.length=0;instBatches.length=0;
   for(const arr of instGroups.values())arr.length=0;
-  lastCityBudget.colorSavedDraws=lastCityBudget.colorSavedTris=0;lastActualDraws=0;lastInstBatches=0;
+  lastCityBudget.colorSavedDraws=lastCityBudget.colorSavedTris=0;lastCityBudget.flightCollapsedColorDraws=lastCityBudget.flightCollapsedColorTris=0;lastActualDraws=0;lastInstBatches=0;
   const cx=camera.position[0],cy=camera.position[1],cz=camera.position[2];
   for(const a of enabledAssets){
    if(a.macroOnly&&!macro)continue;
    if(cityBudgetOn&&!(flight>0&&a.hasMoving)&&a.worldClipBox&&outsideBox(vp,a.worldClipBox)){lastCityBudget.colorSavedDraws+=a.draws.length;continue;}
    for(const p of a.draws){
     if(!p.enabled)continue;
+    if(p.moving&&flight>0&&flight>=p.motionCollapsedAt){lastCityBudget.flightCollapsedColorDraws++;lastCityBudget.flightCollapsedColorTris+=p.count/3;continue;}
     if(cityBudgetOn&&!(flight>0&&p.moving)&&outsideBox(vp,p.worldClipBox)){lastCityBudget.colorSavedDraws++;lastCityBudget.colorSavedTris+=p.count/3;continue;}
     colorPool.push(p);
     if(p.mat.mode===2){const dx=p.center[0]-cx,dy=p.center[1]-cy,dz=p.center[2]-cz;p._d=dx*dx+dy*dy+dz*dz;transPool.push(p);continue;}
