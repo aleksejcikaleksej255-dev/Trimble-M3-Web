@@ -515,3 +515,14 @@ button:disabled{opacity:.55;cursor:default}
  .live-intro #filmText small{font-size:12px}
  .live-intro.flying #cuFlyHud{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
 }
+
+/* Keep the actual intro loader in the same cinematic viewport as the live film.
+   The host only displays this skip control for a pending introductory request. */
+.ten:has(#cuLoader:not([hidden]) #cuBtnSkipIntro:not([hidden])){grid-template-rows:minmax(0,1fr)}
+.ten:has(#cuLoader:not([hidden]) #cuBtnSkipIntro:not([hidden])) .cu-topbar{position:fixed;top:-240px;visibility:hidden}
+.ten:has(#cuLoader:not([hidden]) #cuBtnSkipIntro:not([hidden])) #cuFlyHud{visibility:hidden}
+.cu-loader #cuBtnSkipIntro:not([hidden]){position:absolute;top:15px;right:14px;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(12,22,30,.86);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
+.cu-loader #cuBtnSkipIntro:hover{background:rgba(20,36,48,.96)}
+@media (max-width:780px),(max-height:460px){
+ .cu-loader #cuBtnSkipIntro:not([hidden]){top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+}
