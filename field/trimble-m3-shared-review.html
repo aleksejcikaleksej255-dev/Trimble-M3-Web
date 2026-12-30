@@ -12062,10 +12062,52 @@ window.axis30=s=>{
 // Optional same-world F01 scene; exact native focus and sight camera remain unchanged.
 const sharedF01On=new URLSearchParams(location.search).get('sharedOptics')==='1'&&new URLSearchParams(location.search).get('career')==='F01';
 let sharedF01Native=null,sharedF01Generation=0,sharedF01State='inactive',sharedF01Error='',sharedF01Draw=null;
+// Native optics owns its WebGL context independently of the exterior scene.
+let rangeGpuPhase='waiting',rangeGpuFrame=null,rangeGpuChange=null,rangeGpuRedraw=null;
+function rangeGpuSet(phase){
+ if(rangeGpuPhase===phase)return;
+ rangeGpuPhase=phase;rangeGpuChange?.();
+}
+function rangeGpuUsable(){
+ if(!sharedF01On)return true;
+ if(renderer?.getContext().isContextLost()){rangeGpuSet('lost');return false;}
+ return !!renderer&&rangeGpuPhase==='ready';
+}
+function rangeGpuPainted(){
+ const gl=renderer.getContext();
+ return !gl.isContextLost()&&renderer.info.render.calls>0&&renderer.info.render.triangles>0&&gl.getError()===gl.NO_ERROR;
+}
+if(sharedF01On)window.__geoF01Gpu={
+ state:()=>rangeGpuPhase,usable:rangeGpuUsable,
+ connect(change,redraw){rangeGpuChange=change;rangeGpuRedraw=redraw;},
+ newSnapshot(){if(rangeGpuPhase==='ready')rangeGpuSet('waiting');},
+ begin(){
+  if(renderer?.getContext().isContextLost()){rangeGpuSet('lost');return false;}
+  if(rangeGpuPhase==='lost')return false;
+  rangeGpuFrame=rangeGpuPhase==='ready'?null:{wide:false,scope:false,failed:false};
+  return true;
+ },
+ finish(wideCopied,scopeCopied){
+  const f=rangeGpuFrame;rangeGpuFrame=null;
+  if(renderer?.getContext().isContextLost()){rangeGpuSet('lost');return;}
+  if(f&&f.wide&&f.scope&&!f.failed&&wideCopied===true&&scopeCopied===true)rangeGpuSet('ready');
+ }
+};
+function bindRangeGpu(){
+ if(!sharedF01On)return;
+ const canvas=renderer.domElement;
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();rangeGpuFrame=null;rangeGpuSet('lost');
+ });
+ canvas.addEventListener('webglcontextrestored',()=>{
+  rangeGpuFrame=null;rangeGpuSet('restoring');
+  renderer.shadowMap.needsUpdate=true;rangeGpuRedraw?.();
+ });
+}
 const sharedF01Module=sharedF01On?import('./src/career-optical-live-reference/native-scene.mjs'):null;
 window.__geoSharedF01={
  enabled:sharedF01On,state:()=>sharedF01State,scene:()=>sharedF01State==='ready'?sharedF01Native.scene():null,
- diag:()=>({state:sharedF01State,error:sharedF01Error,geometry:sharedF01Native?.diagnostics()||null,render:sharedF01Draw}),
+ diag:()=>({state:sharedF01State,error:sharedF01Error,geometry:sharedF01Native?.diagnostics()||null,render:sharedF01Draw,gpu:rangeGpuPhase}),
  renderStats(value){sharedF01Draw=value;},
  async update(snapshot,expected,origin,onChange){
   if(!sharedF01On)return;const generation=++sharedF01Generation;sharedF01State=snapshot?'loading':'inactive';sharedF01Error='';sharedF01Native?.clear();onChange?.();
@@ -12079,7 +12121,7 @@ window.__geoSharedF01={
   }catch(e){if(generation!==sharedF01Generation)return;sharedF01Error=e?.message||String(e);sharedF01State='error';}
   onChange?.();
  },
- measure(point,axis){return sharedF01On?(sharedF01State==='ready'?sharedF01Native.canMeasure(point,axis):{ok:false,reason:'Общий полигон не готов. Отсчёт не записан.'}):{ok:true}}
+ measure(point,axis){return sharedF01On?(!rangeGpuUsable()?{ok:false,reason:'Изображение недоступно. Отсчёт не записан.'}:sharedF01State==='ready'?sharedF01Native.canMeasure(point,axis):{ok:false,reason:'Общий полигон не готов. Отсчёт не записан.'}):{ok:true}}
 };
 let optic46
 function opticalPass46(distance,renderScene=scene){
@@ -12130,15 +12172,24 @@ function opticalPass46(distance,renderScene=scene){
  shader.uniforms.size46.value=[w,h];shader.uniforms.focus46.value=1/distance
  shader.uniforms.near46.value=cam.near;shader.uniforms.far46.value=cam.far
  renderer.setRenderTarget(rt)
- try{renderer.render(renderScene,cam);if(renderScene!==scene)window.__geoSharedF01.renderStats({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,gpuError:renderer.getContext().getError()});}finally{renderer.setRenderTarget(null)}
- renderer.render(post,cam)
+ let painted=true;
+ try{
+  renderer.render(renderScene,cam);
+  if(renderScene!==scene){
+   const stats={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,gpuError:renderer.getContext().getError()};
+   window.__geoSharedF01.renderStats(stats);
+   if(rangeGpuFrame)painted=stats.calls>0&&stats.triangles>0&&stats.gpuError===0&&!renderer.getContext().isContextLost();
+  }
+ }finally{renderer.setRenderTarget(null)}
+ renderer.render(post,cam);
+ return painted&&(!rangeGpuFrame||rangeGpuPainted())
 }
 
 window.drawRange21=(host,s,pts,scope,wide)=>{
  cam.near=scope&&sharedF01On ? .2 : .01;
  build29(s,pts)
  const aiming=host.mode24&&host.mode24!=='eye'&&!scope
- if(!renderer){renderer=new cs({alpha:true,antialias:GeoPrefs.aa});renderer.shadowMap.enabled=true;renderer.shadowMap.type=2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;host.prepend(renderer.domElement)}
+ if(!renderer){renderer=new cs({alpha:true,antialias:GeoPrefs.aa});renderer.shadowMap.enabled=true;renderer.shadowMap.type=2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;host.prepend(renderer.domElement);bindRangeGpu()}
  const W=host.clientWidth,H=host.clientHeight
  if(!W||!H)return
  GeoPrefs.graphics(renderer,scene,true)
@@ -12237,7 +12288,14 @@ window.drawRange21=(host,s,pts,scope,wide)=>{
  if(under){cam.position.set(X0,y-.30,Z0+.145);cam.lookAt(X0,y-.083,Z0)}
  else{cam.position.set(X0,y+.045+dist*.62,Z0+dist*.785);cam.lookAt(X0,y+.045,Z0)}
  }
- cam.updateProjectionMatrix();dome36.position.copy(cam.position);distant36.value=-1;const scopeScene=scope&&sharedF01On&&window.__geoSharedF01.scene()||scene;if(scope&&!host.wide42)opticalPass46(s.focus,scopeScene);else renderer.render(scopeScene,cam)
+ cam.updateProjectionMatrix();dome36.position.copy(cam.position);distant36.value=-1;const scopeScene=scope&&sharedF01On&&window.__geoSharedF01.scene()||scene;
+ let painted=true;
+ if(scope&&!host.wide42)painted=opticalPass46(s.focus,scopeScene);
+ else {renderer.render(scopeScene,cam);if(rangeGpuFrame&&scope&&scopeScene!==scene)painted=rangeGpuPainted();}
+ if(rangeGpuFrame&&scope&&scopeScene!==scene){
+  rangeGpuFrame[host.wide42?'wide':'scope']=painted;
+  if(!painted)rangeGpuFrame.failed=true;
+ }
  if(scope){
  host.project35={}
  // F01 current-target wide cue: display only. Preserve existing camera and draw calls.
@@ -14091,17 +14149,19 @@ function draw(){
  zoomRig.hidden=tab!==0||host.adjust==='center'
  zoomRig.textContent=host.adjust==='screw'?'Обойти 120°':s.close>.5?'Весь штатив':'Крупно'
  if(!window.drawRange21){msg('Для полигона нужен WebGL 2.');return}
+ const gpu=careerStation?window.__geoF01Gpu:null;if(gpu&&!gpu.begin())return;
+ let wideCopied=false,scopeCopied=false;
  host.selected25=index
  if(host.finder43&&scope){
  host.wide42=true
  window.drawRange21(host,s,points,true,false)
- finder43()
+ wideCopied=finder43()===true
  host.wide42=false
  }
  let overlay=window.drawRange21(host,s,points,scope,tab===3)
  let a=target(),x=w/2,y=h/2,r=Math.min(x,y)-5
  bubble22.style.display=tab===0&&host.adjust!=='center'?'block':'none';if(scope&&mode24!=='eye'){
- live24(a,w,h);mark35()
+ scopeCopied=live24(a,w,h)===true;mark35()
  overlay=host.finder43?"":window.drawRange21(host,s,points,false,false)
  }
  ov.setAttribute('viewBox','0 0 '+w+' '+h)
@@ -14132,6 +14192,7 @@ function draw(){
  $('lab21').textContent=points===site29?stages29[task26][0]:'Участок · станция S'
  read.textContent='S   N '+F(s.n)+'   E '+F(s.e)+'   •   '+points.length+' отражателя'
  }
+ gpu?.finish(wideCopied,scopeCopied);
 }
 function prefsDraw(){frame=0;draw();if(careerStation)syncWorkspace();if(!root.hidden){guide25();live31()}}
 function redraw(){cancelAnimationFrame(frame);frame=GeoPrefs.frame(prefsDraw)}
@@ -14472,6 +14533,7 @@ function finder43(){
  else{g.beginPath();g.arc(0,0,9,0,7);g.stroke();g.font='bold 13px Arial';g.fillText(goal26,u>x-36?-26:12,4)}
  }
  g.restore();g.fillStyle='#082a38cb';g.fillRect(0,0,54,18);g.fillStyle='white';g.font='600 11px Arial';g.fillText('Визир',8,13)
+ return true
 }
 
 function update24(){
@@ -14562,6 +14624,7 @@ function live24(a,w,h){
  ctx.lineWidth=4.5;ctx.beginPath()
  ctx.moveTo(0,180);ctx.lineTo(61,180);ctx.moveTo(299,180);ctx.lineTo(360,180)
  ctx.moveTo(180,360);ctx.lineTo(180,299);ctx.stroke()
+ return true
 }
 
 function scope(){
@@ -14588,6 +14651,7 @@ function scope(){
 }
 
 function measure(){
+ if(sharedF01GpuBlocked())return;
  if(s.loose){if($('observation'))$('observation').textContent='Затяните становой винт в разделе «Штатив → Центрир».';return}
  tilt();let a=target(),p=edge28(points[index]),out=$('observation')||document.createElement('div')
  let err=Math.hypot(angle(sight30().az-a.az),sight30().el-a.el)
@@ -16916,14 +16980,32 @@ window.addEventListener('pagehide',()=>{if(quiz&&!quiz.end)record('Экзаме�
 
 // The embedded range uses an ephemeral project. Its observations belong to the parent campaign.
 const careerFrame = window.parent !== window && new URLSearchParams(location.search).get('career') === 'F01'
+function sharedF01GpuBlocked(){
+ if(!careerStation||!window.__geoF01Gpu||window.__geoF01Gpu.usable())return false;
+ const out=$('observation');
+ if(out){out.textContent='Изображение недоступно. Отсчёт не записан.';out.hidden=false;out.dataset.gpuBlocked='1';}
+ sharedF01Ui();return true;
+}
 function sharedF01Ui(){
  const api=window.__geoSharedF01;if(!api?.enabled)return;
- const d=api.diag(),el=document.getElementById('sharedF01Status');
- if(el)el.textContent=d.state==='ready'?'Общая стройплощадка · техника на паузе':d.state==='error'?'Общая сцена недоступна: '+d.error:'Подготавливаем общий мир и реальные линии визирования…';
- const q=document.getElementById('qmeas');if(q)q.disabled=d.state!=='ready';document.getElementById('v8Work')?.classList.toggle('notReady',d.state!=='ready');
+ const gpu=window.__geoF01Gpu,usable=gpu?.usable()??false,phase=gpu?.state(),d=api.diag(),el=document.getElementById('sharedF01Status');
+ if(el)el.textContent=d.state==='ready'?(usable?'Общая стройплощадка · техника на паузе':'Изображение недоступно. Измерение заблокировано.'):d.state==='error'?'Общая сцена недоступна: '+d.error:'Подготавливаем общий мир и реальные линии визирования…';
+ const q=document.getElementById('qmeas');if(q)q.disabled=d.state!=='ready'||!usable;
+ const work=document.getElementById('v8Work'),notice=document.getElementById('sharedF01GpuNotice');
+ const recovering=phase==='lost'||phase==='restoring',out=$('observation');
+ work?.classList.toggle('notReady',d.state!=='ready'||(!usable&&!recovering));
+ work?.classList.toggle('gpuRecovering',recovering);
+ if(notice){
+  notice.hidden=!recovering;
+  notice.querySelector('span').textContent=(phase==='lost'?'Графический контекст потерян. Измерения временно недоступны.':'Восстанавливаем изображение. Измерения временно недоступны.')+(out?.dataset.gpuBlocked?' Отсчёт не записан.':'');
+  const retry=notice.querySelector('button');
+  retry.hidden=!recovering;
+ }
+ if(usable&&out?.dataset.gpuBlocked){delete out.dataset.gpuBlocked;out.hidden=true;}
 }
 function sharedF01Start(snapshot){
  if(!window.__geoSharedF01?.enabled||!careerStation)return;
+ window.__geoF01Gpu?.connect(sharedF01Ui,redraw);window.__geoF01Gpu?.newSnapshot();
  tilt();const o=sight30().origin;
  window.__geoSharedF01.update(snapshot,{stationId:careerStation.stationId,points:points.slice()},[o.x,o.y,o.z],()=>{sharedF01Ui();redraw();});
 }
@@ -17025,6 +17107,17 @@ function careerWorkspace(){
   root.append(work)
   work.querySelector('.v8wide').append(visor43)
   work.querySelector('.v8eye').append(glass35)
+  if(window.__geoF01Gpu){
+   const notice=document.createElement('div');notice.id='sharedF01GpuNotice';notice.hidden=true;notice.setAttribute('role','status');notice.setAttribute('aria-live','assertive');
+   const text=document.createElement('span'),retry=document.createElement('button');retry.type='button';retry.textContent='Перезапустить прибор';
+   retry.onclick=()=>{
+    if(window.__geoF01Gpu.usable())return;
+    const outer=window.parent.GeoCareerSite3D;
+    if(outer?.ready&&outer.getFrozenF01Optics?.()){location.reload();return;}
+    text.textContent='Обновите страницу карьеры, чтобы повторно загрузить площадку и прибор. Сохранённые отсчёты останутся в проекте.';
+   };
+   notice.append(text,retry);work.querySelector('.v8views').append(notice);
+  }
   work.querySelector('.v8pad').append(panel)
   fw.start(s.n,s.e,s.ih,s.ht)
  }
@@ -17052,7 +17145,7 @@ function careerWorkspace(){
  feedback.setAttribute('role','status')
  feedback.hidden=true
  workspaceAngles=''
- syncWorkspace()
+ syncWorkspace();sharedF01Ui();
 }
 
 function careerScope() {
@@ -17982,6 +18075,10 @@ body.career-m3 #rg #v8Work #qmeas{position:static!important;width:auto!important
 
 #v8Work.notReady .v8views{visibility:hidden}
 #v8Work.notReady .v8views:before{content:'Загрузка оптики…';visibility:visible;text-align:center;align-self:center}
+#v8Work .v8views{position:relative}
+#sharedF01GpuNotice{position:absolute;inset:0;z-index:5;visibility:visible;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:12px;border-radius:10px;background:#143443;color:#fff;overflow:auto}
+#sharedF01GpuNotice[hidden],#sharedF01GpuNotice button[hidden],#v8Work.gpuRecovering .v8report:has(#observation[data-gpu-blocked]){display:none!important}
+#sharedF01GpuNotice button{min-height:44px;padding:8px 14px;max-width:100%;font:inherit;background:#ffcf56;color:#102c38;border:1px solid #eabb42;border-radius:8px;font-weight:700}
 
 @media(max-aspect-ratio:4/5) and (min-height:665px){
  #v8Review .v8views{grid-template-columns:1fr;grid-template-rows:35% minmax(0,1fr)}
