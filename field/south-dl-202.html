@@ -3823,7 +3823,7 @@ function createSite(site){
    for(const wide of [true,false]){
     const canvas=wide?$('Wide'):$('Zoom'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)continue
     for(const t of targets)t.label.visible=careerDLHelp()&&wide&&GeoPrefs.s.arrows&&!independent
-    cam.aspect=w/h;cam.fov=wide?Math.max(39,2*Math.atan(Math.min(.86,Math.tan(.475)/cam.aspect))/rad):4/3;cam.updateProjectionMatrix()
+    cam.aspect=w/h;cam.fov=wide?Math.max(39,2*Math.atan(Math.min(.86,Math.tan(.475)/cam.aspect))/rad):4/3;cam.near=careerRun ? .2 : .04;cam.updateProjectionMatrix()
     viewSite(wide);const fieldScene=careerRun?sharedF02?.scene():world;if(!fieldScene)return;GeoPrefs.graphics(gl,fieldScene,true);gl.render(fieldScene,cam)
     if(canvas.width!==side)canvas.width=canvas.height=side
     const ctx=canvas.getContext('2d',{willReadFrequently:!wide})

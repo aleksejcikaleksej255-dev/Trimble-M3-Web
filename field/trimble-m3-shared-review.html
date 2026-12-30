@@ -12135,6 +12135,7 @@ function opticalPass46(distance,renderScene=scene){
 }
 
 window.drawRange21=(host,s,pts,scope,wide)=>{
+ cam.near=scope&&sharedF01On ? .2 : .01;
  build29(s,pts)
  const aiming=host.mode24&&host.mode24!=='eye'&&!scope
  if(!renderer){renderer=new cs({alpha:true,antialias:GeoPrefs.aa});renderer.shadowMap.enabled=true;renderer.shadowMap.type=2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;host.prepend(renderer.domElement)}
