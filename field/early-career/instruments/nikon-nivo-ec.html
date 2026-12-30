@@ -8712,7 +8712,14 @@ function bindGateSign(input,button,note){
      if(!hasZ)proj.z=null
      computed(proj,c,'Координаты',!hasZ)
     },c)
-    if(n===4)return pair((a,r)=>computed(cross(p,t.az,a,polar(a,r).az),c,'Координаты',true),c)
+    if(n===4){
+     if(t.hd<1e-8)return info('Ошибка',['Точки совпали'],c)
+     return pair((a,r)=>{
+      const u=polar(a,r)
+      if(u.hd<1e-8)return info('Ошибка',['Точки совпали'],c)
+      computed(cross(p,t.az,a,u.az),c,'Координаты',true)
+     },c)
+    }
     const field=['Радиус','','len'],angle=['Аз','','angle']
     form('Пересечения',[n===2?field:angle,n===0?angle:field],([u,v],again)=>{
      if(n===2&&u<=0||n!==0&&v<=0)return info('Радиус',['Нужно R > 0'],again)
