@@ -656,7 +656,7 @@ function startStartupMovie(deferWorld) {
   },500);
   setLoader(true,'Подготовка площадки…');
   try{
-    overlay.showModal();video.src=portrait?'../media/career-startup-intro-portrait.mp4?v=career-intro2':'../media/career-startup-intro.mp4?v=career-intro2';
+    overlay.showModal();video.src=portrait?'../media/career-startup-intro-portrait.mp4?v=career-intro3':'../media/career-startup-intro.mp4?v=career-intro3';
     skip.focus({preventScroll:true});play();
   }catch{if(overlay.open)recovery('Не удалось открыть вступление. Попробуйте повторить или пропустить его.',true);else finishStartupMovie(state,true);}
 }
