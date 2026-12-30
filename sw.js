@@ -3,36 +3,27 @@ const base=new URL(self.registration.scope)
 const prefix='geolab-pack:'+base.pathname+':'
 const marker=new URL('.geo-ready',base).href
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
-// Replace the obsolete catalog only in previously installed offline packages.
-async function updateCatalog(){
- const page=new URL('index.html',base).href
- let fresh
- for(const name of await caches.keys()){
-  if(!name.startsWith(prefix)||!await caches.match(marker,{cacheName:name}))continue
-  const saved=await caches.match(page,{cacheName:name})
-  if(!saved||!(await saved.text()).includes('cat-overview'))continue
-  if(!fresh){
-   fresh=await fetch(page,{cache:'no-cache',redirect:'error'})
-   if(fresh.status!==200)return
-   const html=await fresh.clone().text()
-   if(!html.includes('<title>GeoLab')||!html.includes('cat-card-launch')||html.includes('cat-overview'))return
-  }
-  if(await caches.has(name))await (await caches.open(name)).put(page,fresh.clone())
- }
-}
-self.addEventListener('activate',event=>event.waitUntil(Promise.all([
- self.clients.claim(),updateCatalog().catch(()=>{})
-])))
+// Keep installed packages intact; only a completed explicit download replaces them.
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 
 async function fallback(url,navigation){
  // The query identifies the lesson or the variant. The HTML for each
  // instrument is identical, and reads those parameters from location.
  if(url.pathname===base.pathname)url.pathname+='index.html'
  url.search=''
- const names=(await caches.keys()).filter(name=>name.startsWith(prefix))
- for(const cacheName of names.reverse()){
-  if(!await caches.match(marker,{cacheName}))continue
-  const response=await caches.match(url.href,{cacheName})
+ const names=(await caches.keys()).filter(name=>name.startsWith(prefix)).reverse()
+ const ready=[]
+ for(const name of names){
+  const response=await caches.match(marker,{cacheName:name})
+  if(!response)continue
+  try{
+   const meta=await response.json()
+   if(Number.isFinite(meta.bytes)&&meta.bytes>0)ready.push({name,completedAt:meta.completedAt||0})
+  }catch{/* A partial or damaged package is never an offline fallback. */}
+ }
+ ready.sort((a,b)=>b.completedAt-a.completedAt)
+ for(const {name} of ready){
+  const response=await caches.match(url.href,{cacheName:name})
   if(response)return response
  }
  if(!navigation)return Response.error()
@@ -47,7 +38,7 @@ self.addEventListener('fetch',event=>{
   let response
   try{
    const catalog=request.mode==='navigate'&&(!file||file==='index.html')
-   response=catalog?await fetch(request,{cache:'no-cache'}):await fetch(request)
+   response=catalog||file==='offline.js'?await fetch(request,{cache:'no-cache'}):await fetch(request)
    if(response.status<500)return response
   }catch{}
   const saved=await fallback(url,request.mode==='navigate')
