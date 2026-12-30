@@ -1,0 +1,276 @@
+{
+  "scope": "Genuine same-project F08 after F07 and native M3 backup/restore. Production native UI; Linux software WebGL. All 10 measurements and both reports from actual SOUTH readings.",
+  "mission": "F08",
+  "ordinal": 13,
+  "accepted": true,
+  "strictValidator": true,
+  "observations": {
+    "BEFORE": [
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "BEFORE",
+        "role": "BS",
+        "pointId": "RB-L",
+        "rod": 1.05,
+        "dist": 16.131,
+        "cross": 0.006926502186604947,
+        "focusError": 0.024515496597086184,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          111.2,
+          95.4,
+          -7.65
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "BEFORE",
+        "role": "FS",
+        "pointId": "G1",
+        "rod": 1.594,
+        "dist": 11.313,
+        "cross": 0.0013901925910884472,
+        "focusError": 0.013708498984764006,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          124.4,
+          117.8,
+          -8.194
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "BEFORE",
+        "role": "FS",
+        "pointId": "G2",
+        "rod": 1.61,
+        "dist": 21.539,
+        "cross": 0.008396011215403747,
+        "focusError": 0.04065922853802206,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          134,
+          125,
+          -8.21
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "BEFORE",
+        "role": "FS",
+        "pointId": "G3",
+        "rod": 1.555,
+        "dist": 8.246,
+        "cross": 0.0028397965794335896,
+        "focusError": 0.04621125123532899,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          128,
+          113,
+          -8.155
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "BEFORE",
+        "role": "FS",
+        "pointId": "G4",
+        "rod": 1.642,
+        "dist": 20.1,
+        "cross": 0.004561945196624146,
+        "focusError": 0.00024875775821797674,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          137.6,
+          120.2,
+          -8.242
+        ],
+        "firstHitKind": "staff"
+      }
+    ],
+    "AFTER": [
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "AFTER",
+        "role": "BS",
+        "pointId": "RB-L",
+        "rod": 1.05,
+        "dist": 16.131,
+        "cross": 0.006926502186604947,
+        "focusError": 0.024515496597086184,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          111.2,
+          95.4,
+          -7.65
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "AFTER",
+        "role": "FS",
+        "pointId": "G1",
+        "rod": 1.594,
+        "dist": 11.313,
+        "cross": 0.0013901925910884472,
+        "focusError": 0.013708498984764006,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          124.4,
+          117.8,
+          -8.194
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "AFTER",
+        "role": "FS",
+        "pointId": "G2",
+        "rod": 1.61,
+        "dist": 21.539,
+        "cross": 0.008396011215403747,
+        "focusError": 0.04065922853802206,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          134,
+          125,
+          -8.21
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "AFTER",
+        "role": "FS",
+        "pointId": "G3",
+        "rod": 1.593,
+        "dist": 8.246,
+        "cross": 0.0028397965794335896,
+        "focusError": 0.04621125123532899,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          128,
+          113,
+          -8.193
+        ],
+        "firstHitKind": "staff"
+      },
+      {
+        "source": "SOUTH-DL202:pixel-decoder:v2",
+        "setupId": "L-F08",
+        "epoch": "AFTER",
+        "role": "FS",
+        "pointId": "G4",
+        "rod": 1.608,
+        "dist": 20.099,
+        "cross": 0.004561945196624146,
+        "focusError": 0.00024875775821797674,
+        "focused": true,
+        "levelled": true,
+        "nativeDecoded": true,
+        "footWorld": [
+          137.6,
+          120.2,
+          -8.208
+        ],
+        "firstHitKind": "staff"
+      }
+    ]
+  },
+  "grade": {
+    "passed": true,
+    "metrics": {
+      "before": {
+        "HI": 93.39999999999999,
+        "values": {
+          "G1": {
+            "H": 91.806,
+            "mm": 6.000000000000227,
+            "verdict": "в допуске"
+          },
+          "G2": {
+            "H": 91.78999999999999,
+            "mm": -10.000000000005116,
+            "verdict": "в допуске"
+          },
+          "G3": {
+            "H": 91.84499999999998,
+            "mm": 44.999999999987494,
+            "verdict": "недобор"
+          },
+          "G4": {
+            "H": 91.758,
+            "mm": -42.00000000000159,
+            "verdict": "перебор"
+          }
+        },
+        "complete": true,
+        "allInTolerance": false
+      },
+      "after": {
+        "HI": 93.39999999999999,
+        "values": {
+          "G1": {
+            "H": 91.806,
+            "mm": 6.000000000000227,
+            "verdict": "в допуске"
+          },
+          "G2": {
+            "H": 91.78999999999999,
+            "mm": -10.000000000005116,
+            "verdict": "в допуске"
+          },
+          "G3": {
+            "H": 91.80699999999999,
+            "mm": 6.999999999990791,
+            "verdict": "в допуске"
+          },
+          "G4": {
+            "H": 91.79199999999999,
+            "mm": -8.000000000009777,
+            "verdict": "в допуске"
+          }
+        },
+        "complete": true,
+        "allInTolerance": true
+      }
+    },
+    "summary": "Карта проверена до/после; проблемные точки исправлены и повторно измерены."
+  },
+  "negativeControl": "Premature acceptance of BEFORE was rejected; correct hold, authorized rework and remeasurement, then accept. Persisted journal submitted through normal production reload, and replay accepted the receipt.",
+  "next": "U01",
+  "productionReadOnlyReplay": 13
+}
