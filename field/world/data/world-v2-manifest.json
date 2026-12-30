@@ -27299,14 +27299,14 @@
         "s16-terrain-pre-pit-cutout",
         "s16-pit-deep-retained",
         "s16-lower-benchmark",
+        "s16-pit-grade-initial",
         "site.early-mobilization",
         "site.early-service-yard",
         "site.mid-earthwork-staging"
       ],
       "changes": {
         "add": [
-          "s16-sump-sealed",
-          "s16-pit-grade-initial"
+          "s16-sump-sealed"
         ],
         "remove": [],
         "removeReasons": {}
