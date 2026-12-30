@@ -1990,7 +1990,7 @@ function calcKey28(k){
  if(i===3){
  let t=Math.abs(Math.sin((b.hz-a.hz)*Rad))
  if(t>=.999999||t<.000001||Math.cos((b.hz-a.hz)*Rad)<=0){notice('Проверьте направление');return true}
- f.r=a.d*t/(1-t);f.center={sd:(a.d+f.r)/Math.sin(a.v*Rad),hz:a.hz,v:a.v};paint();return true
+ f.r=a.d*t/(1-t);f.center={sd:(a.d+f.r)/Math.sin(a.v*Rad),hz:a.hz,v:a.v};tagOpticalPending(f,window.active26?.()?window.currentWebShotToken?.()??null:null);paint();return true
  }
  finish28(f,pt,'SD '+fixed(pt.sd)+' м · ГК '+sex(pt.hz));return true
 }
@@ -2569,12 +2569,27 @@ function sightPoint(){
  return [x+hd*Math.cos(h),y+hd*Math.sin(h),z+field.ih+d*Math.cos(v)-field.th]
 }
 function invalidateSight(){field.dist=0;field.sight=null}
-function markSight(){
+const opticalSightTokens=new WeakMap(),opticalPendingForms=new WeakMap();
+function markSight(token=null){
  const {dist,hz,v}=field
  field.sight=dist>0&&[dist,hz,v].every(Number.isFinite)?{dist,hz,v}:null
+ if(field.sight&&token!=null)opticalSightTokens.set(field.sight,token);
 }
+function invalidateOpticalSight(){if(field.sight&&opticalSightTokens.has(field.sight)){invalidateSight();return true;}return false;}
 function validSight(){
- return !!field.sight&&['dist','hz','v'].every(k=>field.sight[k]===field[k])
+ const token=field.sight&&opticalSightTokens.get(field.sight);
+ return !!field.sight&&['dist','hz','v'].every(k=>field.sight[k]===field[k])&&(token==null||window.__geoM3RangeGpu?.valid(token)===true)
+}
+function tagOpticalPending(f,token=window.currentWebShotToken?.()??(field.sight?opticalSightTokens.get(field.sight):null)){if(token!=null)opticalPendingForms.set(f,token);else opticalPendingForms.delete(f);}
+function validOpticalPending(f){const token=opticalPendingForms.get(f);return token==null||window.__geoM3RangeGpu?.valid(token)===true;}
+function rejectStaleOpticalPending(k){
+ const f=form;if(!f||validOpticalPending(f))return false;
+ let reject=false;
+ if(screen==='geoSave'&&(k==='F4'||k===ent)){opticalPendingForms.delete(f);back();reject=true;}
+ else if(screen==='geoGuide'&&f.measured&&!f.test28&&k==='F4'){f.measured=null;opticalPendingForms.delete(f);reject=true;}
+ else if(screen==='calc28'&&f.r!=null&&k==='F4'){f.r=null;f.j=0;f.obs=[];delete f.center;opticalPendingForms.delete(f);reject=true;}
+ if(reject){invalidateSight();notice('Изображение прерывалось. Повторите измерение.');return true;}
+ return false;
 }
 function requireSight(){
  const point=sightPoint()
@@ -2645,7 +2660,7 @@ function geoKey(k){
   if(k==='F1'){let pts=job()?.pts||[];m3Choice('Внутр. память',pts.map(a=>a[0]),i=>readStationPoint(pts[i],true,v=>heights(v[2])))}
   if(k==='F3'||k===ent)geoInput('Высоты репер',[['Z',0]],([z],check)=>{if(!check)heights(z)})
   break}
- case 'geoAim':if(k===ent){const q=requireSight();if(q)openM('geoSave',{z:f.z-(q[2]-(field.station?.[2]||0))})}if(k==='F4')openIntersection(0);break
+ case 'geoAim':if(k===ent){const q=requireSight();if(q){const next={z:f.z-(q[2]-(field.station?.[2]||0))};tagOpticalPending(next);openM('geoSave',next)}}if(k==='F4')openIntersection(0);break
  case 'geoSave':if(yes||k==='F1'){if(yes){let [x,y]=field.station||[0,0];field.station=[x,y,f.z]}root('home')}break
  case 'geoStation':if(k==='F1')back();if(k==='F2')geoInput('Попр. Масшт.',[['масшт',Number(String(db.prefs['Поправки|Масштаб']||1).replace(',','.'))]],([scale],test)=>{if(!(scale>=.995&&scale<=1.005))return '0.995 … 1.005';if(!test){db.prefs['Поправки|Масштаб']=String(scale);save()}});if(yes)openM('geoOrient',f);break
  case 'geoOrient':if(k==='F1')back();if(yes){if(f.type===0)openM('geoSource',f);else openM('geoHeight',f)}break
@@ -2663,7 +2678,7 @@ function geoKey(k){
  else if(k==='F4'){let a=job();if(a){a.pts.push([field.pointId,...f.measured.map(fixed),field.pointCode,nextAddress(a)]);save()}back()}
  else if(k==='F1')openIntersection(0)
  }
-  else if(k===ent){f.measured=requireSight();paint()}
+  else if(k===ent){f.measured=requireSight();if(f.measured)tagOpticalPending(f);paint()}
   else if(k==='F2'||k==='F3'){f.idx=(f.idx+(k==='F2'?-1:1)+f.targets.length)%f.targets.length;paint()}
   else if(k==='F4')openIntersection(0)
   break
@@ -2692,15 +2707,16 @@ function geoKey(k){
 window.fw26={
  state:()=>({screen,sel,form,lesson:screen==='instrument'?lesson:null,field,power,wait:!!waitWrite||!!transient101,deviceMode}),
  start(n,e,ih,th){haltReading();if(!power)$('son').click();clearTimeout(bootTimer);clearTimeout(waitWrite);dialog=null;waitWrite=0;deviceMode='';window.logoUntil=0;Object.assign(field,{station:[n,e,0],ih,th,page:0,i:0,zero:0,dist:0,sight:null});root('home')},
- set(v,ht){let old=targets[field.mark];targets[field.mark]=v;Object.assign(field,{hz:v[1],v:v[2],dist:v[0],th:ht});markSight();return ()=>targets[field.mark]=old},paint
+ set(v,ht,token=null){let old=targets[field.mark];targets[field.mark]=v;Object.assign(field,{hz:v[1],v:v[2],dist:v[0],th:ht});markSight(token);return ()=>targets[field.mark]=old},paint
 };
-function key(k){if(k==='PWR'&&window.noBattery93?.())return;if(!window.active26?.())return press26(k)
+function key(k){if(k==='PWR'&&window.noBattery93?.())return;if(rejectStaleOpticalPending(k))return;if(!window.active26?.())return press26(k)
  if(transient101){
   if(!['ESC','F1','PWR'].includes(k))return
   clearTimeout(transient101.timer);transient101=null;window.cancelWebShot();lcd()
   if(k!=='PWR')return
  }
  if(window.before26(k))return
+ if(window.validWebShot?.()===false){window.cancelWebShot();lcd();return}
  try{return press26(k)}finally{
   if(transient101){transient101.pendingKey=k;window.waitWebShot()}
   else window.after26(k)
@@ -4063,7 +4079,7 @@ function transition101(k){
   }
   if(saved.i===sequence.length){
    transient101=null
-   if(saved.pendingKey&&!window.active26?.()){window.cancelWebShot();return}
+   if(saved.pendingKey&&(!window.active26?.()||window.validWebShot?.()===false)){window.cancelWebShot();lcd();return}
    try{normal101(k)}finally{cursor101();if(saved.pendingKey)window.after26(k)}
    return
   }
@@ -12094,14 +12110,53 @@ function opticalPass46(distance){
  shader.uniforms.size46.value=[w,h];shader.uniforms.focus46.value=1/distance
  shader.uniforms.near46.value=cam.near;shader.uniforms.far46.value=cam.far
  renderer.setRenderTarget(rt)
- try{renderer.render(scene,cam)}finally{renderer.setRenderTarget(null)}
+ let painted=true;
+ try{renderer.render(scene,cam);if(rangeGpuFrame)painted=rangeGpuPainted();}finally{renderer.setRenderTarget(null)}
+ if(rangeGpuLost())return false;
  renderer.render(post,cam)
+ return painted&&(!rangeGpuFrame||rangeGpuPainted())
 }
 
+// Only the range renderer owns the real optical image; the body renderer is independent.
+let rangeGpuPhase='waiting',rangeGpuEpoch=0,rangeGpuMode='',rangeGpuFrame=null,rangeGpuChange=null,rangeGpuRedraw=null;
+function rangeGpuSet(phase){if(rangeGpuPhase===phase)return;rangeGpuPhase=phase;rangeGpuChange?.(phase);}
+function rangeGpuLost(){
+ if(!renderer?.getContext().isContextLost())return false;
+ if(rangeGpuPhase!=='lost'){rangeGpuEpoch++;rangeGpuFrame=null;rangeGpuMode='';rangeGpuSet('lost');}
+ return true;
+}
+function rangeGpuPainted(){const gl=renderer.getContext();return !rangeGpuLost()&&renderer.info.render.calls>0&&renderer.info.render.triangles>0&&gl.getError()===gl.NO_ERROR;}
+window.__geoM3RangeGpu={
+ state(){rangeGpuLost();return rangeGpuPhase;},
+ usable(){return !!renderer&&!rangeGpuLost()&&rangeGpuPhase==='ready';},
+ token(){return this.usable()?rangeGpuEpoch:null;},
+ valid(token){return this.usable()&&token===rangeGpuEpoch;},
+ connect(change,redraw){rangeGpuChange=change;rangeGpuRedraw=redraw;},
+ begin(mode){
+  if(rangeGpuLost()||rangeGpuPhase==='lost')return false;
+  if(mode&&rangeGpuMode!==mode&&rangeGpuPhase==='ready')rangeGpuSet('waiting');
+  rangeGpuFrame=mode&&rangeGpuPhase!=='ready'?{mode,wide:false,scope:false}:null;
+  return true;
+ },
+ drawn(wide){return !rangeGpuLost()&&(rangeGpuFrame?rangeGpuFrame[wide?'wide':'scope']:rangeGpuPhase==='ready');},
+ finish(mode,wideCopied,scopeCopied){
+  const f=rangeGpuFrame;rangeGpuFrame=null;
+  if(rangeGpuLost())return;
+  if(f&&f.mode===mode&&f.scope&&scopeCopied&&(!mode.startsWith('dual')||f.wide&&wideCopied)){
+   rangeGpuMode=mode;rangeGpuSet('ready');
+  }
+ }
+};
+function bindRangeGpu(){
+ const canvas=renderer.domElement;
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();if(rangeGpuPhase!=='lost'){rangeGpuEpoch++;rangeGpuFrame=null;rangeGpuMode='';rangeGpuSet('lost');}});
+ canvas.addEventListener('webglcontextrestored',()=>{rangeGpuEpoch++;rangeGpuFrame=null;rangeGpuMode='';rangeGpuSet('restoring');renderer.shadowMap.needsUpdate=true;rangeGpuRedraw?.();});
+}
 window.drawRange21=(host,s,pts,scope,wide)=>{
  build29(s,pts)
  const aiming=host.mode24&&host.mode24!=='eye'&&!scope
- if(!renderer){renderer=new cs({alpha:true,antialias:GeoPrefs.aa});renderer.shadowMap.enabled=true;renderer.shadowMap.type=2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;host.prepend(renderer.domElement)}
+ if(!renderer){renderer=new cs({alpha:true,antialias:GeoPrefs.aa});renderer.shadowMap.enabled=true;renderer.shadowMap.type=2;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;host.prepend(renderer.domElement);bindRangeGpu()}
+ if(rangeGpuLost()||rangeGpuPhase==='lost')return ''
  const W=host.clientWidth,H=host.clientHeight
  if(!W||!H)return
  GeoPrefs.graphics(renderer,scene,true)
@@ -12199,7 +12254,12 @@ window.drawRange21=(host,s,pts,scope,wide)=>{
  if(under){cam.position.set(X0,y-.30,Z0+.145);cam.lookAt(X0,y-.083,Z0)}
  else{cam.position.set(X0,y+.045+dist*.62,Z0+dist*.785);cam.lookAt(X0,y+.045,Z0)}
  }
- cam.updateProjectionMatrix();dome36.position.copy(cam.position);distant36.value=-1;if(scope&&!host.wide42)opticalPass46(s.focus);else renderer.render(scene,cam)
+ cam.updateProjectionMatrix();dome36.position.copy(cam.position);distant36.value=-1;
+ let painted=true;
+ if(scope&&!host.wide42)painted=opticalPass46(s.focus);
+ else{renderer.render(scene,cam);if(scope&&rangeGpuFrame)painted=rangeGpuPainted();}
+ if(rangeGpuFrame&&scope)rangeGpuFrame[host.wide42?'wide':'scope']=painted;
+ if(rangeGpuLost())return '';
  if(scope){
  host.project35={}
  for(let p of pts){
@@ -14034,6 +14094,50 @@ function target(pt=points[index]){
  return {az:Math.atan2(e,n)/D,el:Math.atan2(z,d)/D,d,sd:Math.hypot(d,z)}
 }
 
+let pendingRangeEpoch=null,pendingRangeAccepted=false,rangeGpuAttempt=false;
+const rangeGpu=()=>window.__geoM3RangeGpu;
+function realRangeView(){return !root.hidden&&!demo27&&!manual34()&&(tab===1||tab===5);}
+function rangeGpuText(phase){return (phase==='lost'?'Графический контекст окуляра потерян.':phase==='restoring'?'Восстанавливаем изображение.':'Подготавливаем изображение окуляра.')+' Измерения временно недоступны.'+(rangeGpuAttempt?' Отсчёт не записан.':'');}
+function rangeGpuUi(phase=rangeGpu()?.state()){
+ const blocked=realRangeView()&&phase!=='ready';
+ root.dataset.rangeGpuBlocked=blocked?'1':'0';
+ root.dataset.rangeGpuMessage=rangeGpuText(phase);
+ if(blocked){
+  const tip=$('tip26'),ob=$('observation');if(tip){tip.textContent=rangeGpuText(phase);tip.classList.remove('hit35');}
+  $('lens24')?.classList.remove('hit35');if(ob)ob.textContent=rangeGpuText(phase);
+ }
+}
+function rangeGpuChanged(phase){
+ if(phase==='ready'){
+  rangeGpuAttempt=false;
+  const ownNotice=text=>/^(Графический контекст окуляра потерян|Восстанавливаем изображение|Подготавливаем изображение окуляра)/.test(text||'');
+  if(ownNotice($('msg21')?.textContent))msg('');
+  const observation=$('observation');if(observation&&ownNotice(observation.textContent))observation.textContent='Изображение восстановлено. Повторите измерение.';
+ }
+ if(phase==='lost'||phase==='restoring'){
+  if(invalidateOpticalSight()||pendingRangeEpoch!==null){invalidateSight();fw.paint();}
+  for(const id of ['copy24','visor43']){const c=$(id);if(c){const ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#182a32';ctx.fillRect(0,0,c.width,c.height);}}
+  last31='';
+ }
+ rangeGpuUi(phase);
+}
+function rangeGpuReject(accepted=false){
+ rangeGpuAttempt=!accepted;const phase=rangeGpu()?.state();rangeGpuUi(phase);
+ const text=accepted?'Изображение прерывалось. Принятый отсчёт сохранён. Повторите текущий шаг.':phase==='ready'?'Изображение прерывалось. Отсчёт не записан. Повторите измерение.':rangeGpuText(phase);
+ msg(text);if($('tip26'))$('tip26').textContent=text;if($('observation'))$('observation').textContent=text;
+}
+function rangeGpuBlocked(){
+ if(demo27||manual34())return false;
+ if(rangeGpu()?.usable())return false;
+ rangeGpuReject();return true;
+}
+function beginRangeShot(){
+ if(rangeGpuBlocked())return false;
+ const token=rangeGpu()?.token();if(token==null){rangeGpuReject();return false;}
+ pendingRangeEpoch=token;return true;
+}
+window.validWebShot=()=>pendingRangeEpoch===null||rangeGpu()?.valid(pendingRangeEpoch)===true;
+window.currentWebShotToken=()=>pendingRangeEpoch;
 function draw(){
  if(root.hidden||tab>1&&tab!==3&&tab!==5)return
  tilt()
@@ -14043,19 +14147,23 @@ function draw(){
  zoomRig.hidden=tab!==0||host.adjust==='center'
  zoomRig.textContent=host.adjust==='screw'?'Обойти 120°':s.close>.5?'Весь штатив':'Крупно'
  if(!window.drawRange21){msg('Для полигона нужен WebGL 2.');return}
+ const gpu=rangeGpu();gpu?.connect(rangeGpuChanged,redraw);
+ const gpuMode=scope?(host.finder43?'dual-copy':mode24==='eye'?'direct':'scope-copy'):'';
+ rangeGpuUi();if(gpu&&!gpu.begin(gpuMode))return;
+ let wideCopied=!host.finder43,scopeCopied=false;
  host.selected25=index
  if(host.finder43&&scope){
  host.wide42=true
  window.drawRange21(host,s,points,true,false)
- finder43()
+ wideCopied=(!gpu||gpu.drawn(true))&&finder43()===true
  host.wide42=false
  }
  let overlay=window.drawRange21(host,s,points,scope,tab===3)
  let a=target(),x=w/2,y=h/2,r=Math.min(x,y)-5
  bubble22.style.display=tab===0&&host.adjust!=='center'?'block':'none';if(scope&&mode24!=='eye'){
- live24(a,w,h);mark35()
+ scopeCopied=(!gpu||gpu.drawn(false))&&live24(a,w,h)===true;if(scopeCopied)mark35()
  overlay=host.finder43?"":window.drawRange21(host,s,points,false,false)
- }
+ }else if(scope)scopeCopied=!gpu||gpu.drawn(false);
  ov.setAttribute('viewBox','0 0 '+w+' '+h)
  ov.innerHTML=overlay||''
  if(!tab){
@@ -14084,6 +14192,7 @@ function draw(){
  $('lab21').textContent=points===site29?stages29[task26][0]:'Участок · станция S'
  read.textContent='S   N '+F(s.n)+'   E '+F(s.e)+'   •   '+points.length+' отражателя'
  }
+ gpu?.finish(gpuMode,wideCopied,scopeCopied);rangeGpuUi();
 }
 function prefsDraw(){frame=0;draw();if(!root.hidden){guide25();live31()}}
 function redraw(){cancelAnimationFrame(frame);frame=GeoPrefs.frame(prefsDraw)}
@@ -14390,6 +14499,7 @@ function finder43(){
  else{g.beginPath();g.arc(0,0,9,0,7);g.stroke();g.font='bold 13px Arial';g.fillText(goal26,u>x-36?-26:12,4)}
  }
  g.restore();g.fillStyle='#082a38cb';g.fillRect(0,0,54,18);g.fillStyle='white';g.font='600 11px Arial';g.fillText('Визир',8,13)
+ return true
 }
 
 function update24(){
@@ -14459,7 +14569,7 @@ function aimEnd24(e){
 }
 
 function live24(a,w,h){
- const dest=$('copy24'),ctx=dest.getContext('2d'),src=host.querySelector('canvas'),len=Math.min(src.width,src.height)
+ const dest=$('copy24'),src=host.querySelector('canvas');if(!dest?.clientWidth||!dest.clientHeight||!src?.width||!src.height)return false;const ctx=dest.getContext('2d'),len=Math.min(src.width,src.height)
  const side99=[432,576,720][window.quality99]
  if(dest.width!==side99)dest.width=dest.height=side99
  ctx.setTransform(side99/360,0,0,side99/360,0,0)
@@ -14480,6 +14590,7 @@ function live24(a,w,h){
  ctx.lineWidth=4.5;ctx.beginPath()
  ctx.moveTo(0,180);ctx.lineTo(61,180);ctx.moveTo(299,180);ctx.lineTo(360,180)
  ctx.moveTo(180,360);ctx.lineTo(180,299);ctx.stroke()
+ return true
 }
 
 function scope(){
@@ -14505,6 +14616,9 @@ function scope(){
 }
 
 function measure(){
+ if(rangeGpuBlocked())return;
+ const gpuToken=demo27||manual34()?null:rangeGpu()?.token();
+ if(gpuToken==null&&!demo27&&!manual34()){rangeGpuReject();return;}
  if(s.loose){if($('observation'))$('observation').textContent='Затяните становой винт в разделе «Штатив → Центрир».';return}
  tilt();let a=target(),p=edge28(points[index]),out=$('observation')||document.createElement('div')
  let err=Math.hypot(angle(sight30().az-a.az),sight30().el-a.el)
@@ -14534,6 +14648,7 @@ function measure(){
  let d=!guided&&prefs['Поправки|Поправка уровня моря']==='ВКЛ'?hdRaw*R/(R+elev):hdRaw
  let n=s.n+d*Math.cos(hz),e=s.e+d*Math.sin(hz),z=s.ih+vdRaw-s.ht
  let item={time:new Date().toLocaleString('ru'),pt:p.name,face:s.flip?'КП':'КЛ',n,e,z,d,sd:Math.hypot(d,vdRaw),hz:hz/D,ih:s.ih,ht:s.ht,stN:s.n,stE:s.e,refN:p.n,refE:p.e}
+ if(gpuToken!=null&&!rangeGpu()?.valid(gpuToken)){rangeGpuReject();return;}
  if(!window.edgeOn28?.()){if(points===site29)item.scene=stages29[task26][0];project.rows.push(item);last25=item;save()}beep(1180);redraw()
  out.textContent=p.name+' · '+item.face+' · HD '+F(d)+' м · N '+F(n)+' E '+F(e)+' Z '+F(z)+' м · ошибка плана '+Math.round(Math.hypot(n-p.n,e-p.e)*1000)+' мм'
  return {...item,v:90-v/D}
@@ -14700,14 +14815,18 @@ function before40(k){
  if(!power||wait)return false
  if(l)l.useTarget=true
  if(k!==ent26)return false
+ if((l?.stage==='plane'||r==='zero')&&!beginRangeShot())return true;
  let measureNow=['measure','distance','sight'].includes(l?.stage)||['geoAim','geoSurvey','geoGuide','measure101'].includes(r)||r==='calc28'&&f.j>=0&&f.r==null
  let a=sight30()
- if(l?.stage==='sight')l.hz27=(a.az+360)%360
  if(!measureNow)return false
+ if(!beginRangeShot())return true;
+ if(l?.stage==='sight')l.hz27=(a.az+360)%360
  invalidateSight()
  let row=observe40()
  if(!row)return true
- restore26=fw.set([row.sd,(row.hz-(field.zero||0)+720)%360,row.v],s.ht)
+ pendingRangeAccepted=true;
+ if(!window.validWebShot()){rangeGpuReject(true);return true;}
+ restore26=fw.set([row.sd,(row.hz-(field.zero||0)+720)%360,row.v],s.ht,pendingRangeEpoch)
  return false
 }
 
@@ -15152,12 +15271,16 @@ function mount31(show){
 }
 window.read31=()=>{
  invalidateSight()
+ if(!demo27&&!manual34()&&rangeGpuBlocked())return true;
+ const opticalToken=demo27||manual34()?null:rangeGpu()?.token();
+ if(opticalToken==null&&!demo27&&!manual34()){rangeGpuReject();return true;}
  if(free39){
  const item=observe40()
  if(item){
+ if(opticalToken!=null&&!rangeGpu()?.valid(opticalToken)){rangeGpuReject(true);return true;}
  let f=fw.state().field
  Object.assign(f,{dist:item.sd,hz:(item.hz-(f.zero||0)+720)%360,v:item.v,th:s.ht})
- markSight();fw.paint();$('tip26').textContent=item.pt+' · SD '+F(item.sd)+' м · HD '+F(item.d)+' м'
+ markSight(opticalToken);fw.paint();$('tip26').textContent=item.pt+' · SD '+F(item.sd)+' м · HD '+F(item.d)+' м'
  }
  return true
  }
@@ -15166,12 +15289,13 @@ window.read31=()=>{
  if(!p){$('tip26').textContent=s.loose?'Затяните становой винт':'Нет сигнала. Совместите марку с перекрестием и настройте резкость.';return true}
  index=points.indexOf(p);s.ht=p.ht
  let item=measure()
- if(item){Object.assign(fw.state().field,{dist:item.sd,hz:(item.hz-(fw.state().field.zero||0)+720)%360,v:item.v});markSight();fw.paint();$('tip26').textContent=p.name+' · SD '+F(item.sd)+' м · Наблюдение записано'}
+ if(item){if(opticalToken!=null&&!rangeGpu()?.valid(opticalToken)){rangeGpuReject(true);return true;}Object.assign(fw.state().field,{dist:item.sd,hz:(item.hz-(fw.state().field.zero||0)+720)%360,v:item.v});markSight(opticalToken);fw.paint();$('tip26').textContent=p.name+' · SD '+F(item.sd)+' м · Наблюдение записано'}
  return true
 }
 let pos31=''
 function live31(){
  if(tab!==5||root.hidden||lab34)return
+ if(realRangeView()&&!rangeGpu()?.usable()){rangeGpuUi();return;}
  let a=sight30(),l=fw.state().lesson,st=fw.state()
  let pos=[a.az,a.el,s.flip,task26].join('/')
  if(!demo27&&(['home','zero'].includes(st.screen)||(st.screen==='calc28'&&st.form?.i===0&&st.form.j===0))&&st.power&&pos!==pos31){
@@ -16355,6 +16479,7 @@ function complete26(text){
 
 function hint26(){
  if(!active26())return
+ if(realRangeView()&&!rangeGpu()?.usable()){rangeGpuUi();return;}
  if(free39){
  panel.querySelectorAll('.next26').forEach(b=>b.classList.remove('next26'))
  $('turn27').hidden=$('aimrow26').hidden=true
@@ -16387,15 +16512,20 @@ window.waitWebShot=()=>{
  $('tip26').textContent='Измерение…'
 }
 window.cancelWebShot=()=>{
- restore26?.();restore26=null;finish26=''
+ const stale=pendingRangeEpoch!==null&&window.validWebShot()===false;
+ restore26?.();restore26=null;finish26='';pendingRangeEpoch=null;
+ if(stale){const accepted=pendingRangeAccepted;pendingRangeAccepted=false;invalidateSight();fw.paint();rangeGpuReject(accepted);return;}
+ pendingRangeAccepted=false;
  if(active26())hint26()
 }
 window.before26=k=>{
+ pendingRangeEpoch=null;pendingRangeAccepted=false;
  if(free39)return before40(k)
  let {lesson:l,screen:r,wait,form:f}=fw.state()
  if(wait)return true
  let [key,,name]=route26()
  finish26=''
+ if(!demo27&&!manual34()&&k===ent26&&(l?.stage==='plane'||r==='zero')&&!beginRangeShot())return true;
  if(demo27&&l?.stage==='remote'&&k==='▲'){l.aim=Math.atan(3.410/8.136)/D-.25}
  if(demo27&&l?.stage==='remote'&&k==='◀'){l.angle=Math.atan(-2.632/8.136)/D+.25;l.aim=Math.atan(3.508/Math.hypot(8.136,2.632))/D}
  if(l?.stage==='remote'&&k===ent26&&Math.abs(l.aim)<.001&&!ready26('P'))return true
@@ -16419,6 +16549,7 @@ window.before26=k=>{
  restore26=fw.set([m.sd,h,m.v],fw.state().field.th)
  if(l?.stage==='afterA'&&l.n===1)l.ref34=[m.hz,90-m.v]
  }else if(k===key&&name&&!demo27){
+ if(!beginRangeShot())return true;
  if(l?.stage==='sight'&&l.n===5&&l.point==='A'){if(!ready26(name))return true;l.hz27=(sight30().az+360)%360;return false}
  if(!ready26(name)){
   hint26()
@@ -16429,13 +16560,15 @@ window.before26=k=>{
  l.angle=angle(sight30().az-l.ray26[0]);l.aim=sight30().el;l.offset=-Math.hypot(...l.obs.A.slice(0,2))*Math.tan(l.ray26[1]*D)
  finish26=labValues(l).join(' · ').replace(/ +/g,' ');return false
  }
- index=points.indexOf(point26(name));let row=measure();if(!row)return true
+ index=points.indexOf(point26(name));let row=measure();if(!row)return true;
+ pendingRangeAccepted=true;
+ if(!window.validWebShot()){rangeGpuReject(true);return true;}
  if(!lab34&&practiceM3.observations&&!practiceM3.passed){
   practiceM3.observations.push({...row})
   progressM3('lesson')
  }
  if(task26===7&&r==='geoAim')bench89={zc:f.z,ih:fw.state().field.ih,th:s.ht}
- restore26=fw.set([row.sd,row.hz,row.v],s.ht)
+ restore26=fw.set([row.sd,row.hz,row.v],s.ht,pendingRangeEpoch)
  if(l)l.useTarget=true
  }
  if(task26===9&&k==='F4'&&r==='geoGuide'&&f.measured&&!f.test28){
@@ -16501,7 +16634,7 @@ function polygonCheck26(l){
 }
 
 window.after26=k=>{
- restore26?.();restore26=null
+ restore26?.();restore26=null;pendingRangeEpoch=null;pendingRangeAccepted=false;
  if(free39){
  let l=fw.state().lesson
  if(l&&((k==='F2'&&l.stage==='remote')||(k==='F3'&&l.stage==='plane')))l.ray26=[sight30().az,sight30().el]
@@ -17082,6 +17215,12 @@ main.rangeOpen #mast{display:none!important}
 #rg.aim43 #bench31{grid-template-rows:clamp(66px,12dvh,116px) clamp(138px,22dvh,235px) 34px 34px}
 #rg.aim43 #lens24{width:min(100%,clamp(138px,22dvh,235px))}
 }
+
+/* Keep optics slots in place during range-context recovery; the keypad remains usable. */
+#rg[data-range-gpu-blocked="1"] :is(#copy24,#visor43,#range21 canvas,#range21 svg){visibility:hidden!important}
+#rg[data-range-gpu-blocked="1"] #lens24{position:relative;background:#182a32}
+#rg[data-range-gpu-blocked="1"] :is(#lens24,#range21):after{position:absolute;inset:0;display:grid;place-items:center;background:#182a32;color:#fff;text-align:center;padding:8px;z-index:4;font:600 clamp(12px,1.3vw,16px)/1.3 system-ui;pointer-events:none;content:'Изображение недоступно'}
+#rg.aim43[data-range-gpu-blocked="1"] #bench31:before{content:'Визир недоступен';grid-area:visor;display:grid;place-items:center;align-self:stretch;background:#182a32;color:#fff;border-radius:10px;z-index:4;font:600 14px system-ui;pointer-events:none}
 </style>
 <style>
 .workspace .leftside .detailbar,.workspace .leftside>.controls:has(#flip),#flip,#reset{display:none!important}
