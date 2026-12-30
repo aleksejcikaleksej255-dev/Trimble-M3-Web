@@ -1,0 +1,570 @@
+{
+  "kind": "redacted-functional-qa-evidence",
+  "tested": "integrated-night-candidate-with-native-F01-F06-chain",
+  "mode": "training",
+  "environment": "Chromium Linux software WebGL. Direct production mission entries with genuine preceding accepted project; no substituted geometry or fake observations; visual fluency and laptop FPS not measured.",
+  "prior": {
+    "F01Accepted": true,
+    "F02Accepted": true,
+    "E01Accepted": true,
+    "E02Accepted": true,
+    "E03Accepted": true,
+    "F03NativePREValidated": true,
+    "F04ReceiptPresent": true,
+    "F05ReceiptPresent": true
+  },
+  "missions": [
+    {
+      "mission": "E04",
+      "ordinal": 9,
+      "accepted": true,
+      "strictValidator": true,
+      "negativeUI": "Omitting the exclusion area rejected; valid measured polygon accepted only after checked serial restore.",
+      "observations": [
+        {
+          "station": "S1",
+          "target": "B1",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            100.9999555,
+            73.0001333,
+            0.0010679
+          ],
+          "raw": {
+            "horizontalDeg": 161.5650517,
+            "verticalDeg": 115.5540267,
+            "slantM": 3.505,
+            "hitNode": "MEAS_B1",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "C1",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            106.0003653,
+            74.0004104,
+            0.0009509
+          ],
+          "raw": {
+            "horizontalDeg": 108.4303753,
+            "verticalDeg": 103.4451467,
+            "slantM": 6.503,
+            "hitNode": "MEAS_C1",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "O1",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            98.9999546,
+            83.0003183,
+            1.2575919
+          ],
+          "raw": {
+            "horizontalDeg": 351.869898,
+            "verticalDeg": 92.0684723,
+            "slantM": 7.076,
+            "hitNode": "MEAS_O1",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "O2",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            110.9995209,
+            83.0009285,
+            1.2576098
+          ],
+          "raw": {
+            "horizontalDeg": 57.5242351,
+            "verticalDeg": 91.122095,
+            "slantM": 13.041,
+            "hitNode": "MEAS_O2",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "O4",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            106.9989476,
+            89.0005309,
+            1.2576155
+          ],
+          "raw": {
+            "horizontalDeg": 28.2961831,
+            "verticalDeg": 90.9909057,
+            "slantM": 14.767,
+            "hitNode": "MEAS_O4",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "O5",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            106.9986763,
+            92.0004522,
+            1.2576223
+          ],
+          "raw": {
+            "horizontalDeg": 23.6248045,
+            "verticalDeg": 90.8377482,
+            "slantM": 17.466,
+            "hitNode": "MEAS_O5",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "O6",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            98.9987128,
+            92.0000806,
+            0.7401099
+          ],
+          "raw": {
+            "horizontalDeg": 356.419092,
+            "verticalDeg": 92.7601242,
+            "slantM": 16.05,
+            "hitNode": "MEAS_O6",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S1",
+          "target": "H2",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            105.9990024,
+            85.0000599,
+            0.3831606
+          ],
+          "raw": {
+            "horizontalDeg": 33.6854945,
+            "verticalDeg": 95.9633633,
+            "slantM": 10.875,
+            "hitNode": "MEAS_H2",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S2",
+          "target": "B2",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            114,
+            89.0002121,
+            0.0010813
+          ],
+          "raw": {
+            "horizontalDeg": 180.0000007,
+            "verticalDeg": 110.7064743,
+            "slantM": 4.276,
+            "hitNode": "MEAS_B2",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S2",
+          "target": "C2",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            111.0001333,
+            93.9999556,
+            0.0010679
+          ],
+          "raw": {
+            "horizontalDeg": 288.4349496,
+            "verticalDeg": 115.5540267,
+            "slantM": 3.505,
+            "hitNode": "MEAS_C2",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S2",
+          "target": "O3",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            111.0006298,
+            89.0001745,
+            1.2576281
+          ],
+          "raw": {
+            "horizontalDeg": 216.8653238,
+            "verticalDeg": 92.9240128,
+            "slantM": 5.006,
+            "hitNode": "MEAS_O3",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S2",
+          "target": "H1",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            104.0004987,
+            84.99909,
+            0.3850954
+          ],
+          "raw": {
+            "horizontalDeg": 231.3356188,
+            "verticalDeg": 95.0332051,
+            "slantM": 12.856,
+            "hitNode": "MEAS_H1",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S2",
+          "target": "H3",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            106.0007376,
+            87.9995731,
+            0.3831538
+          ],
+          "raw": {
+            "horizontalDeg": 237.9900439,
+            "verticalDeg": 96.829649,
+            "slantM": 9.501,
+            "hitNode": "MEAS_H3",
+            "hitMaterial": "SurveyMark"
+          }
+        },
+        {
+          "station": "S2",
+          "target": "H4",
+          "source": "Trimble-M3-native",
+          "mode": "DR",
+          "focused": true,
+          "point": [
+            104.0006552,
+            87.9993298,
+            0.3831374
+          ],
+          "raw": {
+            "horizontalDeg": 243.4303753,
+            "verticalDeg": 95.7707091,
+            "slantM": 11.237,
+            "hitNode": "MEAS_H4",
+            "hitMaterial": "SurveyMark"
+          }
+        }
+      ],
+      "report": {
+        "grossM2": 95.9989463485872,
+        "exclusionM2": 5.997631670335977,
+        "usefulM2": 90.00131467825122,
+        "reason": "KEEP_CLEAR"
+      },
+      "serial": {
+        "exportBytes": 15698,
+        "archiveVerified": true,
+        "importVerified": true,
+        "restoredJob": "E04_CHK"
+      }
+    },
+    {
+      "mission": "E06",
+      "ordinal": 10,
+      "accepted": true,
+      "strictValidator": true,
+      "negativeUI": "Staff placement before stopping traffic and incorrect ACCEPT verdict both rejected.",
+      "observations": [
+        {
+          "station": "LS1",
+          "target": "BM",
+          "source": "SOUTH-DL-202-native",
+          "focused": true,
+          "decoded": true,
+          "readingM": 1.5,
+          "raw": {
+            "direction": [
+              -0.9974465,
+              0.071418,
+              0
+            ],
+            "hitPoint": [
+              116.0000857,
+              76.0012,
+              1.682
+            ],
+            "hitNode": "E06_STAFF/CORE_STAFF_SCAN_FACE",
+            "hitMaterial": "StaffBarcode"
+          }
+        },
+        {
+          "station": "LS1",
+          "target": "P0",
+          "source": "SOUTH-DL-202-native",
+          "focused": true,
+          "decoded": true,
+          "readingM": 1.4000000000000001,
+          "raw": {
+            "direction": [
+              -0.7640822,
+              0.6451189,
+              0
+            ],
+            "hitPoint": [
+              117.998288,
+              79.722974,
+              1.682
+            ],
+            "hitNode": "E06_STAFF/CORE_STAFF_SCAN_FACE",
+            "hitMaterial": "StaffBarcode"
+          }
+        },
+        {
+          "station": "LS1",
+          "target": "P4",
+          "source": "SOUTH-DL-202-native",
+          "focused": true,
+          "decoded": true,
+          "readingM": 1.24,
+          "raw": {
+            "direction": [
+              -0.2305501,
+              0.9730605,
+              0
+            ],
+            "hitPoint": [
+              121.9990136,
+              79.7247665,
+              1.682
+            ],
+            "hitNode": "E06_STAFF/CORE_STAFF_SCAN_FACE",
+            "hitMaterial": "StaffBarcode"
+          }
+        },
+        {
+          "station": "LS1",
+          "target": "P10",
+          "source": "SOUTH-DL-202-native",
+          "focused": true,
+          "decoded": true,
+          "readingM": 1.1500000000000001,
+          "raw": {
+            "direction": [
+              0.7640821,
+              0.645119,
+              0
+            ],
+            "hitPoint": [
+              128.0017117,
+              79.7229743,
+              1.682
+            ],
+            "hitNode": "E06_STAFF/CORE_STAFF_SCAN_FACE",
+            "hitMaterial": "StaffBarcode"
+          }
+        }
+      ],
+      "report": {
+        "H": [
+          100.1,
+          100.26,
+          100.35
+        ],
+        "gradesPercent": [
+          4.00000000000027,
+          1.49999999999982
+        ],
+        "averagePercent": 2.5,
+        "decision": "HOLD_FIRST_4M",
+        "trafficStopped": true
+      }
+    },
+    {
+      "mission": "F06",
+      "ordinal": 11,
+      "accepted": true,
+      "phase": "accepted",
+      "strictValidator": true,
+      "negativeUI": "Off-target boundary ray rejected; wrong zero decision on unknown terrain graded false; correct HOLD accepted with the same genuine survey.",
+      "observations": [
+        {
+          "station": "S3",
+          "target": "P0",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 12.7315,
+          "horizontalDeg": 151.3889806931454,
+          "zenithDeg": 100.21043770438362,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_0",
+          "material": "Field_clay",
+          "hitWorld": [
+            78.0001,
+            2.0002,
+            -0.75
+          ]
+        },
+        {
+          "station": "S3",
+          "target": "P1",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 17.9016,
+          "horizontalDeg": 128.15904581330824,
+          "zenithDeg": 96.34183612328815,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_0",
+          "material": "Field_clay",
+          "hitWorld": [
+            85.9899,
+            2.0072,
+            -0.4706
+          ]
+        },
+        {
+          "station": "S3",
+          "target": "P2",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 8.1978,
+          "horizontalDeg": 129.83549098359276,
+          "zenithDeg": 107.37581167760001,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_0",
+          "material": "Field_clay",
+          "hitWorld": [
+            78.0077,
+            7.9882,
+            -0.9414
+          ]
+        },
+        {
+          "station": "S3",
+          "target": "BOT1",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 19.1739,
+          "horizontalDeg": 119.91070219222684,
+          "zenithDeg": 96.64112190415291,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_1",
+          "material": "Field_clay",
+          "hitWorld": [
+            88.5085,
+            3.5031,
+            -0.7106
+          ]
+        },
+        {
+          "station": "S3",
+          "target": "BOT2",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 17.5489,
+          "horizontalDeg": 108.44430757356474,
+          "zenithDeg": 97.54191211530689,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_2",
+          "material": "Field_clay",
+          "hitWorld": [
+            88.5035,
+            7.4959,
+            -0.7965
+          ]
+        },
+        {
+          "station": "S3",
+          "target": "TOP1",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 22.1538,
+          "horizontalDeg": 115.40177407396186,
+          "zenithDeg": 92.27837382032023,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_1",
+          "material": "Field_clay",
+          "hitWorld": [
+            91.9962,
+            3.5044,
+            0.6261
+          ]
+        },
+        {
+          "station": "S3",
+          "target": "TOP2",
+          "mode": "NP",
+          "source": "FOCUS-6plus-native-NP",
+          "focused": true,
+          "rawSlantM": 20.7622,
+          "horizontalDeg": 105.40064418000208,
+          "zenithDeg": 92.56749024887148,
+          "firstHitKind": "measurement",
+          "node": "F06_SURFACE_1",
+          "material": "Field_clay",
+          "hitWorld": [
+            91.9966,
+            7.4918,
+            0.5768
+          ]
+        }
+      ],
+      "pre": {
+        "genuineAcceptedF03PRE": true,
+        "triangles": 3,
+        "postEpoch": "POST_1"
+      },
+      "report": {
+        "commonArea": 19.530694293192678,
+        "unknownArea": 59.66930570680732,
+        "excludedArea": 0.8000000000000007,
+        "cut": 18.160451244571234,
+        "fill": 0,
+        "safetyDecision": "approved-S3",
+        "holdUnsurveyed": true,
+        "decisions": [
+          "zero",
+          "hold-unsurveyed"
+        ]
+      }
+    }
+  ]
+}

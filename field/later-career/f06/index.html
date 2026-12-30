@@ -3,14 +3,14 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#11252d;color:#eef6f7;font:15px/1.45 system-ui;display:grid;grid-template-columns: minmax(0,1fr) 328px;height:100dvh}
 iframe{border:0;width:100%;height:100%;background:#dfebec}aside{padding:18px;overflow:auto}h1{font-size:21px;margin:6px 0}small,summary{color:#8de1cb}summary,button{cursor:pointer}summary{min-height:44px;padding:10px 0}button,input{font:inherit;border:1px solid #609196;border-radius:9px;min-height:44px;background:#1c3c46;color:inherit;padding:8px;margin:3px 2px}
-button:hover,button[aria-pressed=true]{background:#356370}button.primary{background:#acebd8;color:#11252d;font-weight:650}input{width:88px}label{display:inline-grid}#msg{color:#ffd693;margin:8px 0}#log{font:13px/1.7 monospace;white-space:pre-wrap}svg{width:100%;background:#203a44;border-radius:10px}p{margin:9px 0}
+button:disabled{opacity:.55;cursor:wait}button:not(:disabled):hover,button[aria-pressed=true]{background:#356370}button.primary{background:#acebd8;color:#11252d;font-weight:650}input{width:88px}label{display:inline-grid}#msg{color:#ffd693;margin:8px 0}#log{font:13px/1.7 monospace;white-space:pre-wrap}svg{width:100%;background:#203a44;border-radius:10px}p{margin:9px 0}
 @media(max-width:850px){body{display:flex;flex-direction:column}iframe{height:68dvh;flex:none}aside{padding:10px 14px;min-height:32dvh}h1{display:inline;font-size:16px;margin-left:10px}}
 </style>
 <iframe title="FOCUS 6+ · измерения поверхности"></iframe>
 <aside><small>Карьера · 11 · FOCUS 6+</small><h1>Объём земляных работ</h1>
 <p>Прораб · Проверьте объём по карте Б. Полоса движения занята. Используйте согласованную северную обочину без пересечения проезда.</p>
-<div id="msg" role="status">Проверяем исходную поверхность F03</div>
-<button id="go" class="primary">Занять безопасную станцию S3</button>
+<div id="msg" role="status" aria-busy="true">Проверяем исходную поверхность F03</div>
+<button id="go" class="primary" disabled aria-describedby="msg">Занять безопасную станцию S3</button>
 <details open><summary>Задание и схема</summary><div id="map"></div>
 <p>Снимите семь вершин поверхности POST_1 без отражателя клавишей MSR2. Наведитесь на грунт внутри цветного угла, не дальше 25 мм от вершины. Для расчёта используйте только пересечение поверхностей PRE и POST_1 вне рампы. Положительная разность PRE − POST означает выемку.</p></details>
 <div id="log"></div><div id="work"></div></aside><script src="../../src/career/f01.js"></script><script src="../../src/career/f02.js"></script><script src="../../src/career/core.js"></script><script type="module" src="volume.mjs"></script>

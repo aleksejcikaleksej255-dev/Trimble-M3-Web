@@ -9,6 +9,7 @@ const key='geolab.ec1114.career.'+encodeURIComponent(projectId)+'.F06';
 const say=v=>$('#msg').textContent=v;
 const spec=LAYOUT.F06,pin=LAYOUT.assetPins.F06.sha256;
 if(await enterMission(api,projectId,'F06','Сначала завершите проверку пандуса (задание 10).')){
+try{
 const preState=api.snapshot(projectId).lateReceipts.F03;
 let raw=localStorage.getItem(key),s=createF06({projectId,preState},verify);
 for(const ev of raw?JSON.parse(raw):[]){
@@ -64,8 +65,8 @@ $('#map').innerHTML='<svg viewBox="0 0 310 204">'+Object.entries(plan).map(([k,[
 let ready=false;
 function open(){frame.src='optics/instruments/focus-6plus-ec.html?ecMission=F06'}
 $('#go').onclick=()=>{
- act({type:'safe-alternative',authority:'core:approved-safety-plan',stationId:'S3',route:'north-shoulder',noVehicleCrossing:true,geometrySHA256:pin,apronSHA256:'3b17ecd6709351399ed502fdaeb3d934ca2a8a73ef4794194c5d9002595a8a47'});
- open();
+ try{act({type:'safe-alternative',authority:'core:approved-safety-plan',stationId:'S3',route:'north-shoulder',noVehicleCrossing:true,geometrySHA256:pin,apronSHA256:'3b17ecd6709351399ed502fdaeb3d934ca2a8a73ef4794194c5d9002595a8a47'});
+ open();}catch(err){say(err.message)}
 };
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
@@ -89,5 +90,15 @@ window.recordSight=(source,cfg,look,hit,mode)=>{
   return {ok:true,point:hit.enu};
  }catch(err){return {ok:false,error:err.message}}
 };
-render();if(s.safetyDecision)open();
+render();
+$('#msg').setAttribute('aria-busy','false');
+$('#go').disabled=false;
+if(s.safetyDecision)open();
+}catch(error){
+ $('#msg').setAttribute('aria-busy','false');
+ say('Не удалось восстановить исходную поверхность или журнал. Сохранение не изменено. '+(error?.message||''));
+ const back=document.createElement('a'),url=new URL('../../career/',location.href);
+ url.searchParams.set('careerProject',projectId);back.href=url.href;back.target='_top';
+ back.textContent='Вернуться в карьеру';back.style.color='#a8efdf';$('#msg').after(back);
+}
 }
