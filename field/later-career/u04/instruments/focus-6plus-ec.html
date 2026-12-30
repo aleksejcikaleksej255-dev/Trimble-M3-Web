@@ -7968,7 +7968,7 @@ function bindGateSign(input,button,note){
     const t=polar(p,q)
     if(!t.hd)return info('Линия',['Нулевая длина'],b)
     form('Линия',[['Вдоль',0,'len'],['Смещ.',0,'len'],['dZ',0,'len']],([sta,side,dZ])=>{
-     go({...offset(offset(p,t.az,sta,t.vd*sta/t.hd),t.az+90,side,dZ),sta,offset:side,dZ})
+     go({...offset(offset(p,t.az,sta,t.vd==null?null:t.vd*sta/t.hd),t.az+90,side,dZ),sta,offset:side,dZ})
     },b)
    },b)
   },home,0,{icon:true})
