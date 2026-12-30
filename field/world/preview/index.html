@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head><script src="/Trimble-M3-Web/field/pages-bridge.js"></script>
-  <meta charset="UTF-8"><script src="../transport/stream.js"></script>
+  <meta charset="UTF-8"><script src="../transport/stream.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GeoLab · Continuous World v2 (единая площадка №0–51 и облёты)</title>
   <link rel="stylesheet" href="styles.css">
@@ -41,7 +41,7 @@
   </div>
 
   <script type="module">
-    import { mountContinuousWorldV2 } from '../modules/continuous-world-engine.mjs?v=station3';
+    import { mountContinuousWorldV2 } from '../modules/continuous-world-engine.mjs?v=station5';
 
     const params = new URLSearchParams(location.search);
     const capEl = document.getElementById('cwCap');
@@ -147,7 +147,10 @@
       e.target.classList.toggle('active', redOn);
     };
 
-    if (params.get('intro') === '1') {
+    // The parent supplies the actual mission. Avoid building stage 1 first on resume.
+    if (params.get('missionOnly') === '1' && parent !== window) {
+      parent.postMessage({type:'field:mounted'},location.origin);
+    } else if (params.get('intro') === '1') {
       await world.playIntro();
     } else {
       await goStage(curOrd, params.get('flyover') === '1');

@@ -436,3 +436,27 @@ button:disabled{opacity:.55;cursor:default}
 }
 .ten .sms{max-height:calc(100% - 96px);overflow:auto}
 .ten:has(#tour:not([hidden])) .sms{max-height:calc(100% - 142px)}
+
+.cu-graphics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:10px;
+  margin:12px 0 16px;
+  font-size:13px;
+}
+.cu-graphics select {
+  display:block;
+  width:100%;
+  margin-top:5px;
+  padding:10px 6px;
+  border:1px solid #637385;
+  border-radius:9px;
+  background:#162231;
+  color:#fff;
+  font:inherit;
+  font-size:16px;
+}
+.cu-world-layer.cu-cover {
+  background:linear-gradient(#07111a33,#07111a88),url(../career-cover.webp) center/cover;
+}
+.cu-cover #cuWorldFrame {display:none}

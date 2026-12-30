@@ -29,7 +29,7 @@ import {
 import {
   createFlyoverDirector,
   computeDisassemblyTransform,
-} from './flyover-director.mjs';
+} from './flyover-director.mjs?v=5';
 import {
   retainedExterior,
   RETAINED_EXTERIOR_MISSIONS,
@@ -105,11 +105,12 @@ export async function mountContinuousWorldV2(canvas, {
   const cinema = lookParams.get('cityArt') === 'latest';
   const warmLook = lookParams.get('lookdev') !== 'classic';
   const cityArt = lookParams.get('cityArt') !== 'original';
+  const missionOnly = lookParams.get('missionOnly') === '1';
   let isLite = Boolean(lite);
   let standbyPending = lookParams.get('standby') === '1';
 
   const renderer = createRenderer(canvas, {
-    pixelRatio: isLite ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.05),
+    pixelRatio: isLite ? (missionOnly ? 0.8 : 1.0) : Math.min(window.devicePixelRatio || 1, 1.05),
     allowIbl: true,
   });
   // Kick off the ONE needed scene shader (IBL + macro + ground detail) immediately on background threads
@@ -134,7 +135,7 @@ export async function mountContinuousWorldV2(canvas, {
         sunColor: [1.0, 0.72, 0.48],
         skyHorizon: [0.58, 0.46, 0.44],
         skyGround: [0.16, 0.14, 0.14],
-        shadowEnabled: true,
+        shadowEnabled: !(missionOnly && isLite),
         shadowSize: isLite ? 1024 : 1536,
       };
     }
@@ -142,7 +143,7 @@ export async function mountContinuousWorldV2(canvas, {
       ...base,
       // Natural bright midday sun (elev 52 deg, azim 322 deg): shortens 176m tower shadow from 261m to 137m.
       sunDirection: [-0.379, 0.485, 0.788],
-      shadowEnabled: true,
+      shadowEnabled: !(missionOnly && isLite),
       shadowSize: isLite ? 1024 : 1536,
     };
   }
@@ -202,7 +203,7 @@ export async function mountContinuousWorldV2(canvas, {
     manifest.stages = manifest.stages.slice(0, 21);
     Object.assign(manifest.intro, { durationMs: 71000, disassemblyWindow: [.54, .872] });
     for (const st of manifest.stages.slice(1, 21)) {
-      Object.assign(st.flyover, targetShot(st.ordinal), { durationMs: 13800 });
+      Object.assign(st.flyover, targetShot(st.ordinal), { durationMs: missionOnly ? 4000 : 13800 });
     }
     bindFronts(manifest, nightFront, recipesFront);
     bindArrivals(manifest, fieldViews);
@@ -677,7 +678,7 @@ export async function mountContinuousWorldV2(canvas, {
   let fleetClockSec = 0;
   let manualFleetTime = null;
   const SCALE_STEPS = [1.0, 0.85, 0.75, 0.67];
-  let adaptiveScale = true;
+  let adaptiveScale = !missionOnly;
   let scaleIdx = 0;
   let internalScale = SCALE_STEPS[0];
   let dtEmaMs = 16.67;
@@ -917,7 +918,8 @@ export async function mountContinuousWorldV2(canvas, {
         fleetClockSec = manualFleetTime !== null ? manualFleetTime : (k * dur) / 1000;
         updateMovingVehicles(fleetClockSec);
       }
-      draw(false);
+      // loadMission has already drawn the initial pose of the short flight.
+      if (!(missionOnly && spec.kind === 'mission' && k === 0)) draw(false);
       if(cinema && parent!==window)parent.postMessage({type:'cinema-frame',k,kind:spec.kind,durationMs:spec.durationMs,vp:globalThis.__shotVP,requestId:activeRequestId},location.origin);
     },
     onStillness: (pose, spec, holdMs) => {
@@ -971,7 +973,7 @@ export async function mountContinuousWorldV2(canvas, {
           finalizeSkip();
         }
       } else {
-        draw(true);
+        if (!missionOnly) draw(true);
         emitter.emit(SCENE_EVENTS.FLYOVER_SKIPPED, { missionId: mid, stationId: sid, skipped: true, ...meta });
         emitter.emit(SCENE_EVENTS.STATION_ARRIVED, { missionId: mid, stationId: sid, skipped: true, ...meta });
         emitter.emit(SCENE_EVENTS.READY_FOR_DISPATCH, { missionId: mid, stationId: sid, autoNavigateInstrument: false, ...meta });
@@ -1153,9 +1155,10 @@ export async function mountContinuousWorldV2(canvas, {
     draw(true);
     sceneReady = true;
     bootWaterfall.shaderTimings = renderer.getBootShaderTimings?.() || null;
+    if (missionOnly) window.dispatchEvent(new Event('field:first-draw'));
     scheduleDeferredShaders();
-    startAmbientLoop();
-    schedulePreloadNext(st.ordinal);
+    if (!missionOnly || !isLite) startAmbientLoop();
+    if (!missionOnly) schedulePreloadNext(st.ordinal);
 
     onCaption(
       `№${st.ordinal} ${st.missionId || 'START'} · ${st.title} (${curPhase === 'before' ? 'ДО' : 'ПОСЛЕ'})`,

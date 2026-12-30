@@ -1,8 +1,5 @@
-import {createIntroAudio} from '/Trimble-M3-Web/field/media/intro-audio.mjs';
-const introAudio=createIntroAudio();
-window.addEventListener('pagehide',()=>introAudio.stop());
 import {markers} from '/Trimble-M3-Web/field/world/modules/targets.mjs';
-import {lines,jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
+import {jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
 /* Unified GeoLab Career 1–20 host controller.
  *
  * Single origin, ONE persistent continuous-world-v2 3D scene (`worldFrame`),
@@ -144,17 +141,15 @@ loader.append(bootRetry);
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
  const d=e.data;
- if(d?.type==='field:ready'&&expectedDispatch?.requestId?.startsWith('intro-')){worldFrame.contentWindow.postMessage({type:'field:prime'},location.origin);return}
+ if(d?.type==='field:mounted'){flushWorldQueue();return}
  if(d?.type==='field:failure'){
   console.error('World loading',d.message);
   bootFailure=true;bootLabel='Не удалось загрузить площадку';
  }else if(d?.type==='field:progress'){
-  bootLabel=d.completed<d.total?'Загрузка площадки · '+d.completed+' из '+d.total:'Подготовка первого кадра…';
+  bootLabel='Загрузка площадки · файлов получено: '+d.completed;
   bootFailure=false;
  }else return;
- if(document.body.classList.contains('waiting-flight')){
-  if(expectedDispatch?.requestId?.startsWith('intro-')||bootFailure){setLoader(true,bootLabel);bootRetry.hidden=!bootFailure;}
- }
+ if(!loader.hidden && skippedId!==expectedDispatch?.requestId)setLoader(true,bootLabel);
 });
 function setLoader(visible, text = '') {
   clearTimeout(bootTimeout);
@@ -173,7 +168,7 @@ function updateTopbar() {
   const brief = getMissionBrief(curOrdinal);
   $('cuMissionBadge').textContent = `№ ${brief.ordinal} · ${brief.id}`;
   $('cuModeBadge').textContent = MODE_LABELS[mode] || mode;
-  $('cuBtnWorld').hidden = !activeInstrumentView;
+  $('cuBtnWorld').hidden = !activeInstrumentView && !(pendingDispatch && !worldFrame.hasAttribute('src'));
   $('messages').hidden = !projectId;
   $('cuBtnEnterInstrument').hidden=activeInstrumentView||!!awaiting||!projectId||!pendingDispatch;
   $('cuMissionBadge').textContent=curOrdinal+' / 20';
@@ -195,7 +190,7 @@ const text=[
 ];
 for(const mid of ORDER.slice(10))text.push(getMissionBrief(mid).task);
 const nextBtn=$('startNext'),film=$('filmText');
-function hideFilm(){introAudio.stop();markers(null);$("panelWait").hidden=true;film.hidden=true;document.body.classList.remove('flying');flyHud.hidden=true}
+function hideFilm(){markers(null);$("panelWait").hidden=true;film.hidden=true;document.body.classList.remove('flying');flyHud.hidden=true}
 function message(title,body,detail=''){
  $('cuDispatchEyebrow').textContent='Сообщения · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
  $('cuDispatchTitle').textContent=title;
@@ -230,15 +225,23 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
  },remainingHoldMs);
 }
 function flyTo(mid,fly=true){
- introAudio.stop();
  if(!VARIANT_B_ORDER.includes(mid))return;
- if(fly)document.body.classList.add('waiting-flight');
+ fly=fly&&flight.value==='short';
+ document.body.classList.add('waiting-flight');
+ flyHud.hidden=!fly;
  generation++;clearTimeout(noticeTimer);
  arrivedAt=null;dispatchShownAt=null;
  const b=getMissionBrief(mid);
  curOrdinal=b.ordinal;curMissionId=mid;pendingDispatch=null;activeInstrumentView=false;
  dispatchCard.hidden=true;missionLayer.hidden=true;worldLayer.hidden=false;
  updateTopbar();$('cuBtnEnterInstrument').hidden=true;
+ warmPanel(b);
+ // Without a flight, the briefing and instrument do not depend on the 3D overview.
+ if(!worldFrame.hasAttribute('src')){
+   expectedDispatch=null;
+   showDispatchFor(mid,b.stationId,1000);
+   return;
+ }
  const requestId=nextRequestId('arrival-'+mid);
  expectedDispatch={missionId:mid,stationId:b.stationId,requestId,fly};
  setLoader(true,'Подготовка площадки…');
@@ -257,10 +260,12 @@ async function offer(mid,next,restore=false){
  curOrdinal=b.ordinal;curMissionId=b.id;activeInstrumentView=false;
  missionLayer.hidden=true;worldLayer.hidden=false;dispatchCard.hidden=true;
  hideFilm();updateTopbar();setLoader(false);
- const requestId=nextRequestId('accepted-'+mid);
- const ready=waitForWorldReady(requestId);
- sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:'after',playFlyover:false,requestId});
- await ready;
+ if(worldFrame.hasAttribute('src')){
+  const requestId=nextRequestId('accepted-'+mid);
+  const ready=waitForWorldReady(requestId);
+  sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:'after',playFlyover:false,requestId});
+  await ready;
+ }
  if(id!==generation)return;
  const note = mid === 'E06' ? getE06AcceptedNote(window.GeoCareer.snapshot(projectId)) : b.acceptedNote;
  message('№'+b.ordinal+' принято','Спасибо, данные получил. '+note,'Записано в проект');
@@ -288,18 +293,17 @@ $('messages').onclick=()=>{if(!expectedDispatch&&(pendingDispatch||awaiting))dis
 window.addEventListener('message',e=>{
  const d=e.data;
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
- if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly && !expectedDispatch?.requestId?.startsWith('intro-'))setLoader(false);
+ if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly)setLoader(false);
  if(d.type!=='cinema-frame'||skippedId===d.requestId)return;
- introAudio.frame(d);
  document.body.classList.remove('waiting-flight');setLoader(false);document.body.classList.add('flying');
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
- const intro=d.kind==='intro',k=d.k;
- if(!intro)markers(d.vp,curOrdinal,k);else if(k>.87)markers(d.vp,1,(k-.87)/.13);
+ const k=d.k;
+ markers(d.vp,curOrdinal,k);
  if(k>0)warmPanel(getMissionBrief(curMissionId));
  const brief=getMissionBrief(curOrdinal);
- const line=intro?lines.findLast(x=>x[0]<=k).slice(1):jobs[curOrdinal-1]||[brief.title,brief.task];
+ const line=jobs[curOrdinal-1]||[brief.title,brief.task];
  if(film.children[1].textContent!==line[0]){
-  film.children[0].textContent=intro?'Карьера геодезиста':'Задание '+curOrdinal+' из 20';
+  film.children[0].textContent='Задание '+curOrdinal+' из 20';
   film.children[1].textContent=line[0];film.children[2].textContent=line[1];
   film.hidden=false;film.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420});
  }
@@ -416,7 +420,17 @@ async function enterInstrument(){
  await handleMissionAccepted(b.id);
 }
 
+function mountWorld(){
+  worldLayer.classList.remove('cu-cover');
+  worldFrame.src=worldUrl();
+}
 function showWorldOverview() {
+  if(!worldFrame.hasAttribute('src')){
+    mountWorld();
+    setLoader(true,'Подготовка площадки…');
+    sendWorld({type:'geolab:scene:load-mission',missionId:curMissionId,phase:'before',
+      playFlyover:false,requestId:nextRequestId('overview-'+curMissionId)});
+  }
   activeInstrumentView = false;
   missionLayer.hidden = true;
   worldLayer.hidden = false;
@@ -467,9 +481,11 @@ async function handleMissionAccepted(mid) {
   }
 }
 
-function startWithProject(pid, chosenMode, { freshIntro = false, audioGesture = false } = {}) {
-  if (!worldFrame.getAttribute('src')) worldFrame.src = worldUrl;
-  introAudio.stop();
+function startWithProject(pid, chosenMode, { freshIntro = false } = {}) {
+  if (!worldFrame.hasAttribute('src')) {
+    if(flight.value==='off')worldLayer.classList.add('cu-cover');
+    else mountWorld();
+  }
   generation++;clearTimeout(noticeTimer);awaiting=null;
   pendingKey='ten.pending.'+pid;
   if(freshIntro)localStorage.removeItem(pendingKey);
@@ -484,19 +500,7 @@ function startWithProject(pid, chosenMode, { freshIntro = false, audioGesture = 
   updateTopbar();
 
   if (freshIntro) {
-    arrivedAt=null;dispatchShownAt=null;
-    pendingDispatch=null;activeInstrumentView=false;missionLayer.hidden=true;worldLayer.hidden=false;updateTopbar();
-    curOrdinal = 1;
-    curMissionId = 'F01';
-    document.body.classList.add('waiting-flight');
-    const introReqId = nextRequestId('intro-F01');
-    introAudio.arm(introReqId,audioGesture);
-    expectedDispatch = { missionId: 'F01', stationId: 'K1', requestId: introReqId };
-    flyHud.hidden = false;
-    dispatchCard.hidden = true;
-    worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);
-    setLoader(true,bootLabel);bootRetry.hidden=!bootFailure;
-    sendWorld({ type: 'geolab:scene:play-intro', instant: false, requestId: introReqId });
+    flyTo('F01');
   } else {
     resolveNextUnaccepted(pid).then(next=>{
       let saved;
@@ -613,14 +617,23 @@ $('cuBtnReset').onclick = () => {
   window.GeoCareer.resetProject(projectId, { expectedExport: exp });
   missionFrame.src = 'about:blank';
   missionFrame.removeAttribute('data-src');
-  startWithProject(projectId, mode, { freshIntro: true, audioGesture: true });
+  startWithProject(projectId, mode, { freshIntro: true });
 };
 
 // Wait for a project before starting WebGL so the mode dialog stays responsive.
-const isLite = matchMedia('(max-width: 620px)').matches || params.get('lite') === '1';
-const wantStandby = !(projectId && params.get('autostart') === '1' && params.get('intro') !== '1');
-const lookdev = `&lookdev=warm&cityArt=latest${wantStandby ? '&standby=1' : ''}`;
-const worldUrl = `../world/preview/index.html?sequential=3&stage=1&embed=1${isLite ? '&lite=1' : ''}${lookdev}`;
+const quality=$('cuQuality'), flight=$('cuFlight');
+for(const select of [quality,flight]){
+  const key='geolab.career.'+select.id;
+  const saved=localStorage.getItem(key);
+  if([...select.options].some(option=>option.value===saved))select.value=saved;
+  select.onchange=()=>localStorage.setItem(key,select.value);
+}
+if(params.has('lite'))quality.value=params.get('lite')==='1'?'lite':'high';
+function worldUrl(){
+  const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
+    lite:quality.value==='lite'?1:0,missionOnly:1});
+  return '../world/preview/index.html?'+query;
+}
 
 // Check existing projects for Resume vs New Project
 const existingProjects = window.GeoCareer?.list?.() || [];
@@ -641,7 +654,7 @@ for (const btn of startDlg.querySelectorAll('[data-mode]')) {
     const chosen = btn.getAttribute('data-mode');
     const created = window.GeoCareer.create({ name: `Стройка (${MODE_LABELS[chosen]})`, mode: chosen });
     startDlg.close();
-    startWithProject(created.projectId, chosen, { freshIntro: true, audioGesture: true });
+    startWithProject(created.projectId, chosen, { freshIntro: true });
   };
 }
 

@@ -124,12 +124,11 @@ export function createFlyoverDirector({
     if (!active) return;
     const elapsed = now - active.startMs;
     progress = Math.max(0, Math.min(1, elapsed / Math.max(100, active.durationMs)));
-    const pose = evalPose(active, progress);
-    onFrame(progress, pose, active);
     if (progress >= 1) {
       finishSequence(active, false);
       return;
     }
+    onFrame(progress, evalPose(active, progress), active);
     rafId = requestAnimationFrame(tick);
   };
 
