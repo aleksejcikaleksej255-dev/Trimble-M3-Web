@@ -49,6 +49,14 @@ function orientationBefore(s,o,st,boardRev=null){
   return [...s.observations].reverse().find(x=>validRef(x,st)&&x.f04Meta.stationRev===m.stationRev&&x.f04Meta.ordinal<m.ordinal&&(boardRev===null||x.f04Meta.boardRev===boardRev))||null;
 }
 function fromStation(st,bs,o){if(!validPR(o)||!validRef(bs,st)||o.stationId!==st)return null;const p=stations[st],heading=bearing(p,refs[bs.nodeName])-bs.haDeg,az=(o.haDeg+heading)*DEG;const e=p[0]+o.hd*Math.sin(az),n=p[1]+o.hd*Math.cos(az);return Number.isFinite(e)&&Number.isFinite(n)?[e,n,0]:null;}
+// Predict the contribution of the current backsight alone to stakeout error.
+export function f04OrientationRisk(s,slot){
+  if(!slot||s.stationId!=='K1')return false;
+  const bs=s.observations.findLast(o=>o.f04Meta?.stationRev===s.f04Repair?.stationRev&&validRef(o,'K1'));
+  if(!bs)return false;
+  const angle=adiff(bearing(stations.K1,refs[bs.nodeName]),bs.haDeg)*DEG;
+  return 2*dist2(stations.K1,slot.enu)*Math.sin(angle/2)>TOL;
+}
 function surveyPartner(s,o,slot,requireCurrent){
   if(!validPR(o)||o.stationId!=='K1'||o.nodeName!=='MEAS_PARTNER_PRISM'||!finiteVec(o.f04Meta.partnerENU)||dist2(o.f04Calibration.centerENU,o.f04Meta.partnerENU)>.002||dist2(o.enu,o.f04Meta.partnerENU)>.0185)return null;
   if(requireCurrent){const f=stateF04(s);if(s.stationId!=='K1'||o.f04Meta.stationRev!==f.stationRev||o.f04Meta.motionRev!==f.motionRev||dist2(o.enu,s.partnerENU)>.0185||[...s.observations].reverse().find(x=>x.nodeName==='MEAS_PARTNER_PRISM'&&x.f04Meta?.stationRev===f.stationRev&&x.f04Meta?.motionRev===f.motionRev)?.id!==o.id)return null;}
@@ -63,6 +71,7 @@ export function f04PlaceBatterboard(s,slotId,obsId){
   if(s.stationId!=='K1')return fail('Разбивка выполняется со станции K1. K4 — только независимый контроль.');
   if(f.consumedIds.includes(obsId)||Object.values(s.batterboards||{}).some(x=>x.obsId===obsId))return fail('Этот замер уже израсходован. Возьмите новую веху/новый отсчёт.');
   const o=s.observations.find(x=>x.id===obsId);const q=surveyPartner(s,o,slot,true);
+  if(!q&&f04OrientationRisk(s,slot))return fail('На таком расстоянии ошибка ориентирования превышает 15 мм. Точнее наведитесь на центр K2, нажмите MSR1 и повторите замер вехи.');
   if(!q)return fail('Нужен новый отсчёт по реальному стеклу вехи с текущей станции K1 после ориентирования и последнего перемещения.');
   if(!Number.isFinite(q.errMm)||q.errMm>15)return fail(`Отклонение выноски ${slot.id} ${q.errMm.toFixed(1)} мм (допуск 15 мм). Подайте новую команду напарнику.`);
   const [u,v]=enuToBld(q.enu[0],q.enu[1]);

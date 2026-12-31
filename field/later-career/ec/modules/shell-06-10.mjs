@@ -1,3 +1,4 @@
+import {f04OrientationRisk} from './f04-engine-repair.mjs?v=axis3';
 import {LATE_VISUAL_GROUND_ROWS} from '../quality/late-visual-context.mjs';
 /* U02-physical-v2 */
 import {ensureU02,eventU02,recordU02} from './u02-state.mjs';
@@ -355,6 +356,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
           </div>
           <div class="ecm-card">
             <h4>Команды напарнику</h4>
+            <div id="axisCommand" role="status" hidden></div>
             <div style="font-size:11.5px;margin-bottom:6px;font-variant-numeric:tabular-nums">Веха (u, v): <b id="ecmPartnerPos">—</b></div>
             <div class="ecm-grid3" style="margin-bottom:6px">
               <button class="ecm-btn" data-mv="-1,0">← u−1</button><button class="ecm-btn" data-mv="0,1">↑ v+1</button><button class="ecm-btn" data-mv="1,0">→ u+1</button>
@@ -589,10 +591,43 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const getNextTarget = () => {
     if(isU02)return currentTargetU02(state);
     if(missionId==='F05')return f05Guidance(state);
-    if(missionId==='F04')return f04Guidance(state);
+    if(missionId==='F04'){
+      const t=f04Guidance(state);
+      if(careerMode==='training'&&t?.node==='MEAS_PARTNER_PRISM'&&
+         f04OrientationRisk(state,F04_BATTERBOARDS.find(b=>!state.batterboards[b.id]?.f04Generation))){
+        return {...spec.guidanceTargets.find(g=>g.node==='MEAS_REF_K2_PRISM'),label:'Для дальней вехи уточните ориентирование на K2'};
+      }
+      return t;
+    }
     if(missionId==='F03')return f03Guidance(state);
     return u01Guidance(state);
   };
+
+  function guideAxes(){
+    if(missionId!=='F04'||careerMode!=='training')return null;
+    const t=getNextTarget(),box=host.querySelector('#f03Guide');
+    box.hidden=false;
+    const partner=t?.node==='MEAS_PARTNER_PRISM';
+    const measured=partner&&state.observations.at(-1)?.id===lastPartnerObsId&&lastPartnerObsId&&!Object.values(state.batterboards).some(b=>b?.obsId===lastPartnerObsId);
+    const next=!t?'Контроль окончен. Сверьте журнал во вкладке «Обмен» и откройте «Сдача».':
+      !t.node?t.label+'. '+t.hint:
+      partner? t.label+'. Откройте «Напарник». '+(measured?'Если веха на месте, закрепите обноску. После перемещения нужен новый MSR1.':'Переместите веху на проектное место, затем наведитесь на призму и нажмите MSR1.'):
+      t.label+'. '+(t.node.startsWith('MEAS_REF')?'Для ориентирования ':t.node==='WRONG_CREW_A1'?'Для проверки A/1 ':'Для независимого контроля ')+
+      'наведите крест на центр призмы в жёлтом кольце визира, настройте резкость и нажмите MSR1.';
+    box.textContent=next;
+    const cmd=host.querySelector('#axisCommand');
+    cmd.hidden=false;
+    cmd.textContent=partner?t.label+'. Укажите смещения в метрах от текущей позиции вехи до проектной. После перемещения измерьте призму кнопкой MSR1 и закрепите обноску.':next;
+    if(partner){
+      const pending=F04_BATTERBOARDS.find(b=>!state.batterboards[b.id]?.f04Generation);
+      const slot=host.querySelector('#bbSlot');
+      if(pending&&slot.dataset.suggested!==pending.id){
+        slot.value=pending.id;
+        slot.dataset.suggested=pending.id;
+      }
+    }
+    return t?.node&&t.station===state.stationId?t.enu:null;
+  }
 
   function guidePRE(){
     if(missionId!=='F03'||careerMode!=='training')return null;
@@ -720,6 +755,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     if(missionId==='F03'){f03SetupAck=false;f03SetupToken=f03SessionToken+':'+(++f03SetupSeq);}
     postToInst({
       ...(missionId==='F03'?{f03Guide:guidePRE(),f03SessionToken,f03SetupToken,f03FreeSurface:Boolean(state.f03FreeSurface)}:{}),
+      ...(missionId==='F04'?{axisGuide:guideAxes()}:{}),
       type: 'ec:init', missionId, originENU: spec.originENU, stationId: st.id,
       ...(missionId==='F05'?{f05StationRevision:state.f05.stationRevision}:{}),
       ...(missionId === 'U01' ? {u01Token, u01Epoch:activeU01(state).id, u01Swap:state.u01SwapTrap} : {}),
@@ -735,6 +771,10 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     if(missionId==='F03'&&careerMode==='training'){
       const point=guidePRE();
       if(iframeReady)postToInst({type:'ec:pre-guide',point,f03SetupToken});
+    }
+    if(missionId==='F04'&&careerMode==='training'){
+      const point=guideAxes();
+      if(iframeReady)postToInst({type:'ec:axis-guide',point,stationId:state.stationId});
     }
     if(missionId==='U01') showU01ReportDraft(host,state);
     const count = isU02 ? Object.keys(state.dlReadings).length : state.observations.length;
@@ -1121,7 +1161,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       out.textContent = `ENU: E=${e.toFixed(3)}, N=${n.toFixed(3)} · Сеть: X=${(1000+n).toFixed(3)}, Y=${(2000+e).toFixed(3)}`;
     };
     for (const b of host.querySelectorAll('[data-mv]')) {
-      b.onclick = () => { const [du, dv] = b.dataset.mv.split(',').map(Number); movePartnerBld(state, du, dv); if(missionId==='F04')lastPartnerObsId=null; persist(); syncDynamicObjects(); };
+      b.onclick = () => { const [du, dv] = b.dataset.mv.split(',').map(Number); movePartnerBld(state, du, dv); if(missionId==='F04')lastPartnerObsId=null; persist(); syncDynamicObjects(); if(missionId==='F04')renderJournal(); };
     }
     host.querySelector('#btnMoveRel').onclick = () => {
       const delta=readPartnerMove(host.querySelector('#mvDu').value,host.querySelector('#mvDv').value);
@@ -1129,7 +1169,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       if(!delta){status.textContent='Веха не перемещена: укажите числовые смещения в метрах; пустая ось означает 0.';return;}
       movePartnerBld(state,...delta);status.textContent='Веха перемещена. Выполните новый замер.';
       if(missionId==='F04')lastPartnerObsId=null;
-      persist(); syncDynamicObjects();
+      persist(); syncDynamicObjects(); if(missionId==='F04')renderJournal();
     };
   }
   if (missionId === 'F04') {
@@ -1139,7 +1179,9 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       const r = placeBatterboard(state, slot, lastPartnerObsId);
       if (!r.ok) { lastRejection = recordRej(state, r.reason); status.textContent = r.reason; status.style.color = '#ffaba4'; persist(); renderJournal(); return; }
       status.textContent = `${slot} закреплена по ${r.batterboard.obsId} (ошибка ${r.batterboard.errMm.toFixed(1)} мм).`;
-      status.style.color = '#63e3cd'; persist(); syncDynamicObjects();
+      lastPartnerObsId=null;
+      lastRejection=null;
+      status.style.color = '#63e3cd'; persist(); syncDynamicObjects(); renderJournal();
     };
   }
   if (missionId === 'F05') {

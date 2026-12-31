@@ -88,8 +88,9 @@ if (missionParam) {
       return f;
     }
     const rendered=world.renderView(g, w, h, cfgInit.stationENU, v.h, v.e, fovDeg, maxRes);
-    if(rendered&&missionParam==='F03'&&cfgInit.f03Guide&&fovDeg>10){
-      const [x,y]=world.projectGuide(cfgInit.f03Guide);
+    const sightGuide=missionParam==='F04'?cfgInit.axisGuide:missionParam==='F03'?cfgInit.f03Guide:null;
+    if(rendered&&sightGuide&&fovDeg>10){
+      const [x,y]=world.projectGuide(sightGuide);
       const r=Math.max(9,Math.min(w,h)*.085), dx=x*w/2, dy=y*h/2;
       const scale=Math.max(1,Math.abs(dx)/(w/2-r-2),Math.abs(dy)/(h/2-r-2));
       g.save();g.translate(w/2+dx/scale,h/2+dy/scale);g.beginPath();
@@ -143,7 +144,7 @@ if (missionParam) {
     if(isF03&&(!f03Surface||hit.assetId!=='f03-playable'||!(hit.rawNormalZ>=.25)||Math.abs(hit.enu[2]-(f03Surface.z+f03Surface.offset))>.0018||((hit.nodeName==='F03_CONTROL_BASE'||hit.nodeName==='OCCL_BERM')&&!cfgInit.f03FreeSurface)))return rejectShot('F03: требуется верхняя реальная поверхность; для свободной съёмки включите её в журнале.',back,{nodeName:hit.nodeName});
     const blur = ctx.focusBlurPx(hit.distance);
     if (blur > 0.65) {
-      return rejectShot(`Изображение не в фокусе (размытие ${blur.toFixed(1)} px). ${cfgInit.f03Guide?(ctx.getFocusDist()<hit.distance?'ESC, затем увеличьте фокус кнопкой +.':'ESC, затем уменьшите фокус кнопкой −.'):'Настройте фокус вручную.'}`, back, { edmMode, distance: hit.distance, blurPx: Number(blur.toFixed(2)) });
+      return rejectShot(`Изображение не в фокусе (размытие ${blur.toFixed(1)} px). ${(cfgInit.f03Guide||cfgInit.axisGuide)?(ctx.getFocusDist()<hit.distance?'ESC, затем увеличьте фокус кнопкой +.':'ESC, затем уменьшите фокус кнопкой −.'):'Настройте фокус вручную.'}`, back, { edmMode, distance: hit.distance, blurPx: Number(blur.toFixed(2)) });
     }
 
     let isPrismNode = isPrismTargetName(hit.nodeName);
@@ -295,6 +296,13 @@ if (missionParam) {
     if(missionParam==='F05'&&e.source!==window.parent)return;
     if (missionParam === 'U01' && e.source !== window.parent) return;
     if(missionParam==='F03'&&e.source!==window.parent)return;
+    if(missionParam==='F04'&&e.data?.type==='ec:axis-guide'){
+      if(e.source===window.parent&&cfgInit&&e.data.stationId===cfgInit.stationId){
+        cfgInit.axisGuide=e.data.point;
+        ctx?.forcePaint();
+      }
+      return;
+    }
     if(missionParam==='F03'&&e.data?.type==='ec:pre-guide'){
       if(cfgInit&&e.data.f03SetupToken===cfgInit.f03SetupToken){
         cfgInit.f03Guide=e.data.point;
