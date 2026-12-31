@@ -121,3 +121,6 @@ export function f04Grade(s,sub={}){
  s.f04Submission={crewVerdict:sub.crewVerdict,crewShiftMm:String(sub.crewShiftMm??''),hdK1A1:String(sub.hdK1A1??''),diagM:String(sub.diagM??'')};s.lastGrade=result;s.passed=passed;return result;
 }
 export function validateCompletedF04(raw){try{const p=typeof raw==='string'?JSON.parse(raw):structuredClone(raw);return !!(p?.schema==='geolab.ec0610/v1'&&p.missionId==='F04'&&p.passed===true&&p.lastGrade?.passed===true&&p.f04Repair?.version===VERSION&&p.f04Submission&&f04Grade(p,p.f04Submission).passed);}catch{return false;}}
+
+// Guide uses the same physical observations as acceptance; never creates or edits rows.
+export const f04PhysicalGuideRows=rows=>rows.filter(validPR);

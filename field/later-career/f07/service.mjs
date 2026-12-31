@@ -51,7 +51,7 @@ export async function service({projectId,frame,work,say,journal}){
    exportJob(){
     if(!connected)throw Error('Нет соединения');
     const archive=makeArchive(source,native.readActiveJob(),jobId);
-    if(!exactEvidence(archive,source.archive))throw Error('Исходный проект № 13 изменён');
+    if(!exactEvidence(archive,source.archive))throw Error('Исходный проект склада E04 изменён');
     const bytes=JSON.stringify(archive);
     if(s.phase==='backup')act({type:'export',native:proof('export'),archive:bytes});
     else if(bytes!==s.archive?.text)throw Error('Архив не совпадает');
@@ -71,7 +71,7 @@ export async function service({projectId,frame,work,say,journal}){
  }};
  function render(){
   document.querySelector('h1').textContent='Резервная копия E04';
-  document.querySelector('small').textContent='Карьера · 12 из 50 · 24 %';
+  document.querySelector('small').textContent='Задание 12 из 20 · обслуживание M3';
   document.querySelector('aside p').textContent='Перед обслуживанием M3 проверьте восстановление данных склада. Сброс касается только учебной копии в этой смене.';
   document.querySelector('details').hidden=true;
   work.replaceChildren();

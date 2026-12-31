@@ -2,11 +2,16 @@ import {createF08,applyF08,validateCompletedF08} from './f08-engine.mjs';
 import {levelSight,actualDecoderRow,nativeLevelSetup,F08_GEOMETRY} from './level-native-contract.mjs';
 import {LAYOUT} from './layout-data.mjs';
 import {verifiedService} from './link.mjs';
+import {rejectedGridReport,restoreReportInputs} from '../common/report-inputs.mjs';
+import {levelEntryStatus,showBlockedLevel} from '../common/level-entry.mjs';
 const $=q=>document.querySelector(q),frame=$('iframe'),api=window.GeoCareer,work=$('#work');
 const projectId=new URLSearchParams(location.search).get('careerProject');
 const key='geolab.ec1114.career.'+encodeURIComponent(projectId)+'.F08';
 const say=v=>$('#msg').textContent=v;
-if(!projectId||!await api.canEnterLate(projectId,'F08')){say('Сначала завершите обслуживание M3');throw Error('Missing F07')}
+const access=await levelEntryStatus(api,projectId,'F08','Сначала завершите обслуживание M3.');
+if(!access.ok)showBlockedLevel(access,work,say);
+else {
+try {
 const project=api.snapshot(projectId),f07=project.lateReceipts.F07.journal,g=LAYOUT.F08;
 $('#datum').textContent='RB-L = '+f07.trace.H.toFixed(3)+' м · из принятого хода A';
 let raw=localStorage.getItem(key),s=createF08({projectId,f07,...verifiedService(project)}),dl,token;
@@ -38,7 +43,7 @@ function open(){
 async function send(){
  if(!validateCompletedF08(s))throw Error('Проверьте журнал');
  await api.acceptLate(projectId,'F08',{missionId:'F08',projectId,storageScope:'career',journal:s});
- say('Принято 17 из 50 · дно проверено повторно');
+ say('Задание 13 из 20 принято · дно проверено повторно');
  const next=await api.nextLate(projectId,'F08');
  if(!window.__geolabNotifyAccepted?.('F08',next,projectId)&&next)location.replace('../production/'+next.toLowerCase()+'.html?careerProject='+encodeURIComponent(projectId));
 }
@@ -72,16 +77,19 @@ function render(){
    act({type:'approve-rework',authority:'core:approved-rework',fromEpoch:'BEFORE',toEpoch:'AFTER',newGeometrySHA256:F08_GEOMETRY('AFTER'),workPermitId:crypto.randomUUID()});open();
   });return;
  }
- say(s.grade?.passed===false&&s.reports[s.epoch]?s.grade.summary:'Составьте ведомость');
+ const previous=rejectedGridReport(s);
+ say(previous?s.grade.summary:'Составьте ведомость');
  const form=document.createElement('form');
  const field=(k,title)=>'<label>'+title+'<input name="'+k+'" required inputmode="decimal"></label>';
  const select=(k,options)=>'<select name="'+k+'" required style="width:100%;height:44px"><option value="">Выберите…</option>'+options.map(([a,b])=>'<option value="'+a+'">'+b+'</option>').join('')+'</select>';
  form.innerHTML=field('HI','Горизонт, м')+ids.map(k=>'<p>'+k+'</p>'+field(k,'H, м')+field(k+'mm','Δ, мм')+select(k+'act',[['ok','В допуске'],['agree-remove-high','Недобор · снять грунт'],['agree-repair-low-not-dig','Перебор · согласовать восстановление']])).join('')+
  '<label><input name="skip" type="checkbox" required>Исключить приямок и рампу из плоского дна</label>'+select('decision',[['accept-reviewed-areas','Принять'],['hold-marked-areas','Вернуть на исправление']])+'<button>Проверить ведомость</button>';
+ if(previous)restoreReportInputs(form,previous);
  form.onsubmit=e=>{
   e.preventDefault();const d=Object.fromEntries(new FormData(form)),points={};
   for(const k of ids){const action=d[k+'act'];points[k]={H:d[k],mm:d[k+'mm'],verdict:action==='ok'?'в допуске':action==='agree-remove-high'?'недобор':'перебор',action}}
-  act({type:'report',submission:{points,HI:d.HI,epoch:s.epoch,projectH:91.8,sign:'actual-minus-design',units:'mm',excludedSump:!!d.skip,excludedRamp:!!d.skip,decision:d.decision}});
+  try{act({type:'report',submission:{points,HI:d.HI,epoch:s.epoch,projectH:91.8,sign:'actual-minus-design',units:'mm',excludedSump:!!d.skip,excludedRamp:!!d.skip,decision:d.decision}})}
+  catch(error){say(error.message)}
  };
  work.append(form);
 }
@@ -95,3 +103,7 @@ window.southReading=(w,r)=>{
  try{act({type:'shot',row})}catch(e){say(e.message)}
 };
 if(s.passed)render();else open();
+}catch{
+ showBlockedLevel({reason:'Не удалось прочитать сохранённый журнал задания. Данные не изменены.'},work,say);
+}
+}
