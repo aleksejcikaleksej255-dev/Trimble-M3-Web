@@ -167,6 +167,13 @@ export function createFlyoverDirector({
     skip,
     stop,
     isPlaying: () => Boolean(active || holdTimer),
+    nextTrainingStep() {
+      if (active?.kind !== 'training-tour') return;
+      if (progress >= .64) return finishSequence(active);
+      const next = progress < .36 ? .37 : .65;
+      active.startMs = performance.now() - next * active.durationMs;
+      progress = next;
+    },
     getProgress: () => progress,
     setReducedMotion: (v) => { reducedMotion = Boolean(v); },
     isReducedMotion: () => reducedMotion,

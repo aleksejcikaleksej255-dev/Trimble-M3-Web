@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Career · GeoLab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./career-unified.css?v=perf-tour1">
+  <link rel="stylesheet" href="./career-unified.css?v=steps3">
   <script src="../src/career/f01.js?v=arrival2"></script>
   <script src="../src/career/f02.js"></script>
   <script src="../src/career/core.js?v=arrival2"></script>
@@ -31,6 +31,7 @@
       <iframe id="cuWorldFrame" title="Единая 3D-площадка GeoLab" allow="fullscreen;autoplay"></iframe>
 
       <div id="cuFlyHud" class="cu-fly-hud" hidden>
+        <button id="tourNext" class="cu-primary" type="button" hidden>Далее</button>
         <button id="cuBtnSkipFly" class="cu-skip" type="button">Пропустить облёт</button>
       </div>
 
@@ -50,6 +51,7 @@
       <progress id="worldSteps" class="cu-loader-bar" max="4" value="0" aria-label="Подготовка площадки"></progress>
     </div>
     <div id="panelWait" role="status" hidden>Выставляем прибор…</div>
+    <button type="button" id="startFlight" class="cu-primary" hidden>Приступить</button>
     <article id="cuDispatchCard" class="sms" hidden aria-live="polite">
       <header><span class="avatar">П</span><div><b>Прораб</b><div id="cuDispatchEyebrow"></div></div><button id="dismiss" aria-label="Свернуть SMS">×</button></header>
       <div class="bubble"><strong id="cuDispatchTitle"></strong><p id="cuDispatchTask"></p></div>
@@ -133,6 +135,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./career-unified.mjs?v=south-step2"></script>
+  <script type="module" src="./career-unified.mjs?v=steps3"></script>
 </body>
 </html>

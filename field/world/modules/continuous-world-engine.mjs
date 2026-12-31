@@ -29,7 +29,7 @@ import {
 import {
   createFlyoverDirector,
   computeDisassemblyTransform,
-} from './flyover-director.mjs?v=liveintro1';
+} from './flyover-director.mjs?v=steps3';
 import {
   retainedExterior,
   RETAINED_EXTERIOR_MISSIONS,
@@ -1404,6 +1404,9 @@ export async function mountContinuousWorldV2(canvas, {
         emitter.emit('geolab:scene:error',{missionId:'F01',stationId:'K1',seq:loadSeq,requestId,message:String(error)});
       });
     }
+    else if (d.type === 'geolab:scene:next-training-step') {
+      if (d.requestId && d.requestId === activeRequestId) director.nextTrainingStep();
+    }
     else if (d.type === SCENE_COMMANDS.SKIP_FLYOVER) {
       if(d.requestId!=null&&d.requestId!==activeRequestId)return;
       if (director.isPlaying()) director.skip();
@@ -1422,7 +1425,7 @@ export async function mountContinuousWorldV2(canvas, {
       activeRequestId = reqId;
       resetAdaptiveTransient();
       emitter.emit(SCENE_EVENTS.TRAINING_TOUR_STARTED, {
-        missionId: stCur.missionId, stationId: stCur.stationId, durationMs: tour.durationMs, seq: loadSeq, requestId: reqId,
+        missionId: stCur.missionId, stationId: stCur.stationId, durationMs: Math.max(tour.durationMs, 24000), seq: loadSeq, requestId: reqId,
       });
       director.play({
         kind: 'training-tour',
@@ -1430,7 +1433,7 @@ export async function mountContinuousWorldV2(canvas, {
         stationId: stCur.stationId,
         seq: loadSeq,
         requestId: reqId,
-        durationMs: tour.durationMs,
+        durationMs: Math.max(tour.durationMs, 24000),
         stillnessHoldMs: 0,
         posKeys: tour.posKeys,
         targetKeys: tour.targetKeys,
