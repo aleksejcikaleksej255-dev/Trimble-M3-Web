@@ -554,6 +554,12 @@ export function createSharedOpticsWorld0610(T, { rootUrl, quality = 1 } = {}) {
     scene, camera, renderer,
     loadMission, setDynamicObject, setNodeVisible,
     castOpticalRay, renderView, getDiagnostics,
+    projectGuide(enu){
+      const p=new T.Vector3(...enuToThree(...enu)).applyMatrix4(camera.matrixWorldInverse);
+      if(p.z>=0)return [p.x<0?-2:2,0];
+      p.applyMatrix4(camera.projectionMatrix);
+      return [p.x,-p.y];
+    },
     isReady: () => ready,
   };
 }

@@ -19,7 +19,7 @@ import {F03_MESH_SHA} from './f03-physical-data.mjs';
  *   - Queues dynamic transforms until loadMission finishes (safe across reload()).
  *   - Hooks real FOCUS 6+ export/import job data exchange (01a-UX-UPDATE.md §5).
  */
-import { createSharedOpticsWorld0610 } from './shared-optics-world-06-10.mjs';
+import { createSharedOpticsWorld0610 } from './shared-optics-world-06-10.mjs?v=pre6';
 
 const params = new URLSearchParams(location.search);
 const missionParam = params.get('ecMission');
@@ -87,7 +87,18 @@ if (missionParam) {
       g.fillText(lastError ? `Ошибка 3D-мира: ${lastError}` : 'Загрузка общего 3D-мира…', w / 2, h / 2);
       return f;
     }
-    world.renderView(g, w, h, cfgInit.stationENU, v.h, v.e, fovDeg, maxRes);
+    const rendered=world.renderView(g, w, h, cfgInit.stationENU, v.h, v.e, fovDeg, maxRes);
+    if(rendered&&missionParam==='F03'&&cfgInit.f03Guide&&fovDeg>10){
+      const [x,y]=world.projectGuide(cfgInit.f03Guide);
+      const r=Math.max(9,Math.min(w,h)*.085), dx=x*w/2, dy=y*h/2;
+      const scale=Math.max(1,Math.abs(dx)/(w/2-r-2),Math.abs(dy)/(h/2-r-2));
+      g.save();g.translate(w/2+dx/scale,h/2+dy/scale);g.beginPath();
+      if(scale>1){
+        g.rotate(Math.atan2(dy,dx));g.moveTo(-r*.6,-r*.64);g.lineTo(r*.65,0);g.lineTo(-r*.6,r*.64);
+      }else g.arc(0,0,r,0,Math.PI*2);
+      g.strokeStyle='#132230';g.lineWidth=r*.21;g.stroke();
+      g.strokeStyle='#ffdc66';g.lineWidth=r*.12;g.stroke();g.restore();
+    }
     return f;
   }
 
@@ -123,7 +134,7 @@ if (missionParam) {
     const f03Surface=isF03?f03SurfaceInfo(hit.nodeName,hit.enu?.[0],hit.enu?.[1]):null;
     const f03FreeOK=isF03&&cfgInit.f03FreeSurface&&f03Surface&&hit.assetId==='f03-playable'&&hit.rawNormalZ>=.25;
     if (hit.kind === 'occluder' && !f03FreeOK) {
-      return rejectShot(`Нет наблюдения · луч перекрыт (${hit.nodeName}). Смените станцию.`, back, { edmMode, nodeName: hit.nodeName });
+      return rejectShot(isF03&&cfgInit.f03Guide?'Луч попал в препятствие. Нажмите ESC и совместите центр креста с маркой на земле.':`Нет наблюдения · луч перекрыт (${hit.nodeName}). Смените станцию.`, back, { edmMode, nodeName: hit.nodeName });
     }
     if (hit.nodeName === 'WRONG_METAL_GLINT') {
       return rejectShot('Случайное зеркальное отражение от металла/стекла — отсчёт отклонён.', back, { edmMode, nodeName: hit.nodeName });
@@ -132,7 +143,7 @@ if (missionParam) {
     if(isF03&&(!f03Surface||hit.assetId!=='f03-playable'||!(hit.rawNormalZ>=.25)||Math.abs(hit.enu[2]-(f03Surface.z+f03Surface.offset))>.0018||((hit.nodeName==='F03_CONTROL_BASE'||hit.nodeName==='OCCL_BERM')&&!cfgInit.f03FreeSurface)))return rejectShot('F03: требуется верхняя реальная поверхность; для свободной съёмки включите её в журнале.',back,{nodeName:hit.nodeName});
     const blur = ctx.focusBlurPx(hit.distance);
     if (blur > 0.65) {
-      return rejectShot(`Изображение не в фокусе (размытие ${blur.toFixed(1)} px). Настройте фокус вручную.`, back, { edmMode, distance: hit.distance, blurPx: Number(blur.toFixed(2)) });
+      return rejectShot(`Изображение не в фокусе (размытие ${blur.toFixed(1)} px). ${cfgInit.f03Guide?(ctx.getFocusDist()<hit.distance?'ESC, затем увеличьте фокус кнопкой +.':'ESC, затем уменьшите фокус кнопкой −.'):'Настройте фокус вручную.'}`, back, { edmMode, distance: hit.distance, blurPx: Number(blur.toFixed(2)) });
     }
 
     let isPrismNode = isPrismTargetName(hit.nodeName);
@@ -284,6 +295,13 @@ if (missionParam) {
     if(missionParam==='F05'&&e.source!==window.parent)return;
     if (missionParam === 'U01' && e.source !== window.parent) return;
     if(missionParam==='F03'&&e.source!==window.parent)return;
+    if(missionParam==='F03'&&e.data?.type==='ec:pre-guide'){
+      if(cfgInit&&e.data.f03SetupToken===cfgInit.f03SetupToken){
+        cfgInit.f03Guide=e.data.point;
+        ctx?.forcePaint();
+      }
+      return;
+    }
     if(missionParam==='F03'&&e.data.type==='ec:f03-free-surface'){if(cfgInit?.f03SessionToken===e.data.f03SessionToken&&cfgInit?.f03SetupToken===e.data.f03SetupToken)cfgInit.f03FreeSurface=Boolean(e.data.enabled);return;}
     if (e.data.type === 'ec:init') {
       initMissionWorld(e.data);

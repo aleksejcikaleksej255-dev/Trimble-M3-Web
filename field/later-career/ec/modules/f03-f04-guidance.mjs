@@ -16,7 +16,7 @@ export function f03GuidanceFor(rows) {
     const row=latest.get(t.station+'/'+t.node);
     if(!row)return t;
     const code=t.node.includes('_BOT_')?'низ уступа':t.node.includes('_TOP_')?'верх уступа':'обычная';
-    if(row.breakCode!==code) return {...t,hint:'Повторите отсчёт с кодом «'+code+'».'};
+    if(row.breakCode!==code) return {...t,correctionId:row.id,hint:'Исправьте код записи на «'+code+'».'};
   }
   return null; // No more field targets. Let the player open acceptance, not P0.
 }

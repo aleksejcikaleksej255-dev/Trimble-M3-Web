@@ -156,7 +156,7 @@ export const MISSIONS_06_10 = {
     assets: [
       { id: 'f03-playable', file: 'kits/kit-f03-playable-ground-repair.glb', positionENU: [0, 0, 0], raycastable: true },
       { id: 'f03-shoulders', file: 'kits/f03-shoulders.glb', positionENU: [0,0,0], raycastable: false },
-      { id: 'f03-decor', file: 'kits/kit-f03-decor.glb', positionENU: [0, 0, 0], raycastable: false },
+      { id: 'f03-decor', file: 'kits/f03-decor-clear.glb', positionENU: [0, 0, 0], raycastable: false },
     ],
     nodeLabels: {
       MEAS_TRI_P0: 'Вершина P0 (0;0)',

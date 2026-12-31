@@ -4,7 +4,7 @@ import {ensureU02,eventU02,recordU02} from './u02-state.mjs';
 import {renderU02Field,currentTargetU02,showU02Visuals,nativeU02Message} from './u02-field.mjs';
 // F05_PHYSICAL_SIGNED_REPAIR_V1
 import {bindOverviewLandmark} from './overview-landmark.mjs';
-import {f03Guidance,f04Guidance} from './f03-f04-guidance.mjs';
+import {f03Guidance,f04Guidance} from './f03-f04-guidance.mjs?v=pre8';
 import {f05Guidance} from './f05-guidance.mjs';
 import {f05SetStation,startF05Export,acceptF05Export,startF05Import,acceptF05Import,validateCompletedF05} from './f05-repair.mjs';
 // F04_OPTICS_REPAIR_V2
@@ -34,7 +34,7 @@ import {
   F04_BATTERBOARDS,
   F05_OFFSETS,
   U02_SETUPS,
-} from './specs-06-10.mjs';
+} from './specs-06-10.mjs?v=pre7';
 import {
   STORAGE_PREFIX,
   createState0610,
@@ -249,7 +249,8 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   let activeMode = 'overview';
   let iframeReady = false;
   let f05PendingTransfer=null;
-  let lastRejection = state.rejections.length ? state.rejections[state.rejections.length - 1] : null;
+  let lastRejection = state.rejections.at(-1) ?? null;
+  if (missionId==='F03' && lastRejection?.ts <= state.observations.at(-1)?.ts) lastRejection=null;
   let lastPartnerObsId = [...state.observations].reverse().find(o => o.nodeName === 'MEAS_PARTNER_PRISM' && o.focused)?.id || null;
   let advanceTimer = null;
   const f03SessionToken=missionId==='F03'?crypto.randomUUID():null;let f03SetupToken=null,f03SetupAck=false,f03SetupSeq=0;
@@ -302,7 +303,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
           <button data-tab="submit">Сдача</button>
         </nav>
         <section class="ecm-panel active" id="tab-journal">
-          <div id="ecmRejectBox"></div>
+          <div id="f03Guide" class="ecm-card" role="status" hidden></div><div id="ecmRejectBox"></div>
           <div id="ecmInvalidBox"></div>
           ${missionId === 'F03' ? `
           <div class="ecm-card">
@@ -313,6 +314,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
                 <option value="низ уступа">низ уступа (подошва BOT_1/BOT_2)</option>
                 <option value="верх уступа">верх уступа (бровка TOP_1/TOP_2)</option>
               </select>
+              <button type="button" class="ecm-btn" id="f03Correct" style="display:none;width:100%;min-height:44px">Исправить код записи</button>
             </div>
             <label style="display:block;font-size:12px;margin:6px 0"><input type="checkbox" id="f03FreeSurface"> Свободная съёмка видимой земли</label>
             <button class="ecm-btn warn" id="f03RawDelBtn" style="width:100%">Удалить сырые (тест отказа)</button>
@@ -592,6 +594,29 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     return u01Guidance(state);
   };
 
+  function guidePRE(){
+    if(missionId!=='F03'||careerMode!=='training')return null;
+    const t=getNextTarget(), code=t?.node?.includes('_BOT_')?'низ уступа':t?.node?.includes('_TOP_')?'верх уступа':'обычная';
+    const box=host.querySelector('#f03Guide');
+    box.hidden=false;
+    const same=t?.station===state.stationId;
+    const fix=host.querySelector('#f03Correct');
+    const correcting=t?.correctionId!=null&&!state.passed&&!state.rawDeleted&&!state.f03FreeSurface;
+    const wrong=(same||correcting)&&state.activeBreakCode!==code;
+    fix.style.display=correcting?'block':'none';
+    fix.disabled=wrong;
+    fix.onclick=()=>{
+      if(!correcting||state.passed||state.activeBreakCode!==code||getNextTarget()?.correctionId!==t.correctionId)return;
+      if(setObsBreakCode(state,t.correctionId,state.activeBreakCode)){persist();renderJournal();}
+    };
+    host.querySelector('#f03BreakCode').style.outline=wrong?'2px solid #ffc657':'';
+    box.textContent=state.f03FreeSurface?'Свободная съёмка. Снимите флажок для возврата к точкам задания.':
+      !t?'Точки собраны. Проверьте покрытие и профиль, затем откройте «Сдача».':
+      correcting?t.label+' уже измерена. '+(wrong?'Выберите «'+code+'» и исправьте код записи.':'Нажмите «Исправить код записи».')+' Повторный замер не нужен.':
+      !same?'Перейдите на '+t.station+' для съёмки '+t.label+'.':
+      t.label+' · '+(wrong?'Установите код «'+code+'». ':'')+'Совместите крест с центром марки в окуляре. Настройте резкость и нажмите MSR2.';
+    return same&&!state.f03FreeSurface?t.enu:null;
+  }
   const refreshLandmark=bindOverviewLandmark(host.querySelector('#ecmBtnFocusTarget'),getNextTarget,(enu)=>{
     setMode('overview');
     viewer.setCamera([enu[0]-8,enu[1]-9,enu[2]+4.5],enu,42);
@@ -694,7 +719,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     if (missionId === 'U01') u01Token = globalThis.crypto?.randomUUID?.() || ('u01-'+Date.now()+'-'+Math.random());
     if(missionId==='F03'){f03SetupAck=false;f03SetupToken=f03SessionToken+':'+(++f03SetupSeq);}
     postToInst({
-      ...(missionId==='F03'?{f03SessionToken,f03SetupToken,f03FreeSurface:Boolean(state.f03FreeSurface)}:{}),
+      ...(missionId==='F03'?{f03Guide:guidePRE(),f03SessionToken,f03SetupToken,f03FreeSurface:Boolean(state.f03FreeSurface)}:{}),
       type: 'ec:init', missionId, originENU: spec.originENU, stationId: st.id,
       ...(missionId==='F05'?{f05StationRevision:state.f05.stationRevision}:{}),
       ...(missionId === 'U01' ? {u01Token, u01Epoch:activeU01(state).id, u01Swap:state.u01SwapTrap} : {}),
@@ -707,6 +732,10 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   };
 
   const renderJournal = () => {
+    if(missionId==='F03'&&careerMode==='training'){
+      const point=guidePRE();
+      if(iframeReady)postToInst({type:'ec:pre-guide',point,f03SetupToken});
+    }
     if(missionId==='U01') showU01ReportDraft(host,state);
     const count = isU02 ? Object.keys(state.dlReadings).length : state.observations.length;
     host.querySelector('#ecmObsCount').textContent = String(count);
@@ -1076,7 +1105,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   };
 
   if (missionId === 'F03') {
-    host.querySelector('#f03BreakCode').onchange = (e) => { state.activeBreakCode = e.target.value; persist(); };
+    host.querySelector('#f03BreakCode').onchange = (e) => { state.activeBreakCode = e.target.value; persist(); guidePRE(); };
     host.querySelector('#f03FreeSurface').onchange=(e)=>{state.f03FreeSurface=Boolean(e.target.checked);postToInst({type:'ec:f03-free-surface',enabled:state.f03FreeSurface,f03SessionToken,f03SetupToken});persist();};
     const exchangeTab=host.querySelector('[data-tab="exchange"]');if(exchangeTab)exchangeTab.hidden=true;
     host.querySelector('#f03RawDelBtn').onclick = () => { setRawDeletedFlag(state, !state.rawDeleted); persist(); renderJournal(); };
