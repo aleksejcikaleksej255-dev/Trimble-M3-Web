@@ -40,7 +40,7 @@ import {
 
 // E01_EPOCH_SHELL_V2
 import {E01_BEFORE_ASSET,E01_AFTER_ASSET,E01_BEFORE_PIN,E01_AFTER_PIN,
-  E01PhysicalAssets,activeE01Asset,beginE01Repeat,serializeE01,validateCompletedE01,recordE01Transfer} from './e01-epoch.mjs';
+  E01_NODES,E01PhysicalAssets,activeE01Asset,beginE01Repeat,serializeE01,validateCompletedE01,recordE01Transfer} from './e01-epoch.mjs';
 import {openE01Store} from './e01-epoch-store.mjs';
 
 // E02_MEASURED_SHELL_V1
@@ -489,13 +489,19 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
         txt = `${spec.shortTitle} · ${spec.instrument}`;
       } else if (lvl === 'practice') {
         txt = `Станция ${state.stationId} · замеров: ${cnt} · режим ${edm}.`;
+      } else if (missionId === 'E01' && state.e01) {
+        const {epoch,phase}=state.e01;
+        const seen=new Set(state.observations.filter(o=>o.epoch===epoch).map(o=>o.nodeName));
+        const todo=E01_NODES.filter(node=>!seen.has(node));
+        pill = 'Серия '+(epoch==='after'?'ПОСЛЕ':'ДО')+' · '+(4-todo.length)+'/4';
+        if(phase==='await-logistics')txt='Первая серия принята. Начните следующую смену и заново снимите кромки после переноса ограждения.';
+        else if(phase==='await-transfer')txt='Обе серии приняты. Подключите USB к FOCUS. В меню USB выберите «Эксп.проект», затем «Имп.проект» для проверки файла.';
+        else if(phase==='accepted')txt='Проект проверен и принят.';
+        else if(!todo.length)txt='В «Сдаче» укажите ширину каждого сечения (v справа минус v слева), минимум и дефицит до 7 м в миллиметрах.';
+        else txt=(cnt===0?'Если проект не открыт, MENU → Проекты. ':'')+(spec.nodeLabels[todo[0]]||'Кромка ворот')+' · наведитесь, подстройте резкость и нажмите MSR2. После отказа нажмите ESC.';
       } else if (cnt === 0) {
         pill = `Шаг 1 · ${state.stationId}`;
         txt = `Создайте проект в ${spec.instrument} (MENU → Проекты), наведитесь на первую цель, подстройте резкость и нажмите ${spec.edmRequired === 'NP' ? 'MSR2' : 'MSR1'}.`;
-      } else if (missionId === 'E01' && state.e01) {
-        const ep = state.e01.epoch === 'after' ? 'ПОСЛЕ' : 'ДО';
-        pill = `Серия ${ep} · ${state.observations.filter(o => o.epoch === state.e01.epoch).length}`;
-        txt = `Снимите обе внутренние грани ворот (${edm}) и сверьте ширину в журнале.`;
       } else {
         pill = `${state.stationId} · замеров: ${cnt}`;
         txt = `Продолжите съёмку точек задания (${edm}). После завершения перейдите во вкладку «Сдача».`;
