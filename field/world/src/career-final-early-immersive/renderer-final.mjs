@@ -485,12 +485,13 @@ void preArt(inout vec3 c, inout vec3 N) {
     bAmt = .12 + .18 * mudMask;
   } else if (uFinish == 13.) {
     // 5 natural botanical tree species tones + inner-canopy depth & soft underside AO (fast early-out >75m).
-    float sp = rand2(floor(vPos.xy / 6.0) + 1.9);
+    float sp = rand2(vInstSeed.xy + 1.9);
     vec3 species = sp < .20 ? vec3(.44, .64, .46)   // deep spruce pine
                  : sp < .42 ? vec3(.62, .80, .48)   // rich linden green
                  : sp < .64 ? vec3(.84, .92, .56)   // sunlit birch lime-olive
                  : sp < .84 ? vec3(.68, .78, .58)   // silver-olive poplar
                  :            vec3(.88, .86, .52);  // warm golden-olive accent
+    c = mix(c, vec3(.84,1.,.72)*dot(c,vec3(.2126,.7152,.0722)),.36);
     float crownTop = clamp(.28 + .72 * max(N.z, 0.), 0., 1.);
     float crownZ = clamp((vPos.z - 1.2) / 7.5, 0., 1.);
     if (gDist > 75.) {
@@ -504,7 +505,7 @@ void preArt(inout vec3 c, inout vec3 N) {
       float innerAO = clamp(.30 + .70 * smoothstep(.16, .84, mass) * (.42 + .58 * crownZ), .28, 1.);
       float sunLeaf = pow(max(0., dot(N, uSun) * .5 + .5), 2.0) * (.4 + .6 * crownZ);
       c *= species * mix(.58, 1.16, crownTop * (.35 + .65 * mass)) * (.70 + .34 * leaf);
-      c += species * vec3(.06, .08, .02) * sunLeaf;
+      c += species * vec3(.038, .046, .016) * sunLeaf;
       gRough = mix(.80, .92, 1. - mass);
       gAO = clamp(mix(.36, 1., innerAO * (.32 + .68 * crownTop)), .34, 1.);
       bDxy = vec2(leaf - .5, mass - .5);

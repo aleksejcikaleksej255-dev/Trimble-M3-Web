@@ -1,3 +1,4 @@
+import {explain} from './field-lessons.mjs';
 import {markers} from '/Trimble-M3-Web/field/world/modules/targets.mjs';
 import {lines,jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
 /* Unified GeoLab Career 1–20 host controller.
@@ -12,7 +13,7 @@ const VARIANT_B_ORDER=ORDER;
 const MODE_LABELS = Object.freeze({
   training: 'Лёгкий',
   practice: 'Средний',
-  pro: 'Сложный',
+  pro: 'Тяжёлый',
 });
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +22,8 @@ const missionFrame=$('cuMissionFrame');
 const worldLayer = $('cuWorldLayer');
 const missionLayer = $('cuMissionLayer');
 const loader = $('cuLoader');
+const worldSteps=$('worldSteps');
+function progressTo(bar,done){if(Number.isFinite(done))bar.value=Math.max(bar.value,done)}
 const loaderText = $('cuLoaderText');
 const flyHud = $('cuFlyHud');
 const dispatchCard = $('cuDispatchCard');
@@ -122,6 +125,7 @@ function sendWorld(msg) {
 }
 
 function flushWorldQueue() {
+  progressTo(worldSteps,2);
   worldReady = true;
   while (worldQueue.length) {
     const m = worldQueue.shift();
@@ -147,12 +151,19 @@ loader.append(bootRetry,loaderSkipIntro);
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
  const d=e.data;
+ if(d?.type==='field:ready')progressTo(worldSteps,1);
+ if(d?.type==='field:assets'){
+   progressTo(worldSteps,2+d.done/d.total);
+   if(!loader.hidden)loaderText.textContent=d.done<d.total?'Шаг 3 из 4 · модели '+d.done+' из '+d.total:'Шаг 4 из 4 · первый кадр';
+   return;
+ }
  if(d?.type==='field:ready'&&expectedDispatch?.intro){worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);return}
  if(d?.type==='field:mounted'){flushWorldQueue();return}
  if(d?.type==='field:failure'){
   console.error('World loading',d.message);
   bootFailure=true;bootLabel='Не удалось загрузить площадку';
  }else if(d?.type==='field:progress'){
+  if(worldSteps.value>2)return;
   bootLabel='Загрузка площадки · файлов получено: '+d.completed;
   bootFailure=false;
 
@@ -170,6 +181,8 @@ function setLoader(visible, text = '') {
     }, 60000);
   }
   loaderSkipIntro.hidden=!visible||!expectedDispatch?.intro;
+  if(visible && loader.hidden)worldSteps.value=worldReady?2:0;
+  if(!visible)progressTo(worldSteps,4);
   loader.hidden = !visible;
   if (text) loaderText.textContent = text;
 }
@@ -211,8 +224,8 @@ function message(title,body,detail=''){
  dispatchCard.hidden=false;
 }
 async function showDispatchFor(mid,stationId,settledHoldMs=0){
- // The intro director may already have held the real arrival for a second.
- const remainingHoldMs=1000-(Number.isFinite(settledHoldMs)?Math.max(0,Math.min(1000,settledHoldMs)):0);
+ document.body.classList.add('settling');
+ const remainingHoldMs=2000;
  const b=getMissionBrief(mid);
  hideFilm();setLoader(false);curOrdinal=b.ordinal;curMissionId=mid;
  pendingDispatch=null;
@@ -226,6 +239,7 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
  clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>{
    if(id!==generation||awaiting||advancing)return;
+   document.body.classList.remove('settling');
    pendingDispatch={missionId:mid,stationId:stationId||b.stationId};
    // Start only after landing. Entry reuses this frame, including an in-flight load.
    if ((mid==='F01'||mid==='F02') && !navigator.connection?.saveData && !(navigator.deviceMemory<=2)) {
@@ -239,6 +253,7 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
  },remainingHoldMs);
 }
 function flyTo(mid,fly=true){
+ document.body.classList.remove('settling');
  if(!VARIANT_B_ORDER.includes(mid))return;
  fly=fly&&flight.value==='short';
  document.body.classList.add('waiting-flight');
@@ -337,14 +352,11 @@ function openBriefModal() {
   $('cuBriefTask').textContent = brief.landmark ? `${brief.task}\n\nГде цель: ${brief.landmark}` : brief.task;
   $('cuBriefDims').textContent = `${brief.instrument} · ${brief.dimensions}`;
   const hintEl = $('cuBriefHint');
-  if (mode === 'pro') {
-    hintEl.textContent = '';
-    hintEl.hidden = true;
-  } else {
-    hintEl.hidden = false;
-    hintEl.textContent = mode === 'training' ? `${brief.practiceHint} ${brief.jobHint}` : brief.practiceHint;
-  }
+  explain($('fieldLesson'),brief,mode,activeInstrumentView);
+  hintEl.hidden=mode!=='practice';
+  hintEl.textContent=mode==='practice'?brief.practiceHint:'';
   if (!briefDlg.open) briefDlg.showModal();
+  briefDlg.scrollTop=0;
 }
 
 // Fetch documents without starting another WebGL context behind the flight.
@@ -354,8 +366,8 @@ function warmPanel(b){
  if(warmed.has(url))return;
  warmed.add(url);
  // F01's large native HTML is loaded once by its iframe; keep the small wrapper prefetch.
- const nativePage={F02:'south-dl-202.html?career=F02&v=optical-gpu1-manual-save1-career-reset1'}[b.id];
- if(nativePage){
+ const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1&v=range-gpu1',F02:'south-dl-202.html?career=F02&v=optical-gpu1-manual-save1-career-reset1'}[b.id];
+ if(nativePage&&!navigator.connection?.saveData){
    const hint=document.createElement('link');
    hint.rel='prefetch';hint.as='document';hint.href='../'+nativePage;document.head.append(hint);
  }
@@ -423,7 +435,9 @@ async function enterInstrument(){
  const wait=$('panelWait');
  const label=document.createElement('span'),cancel=document.createElement('button');
  label.textContent='Подготовка прибора…';cancel.textContent='К площадке';cancel.type='button';
- wait.replaceChildren(label,cancel);
+ const meter=document.createElement('progress');
+ meter.max=4;meter.value=0;meter.className='cu-loader-bar';meter.setAttribute('aria-label','Подготовка прибора');
+ wait.replaceChildren(label,meter,cancel);
  let cancelled=false,retrying=false;
  cancel.onclick=()=>{cancelled=true};
  while(!cancelled&&!readyPanel(b)){
@@ -432,7 +446,12 @@ async function enterInstrument(){
     wait.hidden=false;
     const secs=Math.floor((performance.now()-start)/1000);
     const win=missionFrame.contentWindow, p=win?.fieldModelProgress;
-    label.textContent=p&&p.done<p.total?'Загрузка площадки прибора · '+p.done+' из '+p.total:'Подготовка прибора · '+secs+' с';
+    if(win?.location.href===new URL(missionFrame.getAttribute('data-src'),location.href).href){
+      progressTo(meter,win.document.readyState==='loading'?1:2);
+      if(p?.total)progressTo(meter,2+p.done/p.total);
+      else if(win.document.querySelector('iframe[src]')?.contentDocument?.readyState==='complete')progressTo(meter,3);
+    }
+    label.textContent=p&&p.done<p.total?'Модели прибора · '+p.done+' из '+p.total:(meter.value>=3?'Подготовка оптики':'Загрузка прибора')+' · '+secs+' с';
     const failed=win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d';
     if(failed||secs>=35){
       if(failed)label.textContent='Не удалось загрузить сцену прибора';
@@ -447,6 +466,7 @@ async function enterInstrument(){
    await new Promise(resolve=>setTimeout(resolve,130));
  }
  if(id!==generation||awaiting)return;
+ if(!cancelled)progressTo(meter,4);
  $('panelWait').hidden=true;
  if(cancelled||!readyPanel(b)){
    missionLayer.classList.remove('starting');missionLayer.hidden=true;worldLayer.hidden=false;
@@ -556,8 +576,7 @@ function startWithProject(pid, chosenMode, { freshIntro = false, cinematicIntro 
   const cinematic=freshIntro&&cinematicIntro&&flight.value==='short'&&!reduced;
 
   if (!worldFrame.hasAttribute('src')) {
-    if(flight.value==='off')worldLayer.classList.add('cu-cover');
-    else if(!cinematic)mountWorld();
+    if(!cinematic)mountWorld();
   }
   generation++;clearTimeout(noticeTimer);awaiting=null;
   finalSceneRequestId=null;finalSceneReady=false;
@@ -711,17 +730,12 @@ $('cuBtnReset').onclick = () => {
 };
 
 // Wait for a project before starting WebGL so the mode dialog stays responsive.
-const quality=$('cuQuality'), flight=$('cuFlight');
-for(const select of [quality,flight]){
-  const key='geolab.career.'+select.id;
-  const saved=localStorage.getItem(key);
-  if([...select.options].some(option=>option.value===saved))select.value=saved;
-  select.onchange=()=>localStorage.setItem(key,select.value);
-}
-if(params.has('lite'))quality.value=params.get('lite')==='1'?'lite':'high';
+const lite=params.has('lite')?params.get('lite')==='1':
+  Boolean(navigator.connection?.saveData || navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4 || matchMedia('(pointer:coarse)').matches);
+const flight={value:matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'short'};
 function worldUrl(){
   const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
-    lite:quality.value==='lite'?1:0,missionOnly:1,rev:'liveintro1-animcull1-prepared1-rimfade1-squarefade1'});
+    lite:lite?1:0,missionOnly:1,rev:'liveintro1-animcull1-prepared1-rimfade1-squarefade1'});
   return '../world/preview/index.html?'+query;
 }
 

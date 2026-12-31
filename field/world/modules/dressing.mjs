@@ -160,7 +160,7 @@ export function dress(m){
    const sk=speciesKeys[(treeIdx++)%speciesKeys.length];
    const sz=.66+.46*Math.abs(Math.sin(x+i*7));
    bands[1].push({id:'cin-1-tree-'+treeIdx,assetKey:sk,
-    position:[X,Y,0],rotation:[0,0,i*2.1],scale:[sz,sz,sz],visualOnly:true,measurementTarget:false,excludeFromSurveyRays:true});
+    position:[X,Y,0],rotation:[0,0,i*2.1],scale:[sz*(.90+.13*Math.cos(i*2.7)),sz*(.97+.1*Math.sin(y+i)),sz*(1+.09*Math.sin(x-i))],visualOnly:true,measurementTarget:false,excludeFromSurveyRays:true});
    if(i%2===0)place(1,hedge,X+1,Y-2,a,.78);
   }
  }

@@ -215,6 +215,7 @@
     submit(projectId, decision) {
       return edit(projectId, project => {
         const attempt = active(project)
+        if (decision === undefined) decision = window.CareerF01.report(attempt)
         const error = window.CareerF01.evaluate(attempt, decision)
         if (error) {
           attempt.rejected.push({decision, error})

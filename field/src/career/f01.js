@@ -53,7 +53,10 @@
     })
   }
 
-  function evaluate(attempt, decision) {
+  function validateReadings(attempt) {
+    if (!Array.isArray(attempt?.observations) || attempt.observations.some(o =>
+      !o || ![o.n,o.e,o.hz,o.hd,o.deviationMm].every(Number.isFinite) || o.hd<=0 || o.deviationMm<0
+    )) return 'В журнале есть неполный отсчёт. Повторите серию.'
     const find = (stationId, pointId) => attempt.observations.find(row => row.stationId === stationId && row.pointId === pointId)
     const check = find('K1', 'K4')
     const first = find('K1', 'K3')
@@ -68,12 +71,26 @@
     if (Math.hypot(first.n - repeat.n, first.e - repeat.e) * 1000 > toleranceMm) {
       return 'Два определения K3 расходятся между собой. Начните новую серию и уточните наведение.'
     }
+    return ''
+  }
+
+  function report(attempt) {
+    if (validateReadings(attempt)) return null
+    const mm = attempt.observations.filter(o => o.pointId==='K3').map(o =>
+      o.stationId+' — '+o.deviationMm.toFixed(1)+' мм').join(', ')
+    return {k3:'hold',sheet:'B',support:'K1,K2,K4',
+      reason:'Отклонения K3 с двух станций превышают допуск '+toleranceMm+' мм ('+mm+'). Опорные измерения в допуске.'}
+  }
+
+  function evaluate(attempt, decision) {
+    const error=validateReadings(attempt)
+    if(error)return error
     if (decision?.k3 !== 'hold' || decision.sheet !== 'B' ||
         decision.support !== 'K1,K2,K4' || String(decision.reason ?? "").trim().length < 8) {
-      return 'Проверьте рабочий лист, состав опор и обоснование статуса K3.'
+      return 'Отчёт не совпадает с проверкой опор. Повторите отправку из журнала.'
     }
     return ''
   }
 
-  window.CareerF01 = {catalog, scene, record, evaluate, toleranceMm}
+  window.CareerF01 = {catalog, scene, record, report, evaluate, toleranceMm}
 })()

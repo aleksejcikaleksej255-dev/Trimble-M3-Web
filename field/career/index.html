@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Career · GeoLab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./career-unified.css?v=career-intro-labels1-liveintro1-loader1">
-  <script src="../src/career/f01.js"></script>
+  <link rel="stylesheet" href="./career-unified.css?v=arrival2">
+  <script src="../src/career/f01.js?v=arrival2"></script>
   <script src="../src/career/f02.js"></script>
-  <script src="../src/career/core.js?v=project-picker1"></script>
+  <script src="../src/career/core.js?v=arrival2"></script>
 </head>
 <body class="ten">
   <header class="cu-topbar">
@@ -47,7 +47,7 @@
 
     <div id="cuLoader" class="cu-loader">
       <div class="cu-loader-text" id="cuLoaderText" role="status">Загрузка единой площадки…</div>
-      <div class="cu-loader-bar"></div>
+      <progress id="worldSteps" class="cu-loader-bar" max="4" value="0" aria-label="Подготовка площадки"></progress>
     </div>
     <div id="panelWait" role="status" hidden>Подготовка прибора…</div>
     <article id="cuDispatchCard" class="sms" hidden aria-live="polite">
@@ -65,20 +65,7 @@
     <div class="cu-eyebrow">GEOLAB · CAREER</div>
     <h1>Как будем работать?</h1>
     <p class="cu-lead">От проверки опорных знаков до исполнительной съёмки свай. Измерения и зачёт одинаковы во всех режимах.</p>
-    <div class="cu-graphics">
-      <label>Графика площадки
-        <select id="cuQuality">
-          <option value="lite">Экономная</option>
-          <option value="high">Высокая</option>
-        </select>
-      </label>
-      <label>Подлёт к станции
-        <select id="cuFlight">
-          <option value="short" selected>Короткий · 4 с</option>
-          <option value="off">Без облёта</option>
-        </select>
-      </label>
-    </div>
+
     <div id="cuResumeBox" class="cu-resume" hidden>
       <label for="cuResumeSelect">Сохранённые проекты</label>
       <select id="cuResumeSelect" aria-describedby="cuResumeText"></select>
@@ -96,7 +83,7 @@
         <small>Цель на экране, помощь только по кнопке «?».</small>
       </button>
       <button type="button" data-mode="pro">
-        <strong>Сложный</strong>
+        <strong>Тяжёлый</strong>
         <small>Только задача и контекст площадки, без подсказок клавиш.</small>
       </button>
     </div>
@@ -109,6 +96,7 @@
       <h2 id="cuBriefTitle">Задание от прораба</h2>
       <button id="cuBtnCloseBrief" class="cu-btn" type="button">Закрыть</button>
     </header>
+    <section id="fieldLesson" hidden></section>
     <div id="cuBriefDiagram" class="cu-diagram"></div>
     <p id="cuBriefTask"></p>
     <div id="cuBriefDims" class="cu-dims"></div>
@@ -127,6 +115,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./career-unified.mjs?v=liveintro1-map1-ground1-animcull1-prepared1-rimfade1-squarefade1-range-gpu1-outer-loss1-optical-gpu1-manual-save1-f02-copy1-career-reset1"></script>
+  <script type="module" src="./career-unified.mjs?v=arrival2"></script>
 </body>
 </html>

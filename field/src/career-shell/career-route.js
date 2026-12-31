@@ -55,7 +55,7 @@
       stationId: 'K1',
       shortText: 'На асфальте четыре метки от изыскателей. Прими исходные пункты. Только не ставь буровую по раскрашенному вчера болту.',
       briefTitle: 'Задание от прораба F01 · Четыре болта и один спорный знак',
-      briefBody: 'Журнал передачи: лист A отозван. Лист B — актуальная выписка каталога. Проверьте K3 относительно каталога и решите, можно ли использовать знак как опору.',
+      briefBody: 'Сопоставьте положение знаков с каталогом. Проверьте K3 относительно каталога и решите, можно ли использовать знак как опору.',
       trainingHint: 'Подсказка (Обучение): измерьте K3 и K4 со станции K1, затем перейдите на станцию K4 и повторите K3.'
     },
     F02: {
@@ -73,7 +73,7 @@
   };
 
   const PRO_BRIEF_BODIES = {
-    F01: 'Журнал передачи: лист A отозван. Лист B — актуальная выписка каталога. Проверьте K3 относительно каталога (допуск в плане — 15 мм) и определите пригодность пункта.',
+    F01: 'Сопоставьте положение знаков с каталогом. Проверьте K3 относительно каталога (допуск в плане — 15 мм) и определите пригодность пункта.',
     F02: 'Передайте высотную отметку с исходного репера Rp-А (101,250 м) через поворотный знак T на контрольный репер Rp-Б (100,526 м). Допуск замыкания хода — 4 мм. Выполните резервную выгрузку журнала и сверку копии.'
   };
 
@@ -951,7 +951,7 @@
       const first = row('K1','K3'), repeat = row('K4','K3');
       if (ok(first) || ok(repeat)) return retry('Два замера не подтверждают одно и то же отклонение K3. Проверь наведение в новой серии.');
       if (Math.hypot(first.n-repeat.n, first.e-repeat.e)*1000 > tol) return retry('Два определения K3 расходятся между собой. Снова проверь наведение.');
-      return step('decision', a.stationId, null, 'Обе съёмки готовы. Сравни их и реши, какие опоры можно использовать.', 'Принять решение');
+      return step('decision', a.stationId, null, 'Обе съёмки готовы. Проверь журнал и отправь результаты прорабу.', 'Проверить замеры');
     }
 
     function guidedObjective(snap,station,started,accepted) {
@@ -989,7 +989,7 @@
           const task=route.pointId==='K2'?'Измерь марку K2 на восточной стороне участка.':route.pointId==='K3'?'Измерь марку K3 у северного ограждения.':'Измерь болт K4 у западного ограждения.';
           return step(first?'SMS прораба · Проверь опоры':'Проверь отражатель '+route.pointId,
             training?'Цель — '+route.pointId+'. '+(first?'В приборе сначала создайте проект: MENU → Проекты → Нов. Затем найдите призму возле двух ограждений.':'Найдите призму и совместите центр с перекрестием.')+'':task,'instrument','Перейти к прибору',count,{targetId:route.pointId});
-        case 'decision':return step('Сверь контроль','Сравни реальные замеры и реши, какие опоры пригодны.','decision','Проверить результат',count);
+        case 'decision':return step('Сверь контроль','Проверь расхождения. Вывод по опорам войдёт в отчёт автоматически.','decision','Проверить результат',count);
       }
       return step('Проверь установку','Вернись к действующему прибору.','instrument','Перейти к прибору',count);
     }
@@ -1311,7 +1311,7 @@
           return;
         }
         const target = ws?.f01NextBox && !ws.f01NextBox.hidden ? ws.f01NextBox : ws?.submitBtn?.closest('form');
-        scrollToTarget(target, ws?.reasonInput && !ws.reasonInput.disabled ? ws.reasonInput : null);
+        scrollToTarget(target, ws?.submitBtn);
       };
 
       flowBar.append(flowOverview, flowStation, flowInstrument, flowReport);
@@ -1383,7 +1383,7 @@
       const details = el('details', 'cs-panel cs-catalog-box');
       const summary = document.createElement('summary');
       summary.textContent = 'Рабочие листы и абрисы (F01)';
-      const sheetsNote = el('p', 'cs-muted', 'Журнал передачи: лист A отозван. Лист B — актуальная выписка каталога. Локальные координаты в метрах.');
+      const sheetsNote = el('p', 'cs-muted', 'Сопоставьте положение знаков с каталогом. Локальные координаты в метрах.');
       const tableWrap = el('div', 'cs-table-wrap');
       const table = document.createElement('table');
       table.setAttribute('aria-label', 'Каталог пунктов');
@@ -1474,12 +1474,10 @@
       const form = document.createElement('form');
       form.id = 'submitDecision';
       form.className = 'cs-decision-form';
-      form.innerHTML =
-        '<label class="cs-span-full">Решение по K3<select id="decision"><option value="use">Использовать в качестве опоры</option><option value="hold">Не использовать до выяснения</option></select></label>' +
-        '<label>Рабочий лист<select id="sheet"><option value="A">A</option><option value="B">B</option></select></label>' +
-        '<label>Пригодные опоры<select id="support"><option value="K1,K2,K3,K4">K1, K2, K3, K4</option><option value="K1,K2,K4">K1, K2, K4</option></select></label>' +
-        '<label class="cs-span-full">Обоснование<input id="reason" type="text" required minlength="8" maxlength="240" placeholder="Кратко укажите причину решения…"></label>';
-      const submitBtn = el('button', 'cs-btn cs-btn-primary', 'Сдать решение');
+      const reportSummary=el('p','cs-span-full','');
+      reportSummary.id='surveySummary';
+      form.append(reportSummary);
+      const submitBtn = el('button', 'cs-btn cs-btn-primary', 'Проверить и отправить замеры');
       submitBtn.id = 'submit';
       submitBtn.type = 'submit';
       const expBtn = el('button', 'cs-btn cs-btn-ghost', 'Скачать учебную копию');
@@ -1490,19 +1488,9 @@
       formActs.append(submitBtn, expBtn);
       form.append(formActs);
 
-      const decisionSel = form.querySelector('#decision');
-      const sheetSel = form.querySelector('#sheet');
-      const supportSel = form.querySelector('#support');
-      const reasonInput = form.querySelector('#reason');
-
       form.onsubmit = e => {
         e.preventDefault();
-        runCore(() => api().submit(activeProjectId, {
-          k3: decisionSel.value,
-          sheet: sheetSel.value,
-          support: supportSel.value,
-          reason: reasonInput.value
-        }));
+        runCore(() => api().submit(activeProjectId));
       };
 
       const resultEl = el('p', 'cs-result', '');
@@ -1666,7 +1654,7 @@
       f02Height.oninput = () => {
         if (f02SubmitError) {
           f02SubmitError = '';
-          f02Result.textContent = '';
+          // Keep the correction hint in place until the next submit.
           f02Result.classList.remove('is-err');
         }
       };
@@ -1837,10 +1825,6 @@
         retryBtn,
         stationLine,
         obsList,
-        decisionSel,
-        sheetSel,
-        supportSel,
-        reasonInput,
         submitBtn,
         resultEl,
         f01NextBox,
@@ -1976,19 +1960,19 @@
         }
         const canRetry = typeof a.retry === 'function';
         ws.retryBtn.hidden = !canRetry;
-        for (const ctrl of [ws.k1Btn, ws.k4Btn, ws.retryBtn, ws.decisionSel, ws.sheetSel, ws.supportSel, ws.reasonInput, ws.submitBtn]) {
+        for (const ctrl of [ws.k1Btn, ws.k4Btn, ws.retryBtn, ws.submitBtn]) {
           ctrl.disabled = accepted;
         }
         ws.k1Btn.setAttribute('aria-pressed', String(attempt.stationId === 'K1'));
         ws.k4Btn.setAttribute('aria-pressed', String(attempt.stationId === 'K4'));
-        if (accepted && attempt.decision) {
-          ws.decisionSel.value = attempt.decision.k3;
-          ws.sheetSel.value = attempt.decision.sheet;
-          ws.supportSel.value = attempt.decision.support;
-          ws.reasonInput.value = attempt.decision.reason;
+        const summary=ws.submitBtn.form?.querySelector('#surveySummary');
+        if(summary){
+          const report=window.CareerF01.report(attempt);
+          summary.hidden=accepted||!report;
+          summary.textContent=summary.hidden?'':report.reason+' K3 временно исключён из разбивки.';
         }
         ws.resultEl.textContent = accepted
-          ? 'F01 принят. Лист B, опоры K1, K2 и K4. K3 не использовать до выяснения.'
+          ? 'Проверка пройдена. '+attempt.decision.reason+' До уточнения используйте K1, K2 и K4.'
           : (attempt.rejected?.at(-1)?.error ?? '');
         ws.resultEl.classList.toggle('is-err', Boolean(!accepted && ws.resultEl.textContent));
       }

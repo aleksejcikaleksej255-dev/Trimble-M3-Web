@@ -289,7 +289,7 @@ function ensureAssetsLoaded(manifest, onProgress) {
       let parsed;
       let bytes = 0;
       try {
-        const resp = await fetch(assetUrl, { cache: 'no-cache' });
+        const resp = await fetch(assetUrl, { cache: 'default' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const raw = await resp.arrayBuffer();
         bytes = raw.byteLength;

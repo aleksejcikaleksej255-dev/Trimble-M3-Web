@@ -405,6 +405,7 @@ export async function mountContinuousWorldV2(canvas, {
           });
         }
       }));
+      if(label&&parent!==window)parent.postMessage({type:'field:assets',done:Math.min(i+chunk.length,missing.length),total:missing.length},location.origin);
       if (label) onLoadProgress(`${label} (${Math.min(i + 10, missing.length)}/${missing.length})`);
     }
     return rows;
@@ -483,6 +484,7 @@ export async function mountContinuousWorldV2(canvas, {
   const introTowerRows = manifest.groups['tower.complete'] || [];
   const introAmberRows = manifest.groups['amber.work-30'] || [];
   const introLandRows = manifest.groups['landscape.masterplan.final'] || [];
+  const groveGrowth=new Map();
   const introBareRows = [];
   for (const gn of ['terrain.bare', 's00-survey-pads', 'intro.m3.k1','outer.grove','cinema.1']) {
     for (const r of (manifest.groups[gn] || [])) introBareRows.push(r);
@@ -537,6 +539,8 @@ export async function mountContinuousWorldV2(canvas, {
     for (let i = 0; i < missing.length; i += 10) {
       if(seq !== loadSeq)return null;
       const chunk = missing.slice(i, i + 10);
+      // Start the next batch during decode. Instance order remains deterministic.
+      if(!navigator.connection?.saveData)for(const r of missing.slice(i+10,i+14))ensurePrepared(r).catch(()=>{});
       await Promise.all(chunk.map(async (row) => {
         let data;
         try { data = await ensurePrepared(row); }
@@ -558,6 +562,7 @@ export async function mountContinuousWorldV2(canvas, {
         }
       }));
       if(seq !== loadSeq)return null;
+      if(label&&parent!==window)parent.postMessage({type:'field:assets',done:Math.min(i+chunk.length,missing.length),total:missing.length},location.origin);
       if (label) onLoadProgress(`${label} (${Math.min(i + 10, missing.length)}/${missing.length})`);
     }
     if (bootWaterfall.criticalGlbMs === null) {
@@ -671,12 +676,27 @@ export async function mountContinuousWorldV2(canvas, {
         }
       }
     }
+    // Grow newly streamed trees from the trunk foot. No moves of survey objects.
+    if(r>.52 || groveGrowth.size){
+      for(const row of introBareRows){
+        if(!row.visualOnly || !/birch|hedge|cin-1-tree-/.test(row.id))continue;
+        const rec=instances.get(row.id);
+        if(!rec)continue;
+        const phase=(row.id.charCodeAt(row.id.length-1)%5)*.021;
+        const t=Math.max(0,Math.min(1,(r-.52-phase)/.35)),k=t*t*(3-2*t);
+        if(groveGrowth.get(row.id)===k)continue;
+        groveGrowth.set(row.id,k);
+        renderer.setAssetVisible(row.id,k>=.02);
+        if(k>=.02)renderer.updateAssetTransform(row.id,{position:rec.basePos,rotation:rec.baseRot,
+          scale:rec.baseScale.map((a,i)=>a*(i===2?k:Math.pow(k,.78)))});
+      }
+    }
     if (bareVisible !== wantBare || propsVisible !== wantProps) {
       bareVisible = wantBare;
       propsVisible = wantProps;
       for (const row of introBareRows) {
         if (!instances.has(row.id)) continue;
-        renderer.setAssetVisible(row.id, row.id === 'terrain.bare' ? wantBare : wantProps);
+        if(!groveGrowth.has(row.id))renderer.setAssetVisible(row.id, row.id === 'terrain.bare' ? wantBare : wantProps);
       }
     }
     for (const row of [...introTowerRows, ...introAmberRows, ...introLandRows]) {
@@ -1011,7 +1031,7 @@ export async function mountContinuousWorldV2(canvas, {
     standbyPending = false;
     finished = bareVisible = propsVisible = null;
     lastTerrainZ = null;
-    introChunkVis.clear();
+    introChunkVis.clear();groveGrowth.clear();
     renderer.setFlight(0);
     introActive = true;
     currentTimelapseGroups = [];
@@ -1072,7 +1092,7 @@ export async function mountContinuousWorldV2(canvas, {
       applyGroupRows(compRows);
       finished = bareVisible = propsVisible = null;
       lastTerrainZ = null;
-      introChunkVis.clear();
+      introChunkVis.clear();groveGrowth.clear();
       renderer.setFlight(0);
       introActive = true;
     }
@@ -1094,7 +1114,7 @@ export async function mountContinuousWorldV2(canvas, {
       activeRequestId = requestId;
       finished = bareVisible = propsVisible = null;
       lastTerrainZ = null;
-      introChunkVis.clear();
+      introChunkVis.clear();groveGrowth.clear();
       renderer.setFlight(0);
       introActive = true;
       const compRows = await ensureIntroCriticalReady('Подготовка города');
