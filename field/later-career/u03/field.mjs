@@ -1,14 +1,14 @@
+import {surveyPlanPoints} from './plan-points.mjs';
 import {SPECS,createState,dispatch,restore,stationOrigin,movingTarget} from './missions.mjs';
 import {capture} from './capture.mjs';
+import {readSurveyState,nextSurveyPage,requireSurveyEntry,offerLocalRecovery} from '../u03/mission-entry.mjs';
 const $=q=>document.querySelector(q), frame=$('iframe'), spec=SPECS.U03, points=Object.keys(spec.witnesses);
 const career=window.GeoCareer;
 const project=career?new URLSearchParams(location.search).get('careerProject'):'isolated-u03-field-v1';
 const key=career?'geolab.ec0610.career.'+encodeURIComponent(project)+'.U03':'geoLab:'+project;
 let deckH=spec.deckHReference, baseline;
 if(career){
- if(!project || !await career.canEnterLate(project,'U03')){
-  say('Завершите нивелирование № 15 в своём проекте.');throw Error('Missing U02');
- }
+ await requireSurveyEntry(career,project,'U03','Откройте карьеру и завершите нивелирование (задание №15) в своём проекте.',$('#msg'),$('#work'));
  const p=career.snapshot(project);
  baseline=JSON.stringify(p.lateReceipts.U02);
  deckH=p.lateReceipts.U02.u02.grade.metrics.wallH;
@@ -26,16 +26,20 @@ async function advance(){
   $('#step').textContent='Оси закреплены · принято 16 из 20';
   const next=await career.nextLate(project,'U03');
   if(next){
-    const u=new URL('../production/'+next.toLowerCase()+'.html',location.href);
-    u.searchParams.set('careerProject',project);
+    const u=nextSurveyPage(next,location.href,project,career.snapshot(project).mode);
     if(!window.__geolabNotifyAccepted?.('U03',next,project))location.replace(u);
   }
  }catch(err){say(err.message);button('Повторить отправку',advance)}
 }
-let raw=localStorage.getItem(key), s=raw===null?createState('U03',project):restore(JSON.parse(raw));
+let raw=localStorage.getItem(key);
+const acceptedJournal=career?.snapshot(project).lateReceipts?.U03?.journal;
+let s=readSurveyState({raw,accepted:acceptedJournal,id:'U03',project,createState,restore});
 function say(text){$('#msg').textContent=text}
-if(career&&career.snapshot(project).lateReceipts?.U03){s=restore(career.snapshot(project).lateReceipts.U03.journal)}
-if(!s||s.projectId!==project||s.missionId!=='U03'){say('Журнал повреждён. Исходная запись сохранена.');throw Error('Journal rejected')}
+if(!s){
+ if(acceptedJournal)say('Принятый журнал не читается. Исходные данные оставлены без изменений.');
+ else offerLocalRecovery(key,raw,$('#msg'),$('#work'));
+ throw Error('Journal rejected');
+}
 const send=data=>frame.contentWindow.postMessage(data,location.origin);
 function commit(...events){
   let next=s;
@@ -120,8 +124,7 @@ function form(names,action,submit){
  })),true);
 }
 function plan(){
- const entries={...spec.controls,[s.station]:spec.stations[s.station].foot};
- for(const [k,p] of Object.entries(spec.design))entries[k]=[p[0]+45,p[1]+47];
+ const entries=surveyPlanPoints(spec,s.station);
  const xy=([x,y])=>[24+(x-50)*13,197-(y-47)*12];
  const [a,b]=xy(entries[s.station]);
  const st=spec.stations[s.station], goal=!s.orientation?st.back:!s.check?st.check:null;

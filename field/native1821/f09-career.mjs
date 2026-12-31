@@ -5,6 +5,7 @@
  * Writes the genuine career receipt to GeoCareer.acceptLate(projectId, 'F09', ...)
  * and notifies the single-origin host shell via __geolabNotifyAccepted('F09', 'F10', projectId).
  */
+import { previousEntry } from './report-retry.mjs';
 import { openField } from './session.mjs';
 import { capture, setupEvent } from './capture.mjs';
 import { applyF09, solveF09 } from './15-18/f09-engine.mjs';
@@ -176,6 +177,9 @@ async function boot() {
 
   function draw() {
     const s = field.state;
+    // The old native panel may remain visible behind a catalogue or report.
+    // It must not receive keys/pointer input for a stale setup or ticket.
+    frame.inert = true;
     handle = null;
     clearControls();
     setStatus('');
@@ -228,6 +232,8 @@ async function boot() {
         const i = document.createElement('input');
         l.textContent = label;
         i.name = key;
+        i.inputMode = 'decimal';
+        i.value = previousEntry(s, key);
         i.required = true;
         l.append(i);
         form.append(l);
@@ -337,6 +343,7 @@ async function boot() {
       }
       if (!active || active.ticket !== d.ticket) return;
       if (d.type === 'armed') {
+        frame.inert = false;
         if (retry) return;
         setStatus(mode === 'training' ? helpText : 'Прибор готов');
         return;
@@ -383,6 +390,7 @@ async function boot() {
         const r = field.receive(e, w);
         if (!r.ok) return fail(r.reason);
         handle = null;
+        frame.inert = true;
         setStatus('Луч перекрыт распоркой.', 'err');
         addButton('Перенести на S', draw, { next: true });
         return;

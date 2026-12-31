@@ -1,12 +1,11 @@
+import {enterMission} from '../e04/mission-entry.mjs';
 import {SPECS,stationOrigin,castScene} from './missions.mjs';
 import {createRuntime,mountTaskSheet} from './runtime-adapter.mjs';
 import {createSharedOpticsWorld0610} from '../u03/ec/modules/shared-optics-world-06-10.mjs';
 const $=q=>document.querySelector(q),frame=$('iframe'),spec=SPECS.E04;
 const projectId=new URLSearchParams(location.search).get('careerProject'),token=crypto.randomUUID();
 const api=window.GeoCareer;
-if(window.__tenVisit!=='E04' && (!projectId||!await api.canEnterLate(projectId,'E04'))){
- $('#msg').textContent='Сначала завершите вынос ограждения';throw Error('Требуется приёмка F05');
-}
+if(await enterMission(api,projectId,'E04','Сначала завершите вынос ограждения (задание 8).',window.__tenVisit==='E04')){
 const [catalog,manifest]=await Promise.all(['catalog','manifest'].map(k=>fetch(k+'.json').then(r=>r.json())));
 const say=x=>$('#msg').textContent=x;
 let world,origin,sight,az=30,el=-10,rev=0,ready=false,loaded=false;
@@ -69,7 +68,7 @@ const renderer={
 const native={openInstrument(){},setStation(){},clearPendingMeasurement:invalidate,onManualObservation(){return ()=>{}}};
 async function onAccepted(journal){
  await api.acceptLate(projectId,'E04',{storageScope:'career',projectId,missionId:'E04',journal});
- say('Принято 9 из 10');
+ say('Площадка склада принята');
  const next=await api.nextLate(projectId,'E04');
  if(!window.__geolabNotifyAccepted?.('E04',next,projectId)&&next)location.replace('../production/'+next.toLowerCase()+'.html?careerProject='+encodeURIComponent(projectId));
 }
@@ -100,3 +99,4 @@ frame.onload=async()=>{
  ready=true;draw();
 };
 frame.src='../../trimble-m3-e04.html?ecMission=E04&careerProject='+encodeURIComponent(projectId)+'&careerToken='+token;
+}

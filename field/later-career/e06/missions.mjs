@@ -1,3 +1,4 @@
+import {sameSurveyJournal} from '../common/survey-journal-equality.mjs';
 /* GeoLab #11–14: physical event replay; no autoaim, prefilled observations or result override. */
 import {GEO,SPECS} from './geometry-data.mjs';
 import {makeArchive,verifyArchive,verifyNativeMenu,verifyImportedJob} from './m3-exchange.mjs';
@@ -76,7 +77,7 @@ function action(s,e){const spec=activeSpec(s);const t=e.type;
  if(s.missionId==='E06'&&t==='submit'){req(s.trafficStopped,'Полевые работы не закрыты');const r=e06Result(s);req(Array.isArray(e.H)&&e.H.length===3&&e.H.every((v,i)=>near(v,r.H[i],.0015))&&rawReportCheckVec(e.gradesPercent,r.gradesPercent,.06)&&near(e.averagePercent,r.averagePercent,.05)&&e.breakM===4&&e.direction==='0→10'&&e.units==='%'&&e.decision===r.decision,'Укажите отметки и оба местных уклона, а не только средний');finish(s,{profile:r,repairLater:true,postRepairMeasured:false});return;}
  fail('Действие недоступно на текущем шаге');}
 export function dispatch(state,event){try{const s=clone(state);req(s.schema===schema&&Object.hasOwn(SPECS,s.missionId)&&event&&typeof event.type==='string','Поврежденное состояние');action(s,clone(event));s.events.push(clone(event));return {ok:true,state:s};}catch(error){return {ok:false,state,error:String(error.message||error)};}}
-export function restore(raw){try{req(raw?.schema===schema&&Array.isArray(raw.events)&&raw.events.length<=500,'Повреждённое сохранение');let s=newState(raw.missionId,raw.projectId);for(const ev of raw.events){const r=dispatch(s,ev);req(r.ok,r.error);s=r.state;}req(eq(raw,s),'Сохранение не совпадает с воспроизведенным физическим журналом');return s;}catch{return null;}}
+export function restore(raw){try{req(raw?.schema===schema&&Array.isArray(raw.events)&&raw.events.length<=500,'Повреждённое сохранение');let s=newState(raw.missionId,raw.projectId);for(const ev of raw.events){const r=dispatch(s,ev);req(r.ok,r.error);s=r.state;}req((s.missionId==='U03'||s.missionId==='U04')?sameSurveyJournal(raw,s):eq(raw,s),'Сохранение не совпадает с воспроизведенным физическим журналом');return s;}catch{return null;}}
 function completed(raw,id){const s=restore(raw);return !!(s?.missionId===id&&s.accepted&&s.receipt?.accepted);}
 export const validateCompletedU03=raw=>completed(raw,'U03');export const validateCompletedU04=raw=>completed(raw,'U04');export const validateCompletedE04=raw=>completed(raw,'E04');export const validateCompletedE06=raw=>completed(raw,'E06');
 export function computedReport(state){try{return ({U03:u03Result,U04:u04Result,E04:s=>s.rings,E06:e06Result}[state.missionId])(state);}catch{return null;}}

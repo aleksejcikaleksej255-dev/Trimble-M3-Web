@@ -3,11 +3,16 @@ import {LATE_VISUAL_GROUND_ROWS} from '../quality/late-visual-context.mjs';
 import {ensureU02,eventU02,recordU02} from './u02-state.mjs';
 import {renderU02Field,currentTargetU02,showU02Visuals,nativeU02Message} from './u02-field.mjs';
 // F05_PHYSICAL_SIGNED_REPAIR_V1
+import {bindOverviewLandmark} from './overview-landmark.mjs';
+import {f03Guidance,f04Guidance} from './f03-f04-guidance.mjs';
+import {f05Guidance} from './f05-guidance.mjs';
 import {f05SetStation,startF05Export,acceptF05Export,startF05Import,acceptF05Import,validateCompletedF05} from './f05-repair.mjs';
 // F04_OPTICS_REPAIR_V2
 import {f04SwitchStation,f04MarkVerifiedTransfer,f04ExpectedTransfer} from './f04-engine-repair.mjs';
 // F04_ENGINE_REPAIR_SHELL
 import { activeU01, switchU01Epoch, u01CanStation, u01Guidance, u01Protocol } from './u01-measurement.mjs';
+import {readPartnerMove} from '../../../early-career/ec/modules/e03-flow.mjs';
+import {showU01ReportDraft} from './u01-report-view.mjs';
 // GeoLab F03 physical PRE repair v2
 import {validateCompletedF03} from './f03-repair.mjs';
 /* Unified persistent mission shell for GeoLab №6–10 (F03, F04, F05, U01, U02).
@@ -170,6 +175,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   if (!spec) throw new Error(`Unknown mission ${missionId}`);
 
   const production=typeof careerProject==='string' && careerProject.length>0;
+  const missionNumber=production ? ({U01:14,U02:15}[missionId] ?? spec.number) : spec.number;
   if(production && typeof onAccepted!=='function')throw new Error('Production receipt callback missing.');
   const routeOpts = production ? {devMode:false,resetOnLoad:false,initialMode:careerMode==='pro'?'control':'training',autoAdvance:false,embed:true} : parseDevRouteOptions(location.search, { devMode });
   const storagePrefix = production ? 'geolab.ec0610.career.'+encodeURIComponent(careerProject)+'.' : routeOpts.devMode ? DEV_STATE_PREFIX : STORAGE_PREFIX;
@@ -254,7 +260,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     <header class="ecm-topbar">
       <div class="ecm-group">
         <a class="ecm-btn" id="ecmBackIdx" href="index.html"${routeOpts.embed ? ' hidden' : ''}>← №6–10</a>
-        <span class="ecm-badge">№${spec.number} · ${spec.code}</span>
+        <span class="ecm-badge">№${missionNumber} · ${spec.code}</span>
         ${routeOpts.devMode ? `<span class="ecm-badge dev" id="ecmDevBadge" title="Режим разработчика: отдельный журнал и сохранения, прогресс карьеры не изменяется">DEV · #${state.devRunNumber || 1}</span>` : ''}
         <span class="ecm-badge epoch" id="ecmEpochBadge" hidden></span>
         <span class="ecm-title">${esc(spec.shortTitle)} · ${esc(spec.instrument)}</span>
@@ -423,7 +429,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     </div>
   </div>
   <dialog class="ecm-dialog" id="ecmOrderDlg" aria-label="Задание от прораба">
-    <header><b>${esc(spec.sms.sender)} · Задание №${spec.number} ${spec.code}</b><button class="ecm-btn" id="ecmCloseOrder">Закрыть</button></header>
+    <header><b>${esc(spec.sms.sender)} · Задание №${missionNumber} ${spec.code}</b><button class="ecm-btn" id="ecmCloseOrder">Закрыть</button></header>
     <h2>${esc(spec.title)}</h2>
     <p>${esc(spec.brief.why)}</p>
     ${buildDiagramSvg(spec)}
@@ -481,11 +487,42 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
        <div class="ecm-field"><label>Заключение</label><select id="u02Verdict"><option value="">— выберите —</option><option>Брак (переделать плиту)</option><option>Не брак (репер ниже Г06)</option></select></div>`;
   }
 
+  // Local draft is not part of the survey journal or its export. Save edits as
+  // the user types, scoped to this project and mission. Never populate answers.
+  const draftKey=storageKeys.stateKey+'.reportDraft';
+  const draftControls=()=>[...subEl.querySelectorAll('input[id],select[id]')];
+  function restoreDraft(){
+    try {const values=JSON.parse(localStorage.getItem(draftKey)||'{}');
+      for(const field of draftControls())if(typeof values?.[field.id]==='string')field.value=values[field.id];
+    } catch { /* malformed UI-only draft must not prevent measurement */ }
+  }
+  function saveDraft(){
+    try {localStorage.setItem(draftKey,JSON.stringify(Object.fromEntries(draftControls().map(f=>[f.id,f.value]))));}catch{}
+  }
+  if(missionId!=='U01'){restoreDraft();subEl.addEventListener('input',saveDraft);subEl.addEventListener('change',saveDraft);}
   // ---- Exterior WebGL2 Scene (FULL city — ZERO dropped buildings!) ----
   const canvas = host.querySelector('#ecmWorldCanvas');
   const stage = host.querySelector('#ecmStage');
   const arrowSvg = host.querySelector('#ecmArrowOverlay');
   const guideChip = host.querySelector('#ecmGuideChip');
+  // Practice names the objective without continuously revealing training keys.
+  // Optional help never moves or operates the instrument. Keep its open state on redraw.
+  const practiceGuide = production && careerMode === 'practice';
+  let practiceTarget = null;
+  const showGuide = (label, hint='', target=null) => {
+    if(!practiceGuide){ guideChip.textContent=hint ? label+' · '+hint : label; return; }
+    let title=guideChip.querySelector('[data-guide-title]'), details=guideChip.querySelector('details');
+    if(!title){
+      title=document.createElement('span');title.dataset.guideTitle='';
+      details=document.createElement('details');
+      const summary=document.createElement('summary');summary.textContent='Подсказка';
+      const text=document.createElement('span');details.append(summary,text);
+      guideChip.replaceChildren(title,details);
+    }
+    if(practiceTarget!==target)details.open=false;
+    practiceTarget=target;title.textContent=label;details.hidden=!hint;
+    details.lastElementChild.textContent=hint;
+  };
   const frame = host.querySelector('#ecmInstFrame');
   const orderDlg = host.querySelector('#ecmOrderDlg');
 
@@ -549,37 +586,29 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
 
   const getNextTarget = () => {
     if(isU02)return currentTargetU02(state);
-    if(missionId==='F04'){
-      const rev=state.f04Repair?.stationRev??0;
-      const current=state.observations.filter(o=>o.focused&&o.edmMode==='PR'&&o.f04Calibration&&o.stationId===state.stationId&&o.f04Meta?.stationRev===rev);
-      if(state.stationId==='K1'){
-        const bs=current.some(o=>['MEAS_REF_K2_PRISM','MEAS_REF_K4_PRISM'].includes(o.nodeName));
-        if(!bs)return spec.guidanceTargets.find(x=>x.node==='MEAS_REF_K2_PRISM');
-        if(!current.some(o=>o.nodeName==='WRONG_CREW_A1'))return spec.guidanceTargets.find(x=>x.node==='WRONG_CREW_A1');
-        const pending=F04_BATTERBOARDS.find(b=>!state.batterboards[b.id]?.f04Generation);
-        if(pending){const p=state.partnerENU||bldToEnu(-4.25,.12,0);return {node:'MEAS_PARTNER_PRISM',label:`Веха: ${pending.label.split(' ')[0]}`,enu:[p[0],p[1],1.50],station:'K1',hint:'Рассчитайте выноску, подайте команду, затем новый MSR1.'};}
-        return {node:'MEAS_REF_K4_PRISM',label:'Перейдите на K4',enu:[-15,40,1.67],station:'K4',hint:'Независимый контроль после всех выносок.'};
-      }
-      if(!current.some(o=>['MEAS_REF_K1_PRISM','MEAS_REF_K2_PRISM'].includes(o.nodeName)))return spec.guidanceTargets.find(x=>x.node==='MEAS_REF_K1_PRISM');
-      for(const [id,node] of [['BB_AW','MEAS_BB_AW'],['BB_DW','MEAS_BB_DW']]){
-        const b=state.batterboards[id];if(b&&!current.some(o=>o.nodeName===node&&o.f04Meta?.boardRev===state.f04Repair?.boardRev))return {node,label:id,enu:[b.enu[0],b.enu[1],1.15],station:'K4',hint:'Независимое измерение реальной установленной выноски.'};
-      }
-      return {node:'MEAS_REF_K1_PRISM',label:'Контроль выполнен',enu:[0,0,1.67],station:'K4',hint:'Проверьте журнал и оформите приёмку.'};
-    }
-    if (missionId === "U01") return u01Guidance(state);
-    const valid = state.observations.filter(o => o.focused);
-    for (const gt of spec.guidanceTargets) {
-      const done = valid.some(o => o.nodeName === gt.node && (!gt.station || o.stationId === gt.station));
-      if (!done) return gt;
-    }
-    return spec.guidanceTargets[0] || null;
+    if(missionId==='F05')return f05Guidance(state);
+    if(missionId==='F04')return f04Guidance(state);
+    if(missionId==='F03')return f03Guidance(state);
+    return u01Guidance(state);
   };
 
+  const refreshLandmark=bindOverviewLandmark(host.querySelector('#ecmBtnFocusTarget'),getNextTarget,(enu)=>{
+    setMode('overview');
+    viewer.setCamera([enu[0]-8,enu[1]-9,enu[2]+4.5],enu,42);
+    viewer.renderNow({forceShadow:true});renderArrows();
+  });
   const renderArrows = () => {
+    const gt = refreshLandmark();
     if (state.mode !== 'training' || activeMode !== 'overview') { arrowSvg.innerHTML = ''; return; }
-    const gt = getNextTarget();
-    if (!gt) { arrowSvg.innerHTML = ''; return; }
-    guideChip.textContent = `Цель (${gt.station}): ${gt.label} · ${gt.hint}`;
+    if (!gt) {
+      arrowSvg.innerHTML='';
+      if(['F03','F04','F05'].includes(missionId))showGuide('Измерения выполнены. Откройте приёмку и внесите результаты.');
+      else if(isU02)showGuide('Следующий шаг смотрите в задании от прораба.');
+      else showGuide('Откройте задание от прораба.');
+      return;
+    }
+    showGuide(`Цель (${gt.station}): ${gt.label}`,gt.hint,`${gt.station}:${gt.node}:${gt.hint}`);
+    if(practiceGuide){arrowSvg.innerHTML='';return;}
     const w = arrowSvg.clientWidth || canvas.clientWidth || 800;
     const h = arrowSvg.clientHeight || canvas.clientHeight || 500;
     arrowSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -678,6 +707,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   };
 
   const renderJournal = () => {
+    if(missionId==='U01') showU01ReportDraft(host,state);
     const count = isU02 ? Object.keys(state.dlReadings).length : state.observations.length;
     host.querySelector('#ecmObsCount').textContent = String(count);
     host.querySelector('#ecmActiveStLabel').textContent = state.stationId;
@@ -743,8 +773,6 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     const tb = host.querySelector('#ecmBtnModeToggle');
     tb.textContent = isCtrl ? 'Контроль' : 'Обучение';
     tb.classList.toggle('active', !isCtrl);
-    const fb = host.querySelector('#ecmBtnFocusTarget');
-    fb.hidden = false; fb.disabled = false;
     renderArrows();
   };
 
@@ -865,13 +893,6 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   host.querySelector('#ecmSmsOrder').onclick = () => orderDlg.showModal();
   host.querySelector('#ecmCloseOrder').onclick = () => orderDlg.close();
   host.querySelector('#ecmBtnModeToggle').onclick = () => { state.mode = state.mode === 'training' ? 'control' : 'training'; persist(); applyGuideModeUI(); if(isU02&&iframeReady)sendInit(); };
-  host.querySelector('#ecmBtnFocusTarget').onclick = () => {
-    if (state.mode !== 'training') return;
-    const gt = getNextTarget(); if (!gt) return;
-    setMode('overview');
-    viewer.setCamera([gt.enu[0] - 8, gt.enu[1] - 9, gt.enu[2] + 4.5], gt.enu, 42);
-    viewer.renderNow({ forceShadow: true }); renderArrows();
-  };
   const getDevStatus = () => {
     const baseStatus = routeOpts.devMode
       ? getDevMissionStatus(missionId, localStorage)
@@ -938,6 +959,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
 
     lastRejection = null;
     lastPartnerObsId = null;
+    try{localStorage.removeItem(draftKey);}catch{}
 
     // Clear form inputs, exchange textarea, partner helpers, and banners
     for (const el of host.querySelectorAll('#ecmSubmitFields input, #ecmSubmitFields select')) {
@@ -1073,7 +1095,10 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       b.onclick = () => { const [du, dv] = b.dataset.mv.split(',').map(Number); movePartnerBld(state, du, dv); if(missionId==='F04')lastPartnerObsId=null; persist(); syncDynamicObjects(); };
     }
     host.querySelector('#btnMoveRel').onclick = () => {
-      movePartnerBld(state, parseRuNum(host.querySelector('#mvDu').value) || 0, parseRuNum(host.querySelector('#mvDv').value) || 0);
+      const delta=readPartnerMove(host.querySelector('#mvDu').value,host.querySelector('#mvDv').value);
+      const status=host.querySelector('#stkStatus');
+      if(!delta){status.textContent='Веха не перемещена: укажите числовые смещения в метрах; пустая ось означает 0.';return;}
+      movePartnerBld(state,...delta);status.textContent='Веха перемещена. Выполните новый замер.';
       if(missionId==='F04')lastPartnerObsId=null;
       persist(); syncDynamicObjects();
     };
@@ -1153,7 +1178,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       if(!ack?.accepted)throw Error('Журнал не принят.');
       const out=host.querySelector('#ecmGradeOut');
       if(!out)throw Error('Нет поля результата.');
-      out.replaceChildren(document.createTextNode(ack.next?'Задание принято. Следующая площадка загружается…':missionId==='U02'?'Первые десять заданий приняты.':'Задание принято.'));
+      out.replaceChildren(document.createTextNode(ack.next?'Задание принято. Следующая площадка загружается…':'Задание принято.'));
       if(!ack.next&&missionId==='U02'){
         const a=document.createElement('a');a.textContent='Главное меню';a.href='../../home/index.html';a.className='ecm-btn';a.style.marginTop='10px';out.append(document.createElement('br'),a);
       }
@@ -1171,6 +1196,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     else grade = gradeU02(state, { wallLabel: host.querySelector('#u02WallLbl').value, wallMarkH: host.querySelector('#u02WallH').value, planeLabel: host.querySelector('#u02PlaneLbl').value, designPlaneH: host.querySelector('#u02PlaneH').value, diffMm: host.querySelector('#u02DiffMm').value, misclosureMm:host.querySelector('#u02Misclosure').value, method:host.querySelector('#u02Method').value, verdict: host.querySelector('#u02Verdict').value, ...extra });
     if(missionId==='F04')syncDynamicObjects();
     persist(); renderJournal();
+    if(missionId!=='U01'){if(grade.passed){try{localStorage.removeItem(draftKey);}catch{}}else saveDraft();}
     if(production&&grade.passed) confirmCareerReceipt(grade);
     else renderGradeBanner(grade, { startCountdown: grade.passed });
     return grade;
