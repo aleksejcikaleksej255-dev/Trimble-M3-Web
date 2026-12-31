@@ -1772,6 +1772,21 @@ input:focus-visible {
   line-height: 1.3; font-size: 13px; -webkit-line-clamp: unset;
 }
 .cs-field-view .cs-field-notice:not([hidden]) { display: block; padding: 5px 10px; background: #533821; color: #fff; }
+.cs-instrument-action-bar:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 12px; padding: 8px 12px;
+  background: #173a48; border-bottom: 1px solid #4d8190; color: #eef7f8;
+  font: 500 13.5px/1.38 system-ui, sans-serif;
+}
+.cs-instrument-action-bar.is-warn:not([hidden]) {
+  background: #472817; border-bottom-color: #d98c4a; color: #fff3e5;
+}
+.cs-instrument-action-bar .cs-inst-action-text { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.cs-instrument-action-bar .cs-inst-action-btn {
+  flex: 0 0 auto; min-height: 38px; padding: 6px 14px;
+  background: #f4ca74; color: #12212c; border: 0; font-weight: 700;
+}
+.cs-instrument-action-bar .cs-inst-action-btn:hover { background: #ffe09e; }
 @media (max-width: 360px) {
   .cs-field-view .cs-actual-instrument-head { padding-inline: 3px; gap: 2px; }
   .cs-field-view .cs-actual-instrument-head button { font-size: 12px; padding-inline: 6px; }

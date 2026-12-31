@@ -14657,12 +14657,16 @@ function measure(){
  let err=Math.hypot(angle(sight30().az-a.az),sight30().el-a.el)
  if(a.sd<1.5||err*D*a.sd>tol29(p)){
   const guide=careerStation&&careerM3Help()
-  const wrong=guide&&points.find(pt=>{
+  const wrong=careerStation&&points.find(pt=>{
    if(pt===points[index])return false
    const other=target(pt),view=sight30()
    return other.sd>=1.5&&Math.hypot(angle(view.az-other.az),view.el-other.el)*D*other.sd<=tol29(pt)
   })
-  out.textContent=wrong?'В окуляре '+wrong.name+'. Найдите '+points[index].name+' по стрелке в визире.':guide&&err>1?'Цель '+points[index].name+' вне перекрестия. Ведите по визиру, затем уточните по окуляру.':'Нет сигнала. Совместите перекрестие с центром призмы.'
+  if(wrong?.name==='Без номера'){
+   out.textContent='В окуляре безымянный болт (Б/Н) — чужая точка без номера рядом с K3. Наведитесь на красно-белую призму с табличкой '+points[index].name+'.'
+  }else{
+   out.textContent=wrong&&guide?'В окуляре '+wrong.name+'. Найдите '+points[index].name+' по стрелке в визире.':guide&&err>1?'Цель '+points[index].name+' вне перекрестия. Ведите по визиру, затем уточните по окуляру.':'Нет сигнала. Совместите перекрестие с центром призмы.'
+  }
   return
  }
  if(Math.abs(1/s.focus-1/a.sd)*185>1.5){out.textContent='Изображение размыто. Настройте фокус.';return}

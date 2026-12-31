@@ -151,7 +151,7 @@ export async function mountContinuousWorldV2(canvas, {
   const normalizeShift = value => value === 'day' ? 'day' : value === 'evening' || value === 'blue-hour' ? 'evening' : null;
   const skyKey = value => value === 'evening' ? 'blue-hour' : 'day';
   let curShift = normalizeShift(shift) || 'day', shiftRequest = null;
-  onLoadProgress('Загрузка окружения и неба…');
+  onLoadProgress('Подготавливаем площадку…');
   renderer.setLighting({ ...lightingFor(curShift), shadowEnabled: false });
   renderer.setDynamicShadows(false);
 
@@ -406,7 +406,7 @@ export async function mountContinuousWorldV2(canvas, {
         }
       }));
       if(label&&parent!==window)parent.postMessage({type:'field:assets',done:Math.min(i+chunk.length,missing.length),total:missing.length},location.origin);
-      if (label) onLoadProgress(`${label} (${Math.min(i + 10, missing.length)}/${missing.length})`);
+      if (label) onLoadProgress(label);
     }
     return rows;
   }
@@ -515,7 +515,7 @@ export async function mountContinuousWorldV2(canvas, {
     return r.id === 'forest-horizon' || r.assetKey === ORIGINAL_CITY_GROUND;
   }
 
-  async function ensureIntroCriticalReady(label = 'Загрузка вступления', seq = loadSeq) {
+  async function ensureIntroCriticalReady(label = 'Подготавливаем площадку…', seq = loadSeq) {
     const compRows = [];
     for (const gn of manifest.intro.completedGroups) {
       for (const r of (manifest.groups[gn] || [])) {
@@ -563,7 +563,7 @@ export async function mountContinuousWorldV2(canvas, {
       }));
       if(seq !== loadSeq)return null;
       if(label&&parent!==window)parent.postMessage({type:'field:assets',done:Math.min(i+chunk.length,missing.length),total:missing.length},location.origin);
-      if (label) onLoadProgress(`${label} (${Math.min(i + 10, missing.length)}/${missing.length})`);
+      if (label) onLoadProgress(label);
     }
     if (bootWaterfall.criticalGlbMs === null) {
       bootWaterfall.criticalGlbMs = Math.round(performance.now() - t0);
@@ -1036,7 +1036,7 @@ export async function mountContinuousWorldV2(canvas, {
     introActive = true;
     currentTimelapseGroups = [];
 
-    const compRows = await ensureIntroCriticalReady('Загрузка вступления',seq);
+    const compRows = await ensureIntroCriticalReady('Подготавливаем площадку…',seq);
     if(!compRows||seq!==loadSeq)return null;
     window.dispatchEvent(new Event('field:first-draw'));
     await visualsReadyPromise;
@@ -1117,7 +1117,7 @@ export async function mountContinuousWorldV2(canvas, {
       introChunkVis.clear();groveGrowth.clear();
       renderer.setFlight(0);
       introActive = true;
-      const compRows = await ensureIntroCriticalReady('Подготовка города');
+      const compRows = await ensureIntroCriticalReady('Подготавливаем площадку…');
       await visualsReadyPromise;
       if (seq !== loadSeq) return null;
       const bareIds = new Set(introBareRows.map((r) => r.id));
@@ -1175,7 +1175,7 @@ export async function mountContinuousWorldV2(canvas, {
     }
     const nextTimelapse = (playFlyover && st.flyover?.timelapseTower) ? st.flyover.timelapseTower : [];
     const loadList = [...new Set([...targetGroups, ...nextTimelapse])];
-    const rows = await ensureGroupsLoaded(loadList, `Загрузка этапа #${st.ordinal}`, targetGroups);
+    const rows = await ensureGroupsLoaded(loadList, 'Выходим на станцию…', targetGroups);
     await visualsReadyPromise;
     if (seq !== loadSeq) return null; // Sequence guard: abort stale request after await!
 

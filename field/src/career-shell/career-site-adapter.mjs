@@ -443,7 +443,7 @@ function createSiteMount(stage, authoredManifest) {
   const badge = document.createElement('div');
   badge.className = 'cs-site3d-badge';
   badge.setAttribute('role', 'status');
-  badge.textContent = 'Загрузка 3D-стройки…';
+  badge.textContent = 'Подготавливаем площадку…';
 
   const errorBox = document.createElement('div');
   errorBox.className = 'cs-site3d-error';
@@ -674,7 +674,7 @@ function createSiteMount(stage, authoredManifest) {
       guideFooter.hidden=!isWorld||isOverview||guidePhase==='quiet';
       guideWho.textContent='●  ПРОРАБ';
       const announcing=guidePhase!=='idle';
-      guideText.textContent=announcing?guideMessage:(g?.title||'Загружаем стройплощадку');
+      guideText.textContent=announcing?guideMessage:(g?.title||'Подготавливаем площадку…');
       guideDetail.textContent=announcing?'':(g?.body||'');
       if(!announcing&&g?.feedback)guideDetail.textContent=g.feedback;
       guideProgress.textContent=announcing?'':(g?.progress?g.progress+' замеров':'');
@@ -1576,12 +1576,11 @@ function createSiteMount(stage, authoredManifest) {
         deferredSouth=lookManifest.nodes.find(n=>n.id==='dl-site')||null;
         if(deferredSouth)lookManifest={...lookManifest,nodes:lookManifest.nodes.filter(n=>n!==deferredSouth)};
       }
-      const { manifest, glbs, assets } = await ensureAssetsLoaded(lookManifest, (done, total, name) => {
+      const { manifest, glbs, assets } = await ensureAssetsLoaded(lookManifest, (done, total) => {
         if (!disposed) {
-          badge.textContent = name
-            ? `Загрузка 3D-стройки: ${done}/${total} · ${name}`
-            : `Подготовка сцены (${total} GLB)…`;
-          if(guided){guidePhase='loading';guideMessage=`Загружаем стройплощадку · ${done}/${total}`;updateWorldHud()}
+          const phrase = done < total ? 'Подготавливаем площадку…' : 'Выставляем прибор…';
+          badge.textContent = phrase;
+          if(guided){guidePhase='loading';guideMessage=phrase;updateWorldHud()}
         }
       });
       if (disposed) return;

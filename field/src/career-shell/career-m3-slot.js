@@ -49,6 +49,8 @@
 
     let loadedStation = '';
     let lastIdleState = '';
+    let lastObsCount = -1;
+    let lastReflector = '';
     let session = '';
     let iframeLoaded = false;
     let disposed = false;
@@ -97,7 +99,9 @@
             status.classList.add('is-err');
           } else {
             if (session === event.data.session) {
-              iframe.contentWindow.postMessage({type:'career:reflector',session,reflector:opts.nextReflector?.()},origin==='null'?'*':origin);
+              const nextRef = opts.nextReflector?.() || '';
+              lastReflector = nextRef;
+              iframe.contentWindow.postMessage({type:'career:reflector',session,reflector:nextRef||null},origin==='null'?'*':origin);
             }
             status.textContent = 'Записано: ' + row.stationId + ' → ' + row.pt;
             status.classList.remove('is-err');
@@ -116,11 +120,27 @@
       const mode = ['training', 'practice', 'pro'].includes(project?.mode) ? project.mode : 'pro';
       const key = currentAttempt && stationId ? `${projectId}/${attempt.attemptId}/${stationId}/${mode}` : '';
       const idleState = !key ? (attempt?.accepted ? 'accepted' : 'waiting') : '';
+      const obsCount = Array.isArray(attempt?.observations) ? attempt.observations.length : 0;
+      const nextRef = key ? (opts.nextReflector?.() || '') : '';
 
-      if (key === loadedStation && (!key ? idleState === lastIdleState : (previewOnly || session))) {postSharedUpdate();return;}
+      if (key === loadedStation && (!key ? idleState === lastIdleState : (previewOnly || session))) {
+        postSharedUpdate();
+        if (key && session && iframeLoaded && iframe.contentWindow && nextRef && (obsCount !== lastObsCount || nextRef !== lastReflector)) {
+          lastObsCount = obsCount;
+          lastReflector = nextRef;
+          iframe.contentWindow.postMessage({type:'career:reflector',session,reflector:nextRef},origin==='null'?'*':origin);
+          status.textContent = 'Повторите замер: точно в центр призмы ' + nextRef;
+          status.classList.remove('is-err');
+        } else {
+          lastObsCount = obsCount;
+        }
+        return;
+      }
       lastOpticEpoch=null;
       loadedStation = key;
       lastIdleState = idleState;
+      lastObsCount = obsCount;
+      lastReflector = nextRef;
 
       if (!key) {
         iframe.onload = null;

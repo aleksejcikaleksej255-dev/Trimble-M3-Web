@@ -236,6 +236,26 @@
         }
       })
     },
+    prepareReobserve(projectId) {
+      return edit(projectId, project => {
+        const attempt = active(project)
+        const diag = window.CareerF01?.diagnose?.(attempt)
+        if (!diag || !Array.isArray(diag.clearPoints) || !diag.clearPoints.length) {
+          throw new Error('Все текущие измерения в допуске.')
+        }
+        const clearSet = new Set(diag.clearPoints.map(([s, p]) => s + ':' + p))
+        const removed = []
+        attempt.observations = attempt.observations.filter(row => {
+          const drop = clearSet.has(row.stationId + ':' + row.pointId)
+          if (drop) removed.push({...row, replacedAt: new Date().toISOString()})
+          return !drop
+        })
+        if (removed.length) (attempt.replaced ??= []).push(...removed)
+        const hasValidK4 = attempt.observations.some(row =>
+          row.stationId === 'K1' && row.pointId === 'K4' && row.deviationMm <= toleranceMm)
+        attempt.stationId = diag.stationId === 'K4' && !hasValidK4 ? 'K1' : diag.stationId
+      })
+    },
     editF02(projectId, change) {
       return edit(projectId, project => {
         if (window.__tenVisit!=='F02' && (project.attempt?.fieldVersion !== 1 || !project.attempt.accepted)) throw new Error('Сначала завершите F01.')

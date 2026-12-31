@@ -134,7 +134,7 @@ function flushWorldQueue() {
 }
 
 let skippedId=null;
-let bootLabel='Подготовка площадки…',bootFailure=false;
+let bootLabel='Подготавливаем площадку…',bootFailure=false;
 let bootTimeout;
 const bootRetry=document.createElement('button');
 bootRetry.type='button';
@@ -151,10 +151,20 @@ loader.append(bootRetry,loaderSkipIntro);
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
  const d=e.data;
- if(d?.type==='field:ready')progressTo(worldSteps,1);
+ if(d?.type==='field:ready'){
+   progressTo(worldSteps,1);
+   if(!loader.hidden&&!bootFailure)loaderText.textContent='Подготавливаем площадку…';
+ }
  if(d?.type==='field:assets'){
-   progressTo(worldSteps,2+d.done/d.total);
-   if(!loader.hidden)loaderText.textContent=d.done<d.total?'Шаг 3 из 4 · модели '+d.done+' из '+d.total:'Шаг 4 из 4 · первый кадр';
+   const ratio=d.total>0?Math.min(1,Math.max(0,d.done/d.total)):1;
+   progressTo(worldSteps,2+ratio*1.85);
+   if(!loader.hidden){
+     loaderText.textContent=ratio<0.45
+       ?'Подготавливаем площадку…'
+       :ratio<0.95
+         ?'Расставляем знаки и окружение…'
+         :'Выходим на площадку…';
+   }
    return;
  }
  if(d?.type==='field:ready'&&expectedDispatch?.intro){worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);return}
@@ -164,7 +174,9 @@ window.addEventListener('message',e=>{
   bootFailure=true;bootLabel='Не удалось загрузить площадку';
  }else if(d?.type==='field:progress'){
   if(worldSteps.value>2)return;
-  bootLabel='Загрузка площадки · файлов получено: '+d.completed;
+  const ratio=d.total>0?Math.min(0.95,Math.max(0,(d.completed||0)/d.total)):0;
+  progressTo(worldSteps,1+ratio);
+  bootLabel=ratio<0.5?'Подготавливаем площадку…':'Расставляем знаки и окружение…';
   bootFailure=false;
 
  }else return;
@@ -273,7 +285,7 @@ function flyTo(mid,fly=true){
  }
  const requestId=nextRequestId('arrival-'+mid);
  expectedDispatch={missionId:mid,stationId:b.stationId,requestId,fly};
- setLoader(true,'Подготовка площадки…');
+ setLoader(true,'Подготавливаем площадку…');
  sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:'before',playFlyover:fly,requestId});
 }
 async function verifiedEnd(pid){
@@ -331,8 +343,8 @@ window.addEventListener('message',e=>{
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
  const intro=d.kind==='intro'&&expectedDispatch.intro===true,k=d.k;
  if(!Number.isFinite(k))return;
- if(intro){expectedDispatch.started=true;if(k>.87)markers(d.vp,1,(k-.87)/.13);else markers(null);}
- else markers(d.vp,curOrdinal,k);
+ if(intro){expectedDispatch.started=true;if(k>.85)markers(d.vp,1,(k-.85)/.15,mode);else markers(null);}
+ else markers(d.vp,curOrdinal,k,mode);
  if(k>0&&(!intro||k>.87))warmPanel(getMissionBrief(curMissionId));
  const brief=getMissionBrief(curOrdinal);
  const line=intro?lines.findLast(x=>x[0]<=k).slice(1):jobs[curOrdinal-1]||[brief.title,brief.task];
@@ -342,7 +354,7 @@ window.addEventListener('message',e=>{
   film.hidden=false;film.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420});
  }
  film.hidden=k>.978;
- if(intro&&k>=1){const id=d.requestId;setTimeout(()=>{if(expectedDispatch?.requestId===id&&!expectedDispatch.sceneReady)setLoader(true,'Подготовка первой станции…');},2200);}
+ if(intro&&k>=1){const id=d.requestId;setTimeout(()=>{if(expectedDispatch?.requestId===id&&!expectedDispatch.sceneReady)setLoader(true,'Выставляем прибор на станции…');},2200);}
 });
 
 function openBriefModal() {
@@ -434,7 +446,7 @@ async function enterInstrument(){
  const start=performance.now();
  const wait=$('panelWait');
  const label=document.createElement('span'),cancel=document.createElement('button');
- label.textContent='Подготовка прибора…';cancel.textContent='К площадке';cancel.type='button';
+ label.textContent='Выставляем прибор…';cancel.textContent='К площадке';cancel.type='button';
  const meter=document.createElement('progress');
  meter.max=4;meter.value=0;meter.className='cu-loader-bar';meter.setAttribute('aria-label','Подготовка прибора');
  wait.replaceChildren(label,meter,cancel);
@@ -442,19 +454,36 @@ async function enterInstrument(){
  cancel.onclick=()=>{cancelled=true};
  while(!cancelled&&!readyPanel(b)){
    if(id!==generation||awaiting)return;
-   if(performance.now()-start>700){
+   if(performance.now()-start>250){
     wait.hidden=false;
     const secs=Math.floor((performance.now()-start)/1000);
     const win=missionFrame.contentWindow, p=win?.fieldModelProgress;
     if(win?.location.href===new URL(missionFrame.getAttribute('data-src'),location.href).href){
-      progressTo(meter,win.document.readyState==='loading'?1:2);
-      if(p?.total)progressTo(meter,2+p.done/p.total);
-      else if(win.document.querySelector('iframe[src]')?.contentDocument?.readyState==='complete')progressTo(meter,3);
+      progressTo(meter,win.document.readyState==='loading'?0.6:1.3);
+      if(p?.total)progressTo(meter,1.3+(p.done/p.total)*1.7);
+      const innerFrame=win.document.querySelector('iframe[src]');
+      if(innerFrame?.contentDocument?.readyState==='complete'){
+        progressTo(meter,3.2);
+        const f01Ready=innerFrame.contentWindow?.__geoSharedF01?.state?.()==='ready';
+        const f02Ready=innerFrame.contentDocument?.documentElement?.dataset?.southReady==='true';
+        if(f01Ready||f02Ready)progressTo(meter,3.7);
+      }
     }
-    label.textContent=p&&p.done<p.total?'Модели прибора · '+p.done+' из '+p.total:(meter.value>=3?'Подготовка оптики':'Загрузка прибора')+' · '+secs+' с';
     const failed=win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d';
+    if(failed){
+      label.textContent='Не удалось подготовить прибор';
+    }else if(secs>=35){
+      label.textContent='Подготовка прибора занимает больше времени, чем обычно…';
+    }else if(meter.value<1.4){
+      label.textContent='Выходим на станцию…';
+    }else if(meter.value<2.5){
+      label.textContent='Подготавливаем площадку…';
+    }else if(meter.value<3.2){
+      label.textContent='Выставляем прибор…';
+    }else{
+      label.textContent='Настраиваем оптику…';
+    }
     if(failed||secs>=35){
-      if(failed)label.textContent='Не удалось загрузить сцену прибора';
       if(!wait.querySelector('[data-retry]')){
         const retry=document.createElement('button');
         retry.type='button';retry.dataset.retry='1';retry.textContent='Повторить';
@@ -486,13 +515,13 @@ function showWorldOverview(phase='before') {
   const final=phase==='after'&&awaiting==='DONE'&&curMissionId==='F11';
   if(!worldFrame.hasAttribute('src')){
     mountWorld();
-    setLoader(true,'Подготовка площадки…');
+    setLoader(true,'Подготавливаем площадку…');
     const requestId=nextRequestId('overview-'+curMissionId);
     if(final){finalSceneRequestId=requestId;finalSceneReady=false;}
     sendWorld({type:'geolab:scene:load-mission',missionId:curMissionId,phase:final?'after':'before',
       playFlyover:false,requestId});
   }else if(final&&!finalSceneReady){
-    setLoader(true,bootFailure?bootLabel:'Подготовка площадки…');
+    setLoader(true,bootFailure?bootLabel:'Подготавливаем площадку…');
   }
   activeInstrumentView = false;
   missionLayer.hidden = true;
@@ -556,7 +585,7 @@ function startLiveIntro(){
   $('cuBtnSkipFly').textContent='Пропустить';$('cuBtnSkipFly').setAttribute('aria-label','Пропустить вступление');flyHud.hidden=false;
   if(!worldFrame.hasAttribute('src'))mountWorld();
   worldFrame.contentWindow?.postMessage({type:'field:prime'},location.origin);
-  setLoader(true,'Подготовка вступления…');
+  setLoader(true,'Подготавливаем площадку…');
   sendWorld({type:'geolab:scene:play-intro',instant:false,requestId});
 }
 
@@ -699,14 +728,16 @@ const skipFlyover=()=>{
  warmPanel(getMissionBrief(curMissionId));
  hideFilm();
  bootRetry.hidden=true;
- setLoader(true,'Подготовка станции…');
+ setLoader(true,'Выходим на станцию…');
  sendWorld({type:'geolab:scene:skip-flyover',requestId:id});
  const started=performance.now();
  const tick=setInterval(()=>{
    if(expectedDispatch?.requestId!==id||loader.hidden||bootFailure){clearInterval(tick);return}
    const sec=Math.floor((performance.now()-started)/1000);
-   setLoader(true,'Подготовка станции · '+sec+' с');
-   if(sec>=25)bootRetry.hidden=false;
+   if(sec>=25){
+     setLoader(true,'Выход на станцию занимает больше времени, чем обычно…');
+     bootRetry.hidden=false;
+   }
  },1000);
 };
 $('cuBtnSkipFly').onclick = skipFlyover;

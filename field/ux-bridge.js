@@ -24,7 +24,7 @@
   // Brief non-white boot cover (removed immediately on ready, max 6s safety)
   const cover = document.createElement('div');
   cover.id = 'guideCover';
-  cover.textContent = 'Загрузка задания…';
+  cover.textContent = 'Выставляем прибор…';
   if (document.body) document.body.append(cover);
   else document.addEventListener('DOMContentLoaded', () => document.body.append(cover), { once: true });
   window.uncover = () => { if (cover.isConnected) cover.remove(); };

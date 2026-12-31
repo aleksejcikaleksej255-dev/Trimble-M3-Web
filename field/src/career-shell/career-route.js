@@ -931,6 +931,18 @@
       const retry = msg => step('retry', a.stationId, null, msg, 'Начать новую серию');
       if (a?.accepted) return step('done', a.stationId, null, 'Контроль опор принят.', 'Продолжить');
       if (!a || a.fieldVersion !== 1) return step('begin', null, null, 'Перед стройкой проверим, можно ли доверять опорным точкам.', 'Начать практику');
+      const diag = globalThis.CareerF01?.diagnose?.(a);
+      if (diag) {
+        return {
+          kind: 'reobserve',
+          stationId: diag.stationId,
+          pointId: diag.pointId,
+          title: diag.reason,
+          action: diag.actionLabel,
+          k4Ready,
+          diag,
+        };
+      }
       const bearings = [['K1', 'K2'], ['K1', 'K4'], ['K4', 'K2']];
       for (const [s,p] of bearings) {
         const r = row(s,p);
@@ -983,6 +995,14 @@
         case 'done':return step('Опоры проверены','Теперь проверь высоты на площадке.','next','Начать нивелирование','Готово');
         case 'begin':return step('Первый контроль','Сначала подойдём к прибору.','arrival','К прибору',count);
         case 'station':return route.stationId==='K1'?step('Первая установка','Перенесём прибор к южному въезду.','arrival','К прибору',count):step('Первая установка проверена','Перейдём к независимой проверке с другой станции.','travel','К следующей станции',count);
+        case 'reobserve':return step(
+          route.diag?.title || 'Уточните измерение',
+          route.title,
+          'reobserve',
+          route.action || 'Перемерить точку',
+          count,
+          { reobserveStation: route.stationId, reobservePoint: route.pointId, preservedCount: route.diag?.preservedCount ?? 0 }
+        );
         case 'retry':return step('Нужна новая серия',training?route.title:'Контроль не сошёлся. Проверь результаты перед новой серией.','retry','Повторить измерения',count);
         case 'measure':
           const first=route.pointId==='K2'&&station==='K1';
@@ -1032,11 +1052,33 @@
         case 'instrument':return openActualInstrument(invoker);
         case 'arrival':return window.GeoCareerSite3D?.startGuidedArrival?.('K1');
         case 'travel':return window.GeoCareerSite3D?.startGuidedArrival?.('K4');
+        case 'reobserve': {
+          const beforeStation = safeSnapshot(activeProjectId)?.attempt?.stationId;
+          const err = runCore(() => api().prepareReobserve(activeProjectId));
+          if (err) return false;
+          const afterSnap = safeSnapshot(activeProjectId);
+          const nextStation = afterSnap?.attempt?.stationId;
+          if (ws.m3Dialog?.dialog?.open) {
+            if (nextStation && nextStation !== beforeStation) {
+              closeActualInstrument(false);
+              window.GeoCareerSite3D?.startGuidedArrival?.(nextStation);
+            } else {
+              ws.m3Slot.sync(afterSnap);
+            }
+          } else if (nextStation && nextStation !== beforeStation) {
+            window.GeoCareerSite3D?.startGuidedArrival?.(nextStation);
+          } else {
+            openActualInstrument(invoker);
+          }
+          return true;
+        }
         case 'retry':
           if(!window.confirm('Начать новую серию? Предыдущие замеры сохранятся в истории.'))return false;
           if(!runCore(()=>api().retry(activeProjectId)))return window.GeoCareerSite3D?.startGuidedArrival?.('K1');
           return false;
-        case 'decision':return openGuidedTask(invoker);
+        case 'decision':
+          if(ws.m3Dialog?.dialog?.open)closeActualInstrument(false);
+          return openGuidedTask(invoker);
         case 'next':openF02Mission();return true;
         case 'f03':root.querySelector('#previewR1')?.click();return true;
       }
@@ -1077,8 +1119,16 @@
       const objective=el('span','cs-guided-instrument-objective','');
       objective.hidden=!guided;
       head.append(heading, objective, close);
+      const alertBar = el('div', 'cs-instrument-action-bar');
+      alertBar.setAttribute('role', 'status');
+      alertBar.setAttribute('aria-live', 'polite');
+      alertBar.hidden = true;
+      const alertText = el('span', 'cs-inst-action-text', '');
+      const alertBtn = el('button', 'cs-btn cs-btn-primary cs-btn-compact cs-inst-action-btn', '');
+      alertBtn.type = 'button';
+      alertBar.append(alertText, alertBtn);
       const content = el('div', 'cs-actual-instrument-host');
-      dialog.append(head, content);
+      dialog.append(head, alertBar, content);
       // Opt-in host only. The original controller still owns every observation,
       // iframe, station, close/Escape action, autosave and focus restoration.
       if (opts.guided === true || opts.instrumentView === true || new URLSearchParams(location.search).get('instrumentView') === '1') {
@@ -1153,7 +1203,7 @@
         dialog.insertBefore(notice, content);
         dialog.addEventListener('close', () => { notice.hidden = true; });
       }
-      const host = { dialog, content, close, objective, mission, primed: false, projectId: null, active: false, invoker: null };
+      const host = { dialog, content, close, objective, alertBar, alertText, alertBtn, mission, primed: false, projectId: null, active: false, invoker: null };
       close.onclick = () => closeActualInstrument(true);
       dialog.addEventListener('cancel', event => {event.preventDefault(); closeActualInstrument(true)});
       dialog.addEventListener('close', () => {
@@ -1995,7 +2045,24 @@
       const context = getWorldContext();
       if(guided){
         const g=context.guided;
-        for(const h of [ws.m3Dialog,ws.dlDialog])if(h?.objective)h.objective.textContent=g?.action==='instrument'?(g.body||g.title):g?.title||'';
+        for(const h of [ws.m3Dialog,ws.dlDialog]){
+          if(h?.objective){
+            h.objective.textContent=['instrument','reobserve','retry','decision','travel'].includes(g?.action)?(g.body||g.title):g?.title||'';
+          }
+          if(h?.alertBar){
+            const showBar = h.mission === context.mission && activeMission === 'F01' &&
+              ['reobserve','retry','decision','travel'].includes(g?.action);
+            h.alertBar.hidden = !showBar;
+            h.alertBar.classList.toggle('is-warn', g?.action === 'reobserve' || g?.action === 'retry');
+            if(showBar){
+              h.alertText.textContent = g.body && g.body !== g.title ? (g.title + ' · ' + g.body) : g.title;
+              h.alertBtn.textContent = g.label || 'Продолжить';
+              h.alertBtn.onclick = () => runGuidedAction(h.alertBtn);
+            } else {
+              h.alertBtn.onclick = null;
+            }
+          }
+        }
       }
       window.fieldOrder.update(context,(context.mission==='F02'?ws.dlDialog:ws.m3Dialog).dialog.querySelector('.cs-actual-instrument-head'),root.querySelector('.cs-guided-footer'));
       ws.m3Open.disabled = !context.canInstrument || activeMission !== 'F01';

@@ -54,11 +54,76 @@ export function createSharedNative(T){
   texs.set(k,promise);try{return await promise}catch(e){texs.delete(k);throw e}
  }
  let leafMap=null,leafPixels=null;
- async function material(glb,prim,d,key){
-  const k=key+'|'+JSON.stringify(d.material);if(mats.has(k))return mats.get(k);
+ const tagMaps=new Map();
+ let tagGeom=null;
+ function getTagGeometry(){
+  if(tagGeom)return tagGeom;
+  const g=new T.BufferGeometry();
+  // Mounted directly atop the sighting board (X: ±0.158, Y: 1.760..1.918, front face Z: -0.029 facing +Z)
+  const w=0.158,y0=1.760,y1=1.918,z=-0.029;
+  g.setAttribute('position',new T.FloatAttribute(new Float32Array([
+   -w,y1,z,  w,y1,z,  w,y0,z,  -w,y0,z
+  ]),3));
+  g.setAttribute('normal',new T.FloatAttribute(new Float32Array([
+   0,0,1,  0,0,1,  0,0,1,  0,0,1
+  ]),3));
+  g.setAttribute('uv',new T.FloatAttribute(new Float32Array([
+   0,0,  1,0,  1,1,  0,1
+  ]),2));
+  g.setIndex([0,3,2,0,2,1]);
+  g.computeBoundingBox();g.computeBoundingSphere();
+  tagGeom=g;return g;
+ }
+ function getTagMaterial(targetId){
+  const key='tag|'+targetId;
+  if(tagMaps.has(key))return tagMaps.get(key);
+  const unmarked=targetId==='Без номера';
+  const c=document.createElement('canvas');c.width=512;c.height=256;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle=unmarked?'#363e45':'#f5c542';
+  ctx.fillRect(0,0,512,256);
+  ctx.lineWidth=18;
+  ctx.strokeStyle=unmarked?'#8a949d':'#13202b';
+  ctx.strokeRect(12,12,488,232);
+  // Corner rivets for realistic metal survey tag
+  ctx.fillStyle=unmarked?'#677179':'#233544';
+  for(const [rx,ry] of [[34,34],[478,34],[34,222],[478,222]]){
+   ctx.beginPath();ctx.arc(rx,ry,9,0,Math.PI*2);ctx.fill();
+  }
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  if(unmarked){
+   ctx.fillStyle='#dfe5ea';
+   ctx.font='900 116px system-ui, -apple-system, Segoe UI, sans-serif';
+   ctx.fillText('Б/Н',256,104);
+   ctx.fillStyle='#b6c0c8';
+   ctx.font='700 40px system-ui, -apple-system, Segoe UI, sans-serif';
+   ctx.fillText('БЕЗ НОМЕРА',256,192);
+  }else{
+   ctx.fillStyle='#101c26';
+   ctx.font='900 156px system-ui, -apple-system, Segoe UI, sans-serif';
+   ctx.fillText(targetId,256,134);
+  }
+  const map=new T.CanvasTexture(c);
+  map.flipY=false;map.colorSpace=T.SRGB;
+  const mat=new T.Material({color:new T.Color().setRGB(1,1,1),map,roughness:unmarked?0.8:0.52,metalness:0.06,side:T.DoubleSide});
+  tagMaps.set(key,mat);return mat;
+ }
+ async function material(glb,prim,d,key,variant=''){
+  const k=key+'|'+variant+'|'+JSON.stringify(d.material);if(mats.has(k))return mats.get(k);
   const m=glb.json.materials?.[prim.material],cfg=d.material,b=cfg.base;
   if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite))throw Error('bad material');
   const tex=await texture(glb,m?.pbrMetallicRoughness?.baseColorTexture?.index,key.split('|').slice(0,2).join('|')),opt={color:new T.Color().setRGB(...b.slice(0,3)),map:tex,side:T.DoubleSide,transparent:cfg.mode===2,opacity:b[3],alphaTest:cfg.mode===1?cfg.cutoff:0,depthWrite:cfg.mode!==2,vertexColors:prim.attributes.COLOR_0!==undefined};
+  let rough=cfg.rough,metal=cfg.metal;
+  if(variant==='unmarked'){
+   const nm=m?.name||'';
+   if(/Red reflective panel|Signal vermilion/i.test(nm)){
+    opt.color.setRGB(0.16,0.19,0.22);rough=0.82;metal=0.08;
+   }else if(/Survey board ivory|Pole ivory/i.test(nm)){
+    opt.color.setRGB(0.41,0.44,0.46);rough=0.84;metal=0.06;
+   }else if(!/Prism|Lens/i.test(nm)){
+    opt.color.setRGB(b[0]*0.65,b[1]*0.68,b[2]*0.72);rough=Math.max(rough,0.72);
+   }
+  }
   if(m?.name?.startsWith('Leaf ')){
     if(!leafMap){
       const tile=branchTexture();
@@ -68,7 +133,7 @@ export function createSharedNative(T){
     opt.map=leafMap;opt.alphaTest=.35;
   }
   if(!isNativeCity(d)&&/concrete|Structure interior|Base stone/i.test(m?.name||''))opt.color.setRGB(.211,.199,.178);
-  const out=cfg.unlit?new T.BasicMaterial(opt):new T.Material({...opt,roughness:cfg.rough,metalness:cfg.metal,emissive:new T.Color().setRGB(...cfg.emissive)});
+  const out=cfg.unlit?new T.BasicMaterial(opt):new T.Material({...opt,roughness:rough,metalness:metal,emissive:new T.Color().setRGB(...cfg.emissive)});
   await applyFrozenCityMaterial(out,m,d,index=>texture(glb,index,key.split('|').slice(0,2).join('|'),''));
   await applyFrozenGroundMaterial(T,out,m,d);
   mats.set(k,out);return out;
@@ -111,7 +176,8 @@ export function createSharedNative(T){
   const all=[],wobjs=[],targetMap=new Map();let tris=0;
   for(let i=0;i<snapshot.draws.length;i++){
    const d=snapshot.draws[i],g=loaded.get(d.file),p=g.json.meshes?.[d.mesh]?.primitives?.[d.primitive];if(!p)throw Error('Индекс GLB не совпал');
-   const key=d.file+'|'+d.sha+'|'+d.mesh+'|'+d.primitive,geo=geom(g,p,key),mat=await material(g,p,d,key);
+   const variant=d.targetId==='Без номера'&&!d.node?.startsWith('REFLECTOR_CENTROID')?'unmarked':'';
+   const key=d.file+'|'+d.sha+'|'+d.mesh+'|'+d.primitive,geo=geom(g,p,key),mat=await material(g,p,d,key,variant);
    applyFrozenGroundUV(T,geo,g.json.materials?.[p.material],d);
    const o=new T.Mesh(geo,mat);o.matrixAutoUpdate=false;o.matrix.fromArray(mul(worldToNative,d.matrix));o.matrixWorldNeedsUpdate=true;o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true;
    // IDs are existing native payload identities; they never become aim-assistance or visible text.
@@ -119,6 +185,17 @@ export function createSharedNative(T){
    tris+=(geo.index?.count??geo.attributes.position.count)/3;
    if(d.targetId){if(!ids.has(d.targetId))throw Error('Чужая цель');if(!targetMap.has(d.targetId))targetMap.set(d.targetId,[]);targetMap.get(d.targetId).push(o)}else wobjs.push(o);
    if(i%70===0&&!stillActive())return false;
+  }
+  // Mount non-raycastable 3D survey nameplate above each reflector (K2/K3/K4 vs weathered Б/Н)
+  for(const p of expected.points){
+   const t=snapshot.targetPlacements.find(q=>q.targetId===p.name);
+   if(!t)continue;
+   const plate=new T.Mesh(getTagGeometry(),getTagMaterial(p.name));
+   plate.matrixAutoUpdate=false;
+   plate.matrix.fromArray(mul(worldToNative,place(t)));
+   plate.matrixWorldNeedsUpdate=true;
+   plate.castShadow=false;plate.receiveShadow=false;plate.frustumCulled=true;
+   NS.add(plate);
   }
   NS.updateMatrixWorld(true);
   let rayClear=0,support=0,supportFailures=0,centerError=0;
@@ -145,6 +222,8 @@ export function createSharedNative(T){
   const O=[axis.origin.x,axis.origin.y,axis.origin.z],F=[axis.forward.x,axis.forward.y,axis.forward.z],p=[point.e,point.z+point.ht,-point.n],distance=Math.hypot(...p.map((v,i)=>v-O[i]));
   const hit=firstHit(objects,O,F,distance+.15);
   if(hit?.object.userData.targetId===point.name&&hit.object.userData.node?.startsWith('REFLECTOR_CENTROID'))return {ok:true};
+  if(hit?.object.userData.targetId==='Без номера')return {ok:false,reason:'В окуляре безымянный болт (Б/Н) — чужая точка без номера рядом с K3. Наведитесь на красно-белую призму с табличкой '+point.name+'.'};
+  if(hit?.object.userData.targetId&&hit.object.userData.targetId!==point.name)return {ok:false,reason:'В окуляре призма '+hit.object.userData.targetId+', а выбрана '+point.name+'. Наведитесь на нужную призму.'};
   if(hit&&hit.object.userData.targetId===null)return {ok:false,reason:'Линия визирования закрыта объектом. Вернитесь в обзор, дайте технике пройти и снова откройте прибор.'};
   return {ok:false,reason:'Нет сигнала от выбранной призмы. Совместите перекрестие с её центром.'};
  }
