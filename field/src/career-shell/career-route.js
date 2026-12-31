@@ -1735,7 +1735,7 @@
           dlSlot.setStatus(f02SubmitError, true);
           f02Result.textContent = f02SubmitError;
           f02Result.classList.add('is-err');
-          ensureFocusNotOccluded(f02Result);
+          requestAnimationFrame(()=>f02Result.scrollIntoView({block:'nearest'}));
           return;
         }
         const err = runCore(() => a.editF02(activeProjectId, state => {
@@ -1754,7 +1754,7 @@
         if (err) {
           f02Result.textContent = err;
           f02Result.classList.add('is-err');
-          ensureFocusNotOccluded(f02Result);
+          requestAnimationFrame(()=>f02Result.scrollIntoView({block:'nearest'}));
         }
       };
 
@@ -2085,8 +2085,7 @@
             return { pill: `Установка ${st}`, text: `Дальше: ${left}.`, lvl };
           }
           if (st === 'S1' && !has(1, 'BS', 'A')) {
-            const jobHint = rows.length === 0 ? 'В DL-202 создайте проект (1.Measure → 3.Leveling → 1.Auto save), введите BS GH 101.250, ' : '';
-            return { pill: 'Шаг 1/5 · BS Rp-А', text: `${jobHint}наведитесь на заднюю рейку Rp-А и нажмите POW/MEAS.`, lvl };
+            return { pill: 'Шаг 1/5 · BS Rp-А', text: 'Задняя рейка Rp-А задаёт исходную высоту. Следуйте подсказке у клавиш нивелира.', lvl };
           }
           if (st === 'S1' && !has(1, 'FS', 'B')) return { pill: 'Шаг 2/5 · FS T', text: 'Поверните нивелир на связующую рейку T (передняя) и нажмите POW/MEAS.', lvl };
           if (st === 'S1') return { pill: 'Шаг 3/5 · Перенос', text: 'Переставьте нивелир на S2 (Relocate). Связующую рейку T не сдвигайте!', lvl };

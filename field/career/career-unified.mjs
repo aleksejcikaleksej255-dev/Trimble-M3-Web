@@ -345,7 +345,8 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
    if(!missionPhotos.has(b.id)&&worldFrame.hasAttribute('src')){
      sendWorld({type:'geolab:scene:capture-photo',missionId:b.id,requestId:'photo-'+b.id});
    }
-   message('№'+curOrdinal+' · '+b.title,text[curOrdinal-1],b.instrument+' · '+(stationId||b.stationId));
+   const station=mid==='F02'?window.GeoCareer.snapshot(projectId)?.f02?.stationId:null;
+   message('№'+curOrdinal+' · '+b.title,station==='S2'?'Продолжайте на S2. Рейка T осталась на прежней опоре. Проверьте ход до Rp-Б.':text[curOrdinal-1],b.instrument+' · '+(station||stationId||b.stationId));
    window.dispatchEvent(new CustomEvent('career:unified:dispatch',{detail:{...pendingDispatch,ordinal:b.ordinal,mode,preview:false}}));
    if(mode==='training'&&!hasSeenTrainingTour(projectId,mid)&&flight.value==='short'&&worldFrame.hasAttribute('src')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
      clearTourTimers();
@@ -487,7 +488,7 @@ function warmPanel(b){
  if(warmed.has(url))return;
  warmed.add(url);
  // F01's large native HTML is loaded once by its iframe; keep the small wrapper prefetch.
- const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1&v=range-gpu1',F02:'south-dl-202.html?career=F02&v=optical-gpu1-manual-save1-career-reset1'}[b.id];
+ const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1&v=range-gpu1',F02:'south-dl-202.html?career=F02&v=optical-gpu1-manual-save1-south-step2'}[b.id];
  if(nativePage&&!navigator.connection?.saveData){
    const hint=document.createElement('link');
    hint.rel='prefetch';hint.as='document';hint.href='../'+nativePage;document.head.append(hint);
@@ -522,7 +523,7 @@ function readyPanel(b){
       if(b.id==='E06')return !!f.contentDocument.querySelector('#dlPanel[open]');
       // A failed exterior must not admit a not-yet-built optical scene. A
       // correctly frozen independent native scene can still measure safely.
-      if((child.fieldModelFailed||child.GeoCareerSite3D?.mode==='fallback-2d')&&(b.id==='F01'||b.id==='F02')){
+      if(b.id==='F02'||(b.id==='F01'&&(child.fieldModelFailed||child.GeoCareerSite3D?.mode==='fallback-2d'))){
         const ctx=child.__shell?.getWorldContext?.(),native=f.contentWindow;
         if(ctx?.mission!==b.id||ctx.projectId!==projectId||ctx.canInstrument!==true||
            !(b.id==='F01'?['K1','K4']:['S1','S2']).includes(ctx.stationId)||
@@ -580,7 +581,9 @@ async function enterInstrument(){
         if(f01Ready||f02Ready)progressTo(meter,3.7);
       }
     }
-    const failed=win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d';
+    const south=b.id==='F02'&&win?.document.querySelector('#f02Field');
+    const failed=win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d'||
+     (south&&(south.contentDocument?.documentElement.dataset.southReady==='error'||south.contentWindow?.__geoSharedF02?.diag?.()?.state==='error'));
     if(failed){
       label.textContent='Не удалось подготовить прибор';
     }else if(secs>=35){

@@ -1,4 +1,4 @@
-<!doctype html><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><link rel="stylesheet" href="/Trimble-M3-Web/field/instrument-layout.css"><script src="/Trimble-M3-Web/field/ten-visit.js"></script><html lang="ru"><meta charset=utf-8><script src="/Trimble-M3-Web/field/device-clean.js"></script><meta name=viewport content="width=device-width,initial-scale=1"><title>SOUTH DL-202 · 9.4</title><link rel="canonical" href="https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/south-dl-202.html"><link rel="manifest" href="app.webmanifest"><meta property="og:url" content="https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/south-dl-202.html"><meta property="og:title" content="SOUTH DL-202 · GeoLab"><meta property="og:description" content="Считайте штрихкод рейки, определите превышение и проложите нивелирный ход."><meta property="og:image" content="https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/geo/south-stage-a.webp"><meta property="og:type" content="website"><meta name="description" content="Считайте штрихкод рейки, определите превышение и проложите нивелирный ход."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "SOUTH DL-202 · GeoLab", "description": "Считайте штрихкод рейки, определите превышение и проложите нивелирный ход.", "url": "https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/south-dl-202.html", "inLanguage": "ru"}</script><script>;(()=>{
+<!doctype html><script src="/Trimble-M3-Web/field/pages-bridge.js"></script><link rel="stylesheet" href="/Trimble-M3-Web/field/instrument-layout.css"><script src="/Trimble-M3-Web/field/ten-visit.js"></script><html lang="ru"><meta charset=utf-8><script src="/Trimble-M3-Web/field/device-clean.js?v=south-step2"></script><meta name=viewport content="width=device-width,initial-scale=1"><title>SOUTH DL-202 · 9.4</title><link rel="canonical" href="https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/south-dl-202.html"><link rel="manifest" href="app.webmanifest"><meta property="og:url" content="https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/south-dl-202.html"><meta property="og:title" content="SOUTH DL-202 · GeoLab"><meta property="og:description" content="Считайте штрихкод рейки, определите превышение и проложите нивелирный ход."><meta property="og:image" content="https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/geo/south-stage-a.webp"><meta property="og:type" content="website"><meta name="description" content="Считайте штрихкод рейки, определите превышение и проложите нивелирный ход."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "SOUTH DL-202 · GeoLab", "description": "Считайте штрихкод рейки, определите превышение и проложите нивелирный ход.", "url": "https://aleksejcikaleksej255-dev.github.io/Trimble-M3-Web/south-dl-202.html", "inLanguage": "ru"}</script><script>;(()=>{
  const ids=['m3','focus','nikon','south']
  const params=new URLSearchParams(location.search)
  let memory=new Map(),storage,guest=false
@@ -2769,7 +2769,7 @@ const dl=(()=>{
        });
      }
      let snapshot=null;
-     for(let i=0;i<240;i++){
+     for(let i=0;i<1200;i++){
        if(!sharedF02Active(generation,id))return;
        snapshot=parent.GeoCareerSite3D?.getFrozenF02Optics?.();
        if(snapshot?.stationId===id)break;
@@ -4786,6 +4786,37 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   if(lines)paintGlass(true,{lines},true)
   else paintGlass(powered,view,lit)
  }
+ function southStep(){
+  const [line]=view.lines
+  const i=view.selected,complete=db.rows.length===4
+  const choose=(target,label)=>[i===target?'ENT':i<target?'8':'3',label+' · '+(i===target?'ENT — выбрать':i<target?'8 ↓':'3 ↑')]
+  if(view.input&&line==='Job Name?')return view.entered?['ENT','Номер введён. ENT — создать проект.']:['2','Введите номер проекта, например 2 для L2.']
+  if(view.input&&line==='BS GH?'){
+   const v=view.entered
+   if(!view.invalid&&v&&Math.abs(Number(v)/factor()-101.25)<=.0005)return ['ENT','Rp-А · ENT — принять исходную отметку.']
+   const target=(101.25*factor()).toFixed(3)
+   const digit=target[view.invalid?0:v.length]
+   if(!view.invalid&&!target.startsWith(v))return ['ESC','ESC — сотрите неверную цифру. Нужно '+target+' '+db.unit+'.']
+   return [digit==='.'?'DIST':digit,(view.invalid?'Ошибка. Заново вводите ':'Отметка Rp-А · ')+target+' '+db.unit+' · DIST — точка']
+  }
+  if(i!=null){
+   if(view.title==='Главное меню')return complete?choose(3,'4.Data Manage для выгрузки'):choose(0,'1.Measure для хода')
+   if(view.items.includes('3.Leveling'))return complete?['ESC','ESC — назад к Data Manage']:choose(2,'3.Leveling для записи хода')
+   if(view.title==='Для хода нужна запись')return choose(0,'1.Auto save для каждого отсчёта')
+   if(view.title==='Управление данными'&&complete)return choose(4,'5.File Output')
+   if(view.title==='Тип данных'&&view.exporting)return choose(2,'3.LvMeasData · ход')
+   if(view.title==='Проекты'&&view.exporting)return ['ENT','ENT — скачать TSV вашего хода']
+   return ['ESC','ESC — вернитесь к заданию']
+  }
+  if(line==='Run complete')return ['ESC','4 из 4 · ESC до главного меню для выгрузки']
+  if(line==='File Output')return ['','Файл скачан. На площадку → Сверить TSV.']
+  if(view.sight&&line.startsWith('Meas ')){
+   const step=careerSteps[db.rows.length]
+   if(step)return ['MEAS',(db.rows.length?'':'Высота принята. ')+step[2]+' · наведитесь, затем POW/MEAS.']
+  }
+  if(/^(BS|FS)(Rod|Rd):/.test(line))return ['ENT','Проверьте отсчёт. ENT — подтвердить.']
+  if(line==='Standard Mode'||line==='Input BS GH?')return ['ESC','ESC — вернитесь к 3.Leveling для записи хода']
+ }
  function paint(){
   const lines=paintGlass(powered,view,lit)
   display.getContext('2d').drawImage(screen,0,0);display.setAttribute('aria-label',lines.join(' '))
@@ -4809,6 +4840,16 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    else k='ENT'
   }
   if(careerRun&&careerDLHelp()&&/^(BS|FS)Rd:/.test(view.lines[0]))k='ENT'
+  if(careerRun){
+   const guided=powered&&careerDLHelp()&&field.on&&!view.busy
+   const step=guided&&southStep()
+   $('DisplayWrap').style.outline=guided&&view.input?'3px solid #ffbc37':''
+   if(step){
+    k=step[0]
+    $('Help').textContent=step[1]
+    $('Help').setAttribute('aria-live','polite')
+   }
+  }
   if(field.on&&field.opticalLocked&&k==='MEAS')k=''
   for(const [code,btn] of Object.entries(buttons))btn.classList.toggle('nextKey',GeoPrefs.s.keys&&!GeoPrefs.lock&&k===code)
   $('Fire').classList.toggle('nextKey',GeoPrefs.s.keys&&!GeoPrefs.lock&&k==='MEAS')
@@ -4817,7 +4858,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
  function restore(v){view=v;paint()}
  function notice(a,b,back,help='Нажмите ENT для продолжения.'){show([a,b],'Сообщение',help,k=>{if(k==='ENT'||k==='ESC')back()})}
  function ask(label,yes,no,help=label){show([label,'Y:ENT    N:ESC'],'Подтверждение',help+' ENT — да, ESC — нет.',k=>{if(k==='ENT')yes();if(k==='ESC')no()})}
- function menu(title,items,back,index=0,root=false){
+ function menu(title,items,back,index=0,root=false,exporting=false){
   function draw(){
    const first=root?(index===0?-1:index===3?3:1):index-index%2
    const line=i=>i<0?'Menu':!items[i]?'':(i===index?'►':' ')+items[i][0]
@@ -4827,7 +4868,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     if(arrows[k]){index=(index+items.length+arrows[k])%items.length;draw()}
     else if(k==='ESC')back()
     else if(k==='ENT')items[index][2](draw)
-   })
+   },{selected:index,items:items.map(x=>x[0]),exporting})
   }draw()
  }
  function pages(list,title,back,next=back,help='Стрелки переключают страницы. ENT — продолжить.'){
@@ -4849,7 +4890,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
      else if(s.length<max){if(k==='DIST'){if(!s.includes('.'))s+=(s===''||s==='-'?'0':'')+'.'}else s+=k}
     }else return
     draw()
-   },{input:true})
+   },{input:true,entered:s,invalid:error})
   }draw()
  }
  const factor=()=>db.unit==='ft'?1/.3048:1
@@ -5119,8 +5160,8 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
       if(r.balance!=null)list.push(balancePage(r),['Sum:'+val(r.total,3),''])
       pages(list,'Запись',done)
      }]),again)
-    }]),prev)
-   }]),exit)
+    }]),prev,0,false,action==='export')
+   }]),exit,0,false,action==='export')
   }
   menu('Управление данными',[
    ['1.Input PN','Ввод точки',b=>input('Input PN','=>T','',n=>number('GH?',gh=>{
@@ -5265,6 +5306,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
     sync();form.append(help)
    }
    form.onsubmit=event=>{event.preventDefault();field.careerBearing(form.querySelector('input').valueAsNumber)}
+   if(db.rows.length>0&&db.rows.length<4)careerLevel(main)
    careerSend('career:f02-ready')
   })
  }
