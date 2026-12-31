@@ -1119,6 +1119,13 @@
       const objective=el('span','cs-guided-instrument-objective','');
       objective.hidden=!guided;
       head.append(heading, objective, close);
+      const stepBar = el('div', 'cs-instrument-step-bar');
+      stepBar.setAttribute('role', 'status');
+      stepBar.setAttribute('aria-live', 'polite');
+      stepBar.hidden = true;
+      const stepPill = el('span', 'cs-step-pill', '');
+      const stepText = el('span', 'cs-step-text', '');
+      stepBar.append(stepPill, stepText);
       const alertBar = el('div', 'cs-instrument-action-bar');
       alertBar.setAttribute('role', 'status');
       alertBar.setAttribute('aria-live', 'polite');
@@ -1128,7 +1135,7 @@
       alertBtn.type = 'button';
       alertBar.append(alertText, alertBtn);
       const content = el('div', 'cs-actual-instrument-host');
-      dialog.append(head, alertBar, content);
+      dialog.append(head, stepBar, alertBar, content);
       // Opt-in host only. The original controller still owns every observation,
       // iframe, station, close/Escape action, autosave and focus restoration.
       if (opts.guided === true || opts.instrumentView === true || new URLSearchParams(location.search).get('instrumentView') === '1') {
@@ -1203,7 +1210,7 @@
         dialog.insertBefore(notice, content);
         dialog.addEventListener('close', () => { notice.hidden = true; });
       }
-      const host = { dialog, content, close, objective, alertBar, alertText, alertBtn, mission, primed: false, projectId: null, active: false, invoker: null };
+      const host = { dialog, content, close, objective, stepBar, stepPill, stepText, alertBar, alertText, alertBtn, mission, primed: false, projectId: null, active: false, invoker: null };
       close.onclick = () => closeActualInstrument(true);
       dialog.addEventListener('cancel', event => {event.preventDefault(); closeActualInstrument(true)});
       dialog.addEventListener('close', () => {
@@ -1728,7 +1735,7 @@
           dlSlot.setStatus(f02SubmitError, true);
           f02Result.textContent = f02SubmitError;
           f02Result.classList.add('is-err');
-          ensureFocusNotOccluded(f02Result);
+          requestAnimationFrame(()=>f02Result.scrollIntoView({block:'nearest'}));
           return;
         }
         const err = runCore(() => a.editF02(activeProjectId, state => {
@@ -1747,7 +1754,7 @@
         if (err) {
           f02Result.textContent = err;
           f02Result.classList.add('is-err');
-          ensureFocusNotOccluded(f02Result);
+          requestAnimationFrame(()=>f02Result.scrollIntoView({block:'nearest'}));
         }
       };
 
@@ -2043,6 +2050,53 @@
       syncInstrumentSlot(ws.dlDialog, ws.dlSlot, project,
         activeMission === 'F02' && (accepted||window.__tenVisit==='F02') && Boolean(project.f02) && !project.f02.result, mapActiveId);
       const context = getWorldContext();
+      const computeStepHint = (h, proj) => {
+        if (!proj) return null;
+        const lvl = proj.mode || 'training';
+        if (h.mission === 'F01') {
+          const att = proj.attempt || {};
+          const st = att.stationId || 'K1';
+          const obs = Array.isArray(att.observations) ? att.observations : [];
+          const has = (s, p) => obs.some(r => r.stationId === s && r.pointId === p);
+          if (lvl === 'pro') return { pill: `F01 · ${st}`, text: 'Контроль опорных знаков K2, K3, K4 с двух станций.', lvl };
+          if (lvl === 'practice') {
+            const need = st === 'K1' ? ['K2','K3','K4'].filter(p => !has('K1', p)) : ['K2','K3'].filter(p => !has('K4', p));
+            return { pill: `Станция ${st}`, text: need.length ? `Осталось снять: ${need.join(', ')}.` : (st === 'K1' ? 'Перейдите на станцию K4.' : 'Передайте решение по K3 прорабу.'), lvl };
+          }
+          const hasJob = Boolean(proj.job?.name || obs.length > 0);
+          if (st === 'K1' && !has('K1', 'K2')) {
+            return { pill: hasJob ? 'Шаг 1/6 · K1 → K2' : 'Шаг 1 · K1 → K2', text: hasJob ? 'Наведитесь в центр призмы K2 (восток) и нажмите MEAS / ENT.' : 'Создайте проект (MENU → Проекты → Нов.), затем наведитесь на K2 и нажмите MEAS / ENT.', lvl };
+          }
+          if (st === 'K1' && !has('K1', 'K3')) return { pill: 'Шаг 2/6 · K1 → K3', text: 'Снимите подписанную красно-белую призму K3 (не серый болт Б/Н) и нажмите MEAS / ENT.', lvl };
+          if (st === 'K1' && !has('K1', 'K4')) return { pill: 'Шаг 3/6 · K1 → K4', text: 'Снимите призму K4 (северо-запад) и нажмите MEAS / ENT.', lvl };
+          if (st === 'K1') return { pill: 'Шаг 4/6 · Перенос', text: 'Серия с K1 готова. Перенесите прибор на станцию K4 («← На площадку» → K4).', lvl };
+          if (!has('K4', 'K2')) return { pill: 'Шаг 5/6 · K4 → K2', text: 'Ориентируйтесь по призме K2 со станции K4 и нажмите MEAS / ENT.', lvl };
+          if (!has('K4', 'K3')) return { pill: 'Шаг 6/6 · K4 → K3', text: 'Повторите замер подписанной призмы K3 (не Б/Н) и нажмите MEAS / ENT.', lvl };
+          return { pill: 'Финал · Сдача', text: 'Все 5 контрольных замеров готовы. Откройте «Журнал / Решение» и подтвердите статус K3 прорабу.', lvl };
+        }
+        if (h.mission === 'F02') {
+          const f2 = proj.f02 || {};
+          const st = f2.stationId || 'S1';
+          const rows = Array.isArray(f2.rows) ? f2.rows : [];
+          const has = (num, kind, tgt) => rows.some(r => r.station === num && r.kind === kind && r.target === tgt);
+          if (lvl === 'pro') return { pill: `F02 · ${st}`, text: 'Передача отметки с Rp-А на Rp-Б через связующую точку T.', lvl };
+          if (lvl === 'practice') {
+            const left = rows.length < 2 ? 'BS Rp-А / FS T' : (rows.length < 4 ? 'BS T / FS Rp-Б' : 'Проверка и сдача');
+            return { pill: `Установка ${st}`, text: `Дальше: ${left}.`, lvl };
+          }
+          if (st === 'S1' && !has(1, 'BS', 'A')) {
+            return { pill: 'Шаг 1/5 · BS Rp-А', text: 'Задняя рейка Rp-А задаёт исходную высоту. Следуйте подсказке у клавиш нивелира.', lvl };
+          }
+          if (st === 'S1' && !has(1, 'FS', 'B')) return { pill: 'Шаг 2/5 · FS T', text: 'Поверните нивелир на связующую рейку T (передняя) и нажмите POW/MEAS.', lvl };
+          if (st === 'S1') return { pill: 'Шаг 3/5 · Перенос', text: 'Переставьте нивелир на S2 (Relocate). Связующую рейку T не сдвигайте!', lvl };
+          if (!has(2, 'BS', 'B')) return { pill: 'Шаг 4/5 · BS T', text: 'Снимите задний отсчёт (BS) по неподвижной рейке T и нажмите POW/MEAS.', lvl };
+          if (!has(2, 'FS', 'C')) return { pill: 'Шаг 5/5 · FS Rp-Б', text: 'Снимите передний отсчёт (FS) по рейке Rp-Б и нажмите POW/MEAS.', lvl };
+          if (!f2.exported) return { pill: 'Выгрузка', text: '4 отсчёта готовы. Выгрузите проект из DL-202 для сверки.', lvl };
+          if (!f2.restored) return { pill: 'Сверка', text: 'Выберите выгруженный файл и проверьте невязку (≤ 4 мм).', lvl };
+          return { pill: 'Финал · Сдача', text: 'Невязка в допуске — передайте журнал прорабу.', lvl };
+        }
+        return null;
+      };
       if(guided){
         const g=context.guided;
         for(const h of [ws.m3Dialog,ws.dlDialog]){
@@ -2061,6 +2115,29 @@
             } else {
               h.alertBtn.onclick = null;
             }
+          }
+          if(h?.stepBar){
+            const alertShown = Boolean(h.alertBar && !h.alertBar.hidden);
+            const info = (!alertShown && h.mission === context.mission) ? computeStepHint(h, project) : null;
+            h.stepBar.hidden = !info;
+            if(info){
+              h.stepBar.classList.toggle('is-mode-practice', info.lvl === 'practice');
+              h.stepBar.classList.toggle('is-mode-pro', info.lvl === 'pro');
+              h.stepPill.textContent = info.pill;
+              h.stepText.textContent = info.text;
+            }
+          }
+        }
+      } else {
+        for(const h of [ws.m3Dialog,ws.dlDialog]){
+          if(!h?.stepBar) continue;
+          const info = h.mission === context.mission ? computeStepHint(h, project) : null;
+          h.stepBar.hidden = !info;
+          if(info){
+            h.stepBar.classList.toggle('is-mode-practice', info.lvl === 'practice');
+            h.stepBar.classList.toggle('is-mode-pro', info.lvl === 'pro');
+            h.stepPill.textContent = info.pill;
+            h.stepText.textContent = info.text;
           }
         }
       }

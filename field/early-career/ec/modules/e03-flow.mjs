@@ -1,5 +1,12 @@
 import {recordE03,moveE03Partner,placeE03Stake,enterE03Station,gradeE03Measured,serializeE03,validateCompletedE03,e03WorldSnapshot} from './e03-measurement.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Blank unused axis means zero. A mistyped axis must not move the prism on the other one.
+export function readPartnerMove(du,dv){
+ const parts=[du,dv].map(v=>String(v??'').trim().replace('−','-').replace(',','.'));
+ if(!parts.some(Boolean)||parts.some(v=>v&&!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)))return null;
+ const values=parts.map(v=>Number(v||0));
+ return values.every(Number.isFinite)?values:null;
+}
 export function mountE03Flow({host,state,store,projectId,onAccepted,frame,postToInst,renderJournal,setMode,onReady,applyExterior,spec,hi}){
  let sessionToken=null,counter=0,opticsAck=false,lastGrade=null,lastReject=null,careerConfirmed=false,commitPromise=null,eventSent=false;
  const snapshot=()=>serializeE03(state);

@@ -564,3 +564,22 @@ button:disabled{opacity:.55;cursor:default}
 #fieldLesson summary{cursor:pointer;color:#f4ca74;min-height:44px;padding-block:11px;box-sizing:border-box;font-weight:600}
 #fieldLesson p{margin:0 0 12px}
 #fieldLesson summary:focus-visible{outline:2px solid #f4ca74}
+.sms-photo{margin:10px 0 0}
+.sms-photo-btn{position:relative;display:block;width:100%;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:12px;overflow:hidden;background:#09151e;cursor:pointer}
+.sms-photo-btn:hover,.sms-photo-btn:focus-visible{border-color:#f4ca74;outline:none}
+.sms-photo-btn img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;max-height:170px}
+.sms-photo-badge{position:absolute;right:8px;bottom:8px;padding:3px 8px;border-radius:999px;background:rgba(9,21,30,.84);color:#ffdf95;font:600 11px/1.2 system-ui,sans-serif;border:1px solid rgba(244,202,116,.45)}
+.sms-photo figcaption{margin-top:4px;font-size:12px;color:#b8cbd5}
+.sms #cuBtnReplayTour{margin-bottom:6px;border-color:rgba(244,202,116,.42);color:#ffdf95}
+.cu-photo-dlg{width:min(680px,94vw)}
+.cu-photo-large{display:block;width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#09151e;margin-bottom:10px;max-height:66dvh;object-fit:contain}
+.cu-photo-dlg .cu-primary{width:100%}
+.training-touring .cu-topbar{position:fixed;top:-240px;visibility:hidden}
+.ten.training-touring{grid-template-rows:minmax(0,1fr)}
+.training-touring #cuFlyHud{position:absolute;top:15px;right:14px;z-index:22}
+.training-touring .dock{display:none!important}
+
+#startFlight{position:absolute;z-index:23;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-width:184px;min-height:48px;box-shadow:0 4px 20px #0005}
+#tourNext{margin-right:6px;min-height:44px}
+#startFlight[hidden],#tourNext[hidden]{display:none!important}
+@media(max-width:640px){.training-touring #cuFlyHud{display:flex;flex-direction:column;align-items:end;gap:6px;right:8px;top:8px}.training-touring #tourNext{margin:0}}

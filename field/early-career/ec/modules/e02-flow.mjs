@@ -20,7 +20,7 @@ export function mountE02Flow({host,state,store,projectId,onAccepted,frame,postTo
    '</b><br>Наблюдений: '+i+' / 6 · '+(e.occlusion.on?'Правая полоса перекрыта':'Линия визирования открыта')+suffix;
   if(awaiting)card.querySelector('#ecmE02TransferOpen').onclick=()=>{setMode('instrument');syncJob()};
   const reject=host.querySelector('#ecmRejectBox');
-  reject.innerHTML=lastReject?'<div class="ecm-reject-banner"><b>Отклонено:</b> '+esc(lastReject.reason)+'</div>':'';
+  reject.innerHTML=lastReject?'<div class="ecm-reject-banner"><b>Отклонено:</b> '+esc(lastReject.reason)+'<br>Если Nikon показывает окно отказа, нажмите ESC, затем наведитесь на следующую нужную точку и повторите замер.</div>':'';
   if(state.rejected.length)reject.innerHTML+='<details><summary>Отклонённых попыток: '+state.rejected.length+'</summary>'+
     state.rejected.slice().reverse().map(r=>'<div>'+esc(r.reason)+(r.rawObservation?.nodeName?' · '+esc(r.rawObservation.nodeName):'')+'</div>').join('')+'</details>';
   host.querySelector('#ecmBtnSubmit').disabled=e.phase!=='observe';

@@ -1,3 +1,4 @@
+import {createPhysicalDynamicUpdates} from './physical-dynamic-updates.mjs';
 // F05_PHYSICAL_SIGNED_REPAIR_V1
 // F04_OPTICS_REPAIR_V2
 import { u01PhysicalMeta } from './u01-measurement.mjs';
@@ -33,6 +34,7 @@ if (missionParam) {
   let lastHit = null;
   let f03ShotSeq=0;
   const pendingDynamics = new Map();
+  const physicalUpdates=(missionParam==='F04'||missionParam==='F05')?createPhysicalDynamicUpdates():null;
   const f05DynamicRevision=new Map();let f05NativeExport=null;
   const pendingNodeVis = new Map();
 
@@ -234,6 +236,7 @@ if (missionParam) {
   }
 
   async function initMissionWorld(msg) {
+    physicalUpdates?.reset(); // even a repeat station/init deserves its first complete update
     cfgInit = msg;
     worldReady = false;
     lastState = 'loading';
@@ -252,7 +255,8 @@ if (missionParam) {
       if (missionParam === 'U01' && cfgInit !== msg) return;
       applyStationVisibility(msg);
       for (const dyn of pendingDynamics.values()) {
-        world.setDynamicObject(dyn.id, dyn);
+        const found=world.setDynamicObject(dyn.id, dyn);
+        physicalUpdates?.noteInitialized(dyn,found); // applied now, before the single openAndReady repaint
         if(cfgInit.missionId==='F05')f05DynamicRevision.set(dyn.id,dyn.f05TargetRevision);
       }
       if (missionParam === 'U01') {
@@ -286,9 +290,13 @@ if (missionParam) {
     } else if (e.data.type === 'ec:set-dynamic') {
       pendingDynamics.set(e.data.id, e.data);
       if (worldReady && world) {
-        world.setDynamicObject(e.data.id, e.data);
-        if(cfgInit?.missionId==='F05')f05DynamicRevision.set(e.data.id,e.data.f05TargetRevision);
-        ctx?.forcePaint();
+        const apply=message=>{
+          const found=world.setDynamicObject(message.id,message);
+          if(cfgInit?.missionId==='F05')f05DynamicRevision.set(message.id,message.f05TargetRevision);
+          ctx?.forcePaint();
+          return found;
+        };
+        if(physicalUpdates)physicalUpdates.deliver(e.data,apply);else apply(e.data);
       }
     } else if (e.data.type === 'ec:set-node-visible') {
       pendingNodeVis.set(e.data.nodeName, Boolean(e.data.visible));
@@ -338,6 +346,7 @@ if (missionParam) {
     active: true,
     missionId: missionParam,
     attach(api) {
+      physicalUpdates?.reset();
       ctx = api;
       hideCheats();
       postParent({ type: 'ec:ready', missionId: missionParam });

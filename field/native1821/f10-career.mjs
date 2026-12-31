@@ -6,6 +6,7 @@
  * and notifies host shell __geolabNotifyAccepted('F10', null, projectId).
  * Strictly DOES NOT unlock F11 or later stages.
  */
+import { previousEntry, spacingEvidence } from './report-retry.mjs';
 import { connectTS } from './route_ts.mjs';
 import { openField } from './session.mjs';
 import { F10 } from './19-22/survey-data.mjs';
@@ -48,11 +49,12 @@ function addButton(label, run, { next = false, ghost = false } = {}) {
   return b;
 }
 
-function addInput(name, label) {
+function addInput(name, label, previous = '') {
   const l = document.createElement('label');
   const i = document.createElement('input');
   i.name = name;
   i.inputMode = 'decimal';
+  i.value = previous;
   l.textContent = label;
   l.append(i);
   controlsEl.append(l);
@@ -166,6 +168,9 @@ async function boot() {
 
   function draw() {
     active?.abort();
+    // While placing the pole, binding a mark or reviewing a report the
+    // previous native sight is only visual context, not a live input surface.
+    frame.inert = true;
     active = new AbortController();
     clearControls();
     setStatus('');
@@ -196,8 +201,8 @@ async function boot() {
       const a = s.marks.P01.enu;
       const b = s.recovery.enu;
       titleEl.textContent = 'Проверка межосевого расстояния после восстановления';
-      setStatus(`Измерено ΔE ${(b[0] - a[0]).toFixed(3)} м · ΔN ${(b[1] - a[1]).toFixed(3)} м`);
-      const spacing = addInput('spacing', 'Расстояние, м');
+      spacingEvidence(controlsEl, a, b);
+      const spacing = addInput('spacing', 'Расстояние, м', previousEntry(s, 'spacingM'));
       addButton('Сдать плановые центры', () => action({
         type: 'grade',
         submission: { spacingM: spacing(), recovered: 'P02', scope: 'plan-centres-not-bearing-capacity' },
@@ -274,7 +279,6 @@ async function boot() {
 
     const hintText = 'Наведите на центр стекла призмы и нажмите MSR1.';
     if (mode === 'practice') addButton('Подсказка', () => setStatus(hintText), { ghost: true });
-    frame.inert = false;
     connectTS({
       frame,
       field,
@@ -282,7 +286,10 @@ async function boot() {
       stationId,
       signal: active.signal,
       complete: draw,
-      status: (text) => setStatus(text === 'Прибор готов' && mode === 'training' ? hintText : text),
+      status: (text) => {
+        if (text === 'Прибор готов') frame.inert = false;
+        setStatus(text === 'Прибор готов' && mode === 'training' ? hintText : text);
+      },
     }).catch((err) => setStatus(err.message, 'err'));
   }
 

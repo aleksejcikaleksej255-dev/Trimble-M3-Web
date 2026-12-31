@@ -48,7 +48,7 @@ import {openE02Store} from './e02-store.mjs';
 import {mountE02Flow} from './e02-flow.mjs';
 // E03_MEASURED_SHELL_V1
 import {openE03Store} from './e03-store.mjs';
-import {mountE03Flow} from './e03-flow.mjs';
+import {mountE03Flow,readPartnerMove} from './e03-flow.mjs';
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -167,7 +167,7 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
   let lastPartnerObsId = null;
 
   host.innerHTML = `
-  <div class="ecm-root">
+  <div class="ecm-root" aria-busy="true">
     <header class="ecm-topbar">
       <div class="ecm-group">
         ${(e01Project||e02Project||e03Project) ? '' : '<a class="ecm-btn" href="index.html">← №3–5</a>'}
@@ -176,16 +176,20 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
       </div>
       <div class="ecm-group">
         <div id="ecmStationBtns" class="ecm-group"></div>
-        ${missionId === 'E02' ? '<button class="ecm-btn warn" id="ecmBtnOcc">Помеха на полосе: выкл</button>' : ''}
-        <button class="ecm-btn active" id="ecmBtnOverview">Обзор 3D</button>
-        <button class="ecm-btn" id="ecmBtnInst">Прибор</button>
-        <button class="ecm-btn" id="ecmBtnOrder">Задание от прораба</button>
+        ${missionId === 'E02' ? '<button class="ecm-btn warn" id="ecmBtnOcc" disabled>Помеха на полосе: выкл</button>' : ''}
+        <button class="ecm-btn active" id="ecmBtnOverview" disabled>Обзор 3D</button>
+        <button class="ecm-btn" id="ecmBtnInst" disabled>Прибор</button>
+        <button class="ecm-btn" id="ecmBtnOrder" disabled>Задание от прораба</button>
       </div>
     </header>
+    <div class="ecm-step-bar" id="ecmStepBar" role="status" aria-live="polite" hidden>
+      <span class="ecm-step-pill" id="ecmStepPill"></span>
+      <span id="ecmStepText"></span>
+    </div>
     <div class="ecm-main">
       <div class="ecm-stage mode-overview" id="ecmStage">
         <canvas id="ecmWorldCanvas"></canvas>
-        <div class="ecm-stats-chip" id="ecmStats">Загрузка…</div>
+        <div class="ecm-stats-chip" id="ecmStats" role="status">Загрузка площадки…</div>
         <div class="ecm-sms-float" id="ecmSms">
           <div class="ecm-sms-head"><span>● ${esc(spec.sms.sender)} · SMS</span><span>${esc(spec.sms.time)}</span></div>
           <div class="ecm-sms-text">${esc(spec.sms.text)}</div>
@@ -244,6 +248,7 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
               <div class="ecm-field"><label>Δv (м)</label><input id="mvDv" placeholder="0"></div>
             </div>
             <button class="ecm-btn" id="btnMoveRel">Сместить веху</button>
+            <div id="ecmMoveStatus" role="status" aria-live="polite"></div>
           </div>
           <div class="ecm-card">
             <h4>Закрепить выносную риску</h4>
@@ -473,6 +478,34 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
     renderEpochPhase();
     host.querySelector('#ecmObsCount').textContent = String(state.observations.length);
     host.querySelector('#ecmActiveStLabel').textContent = state.stationId;
+    const stepBar = host.querySelector('#ecmStepBar');
+    if (stepBar) {
+      const lvl = mode || window.guideMode || 'training';
+      const cnt = state.observations.length;
+      const edm = spec.edmRequired === 'NP' ? 'MSR2 (безотраж.)' : 'MSR1 (призма)';
+      let pill = `${spec.code} · ${state.stationId}`;
+      let txt = '';
+      if (lvl === 'pro') {
+        txt = `${spec.shortTitle} · ${spec.instrument}`;
+      } else if (lvl === 'practice') {
+        txt = `Станция ${state.stationId} · замеров: ${cnt} · режим ${edm}.`;
+      } else if (cnt === 0) {
+        pill = `Шаг 1 · ${state.stationId}`;
+        txt = `Создайте проект в ${spec.instrument} (MENU → Проекты), наведитесь на первую цель, подстройте резкость и нажмите ${spec.edmRequired === 'NP' ? 'MSR2' : 'MSR1'}.`;
+      } else if (missionId === 'E01' && state.e01) {
+        const ep = state.e01.epoch === 'after' ? 'ПОСЛЕ' : 'ДО';
+        pill = `Серия ${ep} · ${state.observations.filter(o => o.epoch === state.e01.epoch).length}`;
+        txt = `Снимите обе внутренние грани ворот (${edm}) и сверьте ширину в журнале.`;
+      } else {
+        pill = `${state.stationId} · замеров: ${cnt}`;
+        txt = `Продолжите съёмку точек задания (${edm}). После завершения перейдите во вкладку «Сдача».`;
+      }
+      stepBar.classList.toggle('is-mode-practice', lvl === 'practice');
+      stepBar.classList.toggle('is-mode-pro', lvl === 'pro');
+      host.querySelector('#ecmStepPill').textContent = pill;
+      host.querySelector('#ecmStepText').textContent = txt;
+      stepBar.hidden = false;
+    }
     const rej = host.querySelector('#ecmRejectBox');
     rej.innerHTML = lastRejection
       ? `<div class="ecm-reject-banner"><b>Отклонено:</b> ${esc(lastRejection.reason)}</div>`
@@ -682,9 +715,11 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
       };
     }
     host.querySelector('#btnMoveRel').onclick = () => {
-      const du = parseRuNum(host.querySelector('#mvDu').value) || 0;
-      const dv = parseRuNum(host.querySelector('#mvDv').value) || 0;
-      e03Flow.moveRelative(du,dv);
+      const status = host.querySelector('#ecmMoveStatus');
+      const delta = readPartnerMove(host.querySelector('#mvDu').value,host.querySelector('#mvDv').value);
+      if (!delta) {status.textContent='Веха не перемещена. Введите числовые Δu или Δv в метрах; пустая ось означает 0.';return;}
+      const result=e03Flow.moveRelative(...delta);
+      status.textContent=result.ok?'Веха: u = '+state.partnerLocal[0].toLocaleString('ru')+' м; v = '+state.partnerLocal[1].toLocaleString('ru')+' м.':result.reason;
     };
     host.querySelector('#btnPlaceStake').onclick = () => {
       const slot = host.querySelector('#stkSlot').value;
@@ -799,6 +834,12 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
     }
   }
 
+  // The initial HTML arrives before asynchronous scene assets and click handlers.
+  // Never present a seemingly clickable instrument control during that interval.
+  host.querySelector('.ecm-root').setAttribute('aria-busy','false');
+  for(const id of ['ecmBtnOverview','ecmBtnInst','ecmBtnOrder','ecmBtnOcc']){
+    const control=host.querySelector('#'+id);if(control)control.disabled=false;
+  }
   return {
     spec,
     state,

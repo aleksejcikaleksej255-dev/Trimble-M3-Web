@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Career · GeoLab</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./career-unified.css?v=arrival2">
+  <link rel="stylesheet" href="./career-unified.css?v=steps3">
   <script src="../src/career/f01.js?v=arrival2"></script>
   <script src="../src/career/f02.js"></script>
   <script src="../src/career/core.js?v=arrival2"></script>
@@ -31,6 +31,7 @@
       <iframe id="cuWorldFrame" title="Единая 3D-площадка GeoLab" allow="fullscreen;autoplay"></iframe>
 
       <div id="cuFlyHud" class="cu-fly-hud" hidden>
+        <button id="tourNext" class="cu-primary" type="button" hidden>Далее</button>
         <button id="cuBtnSkipFly" class="cu-skip" type="button">Пропустить облёт</button>
       </div>
 
@@ -50,11 +51,20 @@
       <progress id="worldSteps" class="cu-loader-bar" max="4" value="0" aria-label="Подготовка площадки"></progress>
     </div>
     <div id="panelWait" role="status" hidden>Выставляем прибор…</div>
+    <button type="button" id="startFlight" class="cu-primary" hidden>Приступить</button>
     <article id="cuDispatchCard" class="sms" hidden aria-live="polite">
       <header><span class="avatar">П</span><div><b>Прораб</b><div id="cuDispatchEyebrow"></div></div><button id="dismiss" aria-label="Свернуть SMS">×</button></header>
       <div class="bubble"><strong id="cuDispatchTitle"></strong><p id="cuDispatchTask"></p></div>
+      <figure id="cuDispatchPhotoWrap" class="sms-photo" hidden>
+        <button id="cuDispatchPhotoBtn" class="sms-photo-btn" type="button" aria-label="Открыть фото с площадки">
+          <img id="cuDispatchPhoto" alt="Фото с площадки от прораба">
+          <span class="sms-photo-badge">Фото площадки · открыть</span>
+        </button>
+        <figcaption id="cuDispatchPhotoCaption"></figcaption>
+      </figure>
       <div class="bubble" id="incoming" hidden></div>
       <div id="cuDispatchMeta"></div>
+      <button id="cuBtnReplayTour" class="cu-btn" type="button" hidden>Показать точки на площадке</button>
       <button id="cuBtnOpenBrief" class="cu-btn">Как выполнить задание</button>
       <button class="cu-primary" id="startNext" hidden>Перейти к заданию →</button>
     </article>
@@ -105,6 +115,16 @@
   </dialog>
 
   
+  <dialog id="cuPhotoDlg" class="cu-dialog cu-photo-dlg" aria-label="Фото с площадки от прораба">
+    <header class="cu-dlg-head">
+      <h2 id="cuPhotoTitle">Фото с площадки</h2>
+      <button id="cuBtnClosePhoto" class="cu-btn" type="button">Закрыть</button>
+    </header>
+    <img id="cuPhotoLarge" class="cu-photo-large" alt="Фото с площадки">
+    <p id="cuPhotoCaption" class="cu-hint"></p>
+    <button id="cuBtnPhotoContinue" class="cu-primary" type="button">Понятно</button>
+  </dialog>
+
   <dialog id="cuDoneDlg" class="cu-dialog">
     <div class="cu-eyebrow">ПОЛЕВОЙ ЭТАП ЗАВЕРШЁН</div>
     <h2>Все доступные задания приняты</h2>
@@ -115,6 +135,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./career-unified.mjs?v=arrival2"></script>
+  <script type="module" src="./career-unified.mjs?v=steps3"></script>
 </body>
 </html>

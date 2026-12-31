@@ -13,7 +13,7 @@ import {dress} from './dressing.mjs';
 import { SITE_FLEET_IDS, updateSiteFleet } from './site-fleet.mjs';
 import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=evening1-animcull1-rimfade1-squarefade1';
 import { EARLY_FAR_PROFILE, DETAIL } from '../../src/career-final-early-immersive/final-config.mjs';
-import {shots as targetShot} from './targets.mjs';
+import {shots as targetShot,buildTrainingTourShot} from './targets.mjs';
 import { daylight } from '../../src/career-bright-day-lookdev/bright-config.mjs';
 import { parseGLB } from '../../src/career-live-viewer/glb.mjs';
 import { warmMaterialOverrides } from './warm-materials.mjs';
@@ -29,7 +29,7 @@ import {
 import {
   createFlyoverDirector,
   computeDisassemblyTransform,
-} from './flyover-director.mjs?v=liveintro1';
+} from './flyover-director.mjs?v=steps3';
 import {
   retainedExterior,
   RETAINED_EXTERIOR_MISSIONS,
@@ -109,8 +109,17 @@ export async function mountContinuousWorldV2(canvas, {
   let isLite = Boolean(lite);
   let standbyPending = lookParams.get('standby') === '1';
 
+  const MAX_RENDER_PIXELS = 2073600; // 1920x1080 cap (keeps 1080p native, avoids 4x MSAA blowup at QHD/DPR)
+  const computeEffectiveRatio = (scale = 1.0) => {
+    const baseRatio = isLite ? (missionOnly ? 0.8 : 0.9) : Math.min(window.devicePixelRatio || 1, 1.0);
+    const cssW = Math.max(1, canvas.clientWidth || window.innerWidth || 1280);
+    const cssH = Math.max(1, canvas.clientHeight || window.innerHeight || 720);
+    const budgetRatio = Math.sqrt(MAX_RENDER_PIXELS / Math.max(1, cssW * cssH));
+    return Math.max(0.45, Math.min(baseRatio, budgetRatio) * scale);
+  };
+  let worldPaused = false;
   const renderer = createRenderer(canvas, {
-    pixelRatio: isLite ? (missionOnly ? 0.8 : 1.0) : Math.min(window.devicePixelRatio || 1, 1.05),
+    pixelRatio: computeEffectiveRatio(1.0),
     allowIbl: true,
   });
   // Kick off the ONE needed scene shader (IBL + macro + ground detail) immediately on background threads
@@ -446,12 +455,30 @@ export async function mountContinuousWorldV2(canvas, {
   }
 
   function isViewportVisible() {
-    return !document.hidden && canvas.clientWidth > 0 && canvas.clientHeight > 0;
+    return !worldPaused && !document.hidden && canvas.clientWidth > 0 && canvas.clientHeight > 0;
   }
 
   let pendingVisibleDraw = false;
+  const capturedMissionPhotos = new Set();
+  function captureSitePhoto(missionId, requestId = null) {
+    try {
+      if (!canvas.width || !canvas.height) return null;
+      const w = 560, h = Math.round(560 * (canvas.height / Math.max(1, canvas.width)));
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const ctx2d = off.getContext('2d');
+      if (!ctx2d) return null;
+      ctx2d.drawImage(canvas, 0, 0, w, h);
+      const dataUrl = off.toDataURL('image/jpeg', 0.80);
+      if (dataUrl && dataUrl.length > 2000) {
+        emitter.emit(SCENE_EVENTS.PHOTO_CAPTURED, { missionId, requestId, dataUrl });
+        return dataUrl;
+      }
+    } catch {}
+    return null;
+  }
   function draw(forceShadow = false) {
-    if (!canvas.clientWidth || !canvas.clientHeight) {
+    if (worldPaused || !canvas.clientWidth || !canvas.clientHeight) {
       pendingVisibleDraw = true;
       return;
     }
@@ -718,8 +745,8 @@ export async function mountContinuousWorldV2(canvas, {
   let currentTimelapseGroups = [];
   let fleetClockSec = 0;
   let manualFleetTime = null;
-  const SCALE_STEPS = [1.0, 0.85, 0.75, 0.67];
-  let adaptiveScale = !missionOnly;
+  const SCALE_STEPS = [1.0, 0.85, 0.75, 0.67, 0.60];
+  let adaptiveScale = lookParams.get('adaptive') !== '0';
   let scaleIdx = 0;
   let internalScale = SCALE_STEPS[0];
   let dtEmaMs = 16.67;
@@ -741,8 +768,9 @@ export async function mountContinuousWorldV2(canvas, {
   }
 
   function applyScale() {
-    const baseRatio = isLite ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.0);
-    renderer.setPixelRatio(Math.max(0.5, baseRatio * internalScale));
+    renderer.setPixelRatio(computeEffectiveRatio(internalScale));
+    const targetShadow = (isLite || internalScale <= 0.76) ? 1024 : 1536;
+    renderer.setShadowSize?.(targetShadow);
     scaleChanges++;
   }
 
@@ -774,17 +802,18 @@ export async function mountContinuousWorldV2(canvas, {
     if (!adaptiveScale) return;
     const hasGpu = gpuP95Ms !== null && gpuWindow.length >= 6;
     const isSlow = hasGpu
-      ? (gpuP95Ms > 15.8 || cpuEmaMs > 13.0 || dtEmaMs > 18.8)
-      : (cpuEmaMs > 13.0 || dtEmaMs > 18.8);
+      ? (gpuP95Ms > 16.0 || cpuEmaMs > 13.0 || dtEmaMs > 19.5)
+      : (cpuEmaMs > 13.0 || dtEmaMs > 19.5);
     const isFast = hasGpu
-      ? (gpuP95Ms < 11.2 && cpuEmaMs < 8.5 && dtEmaMs < 17.8)
-      : (cpuEmaMs < 7.5 && dtEmaMs < 17.4);
+      ? (gpuP95Ms < 11.2 && cpuEmaMs < 8.5 && dtEmaMs < 17.5)
+      : (cpuEmaMs < 7.5 && dtEmaMs < 17.2);
 
     if (isSlow) {
       slowFrames++;
       fastFrames = 0;
-      if (slowFrames >= 12 && scaleIdx < SCALE_STEPS.length - 1 && now - lastScaleApplyMs >= 900) {
-        scaleIdx++;
+      if (slowFrames >= 5 && scaleIdx < SCALE_STEPS.length - 1 && now - lastScaleApplyMs >= 400) {
+        const jump = ((hasGpu && gpuP95Ms > 35) || dtEmaMs > 40) ? 2 : 1;
+        scaleIdx = Math.min(SCALE_STEPS.length - 1, scaleIdx + jump);
         internalScale = SCALE_STEPS[scaleIdx];
         applyScale();
         slowFrames = 0;
@@ -839,13 +868,21 @@ export async function mountContinuousWorldV2(canvas, {
     renderer.setVehicleShadows?.(vehSh, vehSz);
   }
 
+  function stopAmbientLoop() {
+    if (ambientRaf) { cancelAnimationFrame(ambientRaf); ambientRaf = 0; }
+    lastAmbientMs = 0;
+  }
+
   function ambientTick(now) {
+    if (worldPaused || !cityArt) { ambientRaf = 0; lastAmbientMs = 0; return; }
     ambientRaf = requestAnimationFrame(ambientTick);
-    if (!cityArt || !sceneReady || !isViewportVisible() || director.isPlaying() || director.isReducedMotion() || drag || manualFleetTime !== null) {
+    if (!sceneReady || !isViewportVisible() || director.isPlaying() || director.isReducedMotion() || drag || manualFleetTime !== null) {
       lastAmbientMs = 0;
       return;
     }
     if (!hasMovingActive()) return;
+    // Throttle static-camera station idle redraws to ~18 Hz (saves GPU while reading SMS).
+    if (lastAmbientMs && now - lastAmbientMs < 55) return;
     lastAmbientMs = now;
     fleetClockSec = (now - ambientOriginMs) * 0.001;
     updateMovingVehicles(fleetClockSec);
@@ -853,7 +890,7 @@ export async function mountContinuousWorldV2(canvas, {
   }
 
   function startAmbientLoop() {
-    if (!ambientRaf && cityArt && typeof requestAnimationFrame === 'function') {
+    if (!worldPaused && !ambientRaf && cityArt && typeof requestAnimationFrame === 'function') {
       lastAmbientMs = 0;
       ambientRaf = requestAnimationFrame(ambientTick);
     }
@@ -982,7 +1019,15 @@ export async function mountContinuousWorldV2(canvas, {
       }
       // loadMission has already drawn the initial pose of the short flight.
       if (!(missionOnly && spec.kind === 'mission' && k === 0)) draw(false);
-      if(cinema && parent!==window)parent.postMessage({type:'cinema-frame',k,kind:spec.kind,durationMs:spec.durationMs,vp:globalThis.__shotVP,requestId:activeRequestId},location.origin);
+      if ((spec.kind === 'mission' && k >= 0.45 && k <= 0.72) || (spec.kind === 'intro' && k >= 0.90 && k <= 0.97)) {
+        const pMid = spec.missionId || manifest.stages[curOrdinal]?.missionId || 'F01';
+        const pKey = (spec.kind === 'intro' ? 'INTRO:' : '') + pMid;
+        if (!capturedMissionPhotos.has(pKey)) {
+          capturedMissionPhotos.add(pKey);
+          captureSitePhoto(pMid, spec.requestId ?? activeRequestId);
+        }
+      }
+      if(cinema && parent!==window)parent.postMessage({type:'cinema-frame',k,kind:spec.kind,durationMs:spec.durationMs,vp:globalThis.__shotVP,requestId:spec.requestId??activeRequestId},location.origin);
     },
     onStillness: (pose, spec, holdMs) => {
       onCaption('Станция K1 · Готово к первому заданию F01', 1.0);
@@ -998,6 +1043,10 @@ export async function mountContinuousWorldV2(canvas, {
       const meta = { seq: spec.seq ?? loadSeq, requestId: spec.requestId ?? activeRequestId };
       if (spec.kind === 'intro') {
         void finishLiveIntro(pose,spec,false);
+      } else if (spec.kind === 'training-tour') {
+        const stCur = manifest.stages[curOrdinal];
+        if (stCur?.stationCamera) { setCameraPose(stCur.stationCamera, false); draw(false); }
+        emitter.emit(SCENE_EVENTS.TRAINING_TOUR_COMPLETED, { missionId: mid, stationId: sid, skipped: false, ...meta });
       } else {
         emitter.emit(SCENE_EVENTS.FLYOVER_COMPLETED, { missionId: mid, stationId: sid, skipped: false, ...meta });
         emitter.emit(SCENE_EVENTS.STATION_ARRIVED, { missionId: mid, stationId: sid, skipped: false, ...meta });
@@ -1011,6 +1060,10 @@ export async function mountContinuousWorldV2(canvas, {
       const meta = { seq: spec.seq ?? loadSeq, requestId: spec.requestId ?? activeRequestId };
       if (spec.kind === 'intro') {
         void finishLiveIntro(pose,spec,true);
+      } else if (spec.kind === 'training-tour') {
+        const stCur = manifest.stages[curOrdinal];
+        if (stCur?.stationCamera) { setCameraPose(stCur.stationCamera, false); draw(false); }
+        emitter.emit(SCENE_EVENTS.TRAINING_TOUR_COMPLETED, { missionId: mid, stationId: sid, skipped: true, ...meta });
       } else {
         if (!missionOnly) draw(true);
         emitter.emit(SCENE_EVENTS.FLYOVER_SKIPPED, { missionId: mid, stationId: sid, skipped: true, ...meta });
@@ -1297,7 +1350,7 @@ export async function mountContinuousWorldV2(canvas, {
 
   function setLite(nextLite) {
     isLite = Boolean(nextLite);
-    renderer.setPixelRatio(isLite ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.05));
+    renderer.setPixelRatio(computeEffectiveRatio(internalScale));
     renderer.setLighting(lightingFor(curShift));
     draw(true);
   }
@@ -1335,7 +1388,7 @@ export async function mountContinuousWorldV2(canvas, {
     setCameraPose({ position: nextPos, target: cam.target, fov: cam.fov }, true);
   }, { passive: false });
 
-  window.addEventListener('resize', () => draw(false));
+  window.addEventListener('resize', () => { renderer.setPixelRatio(computeEffectiveRatio(internalScale)); draw(false); });
 
   // Incoming Astra contract commands via postMessage
   window.addEventListener('message', (e) => {
@@ -1351,12 +1404,56 @@ export async function mountContinuousWorldV2(canvas, {
         emitter.emit('geolab:scene:error',{missionId:'F01',stationId:'K1',seq:loadSeq,requestId,message:String(error)});
       });
     }
+    else if (d.type === 'geolab:scene:next-training-step') {
+      if (d.requestId && d.requestId === activeRequestId) director.nextTrainingStep();
+    }
     else if (d.type === SCENE_COMMANDS.SKIP_FLYOVER) {
       if(d.requestId!=null&&d.requestId!==activeRequestId)return;
       if (director.isPlaying()) director.skip();
       else pendingSkip = true;
     }
     else if (d.type === SCENE_COMMANDS.SET_CAMERA_MODE) setCameraMode(d.mode);
+    else if (d.type === SCENE_COMMANDS.CAPTURE_PHOTO) {
+      const mid = d.missionId || manifest.stages[curOrdinal]?.missionId || 'F01';
+      if (!worldPaused && sceneReady) { draw(false); captureSitePhoto(mid, d.requestId ?? null); }
+    }
+    else if (d.type === SCENE_COMMANDS.PLAY_TRAINING_TOUR) {
+      const stCur = manifest.stages[curOrdinal];
+      if (!stCur || !sceneReady || worldPaused) return;
+      const tour = buildTrainingTourShot(curOrdinal, stCur.stationCamera);
+      const reqId = d.requestId ?? null;
+      activeRequestId = reqId;
+      resetAdaptiveTransient();
+      emitter.emit(SCENE_EVENTS.TRAINING_TOUR_STARTED, {
+        missionId: stCur.missionId, stationId: stCur.stationId, durationMs: Math.max(tour.durationMs, 24000), seq: loadSeq, requestId: reqId,
+      });
+      director.play({
+        kind: 'training-tour',
+        missionId: stCur.missionId,
+        stationId: stCur.stationId,
+        seq: loadSeq,
+        requestId: reqId,
+        durationMs: Math.max(tour.durationMs, 24000),
+        stillnessHoldMs: 0,
+        posKeys: tour.posKeys,
+        targetKeys: tour.targetKeys,
+        fov: tour.fov,
+      }, { instant: Boolean(d.instant) });
+    }
+    else if (d.type === SCENE_COMMANDS.SET_PAUSED) {
+      const nextPaused = Boolean(d.paused);
+      if (nextPaused === worldPaused) return;
+      worldPaused = nextPaused;
+      if (worldPaused) {
+        stopAmbientLoop();
+        cancelPreload();
+      } else {
+        resetAdaptiveTransient();
+        renderer.setPixelRatio(computeEffectiveRatio(internalScale));
+        if (pendingVisibleDraw && isViewportVisible()) { pendingVisibleDraw = false; draw(false); }
+        if (!missionOnly || !isLite) startAmbientLoop();
+      }
+    }
   });
 
   function getStats() {

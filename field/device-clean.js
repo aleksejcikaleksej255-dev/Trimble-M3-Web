@@ -95,7 +95,7 @@
     const read = (document.getElementById('dlReading')?.textContent || '').trim().toLowerCase();
     const title = (document.getElementById('dlTitle')?.textContent || '').trim().toLowerCase();
     const txt = (read + ' ' + title).trim();
-    if(new URLSearchParams(location.search).get('career')==='F02' && title==='bs gh')return {dlKeys:[],selectors:[]};
+    if(new URLSearchParams(location.search).get('career')==='F02')return {dlKeys:[],selectors:[]};
     const fire = document.getElementById('dlFire');
     if (!txt || txt.includes('выключ')) {
       return { dlKeys: [], selectors: ['#dlFire'] };

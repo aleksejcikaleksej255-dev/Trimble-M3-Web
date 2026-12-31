@@ -1,3 +1,4 @@
+import {previousEntry} from './report-retry.mjs';
 import {openField} from './session.mjs';
 import {connectTS} from './route_ts.mjs';
 import {connectSouth11} from './route11_south.mjs';
@@ -40,7 +41,9 @@ export function start11({prior,projectId,jobId,frame,mode,receiptReady=()=>{}}){
    const p=document.createElement('p');p.textContent='P01: ΔX '+q.deltaXmm.toFixed(1)+' мм, ΔY '+q.deltaYmm.toFixed(1)+' мм, отклонение от центра '+q.radialMm.toFixed(1)+' мм; верх '+q.H.toFixed(3)+' м, от проекта '+q.deltaHmm.toFixed(1)+' мм. P02: в плане '+q.p02PlanMm.toFixed(1)+' мм, по высоте '+q.p02HeightMm.toFixed(1)+' мм.';details.append(p);header.append(details);
    const form=document.createElement('form');header.append(form);const choices={};
    for(const [key,label,values] of [['plan','P01 в плане',[['ACCEPT','Принять'],['HOLD','Остановить работы']]],['height','P01 по высоте',[['IN','В допуске'],['OUT','Вне допуска']]],['p02','P02 в целом',[['HOLD','Остановить работы'],['ACCEPT','Принять']]]]){
-    const l=document.createElement('label'),select=document.createElement('select');select.name=key;l.textContent=label;select.add(new Option('Выбери решение',''));for(const [v,t] of values)select.add(new Option(t,v));l.append(select);form.append(l);choices[key]=select;
+    const l=document.createElement('label'),select=document.createElement('select');select.name=key;l.textContent=label;select.add(new Option('Выбери решение',''));for(const [v,t] of values)select.add(new Option(t,v));
+    select.value=previousEntry(s,key);
+    l.append(select);form.append(l);choices[key]=select;
    }
    control('Передать прорабу',()=>{if(Object.values(choices).some(x=>!x.value))return text('Выберите все три решения.');
     action({type:'grade',submission:{deltaXmm:q.deltaXmm,deltaYmm:q.deltaYmm,radialMm:q.radialMm,H:q.H,deltaHmm:q.deltaHmm,plan:choices.plan.value,height:choices.height.value,p02:choices.p02.value,action:'report-not-move-pile'}})});
