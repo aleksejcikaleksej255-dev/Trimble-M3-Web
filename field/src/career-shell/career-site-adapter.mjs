@@ -102,9 +102,11 @@ function shellQualityTier() {
 
 function qualityRatio(tier) {
   const base = window.devicePixelRatio || 1;
-  if (tier === 'mobile') return Math.min(base, 0.8);
-  if (tier === 'detail') return Math.min(base, 1.6);
-  return Math.min(base, 1.25);
+  const raw = tier === 'mobile' ? Math.min(base, 0.8) : tier === 'detail' ? Math.min(base, 1.6) : Math.min(base, 1.05);
+  const cssW = Math.max(1, window.innerWidth || 1280);
+  const cssH = Math.max(1, window.innerHeight || 720);
+  const budget = Math.sqrt(2073600 / Math.max(1, cssW * cssH));
+  return Math.max(0.5, Math.min(raw, budget));
 }
 
 function reducedMotionActive() {
@@ -995,7 +997,7 @@ function createSiteMount(stage, authoredManifest) {
   }
   function render(stamp = performance.now()) {
     raf = 0;
-    if (disposed || !ready || !renderer || document.hidden || instrumentLocked) return;
+    if (disposed || !ready || !renderer || document.hidden || instrumentLocked || canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
     const reason = lockReason();
     if (!reason) {
       if (lastStamp !== null) advanceMotion((stamp - lastStamp) / 1000);
@@ -1011,7 +1013,7 @@ function createSiteMount(stage, authoredManifest) {
   }
 
   function requestDraw() {
-    if (cityInitComplete && !disposed && !raf && !document.hidden && !instrumentLocked) raf = requestAnimationFrame(render);
+    if (cityInitComplete && !disposed && !raf && !document.hidden && !instrumentLocked && canvas.clientWidth > 0 && canvas.clientHeight > 0) raf = requestAnimationFrame(render);
   }
 
   // Keep the survey axis untouched. Only the observer stands behind the tripod.

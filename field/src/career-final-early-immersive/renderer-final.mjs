@@ -91,7 +91,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  function ensureGroundProgram(usingIbl,macro){
    const key=`${usingIbl}:${Boolean(macro)}`;if(groundPrograms.has(key))return groundPrograms.get(key);
    let f=usingIbl?sceneFragmentWithIbl(F):F;if(macro)f=macroFogFragment(f,usingIbl);
-   const scene=program(gl,V,groundDetailFragment(f,usingIbl));
+   let gCode=groundDetailFragment(f,usingIbl);if(usingIbl)gCode=gCode.replace('frag=vec4(clamp(encodeSRGB(col),0.,1.),uAlphaMode==2?base.a:1.);','frag=vec4(gradeInline(encodeSRGB(col)),uAlphaMode==2?base.a:1.);');const scene=program(gl,V,gCode);
    const extra=usingIbl?['uIblSpec','uIblBrdf','uIblSH[0]','uIblMaxLod','uIblGain','uF0','uCoat','uCoatRough']:macro?['uMacroSkyHorizon','uMacroViewHeight']:[];
    const p={scene,uni:getUniforms(scene,[...extra,...GROUND_UNIFORMS])};groundPrograms.set(key,p);return p;
  }
@@ -114,7 +114,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
  function ensureMacro(usingIbl){
   const key=usingIbl?'ibl':'scalar';if(macroPrograms[key])return macroPrograms[key];
   const fragment=macroFogFragment(usingIbl?sceneFragmentWithIbl(F):F,usingIbl);
-  const scene=program(gl,V,fragment);
+  let mCode=fragment;if(usingIbl)mCode=mCode.replace('frag=vec4(clamp(encodeSRGB(col),0.,1.),uAlphaMode==2?base.a:1.);','frag=vec4(gradeInline(encodeSRGB(col)),uAlphaMode==2?base.a:1.);');const scene=program(gl,V,mCode);
   const extra=usingIbl?['uIblSpec','uIblBrdf','uIblSH[0]','uIblMaxLod','uIblGain','uF0','uCoat','uCoatRough']:['uMacroSkyHorizon','uMacroViewHeight'];
   return macroPrograms[key]={scene,uni:getUniforms(scene,extra)};
  }
@@ -381,7 +381,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   gl.uniform1f(uni.uAmbient,lighting.ambient);gl.uniform1f(uni.uSunGain,lighting.sunGain);gl.uniform1f(uni.uMoonGain,lighting.moonGain);gl.uniform1f(uni.uFogNear,macro?.fogStartM??lighting.fogNear);gl.uniform1f(uni.uFogFar,macro?.fogEndM??lighting.fogFar);gl.uniform1f(uni.uFogStrength,macro?.fogStrength??lighting.fogStrength);
   if(macro&&!usingIbl){gl.uniform3fv(uni.uMacroSkyHorizon,lighting.skyHorizon);gl.uniform1f(uni.uMacroViewHeight,h);}
   gl.uniform1i(uni.uSpotCount,lighting.spotCount);gl.uniform1i(uni.uShadows,+lighting.shadowEnabled);gl.uniform3fv(uni['uSpotPositions[0]'],lighting.spotPositions);gl.uniform3fv(uni['uSpotDirections[0]'],lighting.spotDirections);gl.uniform3fv(uni['uSpotColors[0]'],lighting.spotColors);gl.uniform4fv(uni['uSpotParams[0]'],lighting.spotParams);gl.uniform1i(uni.uMap,0);gl.uniform1i(uni.uShadow,1);gl.uniform1f(uni.uShadowTexel,1/shadowSize);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow);gl.activeTexture(gl.TEXTURE0);
-  let dotCityBound=false;
+  let dotCityBound=false,lastMat=null,lastTex=null,lastAlpha=-1;
   if(groundProg){gl.uniform1i(uni.uGroundMap,7);gl.uniform1i(uni.uHasMR,0);gl.uniform1i(uni.uHasNorm,0);gl.uniform1i(uni.uHasAO,0);}
   const draw=p=>{const m=usingIbl?p.mat.ibl:p.mat;
   if(groundProg&&p.mat.dotCity){
@@ -399,7 +399,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
     gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,map?.texture??white);gl.activeTexture(gl.TEXTURE0);
     activeGround.bind(uni,opt,p.mat.groundMaterial,assetInstances.get("vis-dumptruck")?.placement.position[0]??27);gl.uniform4fv(uni.uGroundParams,map?[map.tileM,opt.strength,opt.rough,opt.tone]:[1,0,0,1]);gl.uniform3fv(uni.uGroundMean,map?.mean??[1,1,1]);if(map)lastGroundDraws++;
   }
-  if(usingIbl){gl.uniform1f(uni.uF0,m.f0);gl.uniform1f(uni.uCoat,m.coat);gl.uniform1f(uni.uCoatRough,m.coatRough);}gl.bindVertexArray(p.vao);gl.uniformMatrix4fv(uni.uModel,false,p.model);gl.uniformMatrix3fv(uni.uNormal,false,p.normal);gl.uniform4fv(uni.uBase,m.base);gl.uniform3fv(uni.uEmissive,m.emissive);gl.uniform1f(uni.uMetal,m.metal);gl.uniform1f(uni.uRough,m.rough);gl.uniform1f(uni.uCutoff,m.cutoff);gl.uniform1f(uni.uUnlit,m.unlit);gl.uniform1i(uni.uAlphaMode,m.mode);gl.bindTexture(gl.TEXTURE_2D,m.tex);gl.drawElements(gl.TRIANGLES,p.count,p.type,0);};
+  if(m!==lastMat){lastMat=m;if(usingIbl){gl.uniform1f(uni.uF0,m.f0);gl.uniform1f(uni.uCoat,m.coat);gl.uniform1f(uni.uCoatRough,m.coatRough);}gl.uniform4fv(uni.uBase,m.base);gl.uniform3fv(uni.uEmissive,m.emissive);gl.uniform1f(uni.uMetal,m.metal);gl.uniform1f(uni.uRough,m.rough);gl.uniform1f(uni.uCutoff,m.cutoff);gl.uniform1f(uni.uUnlit,m.unlit);if(m.mode!==lastAlpha){gl.uniform1i(uni.uAlphaMode,m.mode);lastAlpha=m.mode;}if(m.tex!==lastTex){gl.bindTexture(gl.TEXTURE_2D,m.tex);lastTex=m.tex;}}gl.bindVertexArray(p.vao);gl.uniformMatrix4fv(uni.uModel,false,p.model);gl.uniformMatrix3fv(uni.uNormal,false,p.normal);gl.drawElements(gl.TRIANGLES,p.count,p.type,0);};
   const color=[];lastCityBudget.colorSavedDraws=lastCityBudget.colorSavedTris=0;
   lastCityBudget.backdropSavedDraws=lastCityBudget.backdropSavedTris=0;
   const skylineAssets=new Set();
@@ -413,7 +413,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(const p of trans)draw(p);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
   if(groundProg){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);}
   if(usingIbl){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_CUBE_MAP,null);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);}
-  fx.frame(w,h,vp,lightVP,sun,shadow,lighting.shadowEnabled,assetInstances.get('vis-dumptruck')?.placement.position,ratio<=.81||w<700);
+  fx.frame(w,h,vp,lightVP,sun,shadow,lighting.shadowEnabled,assetInstances.get('vis-dumptruck')?.placement.position,ratio<=.81||w<700,camera.position,usingIbl);
   lastDepthBits=gl.getParameter(gl.DEPTH_BITS);
  }
  function setLighting(frame){
@@ -427,7 +427,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    lighting=frame;if(changed){sun=Array.from(direction);updateShadowMatrix();}
    if(changed||wasShadow!==frame.shadowEnabled){shadowDirty=true;shadowTime=-Infinity;}
  }
- return {loadStationBackdrop,disposeStationBackdrop,setCityBudgetEnabled(v){cityBudgetOn=Boolean(v);shadowDirty=true;shadowTime=-Infinity;},prepare,instance,removeMacroAsset,render,setLighting,setEnvironment,disableEnvironment,setGroundDetail,disableGroundDetail,updateAssetTransform,getAssetTransform,frozenF01Geometry,setDynamicAssets,setDynamicShadows(on){const v=Boolean(on);if(v!==dynamicShadows){dynamicShadows=v;shadowDirty=true;shadowTime=-Infinity;}},readPixels(){const bytes=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;},setPixelRatio(v){ratio=Math.max(.5,Math.min(2,v));},setAssetVisible(id,value){let changed=false;for(const p of items)if(p.assetId===id&&p.enabled!==Boolean(value)){p.enabled=Boolean(value);changed=true;}if(changed&&!assetInstances.get(id)?.macroOnly)shadowDirty=true;},
+ return {loadStationBackdrop,disposeStationBackdrop,setCityBudgetEnabled(v){cityBudgetOn=Boolean(v);shadowDirty=true;shadowTime=-Infinity;},prepare,instance,removeMacroAsset,render,setLighting,setEnvironment,disableEnvironment,setGroundDetail,disableGroundDetail,updateAssetTransform,getAssetTransform,frozenF01Geometry,setDynamicAssets,setDynamicShadows(on){const v=Boolean(on);if(v!==dynamicShadows){dynamicShadows=v;shadowDirty=true;shadowTime=-Infinity;}},readPixels(){const bytes=new Uint8Array(canvas.width*canvas.height*4);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;},setPixelRatio(v){ratio=Math.max(.45,Math.min(2,v));},setAssetVisible(id,value){let changed=false;for(const p of items)if(p.assetId===id&&p.enabled!==Boolean(value)){p.enabled=Boolean(value);changed=true;}if(changed&&!assetInstances.get(id)?.macroOnly)shadowDirty=true;},
   setNodeVisible(assetId,nodePrefix,value){if(typeof nodePrefix!=='string'||!nodePrefix)throw Error('node prefix required');let n=0;for(const p of items)if(p.assetId===assetId&&p.node.startsWith(nodePrefix)){p.enabled=Boolean(value);n++;}shadowDirty=true;return n;},
   diagnostics(){const rendered=lastColourItems??items.filter(i=>i.enabled&&(!i.macroOnly||lastMacro)),forest=[...prepared.values()].filter(x=>x.transientMacro);
     return {stationBackdrop:lastStationBackdrop,fieldFX:{...fx.stats},cityBudget:{...lastCityBudget,enabled:cityBudgetOn,assetGpuBytes:[...prepared.values()].reduce((s,p)=>s+p.resources.geometryBytes+p.resources.textureBytes,0),textureGpuBytes:[...prepared.values()].reduce((s,p)=>s+p.resources.textureBytes,0)},groundDetail:activeGround?{networkBytes:activeGround.loadedBytes,gpuBytes:activeGround.gpuBytes,draws:lastGroundDraws}:null,groundError,lastGroundRelease,drawCalls:rendered.length,triangles:rendered.reduce((s,p)=>s+p.count/3,0),uniqueGLBs:prepared.size,warnings:[...warnings],gpuError:gl.getError(),shadowSize:lighting.shadowEnabled?shadowSize:0,

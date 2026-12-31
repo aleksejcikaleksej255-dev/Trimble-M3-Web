@@ -17,6 +17,9 @@ export const SCENE_EVENTS = Object.freeze({
   FLYOVER_SKIPPED: 'geolab:scene:flyover-skipped',
   STATION_ARRIVED: 'geolab:scene:station-arrived',
   READY_FOR_DISPATCH: 'geolab:scene:ready-for-dispatch',
+  TRAINING_TOUR_STARTED: 'geolab:scene:training-tour-started',
+  TRAINING_TOUR_COMPLETED: 'geolab:scene:training-tour-completed',
+  PHOTO_CAPTURED: 'geolab:scene:photo-captured',
 });
 
 export const SCENE_COMMANDS = Object.freeze({
@@ -25,6 +28,9 @@ export const SCENE_COMMANDS = Object.freeze({
   PLAY_INTRO: 'geolab:scene:play-intro',
   SKIP_FLYOVER: 'geolab:scene:skip-flyover',
   SET_CAMERA_MODE: 'geolab:scene:set-camera-mode',
+  SET_PAUSED: 'geolab:scene:set-paused',
+  PLAY_TRAINING_TOUR: 'geolab:scene:play-training-tour',
+  CAPTURE_PHOTO: 'geolab:scene:capture-photo',
 });
 
 export function createContractEmitter({ target = window, onEvent = () => {} } = {}) {

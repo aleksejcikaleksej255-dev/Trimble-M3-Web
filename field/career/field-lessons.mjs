@@ -121,6 +121,7 @@ const lessons=[
     "Не подменяйте исполнительную съёмку прежними разбивочными точками. Проверяется выполненная конструкция."
   ]
 ];
+export function getLesson(ordinal){const l=lessons[(Number(ordinal)||1)-1];return l?{why:l[0],observe:l[1],verify:l[2],mistake:l[3]}:null;}
 export function explain(host,brief,mode,instrument){
   host.replaceChildren();
   const lesson=lessons[brief.ordinal-1];

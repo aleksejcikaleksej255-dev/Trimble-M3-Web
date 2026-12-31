@@ -117,7 +117,7 @@ export function createFieldFX(gl,compile,seeds){
  const fb=[gl.createFramebuffer(),gl.createFramebuffer()]
  let W,H,x,last=0,velocity=0,time=0
  const stats={frames:0,stones:0,particles:0}
- function frame(w,h,vp,light,sun,shadow,shadows,truck,lite){
+ function frame(w,h,vp,light,sun,shadow,shadows,truck,lite,camPos=null,skipPost=false){
    const now=performance.now(),dt=Math.min(.12,(now-last)/1000)
    if(now-last>600)velocity=0
    else if(truck&&x!=null&&dt>0){
@@ -125,16 +125,21 @@ export function createFieldFX(gl,compile,seeds){
      velocity+=(speed-velocity)*(1-Math.exp(-dt*5))
    }
    x=truck?.[0];last=now;time+=dt
-   gl.activeTexture(gl.TEXTURE0)
-   gl.bindVertexArray(rocks);gl.useProgram(stone)
-   gl.uniformMatrix4fv(S.vp,false,vp);gl.uniformMatrix4fv(S.light,false,light)
-   gl.uniform3fv(S.sun,sun);gl.bindTexture(gl.TEXTURE_2D,shadow)
-   gl.uniform1i(S.depth,0);gl.uniform1i(S.shadows,+shadows)
-   stats.stones=Math.floor(seeds.length/(lite?12:4))
-   gl.drawArraysInstanced(gl.TRIANGLES,0,15,stats.stones)
-   gl.bindVertexArray(vao)
+   const nearPebbles=!camPos||(camPos[2]<=20&&Math.hypot(camPos[0]-12,camPos[1]-8)<=45)
+   if(nearPebbles){
+     gl.activeTexture(gl.TEXTURE0)
+     gl.bindVertexArray(rocks);gl.useProgram(stone)
+     gl.uniformMatrix4fv(S.vp,false,vp);gl.uniformMatrix4fv(S.light,false,light)
+     gl.uniform3fv(S.sun,sun);gl.bindTexture(gl.TEXTURE_2D,shadow)
+     gl.uniform1i(S.depth,0);gl.uniform1i(S.shadows,+shadows)
+     stats.stones=Math.floor(seeds.length/(lite?12:4))
+     gl.drawArraysInstanced(gl.TRIANGLES,0,15,stats.stones)
+   }else{
+     stats.stones=0
+   }
    stats.particles=0
-   if(truck&&Math.abs(velocity)>.02){
+   if(truck&&Math.abs(velocity)>.02&&(!camPos||camPos[2]<=65)){
+     gl.bindVertexArray(vao)
      gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
      gl.useProgram(particles);gl.uniformMatrix4fv(D.vp,false,vp)
      gl.uniform3fv(D.origin,truck);gl.uniform1f(D.speed,velocity)
@@ -143,6 +148,11 @@ export function createFieldFX(gl,compile,seeds){
      gl.drawArrays(gl.POINTS,0,stats.particles)
      gl.depthMask(true);gl.disable(gl.BLEND)
    }
+   if(skipPost||w*h>950000){
+     gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);stats.frames++
+     return
+   }
+   gl.bindVertexArray(vao)
    const scale=lite?8:4,m=Math.ceil(w/scale),n=Math.ceil(h/scale)
    if(W!==w||H!==h||stats.scale!==scale){
      textures.forEach((tex,i)=>{

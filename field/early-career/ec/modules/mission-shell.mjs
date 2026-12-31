@@ -182,6 +182,10 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
         <button class="ecm-btn" id="ecmBtnOrder">Задание от прораба</button>
       </div>
     </header>
+    <div class="ecm-step-bar" id="ecmStepBar" role="status" aria-live="polite" hidden>
+      <span class="ecm-step-pill" id="ecmStepPill"></span>
+      <span id="ecmStepText"></span>
+    </div>
     <div class="ecm-main">
       <div class="ecm-stage mode-overview" id="ecmStage">
         <canvas id="ecmWorldCanvas"></canvas>
@@ -473,6 +477,34 @@ export async function mountPlayableMission(host, missionId, { root = new URL('..
     renderEpochPhase();
     host.querySelector('#ecmObsCount').textContent = String(state.observations.length);
     host.querySelector('#ecmActiveStLabel').textContent = state.stationId;
+    const stepBar = host.querySelector('#ecmStepBar');
+    if (stepBar) {
+      const lvl = mode || window.guideMode || 'training';
+      const cnt = state.observations.length;
+      const edm = spec.edmRequired === 'NP' ? 'MSR2 (безотраж.)' : 'MSR1 (призма)';
+      let pill = `${spec.code} · ${state.stationId}`;
+      let txt = '';
+      if (lvl === 'pro') {
+        txt = `${spec.shortTitle} · ${spec.instrument}`;
+      } else if (lvl === 'practice') {
+        txt = `Станция ${state.stationId} · замеров: ${cnt} · режим ${edm}.`;
+      } else if (cnt === 0) {
+        pill = `Шаг 1 · ${state.stationId}`;
+        txt = `Создайте проект в ${spec.instrument} (MENU → Проекты), наведитесь на первую цель, подстройте резкость и нажмите ${spec.edmRequired === 'NP' ? 'MSR2' : 'MSR1'}.`;
+      } else if (missionId === 'E01' && state.e01) {
+        const ep = state.e01.epoch === 'after' ? 'ПОСЛЕ' : 'ДО';
+        pill = `Серия ${ep} · ${state.observations.filter(o => o.epoch === state.e01.epoch).length}`;
+        txt = `Снимите обе внутренние грани ворот (${edm}) и сверьте ширину в журнале.`;
+      } else {
+        pill = `${state.stationId} · замеров: ${cnt}`;
+        txt = `Продолжите съёмку точек задания (${edm}). После завершения перейдите во вкладку «Сдача».`;
+      }
+      stepBar.classList.toggle('is-mode-practice', lvl === 'practice');
+      stepBar.classList.toggle('is-mode-pro', lvl === 'pro');
+      host.querySelector('#ecmStepPill').textContent = pill;
+      host.querySelector('#ecmStepText').textContent = txt;
+      stepBar.hidden = false;
+    }
     const rej = host.querySelector('#ecmRejectBox');
     rej.innerHTML = lastRejection
       ? `<div class="ecm-reject-banner"><b>Отклонено:</b> ${esc(lastRejection.reason)}</div>`

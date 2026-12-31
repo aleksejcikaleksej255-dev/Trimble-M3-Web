@@ -7,7 +7,7 @@ html, body {
 
 .ecm-root {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   height: 100%;
   width: 100%;
 }
@@ -68,6 +68,19 @@ html, body {
 .ecm-btn.warn { background: rgba(240,100,90,.16); color: #ffaba4; border-color: rgba(240,100,90,.42); }
 .ecm-btn:disabled { opacity: .45; cursor: not-allowed; }
 
+.ecm-step-bar:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  padding: 6px 12px;
+  background: #122836; border-bottom: 1px solid rgba(244, 194, 77, .38);
+  color: #eef6f8; font: 500 12.5px/1.35 system-ui, sans-serif;
+  z-index: 18;
+}
+.ecm-step-bar .ecm-step-pill {
+  flex: 0 0 auto; padding: 2px 8px; border-radius: 999px;
+  background: #f4c24d; color: #10202a; font-size: 11px; font-weight: 800; white-space: nowrap;
+}
+.ecm-step-bar.is-mode-practice .ecm-step-pill { background: #70c7f0; color: #0c1f2b; }
+.ecm-step-bar.is-mode-pro .ecm-step-pill { background: #304959; color: #e2edf3; }
 .ecm-main {
   display: grid;
   grid-template-columns: 1fr 370px;

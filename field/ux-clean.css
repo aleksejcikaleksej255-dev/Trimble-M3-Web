@@ -104,7 +104,6 @@ html[data-level="practice"] .ecm-arrows {
   min-width:120px;
 }
 .cs-field-view .cs-actual-instrument-head #jobStep[open] {flex-basis:100%}
-.cs-field-view .cs-actual-instrument-head:has(#jobStep) .cs-guided-instrument-objective {display:none}
 @media (max-width:900px) {
   .ecm-root:has(.mode-instrument) .ecm-main {
     grid-template-columns:minmax(0,1fr);

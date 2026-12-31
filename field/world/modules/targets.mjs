@@ -46,6 +46,104 @@ export function shots(i){
  targetKeys:[[x,y,1],[x,y,1],[x,y,1],a.slice(0,3),[eye[0],eye[1],1.45]],fov:56};
 }
 const SVG_NS='http://www.w3.org/2000/svg';
+const ORDER_IDS=Object.keys(starts);
+const GENERIC_RAY_COLORS=['amber','sky','teal','mint','coral'];
+
+function dedupePoints(pts){
+ const out=[];
+ for(const p of pts){
+  if(!p||!Array.isArray(p.pos)||p.pos.length<3)continue;
+  if(out.some(q=>Math.hypot(q.pos[0]-p.pos[0],q.pos[1]-p.pos[1],q.pos[2]-p.pos[2])<0.6))continue;
+  out.push(p);
+ }
+ return out;
+}
+
+export function getTrainingBriefing(i,missionBrief=null,lesson=null){
+ if(TRAINING_BRIEFING[i])return TRAINING_BRIEFING[i];
+ const rawViews=views[i];
+ const mid=ORDER_IDS[i-1];
+ if(!rawViews?.length||!mid||!starts[mid])return null;
+ const [,sx,sy,sz]=starts[mid];
+ const rawPts=[];
+ rawPts.push({id:'ST',pos:[sx,sy,sz+1.45],label:'Прибор · '+(missionBrief?.stationId||'станция'),role:'station'});
+ rawViews.forEach((p,idx)=>{
+  if(!p||p.length<3)return;
+  const lbl=p[3]||'Точка '+(idx+1);
+  if(/прибор/i.test(lbl))return;
+  const role=/репер|rp|рп|rb/i.test(lbl)?'benchmark':/связ/i.test(lbl)?'turn':/контрол|бровк|подошв|щит|свай|свая/i.test(lbl)?'suspect':'target';
+  rawPts.push({id:'P'+idx,pos:[p[0],p[1],p[2]],label:lbl,role,minK:idx===0?0.12:Math.min(0.45,0.16+idx*0.08)});
+ });
+ const points=dedupePoints(rawPts);
+ if(points.length<2)return null;
+ const stId=points[0].id;
+ const rays=[];
+ points.slice(1).forEach((pt,idx)=>{
+  rays.push({
+   from:stId,to:pt.id,
+   color:GENERIC_RAY_COLORS[idx%GENERIC_RAY_COLORS.length],
+   tag:(idx+1)+' · '+pt.label.split('·')[0].trim().slice(0,18),
+   minK:Math.min(0.55,0.16+idx*0.10),
+   step:idx===0?0:idx===1?1:2,
+  });
+ });
+ if(points.length>=3&&[3,4,5,9,10].includes(i)){
+  rays.push({from:points[1].id,to:points[2].id,color:'slate',tag:'база / размер',minK:0.32,dashed:true,step:1});
+ }
+ const title=missionBrief?`${missionBrief.id} · ${missionBrief.title}`:`${mid} · Задача №${i}`;
+ const what=lesson?.observe||missionBrief?.task||'Выполните наведение и измерения с текущей станции.';
+ const why=lesson?.why||missionBrief?.landmark||'Фиксируем фактическое положение и отметки точек на площадке.';
+ const outcome=lesson?.verify||missionBrief?.acceptedNote||'Передаём проверенные данные прорабу.';
+ const steps=points.length>=3
+  ?['1. Привязка / база','2. Замер целей','3. Контроль результата']
+  :['1. Наведение с прибора','2. Фиксация замера','3. Проверка допуска'];
+ return {eyebrow:'Лёгкий режим · обзор точек',title,what,why,outcome,steps,points,rays};
+}
+
+export function buildTrainingTourShot(i,stationCamera){
+ const mid=ORDER_IDS[i-1];
+ const brief=TRAINING_BRIEFING[i];
+ const pts=[];
+ if(brief?.points?.length){
+  for(const p of brief.points)pts.push(p.pos);
+ }else if(views[i]?.length){
+  for(const p of views[i])if(p&&p.length>=3)pts.push([p[0],p[1],p[2]]);
+ }
+ if(mid&&starts[mid]){
+  const [,sx,sy,sz]=starts[mid];
+  pts.push([sx,sy,sz+1.45]);
+ }
+ const startPos=stationCamera?.position?stationCamera.position.slice():[-3.1,-3.6,1.65];
+ const startTgt=stationCamera?.target?stationCamera.target.slice():[0.45,0.4,0.86];
+ const startFov=stationCamera?.fov||52;
+ if(!pts.length){
+  return {posKeys:[startPos,startPos],targetKeys:[startTgt,startTgt],fov:startFov,durationMs:4000};
+ }
+ const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length;
+ const cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+ const cz=pts.reduce((s,p)=>s+p[2],0)/pts.length;
+ const maxR=Math.max(9,...pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)));
+ const deck=(mid&&starts[mid]&&starts[mid][3]>10);
+ const pit=(mid&&starts[mid]&&starts[mid][3]<-2);
+ const vx=startPos[0]-cx,vy=startPos[1]-cy;
+ const vlen=Math.hypot(vx,vy)||1;
+ const ux=vx/vlen,uy=vy/vlen;
+ const px=-uy,py=ux;
+ const span=Math.min(72,Math.max(18,maxR*1.55));
+ const liftZ=deck?Math.max(cz+16,startPos[2]+12):pit?Math.max(12,cz+22):Math.max(12,Math.min(44,cz+span*0.66));
+ const liftBack=[startPos[0]+ux*Math.min(10,span*0.28),startPos[1]+uy*Math.min(10,span*0.28),Math.max(startPos[2]+4.5,cz+6.5)];
+ const ovA=[cx+ux*span*0.92+px*span*0.42,cy+uy*span*0.92+py*span*0.42,liftZ];
+ const ovB=[cx+ux*span*0.48-px*span*0.68,cy+uy*span*0.48-py*span*0.68,liftZ*0.92];
+ const returnApproach=[startPos[0]+ux*Math.min(9,span*0.24)-px*2.2,startPos[1]+uy*Math.min(9,span*0.24)-py*2.2,Math.max(startPos[2]+3.8,cz+5.5)];
+ const aim=[cx,cy,cz+0.4];
+ return {
+  posKeys:[startPos,liftBack,ovA,ovB,returnApproach,startPos],
+  targetKeys:[startTgt,aim,aim,aim,startTgt,startTgt],
+  fov:Math.max(startFov,54),
+  durationMs:i<=2?10200:9000,
+ };
+}
+
 const RAY_COLORS={
  amber:'#f7ca6d',
  coral:'#ff8a65',
@@ -146,8 +244,9 @@ function ensureOverlay(){
 }
 
 function renderGoalCard(card,brief,i,k){
- if(card.dataset.mission!==String(i)){
-  card.dataset.mission=String(i);
+ const cKey=i+':'+(brief.title||'');
+ if(card.dataset.mission!==cKey){
+  card.dataset.mission=cKey;
   card.replaceChildren();
   const eye=document.createElement('div');eye.className='sg-eye';eye.textContent=brief.eyebrow;
   const title=document.createElement('strong');title.className='sg-title';title.textContent=brief.title;
@@ -164,7 +263,7 @@ function renderGoalCard(card,brief,i,k){
   }
   card.append(eye,title,dl,steps);
  }
- const activeStep=k<0.24?0:k<0.48?1:2;
+ const activeStep=k<0.36?0:k<0.64?1:2;
  const pills=card.querySelectorAll('.sg-steps span');
  pills.forEach((pill,idx)=>{
   pill.classList.toggle('is-active',idx===activeStep);
@@ -173,10 +272,11 @@ function renderGoalCard(card,brief,i,k){
  card.hidden=false;
 }
 
-export function markers(vp,i,k,mode='practice'){
+export function markers(vp,i,k,mode='practice',opts=null){
  const {svg,layer,card}=ensureOverlay();
- const brief=mode==='training'?TRAINING_BRIEFING[i]:null;
- if(!vp||!views[i]){
+ const isTrainingTour=Boolean(opts?.trainingTour);
+ const brief=(mode==='training'&&isTrainingTour)?getTrainingBriefing(i,opts?.brief||null,opts?.lesson||null):null;
+ if(!vp||!views[i]||!isTrainingTour||!brief){
   layer.hidden=true;svg.style.display='none';card.hidden=true;return;
  }
  if(!brief){
@@ -207,8 +307,8 @@ export function markers(vp,i,k,mode='practice'){
   return;
  }
 
- // Training-mode visual briefing DURING flyover (F01 / F02)
- if(k<.03||k>.93){
+ // Training-mode visual briefing strictly during the 2nd overview tour (away from instrument and back)
+ if(k<.12||k>.88){
   layer.hidden=true;svg.style.display='none';card.hidden=true;return;
  }
  layer.hidden=false;
@@ -216,7 +316,7 @@ export function markers(vp,i,k,mode='practice'){
  svg.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);
  renderGoalCard(card,brief,i,k);
 
- const key='train:'+i;
+ const key='train:'+i+':'+brief.points.length;
  if(layer.dataset.mission!==key){
   layer.dataset.mission=key;
   layer.replaceChildren(...brief.points.map(pt=>{

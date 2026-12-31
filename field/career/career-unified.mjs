@@ -1,4 +1,4 @@
-import {explain} from './field-lessons.mjs';
+import {explain,getLesson} from './field-lessons.mjs';
 import {markers} from '/Trimble-M3-Web/field/world/modules/targets.mjs';
 import {lines,jobs} from '/Trimble-M3-Web/field/world/modules/cinema.mjs';
 /* Unified GeoLab Career 1–20 host controller.
@@ -52,6 +52,86 @@ const readyWaiters = new Map(); // requestId -> resolve()
 let finalSceneRequestId = null, finalSceneReady = false;
 let activeInstrumentView = false;
 let advancing = false;
+let activeTrainingTour = null; // { requestId, missionId, auto }
+let tourAutoTimer = null;
+const missionPhotos = new Map();
+const TOUR_SEEN_KEY = 'geolab.trainingTourSeen.v1';
+const INSTRUMENT_PHOTO_FALLBACK = {
+  M3: '../geo/m3.webp',
+  SOUTH: '../geo/south.webp',
+  FOCUS: '../geo/focus.webp',
+  Nikon: '../geo/nikon.webp',
+};
+const photoDlg = $('cuPhotoDlg');
+function readTourSeen() {
+  try { return JSON.parse(localStorage.getItem(TOUR_SEEN_KEY) || '{}') || {}; } catch { return {}; }
+}
+function hasSeenTrainingTour(pid, mid) {
+  if (!pid || !mid) return true;
+  return Boolean(readTourSeen()[pid + ':' + mid]);
+}
+function markTrainingTourSeen(pid, mid) {
+  if (!pid || !mid) return;
+  try {
+    const map = readTourSeen();
+    map[pid + ':' + mid] = 1;
+    localStorage.setItem(TOUR_SEEN_KEY, JSON.stringify(map));
+  } catch {}
+}
+function clearProjectTourSeen(pid) {
+  if (!pid) return;
+  try {
+    const map = readTourSeen();
+    for (const k of Object.keys(map)) if (k.startsWith(pid + ':')) delete map[k];
+    localStorage.setItem(TOUR_SEEN_KEY, JSON.stringify(map));
+  } catch {}
+}
+function clearTourTimers() {
+  if (tourAutoTimer) { clearTimeout(tourAutoTimer); tourAutoTimer = null; }
+}
+function resolveDispatchPhoto(b) {
+  const real = missionPhotos.get(b.id);
+  if (real) return { src: real, caption: `Фото участка · ${b.title}` };
+  const fb = INSTRUMENT_PHOTO_FALLBACK[b.instrumentKey] || '../career-cover.webp';
+  return { src: fb, caption: `${b.instrument} · ${b.stationId}` };
+}
+function updateDispatchPhoto(b) {
+  const wrap = $('cuDispatchPhotoWrap');
+  const img = $('cuDispatchPhoto');
+  const cap = $('cuDispatchPhotoCaption');
+  if (!wrap || !img || !b || awaiting) { if (wrap) wrap.hidden = true; return; }
+  const info = resolveDispatchPhoto(b);
+  img.src = info.src;
+  img.alt = info.caption;
+  cap.textContent = info.caption;
+  wrap.hidden = false;
+}
+function stopTrainingTourUi() {
+  clearTourTimers();
+  activeTrainingTour = null;
+  document.body.classList.remove('training-touring');
+  markers(null);
+}
+function startTrainingTour(mid, { auto = false } = {}) {
+  clearTourTimers();
+  if (mode !== 'training' || awaiting || advancing || activeInstrumentView || activeTrainingTour) return false;
+  if (!worldFrame.hasAttribute('src') || flight.value !== 'short') return false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  const b = getMissionBrief(mid || curMissionId);
+  if (!b) return false;
+  markTrainingTourSeen(projectId, b.id);
+  const requestId = nextRequestId('tour-' + b.id);
+  activeTrainingTour = { requestId, missionId: b.id, auto };
+  dispatchCard.hidden = true;
+  $('cuBtnEnterInstrument').hidden = true;
+  $('cuBtnSkipFly').textContent = 'Пропустить обзор';
+  $('cuBtnSkipFly').setAttribute('aria-label', 'Пропустить обучающий обзор');
+  flyHud.hidden = false;
+  document.body.classList.add('training-touring');
+  sendWorld({ type: 'geolab:scene:set-paused', paused: false });
+  sendWorld({ type: 'geolab:scene:play-training-tour', missionId: b.id, requestId });
+  return true;
+}
 
 
 function markRequestDispatched(requestId) {
@@ -173,7 +253,7 @@ window.addEventListener('message',e=>{
   console.error('World loading',d.message);
   bootFailure=true;bootLabel='Не удалось загрузить площадку';
  }else if(d?.type==='field:progress'){
-  if(worldSteps.value>2)return;
+  if(bootFailure||worldSteps.value>2)return;
   const ratio=d.total>0?Math.min(0.95,Math.max(0,(d.completed||0)/d.total)):0;
   progressTo(worldSteps,1+ratio);
   bootLabel=ratio<0.5?'Подготавливаем площадку…':'Расставляем знаки и окружение…';
@@ -225,7 +305,7 @@ const text=[
 ];
 for(const mid of ORDER.slice(10))text.push(getMissionBrief(mid).task);
 const nextBtn=$('startNext'),film=$('filmText');
-function hideFilm(){document.body.classList.remove('live-intro');$('cuBtnSkipFly').textContent='Пропустить облёт';$('cuBtnSkipFly').removeAttribute('aria-label');markers(null);$("panelWait").hidden=true;film.hidden=true;document.body.classList.remove('flying');flyHud.hidden=true}
+function hideFilm(){clearTourTimers();activeTrainingTour=null;document.body.classList.remove('live-intro','training-touring');$('cuBtnSkipFly').textContent='Пропустить облёт';$('cuBtnSkipFly').removeAttribute('aria-label');markers(null);$("panelWait").hidden=true;film.hidden=true;document.body.classList.remove('flying');flyHud.hidden=true}
 function message(title,body,detail=''){
  $('cuDispatchEyebrow').textContent='Сообщения · '+new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
  $('cuDispatchTitle').textContent=title;
@@ -233,6 +313,9 @@ function message(title,body,detail=''){
  $('cuDispatchMeta').textContent=detail;
  $('incoming').hidden=true;nextBtn.hidden=true;
  $('cuBtnOpenBrief').hidden=!!awaiting;
+ const replayBtn=$('cuBtnReplayTour');
+ if(replayBtn)replayBtn.hidden=!!awaiting||mode!=='training'||!worldFrame.hasAttribute('src')||flight.value!=='short';
+ updateDispatchPhoto(awaiting?null:getMissionBrief(curOrdinal));
  dispatchCard.hidden=false;
 }
 async function showDispatchFor(mid,stationId,settledHoldMs=0){
@@ -253,15 +336,25 @@ async function showDispatchFor(mid,stationId,settledHoldMs=0){
    if(id!==generation||awaiting||advancing)return;
    document.body.classList.remove('settling');
    pendingDispatch={missionId:mid,stationId:stationId||b.stationId};
-   // Start only after landing. Entry reuses this frame, including an in-flight load.
-   if ((mid==='F01'||mid==='F02') && !navigator.connection?.saveData && !(navigator.deviceMemory<=2)) {
-     loadPanel(b);
-   }
+   // Avoid spawning concurrent hidden WebGL2 contexts behind the world / training tour.
+   // Keep lightweight zero-GPU document prefetch only; instrument boots on demand.
+   warmPanel(b);
    dispatchShownAt=performance.now();
    dispatchCount+=1;
    updateTopbar();
+   if(!missionPhotos.has(b.id)&&worldFrame.hasAttribute('src')){
+     sendWorld({type:'geolab:scene:capture-photo',missionId:b.id,requestId:'photo-'+b.id});
+   }
    message('№'+curOrdinal+' · '+b.title,text[curOrdinal-1],b.instrument+' · '+(stationId||b.stationId));
    window.dispatchEvent(new CustomEvent('career:unified:dispatch',{detail:{...pendingDispatch,ordinal:b.ordinal,mode,preview:false}}));
+   if(mode==='training'&&!hasSeenTrainingTour(projectId,mid)&&flight.value==='short'&&worldFrame.hasAttribute('src')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     clearTourTimers();
+     tourAutoTimer=setTimeout(()=>{
+       if(id!==generation||awaiting||advancing||activeInstrumentView||photoDlg?.open||briefDlg?.open)return;
+       if(!pendingDispatch||pendingDispatch.missionId!==mid)return;
+       startTrainingTour(mid,{auto:true});
+     },2800);
+   }
  },remainingHoldMs);
 }
 function flyTo(mid,fly=true){
@@ -286,6 +379,7 @@ function flyTo(mid,fly=true){
  const requestId=nextRequestId('arrival-'+mid);
  expectedDispatch={missionId:mid,stationId:b.stationId,requestId,fly};
  setLoader(true,'Подготавливаем площадку…');
+ sendWorld({type:'geolab:scene:set-paused',paused:false});
  sendWorld({type:'geolab:scene:load-mission',missionId:mid,phase:'before',playFlyover:fly,requestId});
 }
 async function verifiedEnd(pid){
@@ -303,6 +397,7 @@ async function offer(mid,next,restore=false){
  missionLayer.hidden=true;worldLayer.hidden=false;dispatchCard.hidden=true;
  hideFilm();updateTopbar();setLoader(false);
  if(worldFrame.hasAttribute('src')){
+  sendWorld({type:'geolab:scene:set-paused',paused:false});
   const requestId=nextRequestId('accepted-'+mid);
   if(next==='DONE')finalSceneRequestId=requestId;
   const ready=waitForWorldReady(requestId);
@@ -335,7 +430,16 @@ $('dismiss').onclick=()=>dispatchCard.hidden=true;
 $('messages').onclick=()=>{if(!expectedDispatch&&(pendingDispatch||awaiting))dispatchCard.hidden=!dispatchCard.hidden};
 window.addEventListener('message',e=>{
  const d=e.data;
- if(e.origin!==location.origin||e.source!==worldFrame.contentWindow||!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
+ if(e.origin!==location.origin||e.source!==worldFrame.contentWindow)return;
+ if(d?.type==='cinema-frame'&&activeTrainingTour&&d.kind==='training-tour'&&d.requestId===activeTrainingTour.requestId){
+  const k=d.k;
+  if(!Number.isFinite(k))return;
+  film.hidden=true;
+  const brief=getMissionBrief(curOrdinal);
+  markers(d.vp,curOrdinal,k,'training',{trainingTour:true,brief,lesson:getLesson(curOrdinal)});
+  return;
+ }
+ if(!expectedDispatch||expectedDispatch.requestId!==d?.requestId)return;
  if(d.type==='geolab:scene:ready' && !flyHud.hidden && !expectedDispatch?.fly && !expectedDispatch.intro)setLoader(false);
  if(d.type!=='cinema-frame'||skippedId===d.requestId)return;
  document.body.classList.remove('waiting-flight');setLoader(false);document.body.classList.add('flying');
@@ -343,17 +447,22 @@ window.addEventListener('message',e=>{
  dispatchCard.hidden=true;pendingDispatch=null;$('cuBtnEnterInstrument').hidden=true;
  const intro=d.kind==='intro'&&expectedDispatch.intro===true,k=d.k;
  if(!Number.isFinite(k))return;
- if(intro){expectedDispatch.started=true;if(k>.85)markers(d.vp,1,(k-.85)/.15,mode);else markers(null);}
- else markers(d.vp,curOrdinal,k,mode);
+ // 1st flyover is strictly cinematic: NO task labels, NO sightlines, NO arrows, NO goal card.
+ markers(null);
+ if(intro)expectedDispatch.started=true;
  if(k>0&&(!intro||k>.87))warmPanel(getMissionBrief(curMissionId));
- const brief=getMissionBrief(curOrdinal);
- const line=intro?lines.findLast(x=>x[0]<=k).slice(1):jobs[curOrdinal-1]||[brief.title,brief.task];
- if(film.children[1].textContent!==line[0]){
-  film.children[0].textContent=intro?'Карьера геодезиста':'Задание '+curOrdinal+' из 20';
-  film.children[1].textContent=line[0];film.children[2].textContent=line[1];
-  film.hidden=false;film.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420});
+ // Show minimal atmospheric story titles only during the initial site intro; keep mission 1st flyovers completely clean.
+ if(intro){
+  const line=lines.findLast(x=>x[0]<=k)?.slice(1);
+  if(line&&k<=0.85&&film.children[1].textContent!==line[0]){
+   film.children[0].textContent='Карьера геодезиста';
+   film.children[1].textContent=line[0];film.children[2].textContent=line[1];
+   film.hidden=false;film.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420});
+  }
+  film.hidden=k>0.85;
+ }else{
+  film.hidden=true;
  }
- film.hidden=k>.978;
  if(intro&&k>=1){const id=d.requestId;setTimeout(()=>{if(expectedDispatch?.requestId===id&&!expectedDispatch.sceneReady)setLoader(true,'Выставляем прибор на станции…');},2200);}
 });
 
@@ -436,12 +545,14 @@ function readyPanel(b){
 }
 async function enterInstrument(){
  if(!projectId||!pendingDispatch||awaiting||advancing||activeInstrumentView)return;
+ clearTourTimers();stopTrainingTourUi();
  const b=getMissionBrief(curOrdinal),id=generation;
  dispatchCard.hidden=true;flyHud.hidden=true;
  worldLayer.hidden=true;
  missionLayer.classList.add('starting');missionLayer.hidden=false;
  $('cuBtnEnterInstrument').hidden=true;
  $('cuBtnWorld').hidden=true;
+ sendWorld({type:'geolab:scene:set-paused',paused:true});
  loadPanel(b);
  const start=performance.now();
  const wait=$('panelWait');
@@ -499,7 +610,7 @@ async function enterInstrument(){
  $('panelWait').hidden=true;
  if(cancelled||!readyPanel(b)){
    missionLayer.classList.remove('starting');missionLayer.hidden=true;worldLayer.hidden=false;
-   missionFrame.removeAttribute('data-src');missionFrame.src='about:blank';
+   sendWorld({type:'geolab:scene:set-paused',paused:false});
    updateTopbar();if(retrying)void enterInstrument();return;
  }
  activeInstrumentView=true;worldLayer.hidden=true;
@@ -527,6 +638,7 @@ function showWorldOverview(phase='before') {
   missionLayer.hidden = true;
   worldLayer.hidden = false;
   updateTopbar();
+  sendWorld({ type: 'geolab:scene:set-paused', paused: false });
   sendWorld({ type: 'geolab:scene:set-camera-mode', mode: 'station' });
   if (pendingDispatch) dispatchCard.hidden = false;
 }
@@ -702,6 +814,25 @@ window.addEventListener('message', (e) => {
     expectedDispatch=null; showDispatchFor(d.missionId, d.stationId, held);
     return;
   }
+  if (d.type === 'geolab:scene:photo-captured' && d.missionId && d.dataUrl) {
+    missionPhotos.set(d.missionId, d.dataUrl);
+    if (curMissionId === d.missionId && !dispatchCard.hidden && !awaiting) {
+      updateDispatchPhoto(getMissionBrief(curOrdinal));
+    }
+    return;
+  }
+  if (d.type === 'geolab:scene:training-tour-completed') {
+    if (!activeTrainingTour || (d.requestId && d.requestId !== activeTrainingTour.requestId)) return;
+    stopTrainingTourUi();
+    flyHud.hidden = true;
+    if (!activeInstrumentView && !awaiting && pendingDispatch) {
+      updateTopbar();
+      const b = getMissionBrief(curOrdinal);
+      updateDispatchPhoto(b);
+      dispatchCard.hidden = false;
+    }
+    return;
+  }
   if (d.type === 'geolab:mission:accepted') {
     if (e.source !== missionFrame.contentWindow || (d.projectId && d.projectId!==projectId)) return;
     handleMissionAccepted(d.missionId);
@@ -721,6 +852,14 @@ window.addEventListener('storage', (e) => {
 
 // Controls
 const skipFlyover=()=>{
+ if(activeTrainingTour){
+  const tid=activeTrainingTour.requestId;
+  stopTrainingTourUi();
+  flyHud.hidden=true;
+  sendWorld({type:'geolab:scene:skip-flyover',requestId:tid});
+  if(!activeInstrumentView&&!awaiting&&pendingDispatch){updateTopbar();dispatchCard.hidden=false;}
+  return;
+ }
  const id=expectedDispatch?.requestId;
  if(!id||skippedId===id||flyHud.hidden)return;
  if(expectedDispatch.intro&&!expectedDispatch.started){continueWithoutIntro();return;}
@@ -741,8 +880,35 @@ const skipFlyover=()=>{
  },1000);
 };
 $('cuBtnSkipFly').onclick = skipFlyover;
-$('cuBtnEnterInstrument').onclick = () => enterInstrument();
-$('cuBtnOpenBrief').onclick = () => openBriefModal();
+$('cuBtnEnterInstrument').onclick = () => { clearTourTimers(); markTrainingTourSeen(projectId, curMissionId); enterInstrument(); };
+$('cuBtnOpenBrief').onclick = () => { clearTourTimers(); openBriefModal(); };
+const replayTourBtn = $('cuBtnReplayTour');
+if (replayTourBtn) replayTourBtn.onclick = () => startTrainingTour(curMissionId, { auto: false });
+const photoBtn = $('cuDispatchPhotoBtn');
+if (photoBtn && photoDlg) {
+  let launchAfterPhoto = false;
+  photoBtn.onclick = () => {
+    clearTourTimers();
+    const b = getMissionBrief(curOrdinal);
+    const info = resolveDispatchPhoto(b);
+    $('cuPhotoTitle').textContent = `№${b.ordinal} · ${b.title}`;
+    $('cuPhotoLarge').src = info.src;
+    $('cuPhotoLarge').alt = info.caption;
+    $('cuPhotoCaption').textContent = b.landmark ? `${info.caption} — ${b.landmark}` : info.caption;
+    launchAfterPhoto = mode === 'training' && !hasSeenTrainingTour(projectId, b.id) && flight.value === 'short' && worldFrame.hasAttribute('src');
+    if (!photoDlg.open) photoDlg.showModal();
+  };
+  const closePhoto = () => {
+    if (photoDlg.open) photoDlg.close();
+    if (launchAfterPhoto) {
+      launchAfterPhoto = false;
+      setTimeout(() => startTrainingTour(curMissionId, { auto: false }), 250);
+    }
+  };
+  $('cuBtnClosePhoto').onclick = closePhoto;
+  $('cuBtnPhotoContinue').onclick = closePhoto;
+  photoDlg.addEventListener('cancel', (ev) => { ev.preventDefault(); closePhoto(); });
+}
 $('cuBtnHelp').onclick = () => openBriefModal();
 $('cuBtnWorld').onclick = () => showWorldOverview();
 $('cuBtnCloseBrief').onclick = () => briefDlg.close();
@@ -754,6 +920,7 @@ $('cuBtnReset').onclick = () => {
   if (advancing) return;
   if (!confirm('Сбросить прогресс текущего проекта? Все измерения этого проекта будут удалены.')) return;
   const exp = window.GeoCareer.exportProject(projectId);
+  clearProjectTourSeen(projectId);
   window.GeoCareer.resetProject(projectId, { expectedExport: exp });
   missionFrame.src = 'about:blank';
   missionFrame.removeAttribute('data-src');
@@ -766,7 +933,7 @@ const lite=params.has('lite')?params.get('lite')==='1':
 const flight={value:matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'short'};
 function worldUrl(){
   const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
-    lite:lite?1:0,missionOnly:1,rev:'liveintro1-animcull1-prepared1-rimfade1-squarefade1'});
+    lite:lite?1:0,missionOnly:1,rev:'perf-tour1'});
   return '../world/preview/index.html?'+query;
 }
 
@@ -893,6 +1060,9 @@ window.__GeoLabUnified = {
   enterInstrument,
   showWorldOverview,
   skipFlyover,
+  startTrainingTour,
+  hasSeenTrainingTour: (mid) => hasSeenTrainingTour(projectId, mid || curMissionId),
+  isTrainingTourActive: () => Boolean(activeTrainingTour),
   variantBOrder: VARIANT_B_ORDER,
 };
 
