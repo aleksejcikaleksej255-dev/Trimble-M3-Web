@@ -104,11 +104,15 @@ if (missionParam) {
     ctx.forcePaint();
   }
 
+  function trainingHelp() {
+    return ['E01','E02','E03'].includes(missionParam) &&
+      parent['__'+missionParam.toLowerCase()+'Wayfinding']?.mode==='training';
+  }
   function rejectShot(reason, back, detail = {}) {
     showStatusChip(reason, true);
     postParent({ type: 'ec:shot-rejected', reason, detail, ...epochMeta(cfgInit),...e02Meta(cfgInit),...e03Meta(cfgInit) });
     if (ctx) {
-      ctx.info('Нет наблюдения', [reason], back, 'Проверьте наведение, резкость, помехи и режим ЭДМ (MSR1 / MSR2).', back);
+      ctx.info('Нет наблюдения', [reason], back, trainingHelp()?'Нажмите ESC. '+(detail.blurPx!=null?'Подстройте фокус под окуляром и повторите замер.':missionParam==='E03'?'Для точной наводки сдвигайте изображение прямо в окуляре. Совместите центр стекла с перекрестием и нажмите MSR1.':'Проверьте цель в окуляре и повторите замер MSR2.'):'Проверьте наведение, резкость, помехи и режим ЭДМ (MSR1 / MSR2).', back);
     }
   }
 
@@ -131,14 +135,17 @@ if (missionParam) {
       return rejectShot('Нет наблюдения · луч не попал ни в одну поверхность.', back, { edmMode });
     }
     if (hit.kind === 'occluder') {
-      return rejectShot(`Нет наблюдения · луч перекрыт объектом (${hit.nodeName}).`, back, { edmMode, nodeName: hit.nodeName });
+      const blocked=missionParam==='E03'&&/PRISM|STAKE/.test(hit.nodeName)
+        ?'Луч попал в корпус отражателя.'
+        :'Между прибором и целью препятствие.';
+      return rejectShot(blocked, back, { edmMode, nodeName: hit.nodeName });
     }
 
     // 2. Real optical focus check (manual focus ring MUST match real target distance!)
     const blur = ctx.focusBlurPx(hit.distance);
     if (blur > 0.65) {
       return rejectShot(
-        `Изображение не в фокусе (размытие ${blur.toFixed(1)} px). ${missionParam==='E02'&&parent.__e02Wayfinding?.mode==='training'?(ctx.getFocusDist()<hit.distance?'Увеличьте фокус кнопкой +.':'Уменьшите фокус кнопкой −.'):'Подстройте кольцо фокусировки вручную.'}`,
+        `Изображение не в фокусе (размытие ${blur.toFixed(1)} px). ${trainingHelp()?(ctx.getFocusDist()<hit.distance?'Увеличьте фокус кнопкой +.':'Уменьшите фокус кнопкой −.'):'Подстройте кольцо фокусировки вручную.'}`,
         back,
         { edmMode, distance: hit.distance, blurPx: Number(blur.toFixed(2)), focusDist: ctx.getFocusDist() }
       );
