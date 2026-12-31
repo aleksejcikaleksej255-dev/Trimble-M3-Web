@@ -1739,6 +1739,8 @@ function catalog(node,kind,header,rows,labels){
 #dlPanel #dlTraining[hidden]{display:none}
 
 /* Career F02 inside the narrower shell iframe. Screen layout only, not optical magnification. */
+/* Standalone exercise reset/shift/guide actions are not Career progression. */
+#dlPanel.field.career-dl #dlField > .dlCtl:has(> #dlResetField){display:none}
 #dlPanel.field.career-dl #careerSouthAim {
  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:0
 }
@@ -3983,7 +3985,7 @@ function createSite(site){
    $('Expand').title=text;$('Expand').setAttribute('aria-label',text)
   }
   $('Expand').onclick=()=>magnify(!$('Views').classList.contains('magnify'))
-  $('Task').onchange=()=>reset();if($('Recheck'))$('Recheck').onclick=()=>reset(variant,true,independent);if($('ResetField'))$('ResetField').onclick=()=>reset(variant,false,independent);$('Shift').onclick=stationChange
+  $('Task').onchange=()=>reset();if($('Recheck'))$('Recheck').onclick=()=>reset(variant,true,independent);if($('ResetField'))$('ResetField').onclick=()=>{if(!careerF02)reset(variant,false,independent)};$('Shift').onclick=stationChange
   $('Left').onclick=()=>{az-=.00055;update()};$('Right').onclick=()=>{az+=.00055;update()}
   function updateStepLabels(){
    const step=$('Step').selectedOptions[0]?.textContent
@@ -5247,7 +5249,7 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
    window.geoHub?.close()
    open(true)
    field.careerLayout(careerRun.stationId==='S2'?2:0)
-   for(const id of ['Return','Library','Pick','TopTask','Guide','Record','Tripod','Replay']){
+   for(const id of ['Return','Library','Pick','TopTask','Guide','Record','Tripod','Replay','ResetField']){
     const node=$(id);if(node)node.style.display='none'
    }
    const form=document.createElement('form')
