@@ -524,6 +524,11 @@ function readyPanel(b){
     }
     for(const f of doc.querySelectorAll('iframe[src]')){
       if(f.clientWidth<50||!f.contentDocument?.body||f.contentDocument.readyState!=='complete'||f.contentWindow.location.href==='about:blank')continue;
+      if(b.ordinal>=3&&b.ordinal<=8){
+        if(f.id!=='ecmInstFrame')continue;
+        const optics=f.contentWindow.__ecInstrument?.state?.();
+        return optics?.ready===true&&optics.worldState==='ready';
+      }
       if(b.id==='E06')return !!f.contentDocument.querySelector('#dlPanel[open]');
       // A failed exterior must not admit a not-yet-built optical scene. A
       // correctly frozen independent native scene can still measure safely.
@@ -586,7 +591,8 @@ async function enterInstrument(){
       }
     }
     const south=b.id==='F02'&&win?.document.querySelector('#f02Field');
-    const failed=win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d'||
+    const optics=b.ordinal>=3&&b.ordinal<=8?win?.document.querySelector('#ecmInstFrame')?.contentWindow?.__ecInstrument?.state?.():null;
+    const failed=optics?.worldState==='error'||win?.fieldModelFailed||win?.GeoCareerSite3D?.mode==='fallback-2d'||
      (south&&(south.contentDocument?.documentElement.dataset.southReady==='error'||south.contentWindow?.__geoSharedF02?.diag?.()?.state==='error'));
     if(failed){
       label.textContent='Не удалось подготовить прибор';

@@ -251,7 +251,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   let iframeReady = false;
   let f05PendingTransfer=null;
   let lastRejection = state.rejections.at(-1) ?? null;
-  if (missionId==='F03' && lastRejection?.ts <= state.observations.at(-1)?.ts) lastRejection=null;
+  if (['F03','F04','F05'].includes(missionId) && lastRejection?.ts <= state.observations.at(-1)?.ts) lastRejection=null;
   let lastPartnerObsId = [...state.observations].reverse().find(o => o.nodeName === 'MEAS_PARTNER_PRISM' && o.focused)?.id || null;
   let advanceTimer = null;
   const f03SessionToken=missionId==='F03'?crypto.randomUUID():null;let f03SetupToken=null,f03SetupAck=false,f03SetupSeq=0;
@@ -386,7 +386,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
             <div id="calcOut" style="font-size:11px;color:#63e3cd;margin-top:6px;font-variant-numeric:tabular-nums"></div>
           </div>
           <div class="ecm-card">
-            <h4>Команды напарнику</h4>
+            <h4>Команды напарнику</h4><div id="fenceCommand" role="status" hidden></div>
             <div style="font-size:11.5px;margin-bottom:6px;font-variant-numeric:tabular-nums">Веха (u, v): <b id="ecmPartnerPos">—</b></div>
             <div class="ecm-grid3" style="margin-bottom:6px">
               <button class="ecm-btn" data-mv="-1,0">← u−1</button><button class="ecm-btn" data-mv="0,1">↑ v+1</button><button class="ecm-btn" data-mv="1,0">→ u+1</button>
@@ -530,60 +530,88 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const frame = host.querySelector('#ecmInstFrame');
   const orderDlg = host.querySelector('#ecmOrderDlg');
 
-  const viewer = await createPreviewViewer(canvas, { root, shift: 'day' });
-  await viewer.initEnvironment();
-
-  if (spec.useDistrict) {
-    // Load EXACT approved №10 construction yard (district.json — all 645 nodes, untouched materials!)
-    try {
-      const doc = await (await fetch(new URL('approved-u02/district.json', root))).json();
-      for (let i = 0; i < doc.nodes.length; i += 12) {
-        await Promise.all(doc.nodes.slice(i, i + 12).map(cn =>
-          viewer.addInstance({
-            id: cn.id, file: `approved-u02/${cn.file}`, position: cn.position,
-            rotation: cn.rotation, scale: cn.scale, macroOnly: Boolean(cn.macroOnly),
-            cityKind: cn.cityKind || undefined,
-          }).catch(() => {})
-        ));
-      }
-      cityBuildingCount = doc.nodes.filter(n => n.cityKind).length;
-    } catch (e) { console.warn('Approved district load error:', e); }
-  } else {
-    await viewer.addInstance({ id: 'ground-bare', file: 'early-career/terrain-bare-stage5-material.glb', position: [0, 0, 0] });
-    await viewer.addInstance({ id: 'ground-detail', file: 'early-career/native-stage5-water-grass-organic.glb', position: [0, 0, 0] });
-    // LATE_NATIVE_GROUND_VISUAL_V1 — exact original outer landscape and approach, visual context.
-    for(const row of LATE_VISUAL_GROUND_ROWS)await viewer.addInstance(row);
-    // Load ALL 485 Antigravity PBR city placements — ZERO truncation!
-    try {
-      const city = await (await fetch(new URL('early-career/city-manifest.json', root))).json();
-      for (let i = 0; i < city.nodes.length; i += 12) {
-        await Promise.all(city.nodes.slice(i, i + 12).map(cn =>
-          viewer.addInstance({
-            id: cn.id, file: cn.file, position: cn.position,
-            rotation: cn.rotation, scale: cn.scale, macroOnly: Boolean(cn.macroOnly),
-            cityKind: cn.cityKind || 'building',
-          }).catch(() => {})
-        ));
-      }
-      cityBuildingCount = city.nodes.length;
-    } catch (e) { console.warn('City load error:', e); }
+  // The embedded instrument has its own optical renderer. Initialise the
+  // separate orbit view only on request, preserving all placements and pins.
+  const direct = production && window.parent!==window && ['F03','F04','F05'].includes(missionId);
+  let viewer=null, overviewTask=null, cameraRequest=null;
+  async function buildOverview(){
+    const scene = await createPreviewViewer(canvas, { root, shift: 'day' });
+    await scene.initEnvironment();
+    if (spec.useDistrict) {
+      // Load EXACT approved №10 construction yard (district.json — all 645 nodes, untouched materials!)
+      try {
+        const doc = await (await fetch(new URL('approved-u02/district.json', root))).json();
+        for (let i = 0; i < doc.nodes.length; i += 12) {
+          await Promise.all(doc.nodes.slice(i, i + 12).map(cn =>
+            scene.addInstance({
+              id: cn.id, file: `approved-u02/${cn.file}`, position: cn.position,
+              rotation: cn.rotation, scale: cn.scale, macroOnly: Boolean(cn.macroOnly),
+              cityKind: cn.cityKind || undefined,
+            }).catch(() => {})
+          ));
+        }
+        cityBuildingCount = doc.nodes.filter(n => n.cityKind).length;
+      } catch (e) { console.warn('Approved district load error:', e); }
+    } else {
+      await scene.addInstance({ id: 'ground-bare', file: 'early-career/terrain-bare-stage5-material.glb', position: [0, 0, 0] });
+      await scene.addInstance({ id: 'ground-detail', file: 'early-career/native-stage5-water-grass-organic.glb', position: [0, 0, 0] });
+      // LATE_NATIVE_GROUND_VISUAL_V1 — exact original outer landscape and approach, visual context.
+      for(const row of LATE_VISUAL_GROUND_ROWS)await scene.addInstance(row);
+      // Load ALL 485 Antigravity PBR city placements — ZERO truncation!
+      try {
+        const city = await (await fetch(new URL('early-career/city-manifest.json', root))).json();
+        for (let i = 0; i < city.nodes.length; i += 12) {
+          await Promise.all(city.nodes.slice(i, i + 12).map(cn =>
+            scene.addInstance({
+              id: cn.id, file: cn.file, position: cn.position,
+              rotation: cn.rotation, scale: cn.scale, macroOnly: Boolean(cn.macroOnly),
+              cityKind: cn.cityKind || 'building',
+            }).catch(() => {})
+          ));
+        }
+        cityBuildingCount = city.nodes.length;
+      } catch (e) { console.warn('City load error:', e); }
+    }
+    for (const a of spec.assets) {
+      await scene.addInstance({
+        id: a.id, file: a.file, position: a.positionENU || [0, 0, 0],
+        rotation: [0, 0, a.rotationZ || 0], visible: a.visible !== false, visualOnly: !a.raycastable,
+      });
+    }
+    if (!isU02) {
+      const activeSt = spec.stations[state.stationId] || Object.values(spec.stations)[0];
+      await scene.addInstance({ id: 'ext-instrument', file: spec.instrumentGlb, position: activeSt.enu, rotation: [0, 0, 0], visualOnly: true });
+    }
+    scene.setCamera(spec.overviewCam.position, spec.overviewCam.target, spec.overviewCam.fov);
+    scene.attachOrbitControls();
+    scene.renderNow({ forceShadow: true });
+    return scene;
   }
-
-  for (const a of spec.assets) {
-    await viewer.addInstance({
-      id: a.id, file: a.file, position: a.positionENU || [0, 0, 0],
-      rotation: [0, 0, a.rotationZ || 0], visible: a.visible !== false, visualOnly: !a.raycastable,
+  if(!direct)viewer=await buildOverview();
+  function requestOverview(){
+    if(overviewTask)return;
+    const button=host.querySelector('#ecmBtnOverview');
+    button.textContent='Готовим обзор…';
+    overviewTask=buildOverview().then(scene=>{
+      viewer=scene;
+      button.textContent='Обзор 3D';
+      viewer.updateTransform('ext-instrument',{position:spec.stations[state.stationId].enu});
+      if(cameraRequest)viewer.setCamera(...cameraRequest);
+      syncDynamicObjects();
+      updateStatsChip();
+    }).catch(error=>{
+      overviewTask=null;
+      button.textContent='Повторить обзор';
+      console.error(error);
     });
   }
-  if (!isU02) {
-    const activeSt = spec.stations[state.stationId] || Object.values(spec.stations)[0];
-    await viewer.addInstance({ id: 'ext-instrument', file: spec.instrumentGlb, position: activeSt.enu, rotation: [0, 0, 0], visualOnly: true });
-  }
-  viewer.setCamera(spec.overviewCam.position, spec.overviewCam.target, spec.overviewCam.fov);
-  viewer.attachOrbitControls();
-  viewer.renderNow({ forceShadow: true });
+  const positionOverview=(...args)=>{
+    if(viewer)viewer.setCamera(...args);
+    else cameraRequest=args;
+  };
 
   const updateStatsChip = () => {
+    if(!viewer)return;
     const s = viewer.getStats();
     host.querySelector('#ecmStats').textContent = `${s.triangles.toLocaleString('ru')} треуг. · ${s.drawCalls} dc · зданий ${cityBuildingCount} · p50 ${s.p50Ms} мс`;
   };
@@ -602,6 +630,29 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     if(missionId==='F03')return f03Guidance(state);
     return u01Guidance(state);
   };
+
+  function guideFence(){
+    if(missionId!=='F05'||careerMode!=='training')return null;
+    const t=getNextTarget(),box=host.querySelector('#f03Guide');
+    const slot=host.querySelector('#offSlot');
+    const stake=F05_OFFSETS.find(x=>x.id===t?.label);
+    const placing=stake&&state.stationId==='ST1';
+    if(placing&&slot.dataset.suggested!==stake.id){
+      slot.value=stake.id;
+      slot.dataset.suggested=stake.id;
+    }
+    const message=!t?'Контроль окончен. Передайте журнал через «Обмен» и откройте «Сдача».':
+      t.station!==state.stationId?t.label+'. '+t.hint:
+      placing?'«Напарник» · '+t.hint+' Кольцо в визире показывает текущую призму вехи.':
+      (stake?stake.label:t.label)+' · Наведитесь на центр призмы в жёлтом кольце, настройте резкость и нажмите MSR1.';
+    box.hidden=false;
+    box.textContent=message;
+    const cmd=host.querySelector('#fenceCommand');
+    cmd.hidden=false;
+    cmd.textContent=message;
+    if(!t||t.station!==state.stationId)return null;
+    return placing?[state.partnerENU[0],state.partnerENU[1],1.50]:t.enu;
+  }
 
   function guideAxes(){
     if(missionId!=='F04'||careerMode!=='training')return null;
@@ -654,12 +705,12 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   }
   const refreshLandmark=bindOverviewLandmark(host.querySelector('#ecmBtnFocusTarget'),getNextTarget,(enu)=>{
     setMode('overview');
-    viewer.setCamera([enu[0]-8,enu[1]-9,enu[2]+4.5],enu,42);
-    viewer.renderNow({forceShadow:true});renderArrows();
+    positionOverview([enu[0]-8,enu[1]-9,enu[2]+4.5],enu,42);
+    viewer?.renderNow({forceShadow:true});renderArrows();
   });
   const renderArrows = () => {
     const gt = refreshLandmark();
-    if (state.mode !== 'training' || activeMode !== 'overview') { arrowSvg.innerHTML = ''; return; }
+    if (!viewer || state.mode !== 'training' || activeMode !== 'overview') { arrowSvg.innerHTML = ''; return; }
     if (!gt) {
       arrowSvg.innerHTML='';
       if(['F03','F04','F05'].includes(missionId))showGuide('Измерения выполнены. Откройте приёмку и внесите результаты.');
@@ -698,20 +749,20 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   const syncDynamicObjects = () => {
     if(isU02)showU02Visuals(state,viewer);
     if (missionId === 'F04') {
-      viewer.renderer.setNodeVisible('f04-playable','MEAS_REF_K1_PRISM',state.stationId!=='K1');
-      viewer.renderer.setNodeVisible('f04-playable','MEAS_REF_K4_PRISM',state.stationId!=='K4');
-      viewer.setVisible('f04-accepted-axes',Boolean(state.passed));
+      viewer?.renderer.setNodeVisible('f04-playable','MEAS_REF_K1_PRISM',state.stationId!=='K1');
+      viewer?.renderer.setNodeVisible('f04-playable','MEAS_REF_K4_PRISM',state.stationId!=='K4');
+      viewer?.setVisible('f04-accepted-axes',Boolean(state.passed));
       postToInst({type:'ec:set-dynamic',id:'f04-accepted-axes',visible:Boolean(state.passed)});
       const pENU = state.partnerENU || bldToEnu(-4.25, 0.12, 0);
-      viewer.updateTransform('f04-prism', { position: pENU });
+      viewer?.updateTransform('f04-prism', { position: pENU });
       postToInst({ type: 'ec:set-dynamic', id: 'f04-prism', visible: true, positionENU: pENU });
       const [u, v] = enuToBld(pENU[0], pENU[1]);
       const pLbl = host.querySelector('#ecmPartnerPos');
       if (pLbl) pLbl.textContent = `${u.toFixed(2).replace('.', ',')}; ${v.toFixed(2).replace('.', ',')}`;
       for (const bb of F04_BATTERBOARDS) {
         const placed = state.batterboards[bb.id];
-        viewer.setVisible(bb.assetId, Boolean(placed));
-        if (placed) viewer.updateTransform(bb.assetId, { position: placed.enu });
+        viewer?.setVisible(bb.assetId, Boolean(placed));
+        if (placed) viewer?.updateTransform(bb.assetId, { position: placed.enu });
         postToInst({ type: 'ec:set-dynamic', id: bb.assetId, visible: Boolean(placed), positionENU: placed ? placed.enu : bb.enu });
       }
       const chips = host.querySelector('#bbChips');
@@ -719,29 +770,29 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     }
     if (missionId === 'F05') {
       const pENU = state.partnerENU || bldToEnu(0, -5, 0);
-      viewer.updateTransform('f05-prism', { position: pENU });
+      viewer?.updateTransform('f05-prism', { position: pENU });
       postToInst({ type: 'ec:set-dynamic', id: 'f05-prism', visible: true, positionENU: pENU, f05TargetRevision:state.f05.partnerRevision });
       const [u, v] = enuToBld(pENU[0], pENU[1]);
       const pLbl = host.querySelector('#ecmPartnerPos');
       if (pLbl) pLbl.textContent = `${u.toFixed(2).replace('.', ',')}; ${v.toFixed(2).replace('.', ',')}`;
       for (const off of F05_OFFSETS) {
         const placed = state.offsets[off.id];
-        viewer.setVisible(off.assetId, Boolean(placed));
-        if (placed) viewer.updateTransform(off.assetId, { position: placed.enu });
+        viewer?.setVisible(off.assetId, Boolean(placed));
+        if (placed) viewer?.updateTransform(off.assetId, { position: placed.enu });
         postToInst({ type: 'ec:set-dynamic', id: off.assetId, visible: Boolean(placed), positionENU: placed ? placed.enu : off.enu, f05TargetRevision:placed?.revision??null });
       }
       const chips = host.querySelector('#offChips');
       if (chips) chips.innerHTML = F05_OFFSETS.map(o => `<span class="ecm-chip ${state.offsets[o.id] ? 'done' : ''}">${o.id} ${state.offsets[o.id] ? '✓' : '○'}</span>`).join('');
     }
     if (missionId === 'U01') {
-      viewer.setVisible('u01-playable', !state.u01SwapTrap);
-      viewer.setVisible('u01-swap', Boolean(state.u01SwapTrap));
+      viewer?.setVisible('u01-playable', !state.u01SwapTrap);
+      viewer?.setVisible('u01-swap', Boolean(state.u01SwapTrap));
       postToInst({ type: 'ec:set-dynamic', id: 'u01-playable', visible: !state.u01SwapTrap });
       postToInst({ type: 'ec:set-dynamic', id: 'u01-swap', visible: Boolean(state.u01SwapTrap) });
       const sb = host.querySelector('#u01SwapBtn');
       if (sb) { sb.textContent = `Спутанные 90°: ${state.u01SwapTrap ? 'ВКЛ' : 'выкл'}`; sb.classList.toggle('active', state.u01SwapTrap); }
     }
-    viewer.renderNow({ forceShadow: true });
+    if(activeMode==='overview')viewer?.renderNow({ forceShadow: true });
     renderArrows();
   };
 
@@ -757,7 +808,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       ...(missionId==='F03'?{f03Guide:guidePRE(),f03SessionToken,f03SetupToken,f03FreeSurface:Boolean(state.f03FreeSurface)}:{}),
       ...(missionId==='F04'?{axisGuide:guideAxes()}:{}),
       type: 'ec:init', missionId, originENU: spec.originENU, stationId: st.id,
-      ...(missionId==='F05'?{f05StationRevision:state.f05.stationRevision}:{}),
+      ...(missionId==='F05'?{axisGuide:guideFence(),f05StationRevision:state.f05.stationRevision}:{}),
       ...(missionId === 'U01' ? {u01Token, u01Epoch:activeU01(state).id, u01Swap:state.u01SwapTrap} : {}),
       stationENU: [st.enu[0], st.enu[1], st.enu[2] + hi],
       defaultAz: st.defaultAz, defaultElev: st.defaultElev,
@@ -772,8 +823,8 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       const point=guidePRE();
       if(iframeReady)postToInst({type:'ec:pre-guide',point,f03SetupToken});
     }
-    if(missionId==='F04'&&careerMode==='training'){
-      const point=guideAxes();
+    if((missionId==='F04'||missionId==='F05')&&careerMode==='training'){
+      const point=missionId==='F04'?guideAxes():guideFence();
       if(iframeReady)postToInst({type:'ec:axis-guide',point,stationId:state.stationId});
     }
     if(missionId==='U01') showU01ReportDraft(host,state);
@@ -811,9 +862,9 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       renderU02Field({host,state,commit:()=>{persist();syncDynamicObjects();if(iframeReady)sendInit();renderJournal()},
         showInstrument:()=>setMode('instrument'),setOverview:(kind)=>{
           setMode('overview');
-          if(kind==='street')viewer.setCamera([46,28,5],[52,36,2],40);
-          else if(state.u02.phase==='observe'){const p=spec.stations[state.stationId].enu;viewer.setCamera([p[0]-5,p[1]-7,p[2]+3], [p[0],p[1],p[2]+.8],42)}
-          viewer.renderNow({forceShadow:true});renderArrows();
+          if(kind==='street')positionOverview([46,28,5],[52,36,2],40);
+          else if(state.u02.phase==='observe'){const p=spec.stations[state.stationId].enu;positionOverview([p[0]-5,p[1]-7,p[2]+3], [p[0],p[1],p[2]+.8],42)}
+          viewer?.renderNow({forceShadow:true});renderArrows();
         }});
       renderArrows();return;
     }
@@ -852,7 +903,8 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     host.querySelector('#ecmBtnOverview').classList.toggle('active', mode === 'overview');
     host.querySelector('#ecmBtnInst').classList.toggle('active', mode === 'instrument');
     if (mode === 'instrument' && !frame.src) frame.src = buildInstrumentUrl();
-    if (mode === 'overview') { viewer.renderNow({ forceShadow: true }); updateStatsChip(); renderArrows(); }
+    if(mode==='overview'&&!viewer){requestOverview();return;}
+    if (mode === 'overview') { viewer?.renderNow({ forceShadow: true }); updateStatsChip(); renderArrows(); }
   };
 
   const setStation = (stId) => {
@@ -864,7 +916,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     // F04 partner remains at its actual commanded coordinates when switching station.
     if (missionId === 'F05' && stId === 'ST2') setPartnerEnu(state, ...bldToEnu(6.0, -2.0, 0.0));
     persist();
-    if (!isU02 && spec.stations[stId]) viewer.updateTransform('ext-instrument', { position: spec.stations[stId].enu });
+    if (!isU02 && spec.stations[stId]) viewer?.updateTransform('ext-instrument', { position: spec.stations[stId].enu });
     syncDynamicObjects();
     for (const b of host.querySelectorAll('[data-station]')) b.classList.toggle('active', b.dataset.station === stId);
     const u02Sel = host.querySelector('#u02SetupSel'); if (u02Sel && U02_SETUPS.some(s => s.id === stId)) u02Sel.value = stId;
@@ -937,14 +989,14 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   host.querySelector('#ecmSmsGoInst').onclick = () => setMode('instrument');
   host.querySelector('#ecmSmsCloseInst').onclick = () => {
     setMode('overview');
-    viewer.setCamera(spec.closeCam.position, spec.closeCam.target, spec.closeCam.fov);
-    viewer.renderNow({ forceShadow: true }); renderArrows();
+    positionOverview(spec.closeCam.position, spec.closeCam.target, spec.closeCam.fov);
+    viewer?.renderNow({ forceShadow: true }); renderArrows();
   };
   const u02WallBtn = host.querySelector('#u02WallBtn');
   if (u02WallBtn) u02WallBtn.onclick = () => {
     setMode('overview');
-    viewer.setCamera(spec.closeCam.position, spec.closeCam.target, spec.closeCam.fov);
-    viewer.renderNow({ forceShadow: true }); renderArrows();
+    positionOverview(spec.closeCam.position, spec.closeCam.target, spec.closeCam.fov);
+    viewer?.renderNow({ forceShadow: true }); renderArrows();
   };
   const changeU01Swap = v => {
     if(missionId!=='U01'||state.passed)return false;
@@ -1054,7 +1106,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
 
     setMode('overview');
     setStation(state.stationId);
-    viewer.setCamera(spec.overviewCam.position, spec.overviewCam.target, spec.overviewCam.fov);
+    positionOverview(spec.overviewCam.position, spec.overviewCam.target, spec.overviewCam.fov);
     syncDynamicObjects();
     applyGuideModeUI();
     persist();
@@ -1161,7 +1213,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       out.textContent = `ENU: E=${e.toFixed(3)}, N=${n.toFixed(3)} · Сеть: X=${(1000+n).toFixed(3)}, Y=${(2000+e).toFixed(3)}`;
     };
     for (const b of host.querySelectorAll('[data-mv]')) {
-      b.onclick = () => { const [du, dv] = b.dataset.mv.split(',').map(Number); movePartnerBld(state, du, dv); if(missionId==='F04')lastPartnerObsId=null; persist(); syncDynamicObjects(); if(missionId==='F04')renderJournal(); };
+      b.onclick = () => { const [du, dv] = b.dataset.mv.split(',').map(Number); movePartnerBld(state, du, dv); if(missionId==='F04')lastPartnerObsId=null; persist(); syncDynamicObjects(); renderJournal(); };
     }
     host.querySelector('#btnMoveRel').onclick = () => {
       const delta=readPartnerMove(host.querySelector('#mvDu').value,host.querySelector('#mvDv').value);
@@ -1169,7 +1221,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       if(!delta){status.textContent='Веха не перемещена: укажите числовые смещения в метрах; пустая ось означает 0.';return;}
       movePartnerBld(state,...delta);status.textContent='Веха перемещена. Выполните новый замер.';
       if(missionId==='F04')lastPartnerObsId=null;
-      persist(); syncDynamicObjects(); if(missionId==='F04')renderJournal();
+      persist(); syncDynamicObjects(); renderJournal();
     };
   }
   if (missionId === 'F04') {
@@ -1192,7 +1244,8 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
       const r = placeOffsetStake(state, slot, lastPartnerObsId, mark);
       if (!r.ok) { lastRejection = recordRej(state, r.reason); status.textContent = r.reason; status.style.color = '#ffaba4'; persist(); renderJournal(); return; }
       status.textContent = `${slot} закреплена по ${r.stake.obsId} (ошибка ${r.stake.errMm.toFixed(1)} мм).`;
-      status.style.color = '#63e3cd'; persist(); syncDynamicObjects();
+      lastRejection=null;
+      status.style.color = '#63e3cd'; persist(); syncDynamicObjects(); renderJournal();
     };
   }
 
@@ -1277,6 +1330,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     for(const id of ['ecmBackIdx','ecmBtnModeToggle','ecmBtnReset']){const el=host.querySelector('#'+id);if(el)el.hidden=true;}
   }
 
+  if(direct)setMode('instrument');
   updateStatsChip(); syncDynamicObjects(); renderJournal(); applyGuideModeUI();
   if (state.lastGrade && !production) renderGradeBanner(state.lastGrade, { startCountdown: false });
   if (production && state.passed && state.lastGrade?.passed) confirmCareerReceipt(state.lastGrade);
@@ -1300,7 +1354,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
   }
 
   return {
-    spec, state, viewer, setMode, setStation,
+    spec, state, get viewer(){return viewer;}, setMode, setStation,
     devMode: routeOpts.devMode,
     storageScope,
     storageKeys,
@@ -1317,6 +1371,6 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
     getCityBuildingCount: () => cityBuildingCount,
     submitSubmission,
     isIframeReady: () => iframeReady,
-    getStats: () => viewer.getStats(),
+    getStats: () => viewer?.getStats(),
   };
 }

@@ -88,7 +88,7 @@ if (missionParam) {
       return f;
     }
     const rendered=world.renderView(g, w, h, cfgInit.stationENU, v.h, v.e, fovDeg, maxRes);
-    const sightGuide=missionParam==='F04'?cfgInit.axisGuide:missionParam==='F03'?cfgInit.f03Guide:null;
+    const sightGuide=(missionParam==='F04'||missionParam==='F05')?cfgInit.axisGuide:missionParam==='F03'?cfgInit.f03Guide:null;
     if(rendered&&sightGuide&&fovDeg>10){
       const [x,y]=world.projectGuide(sightGuide);
       const r=Math.max(9,Math.min(w,h)*.085), dx=x*w/2, dy=y*h/2;
@@ -247,6 +247,7 @@ if (missionParam) {
     for (const [nm, vis] of pendingNodeVis.entries()) world.setNodeVisible(nm, vis);
   }
 
+  let loadingWorld;
   async function initMissionWorld(msg) {
     physicalUpdates?.reset(); // even a repeat station/init deserves its first complete update
     cfgInit = msg;
@@ -257,14 +258,15 @@ if (missionParam) {
       const rootUrl = new URL('../', location.href);
       if (!world) world = createSharedOpticsWorld0610(window.THREE, { rootUrl, quality: 1 });
       if (!world.isReady()) {
-        await world.loadMission({
+        loadingWorld ??= world.loadMission({
           origin: msg.originENU,
           assets: msg.assets,
           useDistrict: Boolean(msg.useDistrict),
         });
+        await loadingWorld;
       }
-      if(missionParam==='F03'&&cfgInit!==msg)return;
-      if (missionParam === 'U01' && cfgInit !== msg) return;
+      if(cfgInit!==msg)return;
+
       applyStationVisibility(msg);
       for (const dyn of pendingDynamics.values()) {
         const found=world.setDynamicObject(dyn.id, dyn);
@@ -285,6 +287,7 @@ if (missionParam) {
         showStatusChip(`Общий 3D-мир готов · ${msg.stationId} · зданий ${d.instancedBuildings}`);
       }
     } catch (e) {
+      if(cfgInit!==msg)return;
       lastState = 'error';
       lastError = e?.message || String(e);
       showStatusChip(`Ошибка загрузки 3D-мира: ${lastError}`, true);
@@ -296,7 +299,7 @@ if (missionParam) {
     if(missionParam==='F05'&&e.source!==window.parent)return;
     if (missionParam === 'U01' && e.source !== window.parent) return;
     if(missionParam==='F03'&&e.source!==window.parent)return;
-    if(missionParam==='F04'&&e.data?.type==='ec:axis-guide'){
+    if((missionParam==='F04'||missionParam==='F05')&&e.data?.type==='ec:axis-guide'){
       if(e.source===window.parent&&cfgInit&&e.data.stationId===cfgInit.stationId){
         cfgInit.axisGuide=e.data.point;
         ctx?.forcePaint();
