@@ -1086,51 +1086,51 @@
     {
       "key": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-26-27.glb",
       "file": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-26-27.glb",
-      "sha256": "839488c6f90d78b8e3641590e4039916655bb65927a108a60c550964fc275939",
-      "bytes": 512328,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "ca68557cbd60884c4e1c05e1807a52947f00c48299396292cbf302b4f9937da5",
+      "bytes": 511280,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 839488c6f90d78b8e3641590e4039916655bb65927a108a60c550964fc275939"
     },
     {
       "key": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-28-29.glb",
       "file": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-28-29.glb",
-      "sha256": "888d5a473c5a2a00bd9673e382244946e1fa51ead79567963ce99b4e853070de",
-      "bytes": 732608,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "691c05abb7bcf79c47e1444a46083ab63d4bd41e31b718eef42fc8c604af119d",
+      "bytes": 731152,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 888d5a473c5a2a00bd9673e382244946e1fa51ead79567963ce99b4e853070de"
     },
     {
       "key": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-30-31.glb",
       "file": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-30-31.glb",
-      "sha256": "58de7fdf119b3a4b7e8789961230118e31a1a50776fc7f3f73d7b2c47b7d1fa9",
-      "bytes": 823408,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "3cd1bf2431bb225a09176dce30f6537524157bae1e41ff524b5756eaca44f20a",
+      "bytes": 821724,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 58de7fdf119b3a4b7e8789961230118e31a1a50776fc7f3f73d7b2c47b7d1fa9"
     },
     {
       "key": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-32-33.glb",
       "file": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-32-33.glb",
-      "sha256": "178f4d1e0a581fed991ffe449ba0b0bf8255ec157669e40a3f04a333bc839659",
-      "bytes": 883492,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "82bd8e8c8fe4876e2d50e81c52d87bf6e0f9c4bec1a83823fa86ec32deaad57a",
+      "bytes": 881596,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 178f4d1e0a581fed991ffe449ba0b0bf8255ec157669e40a3f04a333bc839659"
     },
     {
       "key": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-34-35.glb",
       "file": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-34-35.glb",
-      "sha256": "5c26bd2a054c6581af658eadd2adea1b181db177692fb7c3468c551964ffea7b",
-      "bytes": 957068,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "daa2ddf565e36fbabc484e79984fc9f1ad7c0479f3cad6a52e6e7b94f7a40305",
+      "bytes": 954856,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 5c26bd2a054c6581af658eadd2adea1b181db177692fb7c3468c551964ffea7b"
     },
     {
       "key": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-36-36.glb",
       "file": "tools/career-needle-b-wide-staggered-glazing/chunks/floors-36-36.glb",
-      "sha256": "8f6401fa2341bf18f44ed8e0b30d90a44ede66a75fc0816e73d0460e3f64cf02",
-      "bytes": 363480,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "21710b2cabe15155be3137124717d6a2440c9bb2f8e1193956642c254d2979c8",
+      "bytes": 362548,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 8f6401fa2341bf18f44ed8e0b30d90a44ede66a75fc0816e73d0460e3f64cf02"
     },
     {
       "key": "tools/career-needle-b-wide-crown-strict/chunks/crown.glb",
       "file": "tools/career-needle-b-wide-crown-strict/chunks/crown.glb",
-      "sha256": "326c373594cfa1f1e98670979ac7bff5c5c85a874069a8f0f96d747b4ab076c7",
-      "bytes": 604948,
-      "sourceRef": "B-wide-staggered-crown-strict-v3 pinned original stage pack"
+      "sha256": "bebfe130b17520d1a4e97d4c6d0ab4cfb3ed845c98e2fe2f77f69896db5b929b",
+      "bytes": 603676,
+      "sourceRef": "B-wide-staggered-crown-strict-v3; lossless draw-index compaction; original 326c373594cfa1f1e98670979ac7bff5c5c85a874069a8f0f96d747b4ab076c7"
     },
     {
       "key": "tools/career-amber-blocks/generated/amber-office-07.glb",
