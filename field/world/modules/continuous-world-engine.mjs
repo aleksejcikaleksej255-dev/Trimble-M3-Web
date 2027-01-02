@@ -11,7 +11,7 @@ import {views as fieldViews} from './targets.mjs';
  */
 import {dress} from './dressing.mjs';
 import { SITE_FLEET_IDS, updateSiteFleet } from './site-fleet.mjs';
-import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=evening1-animcull1-rimfade1-squarefade1';
+import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=evening1-animcull1-rimfade1-squarefade1-edges1';
 import { EARLY_FAR_PROFILE, DETAIL } from '../../src/career-final-early-immersive/final-config.mjs';
 import {shots as targetShot,buildTrainingTourShot} from './targets.mjs';
 import { daylight } from '../../src/career-bright-day-lookdev/bright-config.mjs';

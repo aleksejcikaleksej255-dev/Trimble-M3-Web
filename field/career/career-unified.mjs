@@ -972,7 +972,7 @@ const lite=params.has('lite')?params.get('lite')==='1':
 const flight={value:matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'short'};
 function worldUrl(){
   const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
-    lite:lite?1:0,missionOnly:1,rev:'steps3'});
+    lite:lite?1:0,missionOnly:1,rev:'steps3-edges1'});
   return '../world/preview/index.html?'+query;
 }
 

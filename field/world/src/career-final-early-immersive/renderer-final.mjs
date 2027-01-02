@@ -916,6 +916,19 @@ function finishProg(gl,h,timings){if(h.linked)return h.p;if(!gl.getProgramParame
 function program(gl,vs,fs,label='',timings=null){return finishProg(gl,startProg(gl,vs,fs,label),timings);}
 const attr=(gl,loc,v,n)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,0,0);return b;};
 function makeNormals(p,idx){const n=new Float32Array(p.length);for(let i=0;i<idx.length;i+=3){const ia=idx[i]*3,ib=idx[i+1]*3,ic=idx[i+2]*3,ab=[p[ib]-p[ia],p[ib+1]-p[ia+1],p[ib+2]-p[ia+2]],ac=[p[ic]-p[ia],p[ic+1]-p[ia+1],p[ic+2]-p[ia+2]],v=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]];for(let a of [ia,ib,ic])for(let k=0;k<3;k++)n[a+k]+=v[k];}for(let i=0;i<n.length;i+=3){const d=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=d;n[i+1]/=d;n[i+2]/=d;}return n;}
+// Compact the renderer-owned index accessor, never the source GLB. Identical endpoints
+// (including a cinematic pivot, if present) rasterize no samples in either pass.
+// Keep near-collinear faces, material seams, winding, vertex attributes and draw order.
+function compactRasterIndices(pos,idx,pivot){
+ const same=(a,b)=>a===b||(pos[a]===pos[b]&&pos[a+1]===pos[b+1]&&pos[a+2]===pos[b+2]&&(!pivot||(pivot[a]===pivot[b]&&pivot[a+1]===pivot[b+1]&&pivot[a+2]===pivot[b+2])));
+ let w=0;
+ for(let i=0;i<idx.length;i+=3){
+  const a=idx[i],b=idx[i+1],c=idx[i+2];
+  if(same(a*3,b*3)||same(b*3,c*3)||same(c*3,a*3))continue;
+  if(w!==i){idx[w]=a;idx[w+1]=b;idx[w+2]=c;}w+=3;
+ }
+ return w===idx.length?idx:idx.subarray(0,w);
+}
 const defaultMaterial={pbrMetallicRoughness:{baseColorFactor:[.76,.76,.76,1],metallicFactor:0,roughnessFactor:1}};
 function validatedIblMaterial(base,override,extensions) {
  const valid=(v,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi;
@@ -1164,7 +1177,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
   }
   const out=[];for(const mesh of glb.json.meshes||[]){const prim=[];for(const p of mesh.primitives||[]){if((p.mode??4)!==4)throw Error('only triangle GLB primitives supported');
    const pos=accessor(glb,p.attributes.POSITION),count=pos.count;if(pos.n!==3)throw Error('POSITION must be VEC3');
-   const idx=p.indices===undefined?Uint32Array.from({length:count},(_,i)=>i):accessor(glb,p.indices,{asFloat:false}).values;
+   let idx=p.indices===undefined?Uint32Array.from({length:count},(_,i)=>i):accessor(glb,p.indices,{asFloat:false}).values;
    if(idx.length%3||idx.some(i=>i>=count))throw Error('bad triangle indices');
    const normal=p.attributes.NORMAL!==undefined?accessor(glb,p.attributes.NORMAL).values:makeNormals(pos.values,idx);
    if(normal.length!==count*3)throw Error('invalid normal accessor');
@@ -1173,6 +1186,8 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
    const tf=mat.tf;if(tf.offset||tf.scale||tf.rotation){const sin=Math.sin(tf.rotation||0),cos=Math.cos(tf.rotation||0),os=tf.offset||[0,0],sc=tf.scale||[1,1];for(let i=0;i<uv.length;i+=2){const x=uv[i]*sc[0],y=uv[i+1]*sc[1];uv[i]=os[0]+x*cos-y*sin;uv[i+1]=os[1]+x*sin+y*cos;}}
    let color=new Float32Array(count*4).fill(1);if(p.attributes.COLOR_0!==undefined){const c=accessor(glb,p.attributes.COLOR_0);if(c.count!==count||![3,4].includes(c.n))throw Error('invalid vertex color');for(let i=0;i<count;i++)for(let j=0;j<c.n;j++)color[i*4+j]=c.values[i*c.n+j];}
    const matIdx=p.material??mats.length-1;
+   const centers=/needle-b|amber-blocks|landscape-masterplan|hero-rooftops/i.test(key)?pivots(pos.values,idx):null;
+   idx=compactRasterIndices(pos.values,idx,centers);
    const rawEntry={pos:pos.values,norm:normal,uv,col:color,idx,mat,matIdx,count,artName:glb.json.materials?.[p.material]?.name||''};
    if(canMergeKey(key)){prim.push({_raw:rawEntry});}
    else{
@@ -1180,7 +1195,7 @@ export function createRenderer(canvas,{pixelRatio=1.5,allowIbl=true}={}){
     const bufs=[];
     for(const [loc,values,size] of [[0,pos.values,3],[1,normal,3],[2,uv,2],[3,color,4]]){const b=attr(gl,loc,values,size);resources.buffers.push(b);resources.geometryBytes+=values.byteLength;bufs.push([loc,b,size]);}
     let pivotClipBox=null;
-    if(/needle-b|amber-blocks|landscape-masterplan|hero-rooftops/i.test(key)){const centers=pivots(pos.values,idx);pivotClipBox=localBox(centers);resources.buffers.push(attr(gl,4,centers,3));resources.geometryBytes+=centers.byteLength;}
+    if(centers){pivotClipBox=localBox(centers);resources.buffers.push(attr(gl,4,centers,3));resources.geometryBytes+=centers.byteLength;}
     const maxIndex=idx.reduce((a,b)=>Math.max(a,b),0),element=maxIndex<=65535?new Uint16Array(idx):idx,ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,element,gl.STATIC_DRAW);resources.buffers.push(ib);resources.geometryBytes+=element.byteLength;
     const center=[0,0,0];for(let i=0;i<count;i++)for(let j=0;j<3;j++)center[j]+=pos.values[i*3+j]/count;
     prim.push({artName:rawEntry.artName,vao,_bufs:bufs,_ib:ib,_res:resources,_tmplId:nextTmplId++,count:idx.length,type:element instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,mat,center,vertices:count,localClipBox:localBox(pos.values),pivotClipBox});
