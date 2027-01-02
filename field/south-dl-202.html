@@ -2815,7 +2815,7 @@ const dl=(()=>{
    blankF02Frames();return true;
  }
 
-  let frameKey=''
+  let frameKey='',lastCareerWideKey=''
   function capture(){
    if(careerRun&&opticalContextLost()){diagnosis=null;return {error:careerOpticalError};}
    if(raf){cancelAnimationFrame(raf);render()}
@@ -3868,15 +3868,21 @@ function createSite(site){
     t.label.scale.setScalar(d*.088);t.label.position.y=t.inverse?-.63:3.1+d*.05
    }
    const side=GeoPrefs.q===3?1280:1024
-   const signature=[careerDLHelp(),az,station.x,station.z,station.h,mode,$('Focus').value,$('Views').clientWidth,$('Wide').clientHeight,...(career?[$('Wide').clientWidth,$('Zoom').clientWidth,$('Zoom').clientHeight]:[]),...targets.map(t=>[t.x,t.z,t.h,t.group.visible])].join(':')
+   // The frozen F02 finder does not depend on optical focus. Changing direction,
+   // station, size, mode, GPU or readiness still requires both native viewports.
+   const wideKey=[careerDLHelp(),az,station.x,station.z,station.h,mode,$('Views').clientWidth,$('Wide').clientHeight,...(career?[opticalEpoch,sharedF02Generation,side,GeoPrefs.s.arrows,independent,$('Wide').clientWidth,$('Zoom').clientWidth,$('Zoom').clientHeight]:[]),...targets.map(t=>[t.x,t.z,t.h,t.group.visible])].join(':');
+   const signature=wideKey+':'+$('Focus').value;
    const prove=career&&opticalGpuPhase!=='ready';
    if(signature===frameKey&&!prove)return
    if(!career)frameKey=signature;
-   let copies=0;
+   let copies=0,reusedWide=false;
    try{
    if(gl.domElement.width!==side||gl.domElement.height!==side)gl.setSize(side,side,false)
    for(const wide of [true,false]){
     const canvas=wide?$('Wide'):$('Zoom'),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)continue
+    if(wide&&career&&!prove&&frameKey&&lastCareerWideKey===wideKey&&canvas.width===side&&canvas.height===side){
+     reusedWide=true;continue;
+    }
     for(const t of targets)t.label.visible=careerDLHelp()&&wide&&GeoPrefs.s.arrows&&!independent
     cam.aspect=w/h;cam.fov=wide?Math.max(39,2*Math.atan(Math.min(.86,Math.tan(.475)/cam.aspect))/rad):4/3;cam.near=careerRun ? .2 : .04;cam.updateProjectionMatrix()
     viewSite(wide);const fieldScene=careerRun?sharedF02?.scene():world;if(!fieldScene)return;GeoPrefs.graphics(gl,fieldScene,true);gl.render(fieldScene,cam)
@@ -3892,8 +3898,8 @@ function createSite(site){
    }
    }finally{
     if(career){
-     if(copies===2&&!opticalContextLost()&&sharedF02State==='ready'&&sharedF02Station===careerRun.stationId){
-      frameKey=signature;if(opticalGpuPhase!=='ready'){opticalGpuPhase='ready';opticalUi();}
+     if(copies===(reusedWide?1:2)&&!opticalContextLost()&&sharedF02State==='ready'&&sharedF02Station===careerRun.stationId){
+      lastCareerWideKey=wideKey;frameKey=signature;if(opticalGpuPhase!=='ready'){opticalGpuPhase='ready';opticalUi();}
      }else{frameKey='';if(opticalGpuPhase==='ready'){opticalGpuPhase='waiting';opticalUi();}}
     }
    }
