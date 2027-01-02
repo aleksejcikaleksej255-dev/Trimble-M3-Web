@@ -195,6 +195,7 @@ function missionUrl(mid, pid, lvl) {
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
   if (mid === 'E06') return `../later-career/production/e06.html?rev=e06-native-cull1&${q}`;
+  if (mid === 'U03') return `../later-career/production/u03.html?rev=u03-native-cull1&${q}`;
   if (mid === 'U02') return `../later-career/production/u02.html?rev=u02-native-cull1&${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
 }

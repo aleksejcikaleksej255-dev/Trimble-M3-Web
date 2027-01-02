@@ -18,7 +18,7 @@ import {F03_MESH_SHA} from './f03-physical-data.mjs';
  *   - Queues dynamic transforms until loadMission finishes (safe across reload()).
  *   - Hooks real FOCUS 6+ export/import job data exchange (01a-UX-UPDATE.md §5).
  */
-import { createSharedOpticsWorld0610 } from './shared-optics-world-06-10.mjs';
+import { createSharedOpticsWorld0610 } from './shared-optics-world-06-10.mjs?v=u03-native-cull1';
 
 const params = new URLSearchParams(location.search);
 const missionParam = params.get('ecMission');
@@ -224,7 +224,7 @@ if (missionParam) {
     lastError = '';
     try {
       const rootUrl = new URL('../', location.href);
-      if (!world) world = createSharedOpticsWorld0610(window.THREE, { rootUrl, quality: 1 });
+      if (!world) world = createSharedOpticsWorld0610(window.THREE, { rootUrl, quality: 1, cullStaticBatches: missionParam === 'U03' });
       if (!world.isReady()) {
         await world.loadMission({
           origin: msg.originENU,

@@ -164,7 +164,7 @@ function render(){
     commit({type:initial?'reportInitial':'submit',centers:{K1:[x,y],K2:[u,v]},spacingM,offsetMm:[du,dv]}));
 }
 if(!s.station)commit(setup('S1'));else render();
-frame.src='instruments/focus-6plus-ec.html?ecMission=U03';
+frame.src='instruments/focus-6plus-ec.html?ecMission=U03&rev=u03-native-cull1';
 
 $('#restart').onclick=()=>{
  try{
