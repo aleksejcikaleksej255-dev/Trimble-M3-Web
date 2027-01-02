@@ -80,7 +80,9 @@
     return project
   }
 
-  function save(project, verify = false) {
+  function save(project, verify = false, creating = false) {
+    // An old open tab must not resurrect a project deleted from the picker.
+    if (!creating && localStorage.getItem(prefix + project.projectId) === null) throw new Error('Проект уже удалён.')
     project.updatedAt = new Date().toISOString()
     const key = prefix + project.projectId
     const raw = JSON.stringify(project)
@@ -120,7 +122,68 @@
     return project.attempt
   }
 
+  const projectLimit = 5
+  const limitError = () => new Error('Можно сохранить не больше 5 проектов. Удалите ненужный проект и повторите.')
+  function prepareDeletion(selection) {
+    if (!Array.isArray(selection) || !selection.length) throw new Error('Выберите проекты для удаления.')
+    const ids = new Set()
+    for (const p of selection) {
+      if (!p || typeof p.projectId !== 'string' || !p.projectId || ids.has(p.projectId) ||
+          JSON.stringify(snapshot(p.projectId)) !== JSON.stringify(p))
+        throw new Error('Список проектов изменился. Проверьте выбор ещё раз.')
+      ids.add(p.projectId)
+    }
+    const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
+    function owned(key) {
+      if (key.startsWith(prefix)) return ids.has(key.slice(prefix.length))
+      for (const id of ids) {
+        if (!uuid.test(id)) continue // Legacy non-UUID saves: never guess ownership of ancillary keys.
+        if (key === 'ten.pending.'+id ||
+            ['e01.v2','e02.v1','e03.v1'].some(m=>key==='geolab.ec.'+m+':career:'+id) ||
+            ['focus.ec.E01','nivo.ec.E02','focus.ec.E03'].some(m=>key==='station.v1.'+m+'.'+id) ||
+            ['geolab.ec0610.career.','geolab.ec1114.career.','geolab.arrived.v1.','guide.job.','guide.db.'].some(ns=>key.startsWith(ns+id+'.'))) return true
+      }
+      for (const ns of ['geo.native1821.','native1821.south.','native1821.focus.']) {
+        if (!key.startsWith(ns)) continue
+        try { const tuple=JSON.parse(key.slice(ns.length)); return Array.isArray(tuple)&&ids.has(tuple[0]) } catch { return false }
+      }
+      return false
+    }
+    function collect() {
+      const ownedValues = new Map()
+      for (let i=0; i<localStorage.length; i++) {
+        const key=localStorage.key(i)
+        if (key && owned(key)) ownedValues.set(key,localStorage.getItem(key))
+      }
+      return ownedValues
+    }
+    const reviewed=collect()
+    return () => {
+      const current=collect()
+      if (current.size!==reviewed.size || [...reviewed].some(([k,v])=>current.get(k)!==v))
+        throw new Error('Проекты изменились во время подтверждения. Ничего не удалено.')
+      const removed=[]
+      try {
+        for (const [k,v] of reviewed) {
+          localStorage.removeItem(k)
+          if (localStorage.getItem(k)!==null) throw new Error('storage')
+          removed.push([k,v])
+        }
+      } catch {
+        let restored=true
+        for (const [k,v] of removed.reverse()) {
+          try { if (localStorage.getItem(k)===null) localStorage.setItem(k,v); else restored=false } catch { restored=false }
+        }
+        throw new Error(restored?'Не удалось удалить проекты. Исходные данные сохранены.':'Не удалось вернуть часть данных. Проверьте список проектов.')
+      }
+      window.dispatchEvent(new CustomEvent('career:change',{detail:{deleted:[...ids]}}))
+      return [...ids]
+    }
+  }
+
   window.GeoCareer = {
+    projectLimit,
+    prepareDeletion,
     list() {
       const projects = []
       for (let i = 0; i < localStorage.length; i++) {
@@ -141,7 +204,14 @@
     snapshot,
     create({name, mode}) {
       if (!modes.includes(mode)) throw new Error('Выберите режим работы.')
-      return save(initialProject(crypto.randomUUID(), nameOf(name), mode))
+      if (window.GeoCareer.list().length >= projectLimit) throw limitError()
+      const created = save(initialProject(crypto.randomUUID(), nameOf(name), mode), false, true)
+      // Also enforce the limit for synchronous legacy entry points in separate tabs.
+      if (window.GeoCareer.list().length > projectLimit) {
+        localStorage.removeItem(prefix + created.projectId)
+        throw limitError()
+      }
+      return created
     },
     resetProject(projectId, confirmation) {
       // No deletion, no prefix scan, no mutation until the exact reviewed snapshot matches.

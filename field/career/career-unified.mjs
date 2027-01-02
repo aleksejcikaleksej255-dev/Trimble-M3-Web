@@ -1042,9 +1042,60 @@ function showSelectedProject(){
   resumeText.textContent=p?`Выбран проект «${p.name}» (${MODE_LABELS[p.mode]}).`:'';
   resumeBtn.disabled=resumeBusy||!p;
 }
+const mgr=$('cuProjectManager'), checks=$('cuProjectChecks'), delSel=$('cuDeleteSelected'), delOld=$('cuDeleteOld');
+let readFailed=false;
+function oldProjects(){
+  const keep=new Set([resumeProjects[0]?.projectId,resumeSelect.value,rememberedProject()]);
+  return resumeProjects.filter(p=>!keep.has(p.projectId));
+}
+function selectedProjects(){
+  const ids=new Set(Array.from(checks?.querySelectorAll('input:checked')||[],e=>e.value));
+  return resumeProjects.filter(p=>ids.has(p.projectId));
+}
+function updateManager(){
+  const n=resumeProjects.length, max=window.GeoCareer.projectLimit||5;
+  if(mgr){
+    mgr.hidden=!n;
+    $('cuProjectCount').textContent='Сохранено проектов: '+n+' / '+max+(n>=max?'. Чтобы начать новый, освободите место.':'');
+    delSel.disabled=resumeBusy||!selectedProjects().length;
+    delOld.disabled=resumeBusy||!oldProjects().length;
+  }
+  for(const btn of modeButtons)btn.disabled=resumeBusy||readFailed||n>=max;
+}
+function drawManager(){
+  if(!checks)return;
+  checks.replaceChildren();
+  for(const p of resumeProjects){
+    const row=document.createElement('label'), cb=document.createElement('input'), title=document.createElement('span');
+    cb.type='checkbox';cb.value=p.projectId;
+    title.textContent=p.name+' · '+new Date(p.updatedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})+' · '+p.projectId.slice(0,8);
+    row.append(cb,title);checks.append(row);
+  }
+  updateManager();
+}
+const withProjectLock=fn=>navigator.locks?.request?navigator.locks.request('geolab.career.project-store',fn):Promise.resolve().then(fn);
+async function removeProjects(old){
+  if(resumeBusy)return;
+  const rows=old?oldProjects():selectedProjects(), keep=resumeSelect.value;
+  if(!rows.length)return;
+  setResumeBusy(true);
+  try{
+    const commit=window.GeoCareer.prepareDeletion(rows);
+    const chosen=rows.some(p=>p.projectId===keep||p.projectId===rememberedProject());
+    const what=rows.map(p=>'• '+p.name+' ('+p.projectId.slice(0,8)+')').join('\n');
+    if(!window.confirm('Удалить '+rows.length+' проект(а) вместе с их прогрессом?\n'+what+'\n'+(old?'Самый свежий, выбранный и активный в этой вкладке проекты останутся.':chosen?'В списке есть выбранный или активный проект.':'')+'\nОтменить удаление после подтверждения нельзя.'))return;
+    const ids=await withProjectLock(()=>{if(old){const now=window.GeoCareer.list()[0]?.projectId;if(rows.some(p=>p.projectId===now||p.projectId===rememberedProject()))throw Error('Список изменился. Выберите проекты снова.')}return commit()});
+    if(ids.includes(rememberedProject()))try{sessionStorage.removeItem('geolab.activeProjectId')}catch{}
+    for(const id of ids)try{clearProjectTourSeen(id)}catch{}
+    renderResume(keep);setResumeStatus('Удалено проектов: '+ids.length+'.');
+  }catch(e){renderResume(keep);setResumeStatus(e.message||'Не удалось удалить проекты.')}
+  finally{setResumeBusy(false)}
+}
+if(mgr){checks.onchange=updateManager;delSel.onclick=()=>removeProjects(false);delOld.onclick=()=>removeProjects(true)}
 function renderResume(preferredId=null){
+  readFailed=false;
   try{resumeProjects=window.GeoCareer?.list?.()||[]}
-  catch{resumeProjects=[];setResumeStatus('Не удалось прочитать сохранённые проекты.')}
+  catch{readFailed=true;resumeProjects=[];setResumeStatus('Не удалось прочитать сохранённые проекты.')}
   resumeSelect.replaceChildren();
   for(const p of resumeProjects){
     const option=document.createElement('option');
@@ -1055,13 +1106,13 @@ function renderResume(preferredId=null){
   }
   const preferred=[preferredId,requestedPid,rememberedProject()].find(id=>resumeProjects.some(p=>p.projectId===id));
   resumeSelect.value=preferred||resumeProjects[0]?.projectId||'';
-  $('cuResumeBox').hidden=!resumeProjects.length||params.get('fresh')==='1';
-  showSelectedProject();
+  $('cuResumeBox').hidden=!resumeProjects.length||(params.get('fresh')==='1'&&resumeProjects.length<5);
+  showSelectedProject();drawManager();
 }
 function setResumeBusy(value){
   resumeBusy=value;
   resumeSelect.disabled=value;
-  for(const btn of modeButtons)btn.disabled=value;
+  updateManager();
   showSelectedProject();
 }
 async function resumeSavedProject(id){
@@ -1091,7 +1142,7 @@ async function resumeSavedProject(id){
     if(!startDlg.open)startDlg.showModal();
   }finally{setResumeBusy(false)}
 }
-resumeSelect.onchange=()=>{setResumeStatus();showSelectedProject()};
+resumeSelect.onchange=()=>{setResumeStatus();showSelectedProject();updateManager()};
 resumeBtn.onclick=()=>resumeSavedProject(resumeSelect.value);
 window.addEventListener('storage',e=>{
   if(!startDlg.open||resumeBusy||(e.key!==null&&!e.key?.startsWith('geo.career.v1.project.')))return;
@@ -1107,9 +1158,14 @@ if(requestedPid&&!resumeProjects.some(p=>p.projectId===requestedPid)&&params.get
 }
 startDlg.oncancel = (e) => e.preventDefault();
 for (const btn of modeButtons) {
-  btn.onclick = () => {
+  btn.onclick = async () => {
+    if(resumeBusy)return;
+    setResumeBusy(true);
     const chosen = btn.getAttribute('data-mode');
-    const created = window.GeoCareer.create({ name: `Стройка (${MODE_LABELS[chosen]})`, mode: chosen });
+    let created;
+    try{created=await withProjectLock(()=>window.GeoCareer.create({name:`Стройка (${MODE_LABELS[chosen]})`,mode:chosen}))}
+    catch(e){renderResume(resumeSelect.value);setResumeStatus(e.message||'Не удалось создать проект.');return}
+    finally{setResumeBusy(false)}
     startDlg.close();
     startWithProject(created.projectId, chosen, { freshIntro: true, cinematicIntro: true });
   };

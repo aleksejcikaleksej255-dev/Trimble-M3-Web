@@ -2413,9 +2413,26 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   if(!toWrite.length)return setStatus('В файле нет поддерживаемых разделов для восстановления.',true)
   // Never combine two different versions of the same Career project.
   // Exact duplicates are harmless, and unrelated existing projects are kept.
+  const exceedsProjectLimit=entries=>{
+   // The Career picker also accepts valid non-UUID legacy project IDs.
+   const stored=new Set()
+   for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i)
+    if(!k?.startsWith(CORE))continue
+    try{
+     const d=JSON.parse(localStorage.getItem(k)),id=k.slice(CORE.length)
+     if(id&&d.projectId===id&&d.schemaVersion===1&&typeof d.name==='string'&&d.name.length>0&&d.name.length<=80&&d.name===d.name.trim()&&modes.includes(d.mode)&&typeof d.updatedAt==='string'&&Number.isFinite(Date.parse(d.updatedAt)))stored.add(id)
+    }catch{}
+   }
+   // Retain UUID records too, including a damaged record awaiting repair.
+   for(const {meta} of entries.values())if(meta.kind==='project')stored.add(meta.id)
+   return [...ids].some(id=>!stored.has(id))&&new Set([...stored,...ids]).size>5
+  }
+  const capMessage='Можно сохранить не больше 5 проектов карьеры. Освободите место в разделе «Управление проектами». Данные не изменены.'
   let prev,changes,existing
   try{
    existing=localCareerEntries()
+   if(exceedsProjectLimit(existing))return setStatus(capMessage,true)
    for(const [k,{meta,value}] of existing){
     if(!ids.has(meta.id))continue
     if(!career.has(k)||career.get(k).value!==value)return setStatus('Конфликт проекта карьеры: '+meta.id+'. Восстановление отменено, локальные данные сохранены.',true)
@@ -2429,8 +2446,10 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   if(!window.confirm('Восстановить разделы «'+sections.join('», «')+'»? Данные обычных разделов будут заменены. Новые проекты карьеры будут добавлены; существующие проекты не заменяются. Чтобы сохранить текущую копию, отмените восстановление и нажмите «Скачать копию».')){
    return setStatus('Восстановление отменено.')
   }
+  const applyImport=()=>{
   try{
    const current=localCareerEntries()
+   if(exceedsProjectLimit(current))return setStatus(capMessage,true)
    for(const [k,{meta,value}] of current)if(ids.has(meta.id)&&existing.get(k)?.value!==value)return setStatus('Проект карьеры изменился во время подтверждения. Повторите восстановление.',true)
    for(const [k,{meta}] of existing)if(ids.has(meta.id)&&!current.has(k))return setStatus('Проект карьеры изменился во время подтверждения. Повторите восстановление.',true)
    if(prev.some(([k,v])=>localStorage.getItem(k)!==v))return setStatus('Данные изменились во время подтверждения. Повторите восстановление.',true)
@@ -2449,6 +2468,8 @@ html[data-geo-theme="light"] .geolab-dev-entry{color:#314957!important}.geolab-d
   }
   updateSummary()
   setStatus('Восстановлено разделов: '+written+'. Обновите страницу для применения изменений.');window.dispatchEvent(new Event('geo:restore'))
+  }
+  if(navigator.locks?.request)await navigator.locks.request('geolab.career.project-store',applyImport);else applyImport()
  }
  addEventListener('geo:backup-open',()=>{updateSummary();setStatus('')})
  updateSummary()

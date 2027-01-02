@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./career-unified.css?v=phone5-toolbar">
   <script src="../src/career/f01.js?v=arrival2"></script>
   <script src="../src/career/f02.js"></script>
-  <script src="../src/career/core.js?v=arrival2"></script>
+  <script src="../src/career/core.js?v=arrival2-projects5"></script>
 <style>
     .quality-gear{position:absolute;z-index:24;left:max(10px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom));display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ffffff50;border-radius:12px;background:#10212ef0;color:#ffe1a0;cursor:pointer}
     .cu-stage:has(#cuWorldLayer[hidden]) .quality-gear{display:none}
@@ -22,7 +22,9 @@
     #cuQualityChoices input{accent-color:#f4ca74}#cuQualityChoices small{display:block;color:#c6d6df;font-size:12px}
     #cuQualityClose{width:100%;margin-top:8px;min-height:44px}
   </style>
-</head>
+<style>
+.cu-manage{margin:.65rem 0;min-width:0}.cu-manage[hidden]{display:none}.cu-manage summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}.cu-manage small{display:block;margin:.5rem 0}.cu-manage button{min-height:44px;margin:3px}.cu-manage button:disabled{opacity:.55}#cuProjectChecks{max-height:28vh;overflow:auto}#cuProjectChecks label{display:flex;align-items:center;gap:.45rem;min-height:44px;overflow-wrap:anywhere}#cuProjectChecks input{flex:none}
+</style></head>
 <body class="ten">
   <header class="cu-topbar">
     <a class="cu-home" href="/Trimble-M3-Web/" aria-label="На главную">← <b>GeoLab</b></a>
@@ -97,6 +99,13 @@
       <div id="cuResumeText"></div>
       <button id="cuBtnResume" class="cu-primary" type="button">Продолжить проект</button>
     </div>
+    <details class="cu-manage" id="cuProjectManager" hidden>
+      <summary>Управление проектами</summary><p id="cuProjectCount"></p>
+      <div id="cuProjectChecks" role="group" aria-label="Выберите проекты для удаления"></div>
+      <button id="cuDeleteSelected" type="button">Удалить выбранные</button>
+      <button id="cuDeleteOld" type="button">Удалить старые</button>
+      <small>При очистке старых останутся самый свежий, выбранный и активный в этой вкладке проекты.</small>
+    </details>
     <div id="cuResumeStatus" role="status" hidden></div>
     <div class="cu-modes">
       <button type="button" data-mode="training">
@@ -161,6 +170,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./career-unified.mjs?v=direct1-focus-reuse1-edges1-leaf-matte1-u02-native-cull1-towerdup1-workface-rig1-e06-native-cull1-puddles1-u03-native-cull1-quality1"></script>
+  <script type="module" src="./career-unified.mjs?v=projects5-direct1-focus-reuse1-edges1-leaf-matte1-u02-native-cull1-towerdup1-workface-rig1-e06-native-cull1-puddles1-u03-native-cull1-quality1"></script>
 </body>
 </html>
