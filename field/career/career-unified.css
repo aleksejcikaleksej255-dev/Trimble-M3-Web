@@ -29,7 +29,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: 10px;
   color: #ecf4f6;
@@ -404,21 +404,31 @@ body.settling .cu-topbar,body.settling .dock,body.settling #cuFlyHud{visibility:
 .ten:has(#tour:not([hidden])):has(#cuBtnEnterInstrument:not([hidden])) .sms{max-height:calc(100% - 144px)}
 #panelWait{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 16px;border-radius:20px;z-index:22;background:#0b1c29e6;color:#ffdd91}
 button:disabled{opacity:.55;cursor:default}
+/* Keep toolbar actions in their DOM/focus order. No empty grid slots when
+   a mission temporarily hides a control. */
+.cu-short-label{display:none}
+#cuBtnEnterInstrument{align-items:center;justify-content:center;text-align:center;line-height:1.2}
+#filmText{text-align:center}
+#filmText :is(strong,span){margin-inline:auto}
 @media(max-width:780px){
- .ten .cu-actions{display:contents}
- .ten .cu-meta{margin-right:auto}.ten #cuBtnReset{font-size:11px}
- .ten .cu-topbar{justify-content:space-between}
- #peek{order:6;flex-grow:1}.ten #messages{order:7}.ten #cuBtnHelp{order:8}
- .ten #cuBtnWorld{order:2}.ten #cuBtnReset{order:3}
-}
-
-.flying .dock,.ten .cu-loader:not([hidden])~.dock{display:none!important}
-@media(max-width:620px){
- .ten .cu-topbar{display:grid;grid-template-columns:auto 1fr auto auto;gap:3px}
- .ten .cu-home{grid-column:1}.ten .cu-meta{grid-column:2}
- .ten #peek{grid-column:1/3;min-width:0}
- .ten #messages{grid-column:3}.ten #cuBtnHelp{grid-column:4}
+ .ten .cu-topbar{flex-wrap:nowrap;justify-content:flex-start;gap:4px;padding:3px max(5px,env(safe-area-inset-right)) 3px max(5px,env(safe-area-inset-left))}
+ .ten .cu-home{justify-content:center;min-width:44px;min-height:44px;padding:0 4px;flex-shrink:0}
  .ten .cu-mode{display:none}
+ .ten .cu-meta{flex:1;min-width:0;margin:0}
+ .ten .cu-badge{overflow:hidden;text-overflow:ellipsis}
+ .ten .cu-actions{display:flex;flex-flow:row nowrap;align-items:center;gap:3px;flex:0 0 auto}
+ .ten .cu-topbar .cu-btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-width:44px;min-height:44px;padding:0 7px;font-size:12px}
+ .ten .cu-actions .cu-long-label{display:none}
+ .ten .cu-actions .cu-short-label{display:inline}
+}
+@media(max-width:620px){
+ .ten .cu-home b{display:none}
+ .sms{inset-inline:0;margin-inline:auto;width:min(380px,calc(100% - 20px))}
+ .ten #cuBtnEnterInstrument{max-width:calc(100% - 72px);right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+ .ten .cu-topbar{gap:2px}
+ .ten .cu-topbar .cu-btn{padding-inline:4px}
 }
 
 #surveySightSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
@@ -498,20 +508,8 @@ button:disabled{opacity:.55;cursor:default}
 
 /* Keep the reset action on the site overview, away from the measurement controls. */
 @media (max-width: 780px) {
-  .ten:has(#cuMissionLayer:not([hidden])) .cu-topbar {
-    display:flex;
-    flex-wrap:nowrap;
-    gap:4px;
-    padding:3px 6px;
-  }
-  .ten:has(#cuMissionLayer:not([hidden])) :is(#cuBtnReset,.cu-mode) {display:none}
-  .ten:has(#cuMissionLayer:not([hidden])) .cu-btn {padding:0 6px;font-size:12px}
-  .ten:has(#cuMissionLayer:not([hidden])) .cu-home {min-width:32px}
+  .ten:has(#cuMissionLayer:not([hidden])) #cuBtnReset {display:none}
 }
-@media (max-width:360px) {
-  .ten:has(#cuMissionLayer:not([hidden])) .cu-meta {display:none}
-}
-
 /* Silent, skippable startup film; the ordinary F01 world loads behind it. */
 .cu-startup-movie{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;z-index:1000;isolation:isolate;overflow:hidden;background:#0b1821;color:#f5f7f8;font-family:system-ui,sans-serif}
 .cu-startup-movie::backdrop{background:#0b1821}
