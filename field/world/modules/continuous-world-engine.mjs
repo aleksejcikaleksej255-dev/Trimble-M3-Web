@@ -11,7 +11,7 @@ import {views as fieldViews} from './targets.mjs';
  */
 import {dress} from './dressing.mjs';
 import { SITE_FLEET_IDS, updateSiteFleet } from './site-fleet.mjs';
-import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=evening1-animcull1-rimfade1-squarefade1-edges1-puddles1';
+import { createRenderer } from '/Trimble-M3-Web/field/world/src/career-final-early-immersive/renderer-final.mjs?v=evening1-animcull1-rimfade1-squarefade1-edges1-puddles1-quality1';
 import { EARLY_FAR_PROFILE, DETAIL } from '../../src/career-final-early-immersive/final-config.mjs';
 import {shots as targetShot,buildTrainingTourShot} from './targets.mjs';
 import { daylight } from '../../src/career-bright-day-lookdev/bright-config.mjs';
@@ -107,11 +107,14 @@ export async function mountContinuousWorldV2(canvas, {
   const cityArt = lookParams.get('cityArt') !== 'original';
   const missionOnly = lookParams.get('missionOnly') === '1';
   let isLite = Boolean(lite);
+  const presetRatio = Object.freeze({economy:0.8,normal:1.5,high:3});
+  const validQuality = q => typeof q === 'string' && Object.hasOwn(presetRatio,q);
+  let quality = missionOnly && validQuality(lookParams.get('quality')) ? lookParams.get('quality') : null;
   let standbyPending = lookParams.get('standby') === '1';
 
   const MAX_RENDER_PIXELS = 2073600; // 1920x1080 cap (keeps 1080p native, avoids 4x MSAA blowup at QHD/DPR)
   const computeEffectiveRatio = (scale = 1.0) => {
-    const baseRatio = isLite ? (missionOnly ? 0.8 : 0.9) : Math.min(window.devicePixelRatio || 1, 1.0);
+    const baseRatio = quality ? Math.min(window.devicePixelRatio || 1,presetRatio[quality]) : isLite ? (missionOnly ? 0.8 : 0.9) : Math.min(window.devicePixelRatio || 1, 1.0);
     const cssW = Math.max(1, canvas.clientWidth || window.innerWidth || 1280);
     const cssH = Math.max(1, canvas.clientHeight || window.innerHeight || 720);
     const budgetRatio = Math.sqrt(MAX_RENDER_PIXELS / Math.max(1, cssW * cssH));
@@ -120,6 +123,7 @@ export async function mountContinuousWorldV2(canvas, {
   let worldPaused = false;
   const renderer = createRenderer(canvas, {
     pixelRatio: computeEffectiveRatio(1.0),
+    maxPixelRatio: missionOnly ? 3 : 2,
     allowIbl: true,
   });
   // Kick off the ONE needed scene shader (IBL + macro + ground detail) immediately on background threads
@@ -463,13 +467,16 @@ export async function mountContinuousWorldV2(canvas, {
   function captureSitePhoto(missionId, requestId = null) {
     try {
       if (!canvas.width || !canvas.height) return null;
-      const w = 560, h = Math.round(560 * (canvas.height / Math.max(1, canvas.width)));
+      // Never upscale a soft source; keep high-density photos bounded in the mission cache.
+      const photoW = quality === 'high' ? 960 : quality === 'normal' ? 720 : 560;
+      const w = quality ? Math.max(1,Math.floor(Math.min(photoW,canvas.width,Math.sqrt(1000000*canvas.width/canvas.height)))) : 560;
+      const h = Math.max(1,Math.round(w * canvas.height / canvas.width));
       const off = document.createElement('canvas');
       off.width = w; off.height = h;
       const ctx2d = off.getContext('2d');
       if (!ctx2d) return null;
       ctx2d.drawImage(canvas, 0, 0, w, h);
-      const dataUrl = off.toDataURL('image/jpeg', 0.80);
+      const dataUrl = off.toDataURL('image/jpeg', quality==='high' ? 0.90 : quality==='normal' ? 0.86 : 0.80);
       if (dataUrl && dataUrl.length > 2000) {
         emitter.emit(SCENE_EVENTS.PHOTO_CAPTURED, { missionId, requestId, dataUrl });
         return dataUrl;
@@ -746,7 +753,7 @@ export async function mountContinuousWorldV2(canvas, {
   let fleetClockSec = 0;
   let manualFleetTime = null;
   const SCALE_STEPS = [1.0, 0.85, 0.75, 0.67, 0.60];
-  let adaptiveScale = lookParams.get('adaptive') !== '0';
+  let adaptiveScale = !quality && lookParams.get('adaptive') !== '0';
   let scaleIdx = 0;
   let internalScale = SCALE_STEPS[0];
   let dtEmaMs = 16.67;
@@ -1395,6 +1402,13 @@ export async function mountContinuousWorldV2(canvas, {
     if (e.origin !== location.origin || !e.data?.type?.startsWith('geolab:scene:')) return;
     const d = e.data;
     if (d.type === SCENE_COMMANDS.LOAD_MISSION) loadMission(d.missionId ?? d.ordinal, { phase: d.phase, playFlyover: Boolean(d.playFlyover), requestId: d.requestId ?? null });
+    else if (d.type === 'geolab:scene:world-quality' && missionOnly && e.source === parent && validQuality(d.quality)) {
+      // Only presentation changes: no mission reload, camera reset or new dispatch.
+      quality = d.quality;
+      adaptiveScale = false; scaleIdx=0; internalScale=1; resetAdaptiveTransient();
+      renderer.setPixelRatio(computeEffectiveRatio(1));
+      draw(false);
+    }
     else if (d.type === SCENE_COMMANDS.SET_PHASE) loadMission(curOrdinal, { phase: d.phase, playFlyover: false, requestId: d.requestId ?? null });
     else if (d.type === SCENE_COMMANDS.PLAY_INTRO) {
       const requestId=d.requestId??null;
@@ -1520,6 +1534,7 @@ export async function mountContinuousWorldV2(canvas, {
     },
     getPerfInfo: () => ({
       internalScale,
+      quality,
       adaptive: adaptiveScale,
       emaMs: Number(dtEmaMs.toFixed(1)),
       dtEmaMs: Number(dtEmaMs.toFixed(2)),

@@ -970,12 +970,38 @@ $('cuBtnReset').onclick = () => {
 };
 
 // Wait for a project before starting WebGL so the mode dialog stays responsive.
-const lite=params.has('lite')?params.get('lite')==='1':
-  Boolean(navigator.connection?.saveData || navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4 || matchMedia('(pointer:coarse)').matches);
+const qualityKey = 'geolab.career.worldQuality.v1';
+const qualityValues = ['economy','normal','high'];
+const validQuality = q => qualityValues.includes(q);
+// Explicit test links retain their scene/lighting even after reload; presets change clarity only.
+const legacyLite = params.has('lite'), liteScene = params.get('lite')==='1';
+let usePreset=!legacyLite, quality = 'normal';
+try { const q = localStorage.getItem(qualityKey); if(validQuality(q)) {quality=q;usePreset=true;} } catch {}
+const qualityDlg = $('cuQualityDlg');
+function openQuality() {
+  const q = usePreset ? quality : (liteScene?'economy':'normal');
+  $('cuQualityLegacyNote').hidden=!liteScene;
+  const input = qualityDlg.querySelector('input[value="'+q+'"]');
+  input.checked = true;
+  if (!qualityDlg.open) qualityDlg.showModal();
+  input.focus();
+}
+for (const id of ['cuQualityWorld','cuQualityStart']) { const b=$(id); if (b && qualityDlg) b.onclick=openQuality; }
+if (qualityDlg) {
+  qualityDlg.onchange = event => {
+    const q = event.target.value;
+    if (!validQuality(q) || !event.target.matches('input[name="cuQuality"]:checked')) return;
+    usePreset=true; quality=q;
+    try { localStorage.setItem(qualityKey,q); } catch {}
+    if(worldFrame.hasAttribute('src')) sendWorld({type:'geolab:scene:world-quality',quality:q});
+  };
+  $('cuQualityClose').onclick = () => qualityDlg.close();
+}
 const flight={value:matchMedia('(prefers-reduced-motion: reduce)').matches?'off':'short'};
 function worldUrl(){
   const query=new URLSearchParams({sequential:3,embed:1,lookdev:'warm',cityArt:'latest',
-    lite:lite?1:0,missionOnly:1,rev:'steps3-edges1-towerdup1-puddles1'});
+    lite:liteScene?1:0,missionOnly:1,rev:'steps3-edges1-towerdup1-puddles1-quality1'});
+  if(usePreset) query.set('quality',quality);
   return '../world/preview/index.html?'+query;
 }
 
