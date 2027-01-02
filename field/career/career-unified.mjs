@@ -194,6 +194,7 @@ function missionUrl(mid, pid, lvl) {
   if (mid === 'F02') return `../play.html?rev=station-map1-ground1-outer-loss1-optical-gpu1-manual-save1-f02-copy1-career-reset1-focus-reuse1-leaf-matte1-towerdup1-workface-rig1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
+  if (mid === 'E06') return `../later-career/production/e06.html?rev=e06-native-cull1&${q}`;
   if (mid === 'U02') return `../later-career/production/u02.html?rev=u02-native-cull1&${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
 }

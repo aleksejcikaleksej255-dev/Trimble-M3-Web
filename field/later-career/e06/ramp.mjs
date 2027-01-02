@@ -56,5 +56,5 @@ runtime.subscribe((s,err)=>{
  const pts={...spec.points,[s.station]:spec.stations[s.station]};
  $('#map').innerHTML='<svg viewBox="0 0 310 200">'+Object.entries(pts).map(([k,v])=>'<text fill="'+(k===s.station?'#ffc472':'white')+'" x="'+(10+(v.foot[0]-116)*21)+'" y="'+(22+(83.5-v.foot[1])*19)+'">'+k+'</text>').join('')+'</svg>';
 });
-frame.src='../instruments/south-e06.html?ecMission=E06';
+frame.src='../instruments/south-e06.html?ecMission=E06&rev=e06-native-cull1';
 }
