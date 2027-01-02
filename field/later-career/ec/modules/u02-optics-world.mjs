@@ -36,7 +36,7 @@ function classifyNodeName(name) {
   return 'world';
 }
 
-export function createU02OpticalWorld(T, { rootUrl, quality = 1, nativeRenderer } = {}) {
+export function createU02OpticalWorld(T, { rootUrl, quality = 1, nativeRenderer, cullStaticBatches = false } = {}) {
   const base = new URL(rootUrl || '../', location.href);
   const scene = new T.Scene();
   scene.background = new T.Color(0x96b8d4);
@@ -61,6 +61,29 @@ export function createU02OpticalWorld(T, { rootUrl, quality = 1, nativeRenderer 
   const dynamicGroups = new Map();
   const namedNodeMeshes = new Map();
   const rayTargets = [];
+  // Only decorative static instances. Never cull the sky, targets, dynamic actors or ray meshes.
+  // Box tests reject a batch only when EVERY original instance lies outside a clip plane.
+  const staticBatches = [];
+  const clip = new T.Matrix4(), frustum = new T.Frustum(), identity = new T.Matrix4();
+  const skipped = [];
+  const restoreBatches = () => { for (const mesh of skipped) mesh.visible = true; skipped.length = 0; };
+  if (cullStaticBatches) scene.onBeforeRender = (_renderer, _scene, activeCamera) => {
+    restoreBatches();
+    if (!activeCamera.isPerspectiveCamera || activeCamera.isArrayCamera || scene.overrideMaterial) return;
+    clip.multiplyMatrices(activeCamera.projectionMatrix, activeCamera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(clip);
+    for (const batch of staticBatches) {
+      const {mesh, boxes, bounds, version, positionVersion} = batch;
+      // The loader writes these matrices once. Unknown or modified instances stay on the original path.
+      if (!mesh.visible || mesh.count !== boxes.length || mesh.instanceMatrix.version !== version ||
+          mesh.geometry.attributes.position.version !== positionVersion || mesh.material.displacementMap ||
+          !mesh.matrixWorld.equals(identity)) continue;
+      if (frustum.intersectsBox(bounds) && boxes.some(box => frustum.intersectsBox(box))) continue;
+      mesh.visible = false;
+      skipped.push(mesh);
+    }
+  };
+  if (cullStaticBatches) scene.onAfterRender = restoreBatches;
   let skyDome = null;
   let totalTris = 0;
   let instancedBuildingCount = 0;
@@ -335,6 +358,17 @@ export function createU02OpticalWorld(T, { rootUrl, quality = 1, nativeRenderer 
             }
             im.instanceMatrix.needsUpdate = true;
             scene.add(im);
+            if (cullStaticBatches && !raycastable) {
+              // Read the same Float32 transforms used by WebGL. Padding protects boundary/tangent cases.
+              const boxes = [], bounds = new T.Box3();
+              for (let k = 0; k < im.count; k++) {
+                im.getMatrixAt(k, instMat);
+                const box = pr.geo.boundingBox.clone().applyMatrix4(instMat).expandByScalar(0.05);
+                boxes.push(box); bounds.union(box);
+              }
+              staticBatches.push({mesh: im, boxes, bounds, version: im.instanceMatrix.version,
+                positionVersion: pr.geo.attributes.position.version});
+            }
             instancedDrawCalls += 1;
             totalTris += pr.tris * list.length;
             if (raycastable) rayTargets.push(im);

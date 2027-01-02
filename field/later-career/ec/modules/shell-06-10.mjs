@@ -236,6 +236,7 @@ export async function mountMission0610(host, missionId, { root = new URL('../', 
 
   const buildInstrumentUrl = () => {
     const url = new URL(spec.instrumentPage, root);
+    if (isU02) url.searchParams.set('rev','u02-native-cull1');
     if (production || !routeOpts.devMode) {
       url.searchParams.set('ecStoragePrefix', storageKeys.instrumentPrefix);
     }

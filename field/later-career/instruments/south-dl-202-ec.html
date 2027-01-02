@@ -4450,10 +4450,10 @@ const timber46=new bi({color:0xffffff,map:varnish46,roughness:.43,metalness:.025
   if(u02Load)return u02Load;
   u02Load=(async()=>{
    try{
-    const mod=await import('../ec/modules/u02-optics-world.mjs');
+    const mod=await import('../ec/modules/u02-optics-world.mjs?v=u02-native-cull1');
     const layout=await import('../ec/modules/u02-layout.mjs');
     if(!u02NativeActive)return;
-    u02Scene=mod.createU02OpticalWorld(T,{rootUrl:new URL('../',location.href),nativeRenderer:gl,quality:GeoPrefs.q});
+    u02Scene=mod.createU02OpticalWorld(T,{rootUrl:new URL('../',location.href),nativeRenderer:gl,quality:GeoPrefs.q,cullStaticBatches:true});
     const assets=[{id:'u02-survey-stair',file:'kits/u02-survey-stair.glb',raycastable:true},{id:'u02-wall-marks',file:'kits/u02-wall-marks-scoped.glb',raycastable:true},{id:'u02-moved-pad',file:'kits/u02-moved-pad.glb',positionENU:layout.POINTS.TP4.enu,visible:false,raycastable:false}];
     const diag=await u02Scene.loadMission({origin:[60,36.26,0],useDistrict:true,assets});
     if(!diag.ready||diag.loadedModels<90||!u02Scene.scene.getObjectByName('u02-survey-stair')||!u02Scene.scene.getObjectByName('tower-stage5'))throw Error('Не загружены исходный двор/лестница.');
