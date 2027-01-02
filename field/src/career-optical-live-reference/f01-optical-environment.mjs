@@ -64,11 +64,19 @@ export async function applyFrozenCityMaterial(out,m,d,loadLinear){
   }
   // Existing Three fallback lacked the native distant city's dusty atmosphere. Use
   // a gentle distance-only lift for background assets, never for the reflector.
-  // Preserve native direct+indirect light, specular and depth. No extra map/fetch/draw.
+  // Preserve native direct+indirect light and depth. No extra map/fetch/draw.
+  // The city tree atlas is green; flat leaf cards can otherwise catch a
+  // near-white, billboard-wide highlight in the optical renderer. Preserve the
+  // atlas, opacity/alpha cutoff, normals and all physical geometry/rays.
+  const foliage=/_leaf_spray$/i.test(m.name||'')||m.name==='CITY_SHRUB_FOLIAGE';
   const old=out.onBeforeCompile;
   out.onBeforeCompile=function(shader,renderer){
     old.call(this,shader,renderer);
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      ${foliage?`
+        // Keep foliage matte; diffuse detail is untouched and bright glare is attenuated.
+        outgoingLight=max(vec3(0.),outgoingLight-.90*(reflectedLight.directSpecular+reflectedLight.indirectSpecular));
+      `:''}
       float opticalCityDistance=length(vViewPosition);
       float opticalCityHaze=0.16*smoothstep(56.0,230.0,opticalCityDistance);
       float opticalCityGrey=dot(outgoingLight,vec3(0.2126,0.7152,0.0722));
@@ -77,6 +85,6 @@ export async function applyFrozenCityMaterial(out,m,d,loadLinear){
       #include <opaque_fragment>
     `);
   };
-  out.customProgramCacheKey=()=> 'f01-optical-city-authored-pbr-v1';
+  out.customProgramCacheKey=()=> foliage?'f01-optical-foliage-matte-v1':'f01-optical-city-authored-pbr-v1';
   out.needsUpdate=true;
 }

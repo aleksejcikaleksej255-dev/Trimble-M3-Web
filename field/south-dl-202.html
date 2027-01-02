@@ -2759,7 +2759,7 @@ const dl=(()=>{
    sharedF02Msg('loading');sharedF02Station=null;frameKey='';
    try{
      if(!sharedF02){
-       const mod=await import('./src/career-optical-live-reference/f02-native-scene.mjs');
+       const mod=await import('./src/career-optical-live-reference/f02-native-scene.mjs?v=leaf-matte1');
        if(generation!==sharedF02Generation)return;
        sharedF02=mod.createSharedSouth({
          Scene:T.Scene,Mesh:T.Mesh,Material:T.MeshStandardMaterial,BasicMaterial:T.MeshBasicMaterial,

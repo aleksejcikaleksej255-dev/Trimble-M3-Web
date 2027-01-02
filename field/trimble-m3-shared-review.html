@@ -12104,7 +12104,7 @@ function bindRangeGpu(){
   renderer.shadowMap.needsUpdate=true;rangeGpuRedraw?.();
  });
 }
-const sharedF01Module=sharedF01On?import('./src/career-optical-live-reference/native-scene.mjs'):null;
+const sharedF01Module=sharedF01On?import('./src/career-optical-live-reference/native-scene.mjs?v=leaf-matte1'):null;
 window.__geoSharedF01={
  enabled:sharedF01On,state:()=>sharedF01State,scene:()=>sharedF01State==='ready'?sharedF01Native.scene():null,
  diag:()=>({state:sharedF01State,error:sharedF01Error,geometry:sharedF01Native?.diagnostics()||null,render:sharedF01Draw,gpu:rangeGpuPhase}),

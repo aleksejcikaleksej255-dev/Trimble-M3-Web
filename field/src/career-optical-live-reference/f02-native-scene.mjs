@@ -1,7 +1,7 @@
 import {modelBuffer} from './model-buffer.mjs';
 import {applyFrozenGroundMaterial,applyFrozenGroundUV} from './f02-optics-ground.mjs';
 // Shared existing optical environment appearance helper
-import {isNativeCity,applyFrozenDaylight,applyFrozenCityMaterial} from './f01-optical-environment.mjs';
+import {isNativeCity,applyFrozenDaylight,applyFrozenCityMaterial} from './f01-optical-environment.mjs?v=leaf-matte1';
 /* Opt-in native renderer adapter. Parent world is FROZEN while this scene is used.
  * No write to native state, progress, angle, focus, rows, Acknowledge, or target selection.
  * GLB primitives+matrices match parent renderer's current actual instances. */

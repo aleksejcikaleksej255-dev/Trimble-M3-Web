@@ -190,8 +190,8 @@ function showAfterFeedback(text, ms = 1500) {
 
 function missionUrl(mid, pid, lvl) {
   const q = `careerProject=${encodeURIComponent(pid)}&level=${encodeURIComponent(lvl)}`;
-  if (mid === 'F01') return `../play.html?rev=station-map1-ground1-range-gpu1-outer-loss1&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
-  if (mid === 'F02') return `../play.html?rev=station-map1-ground1-outer-loss1-optical-gpu1-manual-save1-f02-copy1-career-reset1-focus-reuse1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F01') return `../play.html?rev=station-map1-ground1-range-gpu1-outer-loss1-leaf-matte1&mission=F01&missionScope=F01&project=${encodeURIComponent(pid)}&${q}`;
+  if (mid === 'F02') return `../play.html?rev=station-map1-ground1-outer-loss1-optical-gpu1-manual-save1-f02-copy1-career-reset1-focus-reuse1-leaf-matte1&mission=F02&project=${encodeURIComponent(pid)}&${q}`;
   if (['E01', 'E02', 'E03'].includes(mid)) return `../early-career/preview/${mid.toLowerCase()}.html?${q}`;
   if (['F09','F10','F11'].includes(mid)) return `../native1821/${mid.toLowerCase()}.html?${q}`;
   return `../later-career/production/${mid.toLowerCase()}.html?${q}`;
@@ -492,7 +492,7 @@ function warmPanel(b){
  if(warmed.has(url))return;
  warmed.add(url);
  // F01's large native HTML is loaded once by its iframe; keep the small wrapper prefetch.
- const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1&v=range-gpu1',F02:'south-dl-202.html?career=F02&v=optical-gpu1-manual-save1-south-step2-focus-reuse1'}[b.id];
+ const nativePage={F01:'trimble-m3-shared-review.html?career=F01&sharedOptics=1&v=range-gpu1-leaf-matte1',F02:'south-dl-202.html?career=F02&v=optical-gpu1-manual-save1-south-step2-focus-reuse1-leaf-matte1'}[b.id];
  if(nativePage&&!navigator.connection?.saveData){
    const hint=document.createElement('link');
    hint.rel='prefetch';hint.as='document';hint.href='../'+nativePage;document.head.append(hint);
