@@ -327,7 +327,7 @@ void preArt(inout vec3 c, inout vec3 N) {
     rough = mix(rough, .95, max(moss * .7, border * .8));
     rough = mix(rough, .56, rut * .75);
     rough = mix(rough, .28, wet * (1. - pud));
-    rough = mix(rough, .035, pud);
+    rough = mix(rough, .085, pud);
     gRough = clamp(rough, .035, .98);
     gMetal = 0.;
     gAO = clamp(1. - .28 * rut - .12 * (1. - clod) - .08 * moss * (1. - grassTuft), .56, 1.);
@@ -337,7 +337,8 @@ void preArt(inout vec3 c, inout vec3 N) {
 
     if (gDist < 68.) {
       vec2 bump = snorm.xy * .52 * (1. - .72 * wet) + roadGrad * (rutSlope * .38 + rut * tread * .14);
-      vec3 wRipple = normalize(vec3(sin(p.x * 15. + p.y * 9.) * .014, cos(p.y * 13. - p.x * 7.) * .014, 1.));
+      // Reuse the already sampled normal detail: irregular rainwater, not parallel wave bands.
+      vec3 wRipple = normalize(vec3(.018 * snorm.xy * (1.-smoothstep(42.,55.,gDist)), 1.));
       N = normalize(mix(bumpNormal(N, bump, .48), wRipple, pud * .96));
     }
   } else if (uFinish == 2. || uFinish == 11.) {
