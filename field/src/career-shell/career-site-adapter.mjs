@@ -3,7 +3,7 @@
    verified GLB load inventory, day/evening/night lighting rig, opt-in live construction motion,
    honest 2D SVG fallback diagnostics, and authoritative projectWorld stage projection.
    Strictly read-only wrt window.GeoCareer: never duplicates core logic or mutates saves. */
-import { createRenderer } from '../career-final-early-immersive/renderer-final.mjs?v=station-map1';
+import { createRenderer } from '../career-final-early-immersive/renderer-final.mjs?v=station-map1-workface-rig1';
 import {fromPinnedCore, CORE as OPTIC_CORE} from '../career-optical-live-reference/target-placement.mjs';
 const SHARED_F01=true;
 const OPTIC_MARKER='src/career-optical-live-reference/f01-prism.glb';
@@ -18,7 +18,7 @@ import {installNativeFirstWorld} from '../../dot-props/native-f01/native-first-w
 import {applyAntigravityCity} from '../../dot-props/native-f01-look/city-antigravity.mjs';
 import {installF02World, F02_POINTS, F02_RIG_AXIS_M, F02_VISUAL_ENABLED} from '../../f02-visual/f02-world.mjs';
 import { add, sub, scale } from '../career-live-viewer/math.mjs';
-import { createVisibleNightRig, packUniforms } from '../career-visible-night-rig/visible-night-rig.mjs';
+import { createVisibleNightRig, packUniforms } from '../career-visible-night-rig/visible-night-rig.mjs?v=workface-rig1';
 import { createShiftLighting } from '../career-shift-lighting/shift-lighting.mjs';
 import {createEarlyStage5Motion} from '../career-early-live-motion/early-motion.mjs';
 import {daylight} from '../career-bright-day-lookdev/bright-config.mjs';
@@ -646,6 +646,7 @@ function createSiteMount(stage, authoredManifest) {
   let nightRig = null;
   let lightingFrame = null;
   let lightingError = null;
+  let skyKey = null, skyJob = null;
   let motion = null;
   const motionState = { enabled: true, seconds: 0, records: [], error: null };
   let worldState = null;
@@ -769,7 +770,7 @@ function createSiteMount(stage, authoredManifest) {
     window.fieldModelFailed=true;
     closeWorld({ restoreFocus: false, force: true });
     disposed = true;
-    renderer?.disposeStationBackdrop();
+    renderer?.disableEnvironment(); renderer?.disposeStationBackdrop();
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (anim) { clearTimeout(anim.mid); clearTimeout(anim.end); anim = null; }
     motion?.dispose?.();
@@ -894,10 +895,33 @@ function createSiteMount(stage, authoredManifest) {
     ovMeta.textContent = `${assetInventory.loadedUniqueGLBs}/${assetInventory.expectedUniqueGLBs} GLB · ${assetInventory.loadedInstances} экз. · ${d.triangles.toLocaleString('ru')} треуг. · ${formatMB(assetInventory.totalBytes)}`;
   }
 
+  // The wrapper has two authored HDR skies. True night uses the rig's own
+  // moon/gradient. Apply scalar lighting immediately so a quick entry into an
+  // instrument never freezes the previous shift. Only one sky may load at once.
+  function syncSky(shift) {
+    const key = shellQualityTier()==='mobile' || shift==='night' ? null : shift==='evening' ? 'blue-hour' : 'day';
+    if (key===skyKey) return skyJob;
+    renderer.disableEnvironment();
+    skyKey=key; skyJob=null;
+    if (!key) return;
+    const job=renderer.setEnvironment(new URL('tools/career-sky-ibl/assets/manifest.json',SITE_ROOT),key,{gain:key==='blue-hour'?.85:.38});
+    skyJob=job;
+    job.then(ok=>{
+      if (disposed || skyJob!==job) return;
+      skyJob=null;
+      if (!ok) skyKey=null; // scalar fallback remains correct; allow retry
+      requestDraw();
+    });
+    return job;
+  }
+
   function applyLighting() {
     if (!nightRig || !renderer) return;
     lightingFrame = nightRig.frame();
-    renderer.setLighting({ ...packUniforms(lightingFrame), ...(lightingFrame.shift==='day'?daylight(true):{}), shadowSize: lightingFrame.budget.shadowSize, shadowEnabled: lightingFrame.budget.shadowSize>0 });
+    const {shift,budget}=lightingFrame;
+    renderer.setLighting(shift==='day' ? daylight(shellQualityTier()!=='mobile') :
+      {...packUniforms(lightingFrame),shadowSize:budget.shadowSize,shadowEnabled:budget.shadowSize>0});
+    syncSky(shift);
     syncLightControls();
     refreshMeta();
     requestDraw();
@@ -1706,8 +1730,7 @@ function createSiteMount(stage, authoredManifest) {
       applyQuality(true);
       if (nightRig && !lightingFrame) applyLighting();
       if (shellQualityTier() !== 'mobile') {
-        await renderer.setEnvironment(new URL('tools/career-sky-ibl/assets/manifest.json',SITE_ROOT),'day',
-          {lightingFrame:daylight(true),gain:.38});
+        await (skyJob || syncSky(lightingFrame?.shift || 'day'));
         if(disposed)return;
         await renderer.setGroundDetail(new URL(DETAIL,SITE_ROOT));
         if(disposed)return;
@@ -1799,7 +1822,7 @@ function createSiteMount(stage, authoredManifest) {
     dispose() {
       closeWorld({ restoreFocus: false, force: true });
       disposed = true;
-      renderer?.disposeStationBackdrop();
+      renderer?.disableEnvironment(); renderer?.disposeStationBackdrop();
       if (raf) cancelAnimationFrame(raf);
       if (anim) { clearTimeout(anim.mid); clearTimeout(anim.end); }
       motion?.dispose?.();

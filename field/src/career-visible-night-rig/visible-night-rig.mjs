@@ -5,6 +5,9 @@
 const MAX_SPOTS=5;
 const QUALITY_MAP=Object.freeze({mobile:'low',balanced:'medium',detail:'high',low:'low',medium:'medium',high:'high'});
 const LIGHT_IDS=Object.freeze(['work-front-left','work-front-right','work-crane','work-cabin','work-delivery']);
+// The assembled early-workface is a distinct, authored stage-5 layout.
+const WORKFACE_LIGHT_IDS=Object.freeze(['warm-east-work','warm-east-two','crane-work','west-edge','service-work']);
+const WORKFACE_ART_VIEWS=Object.freeze(['art-rough-eye','city-quarter','city-west','city-east','city-south','city-north']);
 const CAMERA_IDS=Object.freeze(['hero','overview','K1','K4','yard']);
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const vec=v=>Array.isArray(v)&&v.length===3&&v.every(finite);
@@ -37,12 +40,21 @@ export function manifestToVisibleRig(manifest){
     throw TypeError('Expected visible-site stage 5 manifest (metres)');
  if(!Array.isArray(manifest.nodes)||!Array.isArray(manifest.lights)||!Array.isArray(manifest.cameras))
     throw TypeError('Missing authored nodes/lights/cameras');
- exactSet(manifest.lights,LIGHT_IDS,'light');
- exactSet(manifest.cameras,CAMERA_IDS,'camera');
+ const workface=manifest.lights.some(l=>l?.id===WORKFACE_LIGHT_IDS[0]);
+ const lightIds=workface?WORKFACE_LIGHT_IDS:LIGHT_IDS;
+ exactSet(manifest.lights,lightIds,'light');
+ exactSet(manifest.cameras,workface?[...CAMERA_IDS,...WORKFACE_ART_VIEWS]:CAMERA_IDS,'camera');
+ if(workface)for(const id of WORKFACE_ART_VIEWS){
+   const c=manifest.cameras.find(x=>x.id===id);
+   if(c.visualOnly!==true||c.notSurveyStation!==true||(c.notOcular!==true&&c.notInstrumentOcular!==true))
+     throw RangeError('Unexpected role for stage 5 art camera '+id);
+   if(!vec(c.position)||!vec(c.target)||Math.hypot(...sub(c.position,c.target))<.1||!finite(c.lensMM)||c.lensMM<10||c.lensMM>100)
+     throw RangeError('Invalid stage 5 art camera '+id);
+ }
  const nodes=manifest.nodes.filter(n=>/^floodlight-\d\d$/.test(n?.id||'')&&n.file?.endsWith('/portable-floodlight.glb'));
  if(nodes.length!==5||new Set(nodes.map(n=>n.id)).size!==5)throw RangeError('Expected five portable floodlight props');
  const lamps=new Set();
- const source=LIGHT_IDS.map(id=>{
+ const source=lightIds.map(id=>{
    const l=manifest.lights.find(x=>x.id===id);
    if(l.type!=='spot')throw TypeError('Expected spot '+id);
    const p=requireVector(l.position,id+' position'),t=requireVector(l.target,id+' target'),color=requireVector(l.color,id+' linear RGB');
